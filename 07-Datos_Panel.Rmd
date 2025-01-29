@@ -1,8 +1,10 @@
-# Modelos de Datos Panel
+# Modelos de Datos Panel, Panel VAR y otros Modelos No Lineales
 
-## Motivación
+## Modelos de Datos Panel y Panel VAR
 
-Denotemos con $Y_{it}$  el componente o individuo $i$, $i = 1, 2, \ldots, N$ en el tiempo $t$, $t = 1, 2, \ldots, T$. Típicamente las series de tiempo en forma de panel se caracterizan por ser de dimensión de individuos corta y de dimensión temporar larga. 
+### Motivación
+
+Los datos panel son una extensión natural del análisis de series de tiempo en el que observamos una misma variable a lo largo del tiempo, pero para múltiples individuos. Denotemos con $Y_{it}$  el componente o individuo $i$, $i = 1, 2, \ldots, N$ en el tiempo $t$, $t = 1, 2, \ldots, T$. Típicamente, las series de tiempo en forma de panel se caracterizan por ser de dimensión de individuos corta y de dimensión temporal larga. 
 
 En general, escribiremos:
 \begin{equation}
@@ -14,7 +16,7 @@ Donde $\alpha_i$ es un efecto fijo especificado como:
     \alpha_i = \beta_0 + \gamma_i Z_i
 \end{equation}
 
-## Pruebas de Raíces Unitarias en Panel
+### Pruebas de Raíces Unitarias en Panel
 
 Las pruebas de raíces unitarias para panel suelen ser usadas principalmente en casos macroeconómicos. De forma similar al caso de series univariadas, asumiremos una forma de AR(1) para una serie en panel:
 \begin{equation}
@@ -29,19 +31,19 @@ Donde $i = 1, \ldots, N$, $t = 1, \ldots, T$ y $\varepsilon_{it}$ es una v.a. ii
     \mathbb{E}[\varepsilon_{it}^4] & < & \infty 
 \end{eqnarray*}
 
-Al igual que en el caso univariado, en este tipo de pruebas buscamos identificar cuando las series son I(1) y cuando I(0). Pasra tal efecto, la prueba de raíz unitaria que utilizaremos está basada en una prueba  Dickey-Fuller Aumentada en la cual la hipótesis nula ($H_0$) es que todas las series en el panel son no estacionarias, es decir, son I(1). Es decir,
+Al igual que en el caso univariado, en este tipo de pruebas buscamos identificar cuándo las series son I(1) y cuándo I(0). Para tal efecto, la prueba de raíz unitaria que utilizaremos está basada en una prueba Dickey-Fuller Aumentada en la cual la hipótesis nula ($H_0$) es que todas las series en el panel son no estacionarias, es decir, son I(1). Es decir,
 \begin{equation}
     H_0 : \rho_i = 0
 \end{equation}
 
-Por su parte, en el caso de la hipótesis nula tenndremos dos:
+Por su parte, en el caso de la hipótesis nula tendremos dos:
 \begin{itemize}
     \item $H_1^A :$ Todas las series son I(0) -- caso homogéneo, o
     
     \item $H_1^B :$ Al menos una de las series es I(0) -- caso heterogéneo
 \end{itemize}
 
-## Ejemplo: Pruebas de Raíces Unitarias en Panel
+### Ejemplo: Pruebas de Raíces Unitarias en Panel
 
 Dependencies and Setup
 
@@ -182,7 +184,9 @@ summary(purtest(ts_DLInvest, test = "ips", exo = "intercept",
 
 ```
 
-## Ejemplo: Modelo Dif-in-Dif para el INPC de análsis clínicos (update nov-2022)
+### Ejemplo: Modelo Dif-in-Dif para el INPC de análisis clínicos (update nov-2022)
+
+Este ejemplo modela el efecto que tiene que una empresa de laboratorios de análisis clínicos compre a sus competidores en diferentes ciudades del país. Para lo cual usaremos información del Índice Nacional de Precios al Consumidor de los servicios de análisis clínicos.
 
 Dependencies and Setup
 
@@ -201,17 +205,18 @@ options(scipen = 4)
 
 ```
 
-Importamos Datos desde un archivo de Excel. Los datos están en formato panel incluyen:
+Importamos Datos desde un archivo de Excel. Los datos están en formato panel e incluyen:
+\begin{itemize}
+    \item INPC (Indice Nacional de Precios al Consumidor (2QJul2018 = 100)) para un tipo de servicio. Source: \url{https://www.inegi.org.mx/programas/inpc/2018/#Tabulados}
 
-* INPC (Indice Nacional de Precios al Consumidor (2QJul2018 = 100)) para un tipo de servicio. Source: https://www.inegi.org.mx/programas/inpc/2018/#Tabulados
+    \item Dummy variable to indicate the time when the treatment started
 
-* Dummy variable to indicate the time when the treatment started
+    \item Dummy variable to identify the group exposed to the treatment
 
-* Dummy variable to identify the group exposed to the treatment
+    \item Pend: Create an interaction between time and treated and add trend variable
 
-* Pend: Create an interaction between time and treated and add trend variable
-
-* OTRAS variables de control
+    \item OTRAS variables de control
+\end{itemize}
 
 Partamos de la siguiente ecuación:
 \begin{equation}
@@ -221,7 +226,7 @@ Partamos de la siguiente ecuación:
 
 Donde $y_{it}$ es la variable sobre la cual queremos evaluar el efecto de un tratamiento, $\mathbf{X}_{it}$ es un conjunto de variables de control, que incluye a las variables de efectos fijos (temporales, de individuos o del tipo que se decida) y, en su caso, una tendencia, entre otras. Finalmente, las variables $T_t$ y $D_i$ son variables dicotómicas que identifican con el valor de 1 el momento a partir del cual se observa el tratamiento y con 0 en cualquier otro caso, y con 1 los individuos que fueron tratados y con 0 en cualquier otro caso, respectivamente. 
 
-De esta forma, el producto $T_t \times D_t$ sería una variable dicotómica que indicaría con un 1 a aquellos individuos que fueron tratados a partir del momento en que se implmenento el tratamiento y con 0 en cualquier otro caso. Bajo este escenario, $\theta$ es un coeficiente que captura el efecto del tratamiento, condicional a que se ha controlado por una serie de factores.
+De esta forma, el producto $T_t \times D_t$ sería una variable dicotómica que indicaría con un 1 a aquellos individuos que fueron tratados a partir del momento en que se implementó el tratamiento y con 0 en cualquier otro caso. Bajo este escenario, $\theta$ es un coeficiente que captura el efecto del tratamiento, condicional a que se ha controlado por una serie de factores.
 
 Otra forma de ver lo que se indica en la ecuación \@ref(eq:eq_DiD) es como la comparación de la diferencia en diferencia descrita por:
 \begin{eqnarray}
@@ -230,7 +235,7 @@ Otra forma de ver lo que se indica en la ecuación \@ref(eq:eq_DiD) es como la c
     (\#eq:eq_DiD_E)
 \end{eqnarray}
 
-La expresión \@ref(eq:eq_DiD_E) cuantifica el efecto que tiene el tratamiento como la diferencia de medias de dos grupos: un grupo tratado y otro no tratado. Dentro de los cuales se ha comparado las medias de respecto de una línea base. Podemos plantear esto desde esta otra perspectiva. Pensemos que solo tenemos dos periodos $t = {1, 2}$, en el cual en 1 no ha ocurrido el tratamiento y en 2 ya ha ocurrido. Así, el cambio en la varaible de respuesta para los individuos tratados será (suponiendo que omitimos la matriz $\mathbf{X}_{it}$ en la ecuación \@ref(eq:eq_DiD)):
+La expresión \@ref(eq:eq_DiD_E) cuantifica el efecto que tiene el tratamiento como la diferencia de medias de dos grupos: un grupo tratado y otro no tratado. Dentro de los cuales se han comparado las medias respecto de una línea base. Podemos plantear esto desde esta otra perspectiva. Pensemos que solo tenemos dos periodos $t = {1, 2}$, en el cual en 1 no ha ocurrido el tratamiento y en 2 ya ha ocurrido. Así, el cambio en la variable de respuesta para los individuos tratados será (suponiendo que omitimos la matriz $\mathbf{X}_{it}$ en la ecuación \@ref(eq:eq_DiD)):
 \begin{eqnarray}
     \mathbb{E}[ y_{i2} | D_i = 1 ] - \mathbb{E}[ y_{i1} | D_i = 1 ] & = & ( \beta_1 + \beta_2 + \beta_3 + \theta ) - ( \beta_1 + \beta_3 + \theta ) \nonumber \\  
     & = & \beta_2 + \theta 
@@ -244,7 +249,7 @@ Ahora, sobre los no tratados:
     (\#eq:eq_DiD_NoTreat)
 \end{eqnarray}
 
-Así, la diferencia en diferencia restulata de restar la ecuación \@ref(eq:eq_DiD_NoTreat) a la ecuación \@ref(eq:eq_DiD_Treat):
+Así, la diferencia en diferencia resulta de restar la ecuación \@ref(eq:eq_DiD_NoTreat) a la ecuación \@ref(eq:eq_DiD_Treat):
 \begin{eqnarray}
     & & ( \mathbb{E}[ y_{i2} | D_i = 1 ] - \mathbb{E}[ y_{i1} | D_i = 1 ] ) - ( \mathbb{E}[ y_{i2} | D_i = 0 ] - \mathbb{E}[ y_{i1} | D_i = 0 ] ) \nonumber \\ 
     & & = \theta 
@@ -506,15 +511,15 @@ summary(fixed)
 
 ```
 
-## Panel VAR
+### Panel VAR
 
-En esta sección extenderemos el caso del modelo VAR(p) a uno en forma panel. En este caso asumimos que las viables exogenas son los $p$ rezagos de las $k$ variables endogenas. Consideremos el siguiente caso de un modelo panel VAR con efectos fijos --ciertamente es posible hacer estimaciones con efectos aleatorios, no obstante requiere de supuestos adicionales que no contemplamos en estas notas --, el cual es la forma más común de estimación:
+En esta sección extenderemos el caso del modelo VAR(p) a uno en forma panel. En este caso asumimos que las variables exógenas son los $p$ rezagos de las $k$ variables endógenas. Consideremos el siguiente caso de un modelo panel VAR con efectos fijos --ciertamente es posible hacer estimaciones con efectos aleatorios, no obstante, requiere de supuestos adicionales que no contemplamos en estas notas--, el cual es la forma más común de estimación:
 \begin{equation}
     \mathbf{Y}_{it} = \mu_i + \sum_{l = 1}^p \mathbf{A}_l \mathbf{Y}_{i t - l} + \mathbf{B} \mathbf{X}_{it} + \varepsilon_{it}
    (\#eq:eq_PVAR)
 \end{equation}
 
-Donde $\mathbf{Y}_{it}$ es un vector de variables endogenas estacionarias para la unidad de corte transversal $i$ en el tiempo $t$, $\mathbf{X}_{it}$ es una matriz que contiene varaibles exógenas, y $\varepsilon_{it}$ es un término de error que cumple con:
+Donde $\mathbf{Y}_{it}$ es un vector de variables endógenas estacionarias para la unidad de corte transversal $i$ en el tiempo $t$, $\mathbf{X}_{it}$ es una matriz que contiene variables exógenas, y $\varepsilon_{it}$ es un término de error que cumple con:
 \begin{eqnarray*}
     \mathbb{E}[\varepsilon_{it}] & = & 0 \\
     Var[\varepsilon_{it}] & = & \Sigma_\varepsilon
@@ -522,7 +527,7 @@ Donde $\mathbf{Y}_{it}$ es un vector de variables endogenas estacionarias para l
 
 Donde $\Sigma_\varepsilon$ es una matriz definida positiva.
 
-Para el porceso de estimación la ecuación \@ref(eq:eq_PVAR) se modifica en su versión en diferencias para quedar como:
+Para el porceso de estimación, la ecuación \@ref(eq:eq_PVAR) se modifica en su versión en diferencias para quedar como:
 \begin{equation}
     \Delta \mathbf{Y}_{it} = \sum_{l = 1}^p \mathbf{A}_l \Delta \mathbf{Y}_{i t - l} + \mathbf{B} \Delta \mathbf{X}_{it} + \Delta \varepsilon_{it}
     (\#eq:eq_Dinamic_PVAR)
@@ -691,6 +696,231 @@ Generate impulse response functions.
 [PENDIENTE]
 
 
+## Modelos No Lineales
 
+### Modelos de cambio de régimen
 
+En años recientes, los modelos de serie de tiempo han sido incorporados en análisis de la existencia de diferentes estados que son generados por procesos estocásticos subyacentes. En esta sección del curso revisaremos algunos modelos de cambio de régimen. Restringimos nuestra revisión a modelos que asuman que la dinámica de las series puede ser descrita por modelos del tipo AR y dejamos fuera procesos del tipo MA.
 
+En general distinguimos que existen dos tipos de modelos:
+\begin{enumerate}
+    \item Modelos caracterizados por una variable observable, por lo que tenemos certeza de los régimanes en cada uno de los momentos.
+    
+    \item Modelos en los que el régimen no puede ser observado por una variable, pero si conocemos el proceso estocástico subyacente. 
+\end{enumerate}
+
+### Regímenes determinados por información observable
+
+En estos casos asumimos que el régimen ocurre en un momento $t$ y puede ser determinado por una variable observable. Este modelo es conocido como el modelo autoregresivo con umbral (TAR, Threshold Autoregressive model). En este caso también diremos que cuando el régimen está determinado por la información de la misma serie será llamado Self-Exciting TAR (SETAR).
+
+Veámos un caso particular. Supongamos que existe un umbral, $c$, para el régimen que está determinado por $q_t = y_{t-1}$ y que el estado de la naturaleza nos permite establecer dos estados o regímenes:
+\begin{equation}
+    y_t = 
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } y_{t-1} \leq c \\
+        \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } y_{t-1} > c 
+    \end{cases}
+\end{equation}
+
+Donde asumiremos que $\varepsilon_t$ es i.i.d y que cumple con:
+\begin{equation*}
+    \mathbb{E}[\varepsilon_t | \Omega_{t-1}] = 0
+\end{equation*}
+
+Donde $\Omega_{t-1} = \{ y_{t-1}, y_{t-2}, \ldots \}$. Existe una variante de este modelo que suaviza la transición entre regímenes conocido como Smooth Transition AR (STAR) y puede ser especificada en su modalidad de dos regímenes como:
+\begin{equation}
+    y_t = (\phi_{01} + \phi_{11} y_{t-1}) (1 - G(y_{t-1}; \gamma, c)) + (\phi_{02} + \phi_{12} y_{t-1}) G(y_{t-1}; \gamma, c) + \varepsilon_t
+\end{equation}
+
+Donde $G(y_{t-1}; \gamma, c)$ es una función de distribución de probabilidad que suaviza la transición entre regímenes. La práctica común es suponer que esta tiene una forma logística:
+\begin{equation}
+    G(y_{t-1}; \gamma, c) = \frac{1}{1 + e^{-\gamma (y_{t-1} - c)}}
+\end{equation}
+
+Es posible hacer extensiones de lo anterior a modelos de orden superior; dando como resultado:
+\begin{equation}
+    y_t = 
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \phi_{21} y_{t-2} + \ldots + \phi_{p_1 1} y_{t-p_1} + \varepsilon_t \text{ si } y_{t-1} \leq c \\
+        \phi_{02} + \phi_{12} y_{t-1} + \phi_{22} y_{t-2} + \ldots + \phi_{p_2 2} y_{t-p_2} + \varepsilon_t \text{ si } y_{t-1} > c 
+    \end{cases}
+\end{equation}
+
+En el segundo caso:
+\begin{eqnarray*}
+    y_t & = & (\phi_{01} + \phi_{11} y_{t-1} + \phi_{21} y_{t-2} + \ldots + \phi_{p_1 1} y_{t-p_1}) (1 - G(y_{t-1}; \gamma, c)) \\
+    &  & + (\phi_{02} + \phi_{12} y_{t-1} + \phi_{22} y_{t-2} + \ldots + \phi_{p_2 2} y_{t-p_2}) G(y_{t-1}; \gamma, c) \\
+    &  & + \varepsilon_t
+\end{eqnarray*}
+
+De igual forma que en el caso de los modelos ARIMA y VAR, el número de rezagos utilizados es determinado mediante el uso de criterios de información como el de Akaike:
+\begin{equation}
+    AIC(p_1, p_2) = n_1 ln(\hat{\sigma}^2_1) + n_2 ln(\hat{\sigma}^2_2) + 2(p_1 + 1) + 2(p_2 + 1)
+\end{equation}
+
+Los modelos SETAR y STAR generan procesos estacionarios siempre que cumplan ciertas condiciones. En estas notas nos enfocaremos únicamente en el modelo SETAR; el cual genera en un proceso estacionario cuando:
+\begin{enumerate}
+    \item $\phi_{11} < 1$, $\phi_{12} < 1$, $\phi_{11} \cdot \phi_{12} < 1$
+    
+    \item $\phi_{11} = 1$, $\phi_{12} < 1$, $\phi_{01} > 0$
+    
+    \item $\phi_{11} < 1$, $\phi_{12} = 1$, $\phi_{02} < 0$
+    
+    \item $\phi_{11} = 1$, $\phi_{12} = 1$, $\phi_{02} < 0 < \phi_{01}$
+    
+    \item $\phi_{11} \cdot \phi_{12} = 1$, $\phi_{11} < 0$, $\phi_{02} + \phi_{12} \cdot \phi_{01} > 0$
+\end{enumerate}
+
+Finalmente, en ocasiones podemos estar interesados en modelos donde los regímenes sean más de 2, es decir, digamos $m$ umbrales bajo un modelo SETAR o STAR. Por ejemplo, en el caso de un modelo SETAR podemos verificar que $m$ regímenes implican $m + 1$ umbrales: $c_0, c_1, \ldots, c_m$. En cuyo caso:
+\begin{equation*}
+    -\infty = c_0 < c_1 < \ldots < c_{m-1} < c_m = \infty
+\end{equation*}
+
+Así, tendríamos ecuaciones:
+\begin{equation}
+    y_t = \phi_{0j} + \phi_{ij} y_{t-1} + \varepsilon_t \text{ si } c_{j-1} < y_{t-1} < c_j
+\end{equation}
+
+Para $j = 1, 2, \ldots, m$. De forma similar, podemos recomponer el modelo STAR.
+
+### Regímenes determinados por variables no observables
+
+Este tipo de modelos asume que el régimen ocurre en el momento $t$ y que no puede ser observado, ya que este es determinado por un proceso no observable, el cual denotamos como $s_t$. En el caso de dos regímenes, $s_t$ puede ser asumido como que toma 2 valores: 1 y 2, por ejemplo. Supongamos que el proceso subyacente tiene una forma del tipo AR(1) dado por:
+\begin{equation}
+    y_t = 
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } s_t = 1 \\
+        \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } s_t = 2
+    \end{cases}
+    \label{eq_swching_obs}
+\end{equation}
+
+O en un formato más corto de notación:
+\begin{equation}
+    y_t = \phi_{0 s_t} + \phi_{1 s_t} y_{t-1} + \varepsilon_t
+\end{equation}
+
+Para complementar el modelo, las propiedades del proceso $s_t$ necesitan ser especificadas. El modelo más popular dentro de esta familia es el propuesto por James Hamilton en 1989, el cual es conocido como Markov Switching Model (MSM), en el cual el proceso $s_t$ se asume como un proceso de Markov de primer orden. Esto implica que el régimen actual $s_t$ sólo depende del período $s_{t-1}$. 
+
+Así, el modelo es completado mediante la definición de las probabilidades de transición para moverse del un estado a otro:
+\begin{eqnarray*}
+    \mathbb{P}(s_t = 1 | s_{t-1} = 1) & = & p_{11} \\
+    \mathbb{P}(s_t = 2 | s_{t-1} = 1) & = & p_{12} \\
+    \mathbb{P}(s_t = 1 | s_{t-1} = 2) & = & p_{21} \\
+    \mathbb{P}(s_t = 2 | s_{t-1} = 2) & = & p_{22} 
+\end{eqnarray*}
+
+Así, $p_{ij}$ es igual a la probabilidad de que la cadena de Markov pase del estado $i$ en el momento $t-1$ al estado $j$ en el tiempo $t$. En todo caso asumiremos que $p_{ij} > 0$ y que:
+\begin{eqnarray*}
+    p_{11} + p_{12} = 1 \\
+    p_{21} + p_{22} = 1 
+\end{eqnarray*}
+
+Otro tipo de probabilidades a analizar son las probabilidades incondicionales de $\mathbb{P}(s_t = i)$, $i = 1, 2$. Usando la teoría ergódica de las cadenas de Markov, estas probabilidades están dadas por:
+\begin{eqnarray*}
+    \mathbb{P}(s_t = 1) & = & \frac{1 - p_{22}}{2 - p_{11} - p_{22}} \\ 
+    \mathbb{P}(s_t = 2) & = & \frac{1 - p_{11}}{2 - p_{11} - p_{22}}
+\end{eqnarray*}
+
+Un caso más general es el de múltiples regímenes en el cual $s_t$ puede tomar cualquier valor $m > 2$, $m \in \mathbb{N}$. Este modelo se puede escribir como:
+\begin{equation}
+    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } s_t = j \text{, para } j = 1, 2, \ldots, m
+\end{equation}
+
+Donde las probabilidades de transición estarán dadas por:
+\begin{equation}
+    p_{ij} = \mathbb{P}(s_t = j | s_{t-1} = i) \text{ para } i , j = 1, 2, \ldots, m
+\end{equation}
+
+Donde la ecuación anterior satisface que $p_{ij} > 0$, $\forall i, j = = 1, 2, \ldots, m$ y que:
+\begin{equation*}
+    \sum_{j=1}^m p_{ij} = 1 \text{ para } i = 1, 2, \ldots, m
+\end{equation*}
+
+Finalmente, plantearemos el procedimiento empírico seguido para la estimación de este tipo de modelos:
+\begin{enumerate}
+    \item Estimar un proceso AR(p)
+    
+    \item Probar una hipótesis nula de no linealidad de acurdo con alguno de los modelos SERAR, STAR o MSM
+    
+    \item Estimar lo parámetros
+    
+    \item Evluar los resultados del modelo
+    
+    \item Ajustar, en su caso, la estimación o modelo
+    
+    \item Pronósticar o realizar análisis impluso-respuesta
+\end{enumerate}
+
+## Ejemplo: Modelos de Cambio de Regímen (TAR)
+
+Dependencies and Setup:
+
+```{r setupTAR, include = FALSE, warning = FALSE, message = FALSE}
+
+library(astsa)
+library(tsDyn)
+
+```
+
+Data: Monthly rates of deaths due to flu in the United States for 11 years
+
+```{r echo = FALSE}
+
+flu <- read.delim("BD/flu.txt")
+
+head(flu)
+
+```
+
+Convert time series
+
+```{r}
+
+flu <- ts(flu)
+
+D_flu = diff(flu, lag = 1)
+
+```
+
+Plotting
+
+```{r}
+
+plot(flu, type = "b", col = "darkred", ylab = "", 
+     main = "Monthly rates of deaths due to flu in the United States")
+
+plot(D_flu, type="b", col = "darkred", ylab = "", 
+     main = "Diff Monthly rates of deaths due to flu in the United States")
+
+```
+
+The tsDyn package in R has simplified this code into a handful of steps:
+
+```{r}
+
+#?setar
+
+D_flu_tar4_05 <- setar(D_flu, m = 4, thDelay = 0, th = 0.05) 
+
+summary(D_flu_tar4_05) 
+
+```
+
+```{r}
+
+plot(D_flu_tar4_05)
+
+```
+
+If we do not provide a threshold to the th option, setar searches over a grid to choose a threshold ~ 0.038:
+
+```{r}
+
+D_flu_tar4 <- setar(D_flu, m = 4, thDelay = 0)
+
+summary(D_flu_tar4)
+
+plot(D_flu_tar4)
+
+```
