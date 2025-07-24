@@ -23,7 +23,7 @@
 <meta name="author" content="Benjamín Oliva, Omar Alfaro Rivera &amp; Emiliano Pérez Caullieres" />
 
 
-<meta name="date" content="2025-07-07" />
+<meta name="date" content="2025-07-24" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -218,6 +218,13 @@ code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warni
 <ul>
 <li class="chapter" data-level="5.6.1" data-path="05-VAR.html"><a href="#teor%C3%ADa"><i class="fa fa-check"></i><b>5.6.1</b> Teoría</a></li>
 <li class="chapter" data-level="5.6.2" data-path="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#ejemplo"><i class="fa fa-check"></i><b>5.6.2</b> Ejemplo</a></li>
+</ul></li>
+<li class="chapter" data-level="5.7" data-path="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#filtro-kalman"><i class="fa fa-check"></i><b>5.7</b> Filtro Kalman</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="05-VAR.html"><a href="#modelos-estado-espacio-y-teor%C3%ADa-econ%C3%B3mica"><i class="fa fa-check"></i><b>5.7.1</b> Modelos Estado-Espacio y Teoría Económica</a></li>
+<li class="chapter" data-level="5.7.2" data-path="05-VAR.html"><a href="#recursi%C3%B3n-del-filtro-kalman"><i class="fa fa-check"></i><b>5.7.2</b> Recursión del Filtro Kalman</a></li>
+<li class="chapter" data-level="5.7.3" data-path="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#ganancia-de-kalman"><i class="fa fa-check"></i><b>5.7.3</b> Ganancia de Kalman</a></li>
+<li class="chapter" data-level="5.7.4" data-path="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman"><i class="fa fa-check"></i><b>5.7.4</b> Algoritmo del Filtro Kalman y del Suavizador de Kalman</a></li>
 </ul></li>
 </ul></li>
 <li class="chapter" data-level="6" data-path="modelos-univariados-y-multivariados-de-volatilidad.html"><a href="modelos-univariados-y-multivariados-de-volatilidad.html"><i class="fa fa-check"></i><b>6</b> Modelos Univariados y Multivariados de Volatilidad</a>
@@ -1488,165 +1495,165 @@ series y de la propia serie.</p>
 ## Lower Band, CI= 0.95 
 ## $DLINPC
 ##              DLINPC
-##  [1,]  1.780109e-03
-##  [2,]  4.838543e-04
-##  [3,] -1.337261e-05
-##  [4,] -5.300794e-05
-##  [5,] -5.631547e-05
-##  [6,] -4.472154e-05
-##  [7,] -2.082307e-05
-##  [8,] -2.088549e-05
-##  [9,] -1.633751e-05
-## [10,] -7.804240e-06
-## [11,] -3.267609e-06
-## [12,] -1.800835e-06
-## [13,] -1.244011e-06
+##  [1,]  1.856243e-03
+##  [2,]  5.338466e-04
+##  [3,]  1.145367e-05
+##  [4,] -6.189318e-05
+##  [5,] -6.627741e-05
+##  [6,] -4.974017e-05
+##  [7,] -2.673701e-05
+##  [8,] -1.727988e-05
+##  [9,] -1.143222e-05
+## [10,] -8.985796e-06
+## [11,] -3.902849e-06
+## [12,] -2.045231e-06
+## [13,] -9.437671e-07
 ## 
 ## $DLTC
 ##              DLINPC
 ##  [1,]  0.000000e+00
-##  [2,] -3.381091e-04
-##  [3,]  1.129036e-04
-##  [4,]  9.598950e-05
-##  [5,] -3.529044e-05
-##  [6,] -1.080448e-04
-##  [7,] -5.396771e-05
-##  [8,] -1.408105e-05
-##  [9,] -6.473532e-06
-## [10,] -7.662607e-06
-## [11,] -9.337106e-06
-## [12,] -4.447806e-06
-## [13,] -2.094584e-06
+##  [2,] -3.539885e-04
+##  [3,]  1.070428e-05
+##  [4,]  8.629234e-05
+##  [5,] -4.215293e-05
+##  [6,] -9.197116e-05
+##  [7,] -7.834160e-05
+##  [8,] -1.329314e-05
+##  [9,] -3.726249e-06
+## [10,] -1.178555e-05
+## [11,] -6.632017e-06
+## [12,] -6.610783e-06
+## [13,] -4.530480e-06
 ## 
 ## $DLCETE28
 ##              DLINPC
 ##  [1,]  0.000000e+00
-##  [2,] -1.929613e-04
-##  [3,] -1.735225e-04
-##  [4,] -1.267163e-04
-##  [5,] -5.344342e-05
-##  [6,] -2.010585e-05
-##  [7,] -1.123777e-05
-##  [8,] -1.034010e-05
-##  [9,] -8.333293e-06
-## [10,] -3.926292e-06
-## [11,] -1.930966e-06
-## [12,] -1.363470e-06
-## [13,] -1.243491e-06
+##  [2,] -1.918576e-04
+##  [3,] -1.816116e-04
+##  [4,] -1.023272e-04
+##  [5,] -5.242507e-05
+##  [6,] -1.726171e-05
+##  [7,] -7.256438e-06
+##  [8,] -9.136482e-06
+##  [9,] -1.113404e-05
+## [10,] -4.792317e-06
+## [11,] -3.266766e-06
+## [12,] -2.092713e-06
+## [13,] -8.422396e-07
 ## 
 ## $DLIGAE
 ##              DLINPC
 ##  [1,]  0.000000e+00
-##  [2,] -4.776171e-04
-##  [3,] -4.237809e-04
-##  [4,] -1.321028e-04
-##  [5,] -3.584778e-05
-##  [6,] -3.464282e-05
-##  [7,] -3.801279e-05
-##  [8,] -2.686001e-05
-##  [9,] -7.648553e-06
-## [10,] -4.152471e-06
-## [11,] -4.335748e-06
-## [12,] -3.502205e-06
-## [13,] -1.532389e-06
+##  [2,] -3.950775e-04
+##  [3,] -3.818985e-04
+##  [4,] -1.521840e-04
+##  [5,] -3.300378e-05
+##  [6,] -4.654161e-05
+##  [7,] -3.714319e-05
+##  [8,] -2.402101e-05
+##  [9,] -1.385246e-05
+## [10,] -5.043412e-06
+## [11,] -5.510753e-06
+## [12,] -3.499269e-06
+## [13,] -2.092795e-06
 ## 
 ## $DLIPI
 ##              DLINPC
 ##  [1,]  0.000000e+00
-##  [2,] -1.684006e-04
-##  [3,] -3.599062e-04
-##  [4,] -1.470481e-04
-##  [5,] -1.052337e-04
-##  [6,] -4.160973e-05
-##  [7,] -1.501670e-05
-##  [8,] -7.809386e-06
-##  [9,] -9.295646e-06
-## [10,] -6.545703e-06
-## [11,] -4.013931e-06
-## [12,] -1.625873e-06
-## [13,] -9.458763e-07
+##  [2,] -1.837313e-04
+##  [3,] -3.716721e-04
+##  [4,] -1.282491e-04
+##  [5,] -1.318774e-04
+##  [6,] -6.095915e-05
+##  [7,] -9.151907e-06
+##  [8,] -6.150211e-06
+##  [9,] -7.626032e-06
+## [10,] -1.065900e-05
+## [11,] -7.526565e-06
+## [12,] -1.810036e-06
+## [13,] -1.263063e-06
 ## 
 ## 
 ## Upper Band, CI= 0.95 
 ## $DLINPC
 ##             DLINPC
-##  [1,] 2.402686e-03
-##  [2,] 1.078749e-03
-##  [3,] 4.529147e-04
-##  [4,] 2.729563e-04
-##  [5,] 1.802147e-04
-##  [6,] 1.340316e-04
-##  [7,] 8.116449e-05
-##  [8,] 3.454283e-05
-##  [9,] 1.973585e-05
-## [10,] 1.503244e-05
-## [11,] 1.012700e-05
-## [12,] 6.902063e-06
-## [13,] 3.006179e-06
+##  [1,] 2.412128e-03
+##  [2,] 1.023698e-03
+##  [3,] 5.055812e-04
+##  [4,] 2.393350e-04
+##  [5,] 1.466108e-04
+##  [6,] 1.048481e-04
+##  [7,] 6.326779e-05
+##  [8,] 3.676095e-05
+##  [9,] 1.995589e-05
+## [10,] 1.199759e-05
+## [11,] 6.384238e-06
+## [12,] 5.172229e-06
+## [13,] 3.379666e-06
 ## 
 ## $DLTC
 ##             DLINPC
 ##  [1,] 0.000000e+00
-##  [2,] 1.797591e-04
-##  [3,] 5.678281e-04
-##  [4,] 4.215574e-04
-##  [5,] 1.426752e-04
-##  [6,] 4.000420e-05
-##  [7,] 3.210473e-05
-##  [8,] 4.122545e-05
-##  [9,] 3.232802e-05
-## [10,] 1.266245e-05
-## [11,] 5.977706e-06
-## [12,] 4.340203e-06
-## [13,] 4.007405e-06
+##  [2,] 2.275848e-04
+##  [3,] 5.209623e-04
+##  [4,] 3.963001e-04
+##  [5,] 1.693697e-04
+##  [6,] 3.570633e-05
+##  [7,] 3.731144e-05
+##  [8,] 3.930504e-05
+##  [9,] 3.051177e-05
+## [10,] 2.045376e-05
+## [11,] 5.830627e-06
+## [12,] 5.543261e-06
+## [13,] 2.689511e-06
 ## 
 ## $DLCETE28
 ##             DLINPC
 ##  [1,] 0.000000e+00
-##  [2,] 2.829481e-04
-##  [3,] 3.798961e-04
-##  [4,] 1.684153e-04
-##  [5,] 1.328174e-04
-##  [6,] 8.588566e-05
-##  [7,] 4.476474e-05
-##  [8,] 2.066743e-05
-##  [9,] 1.443143e-05
-## [10,] 8.402264e-06
-## [11,] 4.199046e-06
-## [12,] 2.204401e-06
-## [13,] 1.451259e-06
+##  [2,] 2.638020e-04
+##  [3,] 3.955110e-04
+##  [4,] 1.818647e-04
+##  [5,] 1.461015e-04
+##  [6,] 8.546904e-05
+##  [7,] 4.583759e-05
+##  [8,] 1.770772e-05
+##  [9,] 9.420025e-06
+## [10,] 6.621940e-06
+## [11,] 4.034500e-06
+## [12,] 2.222779e-06
+## [13,] 1.232539e-06
 ## 
 ## $DLIGAE
 ##             DLINPC
 ##  [1,] 0.000000e+00
-##  [2,] 6.635156e-06
-##  [3,] 1.043910e-04
-##  [4,] 1.540231e-04
-##  [5,] 1.267315e-04
-##  [6,] 6.269425e-05
-##  [7,] 1.777948e-05
-##  [8,] 1.164650e-05
-##  [9,] 1.373890e-05
-## [10,] 8.139025e-06
-## [11,] 2.931208e-06
-## [12,] 1.493913e-06
-## [13,] 1.697562e-06
+##  [2,] 4.755774e-05
+##  [3,] 4.721739e-05
+##  [4,] 8.729862e-05
+##  [5,] 1.255336e-04
+##  [6,] 6.442026e-05
+##  [7,] 1.967899e-05
+##  [8,] 1.129316e-05
+##  [9,] 1.358591e-05
+## [10,] 8.569580e-06
+## [11,] 5.095150e-06
+## [12,] 3.332386e-06
+## [13,] 1.930672e-06
 ## 
 ## $DLIPI
 ##             DLINPC
 ##  [1,] 0.000000e+00
-##  [2,] 3.089693e-04
-##  [3,] 1.097157e-04
-##  [4,] 8.353353e-05
-##  [5,] 7.923424e-05
-##  [6,] 4.504480e-05
-##  [7,] 3.402823e-05
-##  [8,] 1.787740e-05
-##  [9,] 8.181770e-06
-## [10,] 4.077918e-06
-## [11,] 2.336025e-06
-## [12,] 1.877723e-06
-## [13,] 1.166386e-06</code></pre>
+##  [2,] 3.057004e-04
+##  [3,] 1.463766e-04
+##  [4,] 8.715319e-05
+##  [5,] 8.869526e-05
+##  [6,] 4.525828e-05
+##  [7,] 3.695326e-05
+##  [8,] 2.340300e-05
+##  [9,] 6.902277e-06
+## [10,] 3.022663e-06
+## [11,] 1.657242e-06
+## [12,] 2.107922e-06
+## [13,] 1.960968e-06</code></pre>
 <div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#cb23-1" tabindex="-1"></a><span class="co">#plot(IR_DLINPC)</span></span></code></pre></div>
 <div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#cb24-1" tabindex="-1"></a>IR_DLTC <span class="ot">&lt;-</span> <span class="fu">irf</span>(VAR_p, <span class="at">n.ahead =</span> <span class="dv">12</span>, <span class="at">boot =</span> <span class="cn">TRUE</span>, </span>
 <span id="cb24-2"><a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#cb24-2" tabindex="-1"></a>               <span class="at">ci =</span> <span class="fl">0.95</span>, <span class="at">response =</span> <span class="st">&quot;DLTC&quot;</span>)</span>
@@ -2730,8 +2737,499 @@ p-values)</li>
 Figure 5.14: Gráfica de la ecuación de cointegración
 </p>
 </div>
-
 </div>
+</div>
+</div>
+<div id="filtro-kalman" class="section level2 hasAnchor" number="5.7">
+<h2><span class="header-section-number">5.7</span> Filtro Kalman<a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#filtro-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>En secciones pasadas, entendimos la naturaleza del filtrado univariado como, por ejemplo, el <em>Filtro Hodrick-Prescott</em>. Este ha sido utilizado ampliamente en la literatura macroeconométrica, sobre todo para la estimación del Producto Potencial y, de este modo, la Brecha del Producto. Sin embargo, este método presenta dos limitaciones importantes: 1) es univariado, es decir, únicamente se explica por sí mismo y, 2) el llamado “problema de colas”, que sí bien entendimos que se puede solucionar aplicando la metodología de “colas pesadas”, la estimación del <span class="math inline">\(\lambda\)</span> es un tanto ambigua.</p>
+<p>De este modo, el <strong>Filtro Kalman</strong> puede ser una alternativa viable y metodológicamente robusta, sobre todo si queremos trabajar con variables no observables como el <em>Producto Potencial</em> o, incluso, la <em>Tasa de interés neutral</em>, variable clave en la decisión de Política Monetaria de los Bancos Centrales.</p>
+<p>En este sentido, el <strong>Filtro Kalman</strong> nació a partir del artículo seminal de Rudolf E. Kálmán (1960) <em>A New Approach to Linear Filtering and Prediction Problems</em>. La idea principal de Kálmán era describir los procesos estocásticos con un modelo de “estado” y resolver, de alguna manera, el problema de estimación con un ciclo <em>predicción-corrección</em> ejecutado en tiempo real. Así, el <strong>Filtro Kalman</strong> es un algoritmo de estimación recursivo a partir de mediciones ruidosas. De este modo, también podemos entender al <strong>Filtro Kalman</strong> como una especie de filtro multivariado. Sus aplicaciones no se han limitado únicamente a la Economía, pues ha sido utilizado para trabajos de la <em>NASA</em> como el pronóstico de la posición y velocidad del <em>Apollo 11</em> en 1969.</p>
+<div id="modelos-estado-espacio-y-teoría-económica" class="section level3 hasAnchor" number="5.7.1">
+<h3><span class="header-section-number">5.7.1</span> Modelos Estado-Espacio y Teoría Económica<a href="#modelos-estado-espacio-y-teor%C3%ADa-econ%C3%B3mica" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Para hacer uso del <strong>Filtro Kalman</strong>, necesitamos de un modelo estructural que vincule a nuestras variables (observables y no observables), representado en la <em>Forma Estado-Espacio</em>. En general, casi todos los modelos de series de tiempo pueden ser representados como <em>Modelos Estado-Espacio</em>. El modelo estructural puede basarse en la teoría económica como, por ejemplo, un modelo DSGE. Para efectos prácticos, tomaremos como ejemplo el <em>Modelo de Proyección Trimestral (QPM)</em> del IMF (2020). No nos enfocaremos en el por qué y cómo del <em>Modelo QPM</em>, pues el objetivo principal es entender el <strong>Filtro Kalman</strong> y su aplicación.</p>
+<div id="modelo-de-proyección-trimestral-qpm-del-imf-2020" class="section level4 hasAnchor" number="5.7.1.1">
+<h4><span class="header-section-number">5.7.1.1</span> Modelo de Proyección Trimestral (QPM) del IMF (2020)<a href="#modelo-de-proyecci%C3%B3n-trimestral-qpm-del-imf-2020" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>Supongamos una economía pequeña y abierta, en donde:</p>
+<ul>
+<li><p><strong>Demanda Agregada (Curva IS)</strong>
+<span class="math display">\[\begin{equation}
+\hat{y}_t = b_1 \hat{y}_{t-1} - b_2 mci_t + b_3 \hat{y}_t^* + \varepsilon_t^y
+\end{equation}\]</span>
+<span class="math display">\[\begin{equation}
+mci_t = b_4 \hat{r}_t + (1-b_4)(-\hat{z}_t)
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(\hat{y}_t =\)</span> Brecha del Producto Doméstico,</p></li>
+<li><p><span class="math inline">\(\hat{y}_{t-1} =\)</span> Brecha del Producto Doméstico rezagada,</p></li>
+<li><p><span class="math inline">\(mci_t =\)</span> Índice de Condiciones Monetarias Real,</p></li>
+<li><p><span class="math inline">\(\hat{y}_t^* =\)</span> Brecha del Producto Foráneo,</p></li>
+<li><p><span class="math inline">\(\varepsilon_t^y =\)</span> Choque de Demanda,</p></li>
+<li><p><span class="math inline">\(\hat{r}_t =\)</span> Brecha de la tasa de interés real y</p></li>
+<li><p><span class="math inline">\(\hat{z}_t =\)</span> Brecha del tipo de cambio real.</p></li>
+</ul></li>
+<li><p><strong>Inflación (Curva de Phillips)</strong>
+<span class="math display">\[\begin{equation}
+\pi_t = a_1 \pi_{t-1} + (1-a_1) E\{\pi_{t+1}\} + a_2 rmc_t + \varepsilon_t^\pi
+\end{equation}\]</span>
+<span class="math display">\[\begin{equation}
+rmc_t = a_3 \hat{y}_t + (1-a_3) \hat{z}_t
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(\pi_t =\)</span> Inflación,</p></li>
+<li><p><span class="math inline">\(\pi_{t-1} =\)</span> Inflación rezagada,</p></li>
+<li><p><span class="math inline">\(E\{\pi_{t+1}\} =\)</span> Expectativa de inflación,</p></li>
+<li><p><span class="math inline">\(rmc_t =\)</span> Costo Marginal Real,</p></li>
+<li><p><span class="math inline">\(\epsilon_t^\pi =\)</span> Choque de Oferta (cost-push shock),</p></li>
+<li><p><span class="math inline">\(\hat{y}_t =\)</span> Brecha del Producto Doméstica y</p></li>
+<li><p><span class="math inline">\(\hat{z}_t =\)</span> Brecha del tipo de cambio real.</p></li>
+</ul></li>
+<li><p><strong>Paridad Descubierta de Tasas de Interés (UIP)</strong>
+<span class="math display">\[\begin{equation}
+S_t = (1 - e_1) \mathbb{E}_t \{ S_{t+1} \} + e_1 \left[ S_{t-1} + \frac{2(\pi_t - \pi_t^{*} + \Delta \bar{z}_t)}{4} + \frac{i_t^{*} - i_t + prem_t}{4} \right] + \varepsilon_s
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(\mathbb{E}_t \{ S_{t+1}\} =\)</span> Expectativas sobre el tipo de cambio nominal futuro,</p></li>
+<li><p><span class="math inline">\(S_{t-1} =\)</span> Tipo de cambio nominal rezagado,</p></li>
+<li><p><span class="math inline">\(\pi_t =\)</span> Inflación,</p></li>
+<li><p><span class="math inline">\(\pi_t^* =\)</span> Inflación foránea,</p></li>
+<li><p><span class="math inline">\(\Delta \bar{z}_t =\)</span> Depreciación del tipo de cambio tendencial,</p></li>
+<li><p><span class="math inline">\(i_t^* =\)</span> Tasa de interés real foránea,</p></li>
+<li><p><span class="math inline">\(i_t =\)</span> Tasa de interés real doméstica,</p></li>
+<li><p><span class="math inline">\(prem_t =\)</span> Premio Riesgo-País y</p></li>
+<li><p><span class="math inline">\(\varepsilon_t =\)</span> Choque del Tipo de cambio.</p></li>
+</ul></li>
+<li><p><strong>Función de Reacción de Política Monetaria (Regla de Taylor)</strong>
+<span class="math display">\[\begin{equation}
+i_t = g_1 i_{t-1} + (1 - g_1) \left\{ i_t^n + g_2 \left( \mathbb{E}_t [\pi_{t+N}^4] - \pi_{t+N}^T \right) + g_3 \hat{y}_t \right\} + \varepsilon_t
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(i_t =\)</span> Tasa de interés (o política),</p></li>
+<li><p><span class="math inline">\(i_{t-1} =\)</span> Tasa de interés rezagada,</p></li>
+<li><p><span class="math inline">\(i_t^n =\)</span> Tasa de interés natural o neutral,</p></li>
+<li><p><span class="math inline">\(\mathbb{E}_t [\pi_{t+N}^4] =\)</span> Inflación esperada (YoY) en el periodo <span class="math inline">\(_{t+N}\)</span>,</p></li>
+<li><p><span class="math inline">\(\pi_{t+N}^T =\)</span> Meta de inflación,</p></li>
+<li><p><span class="math inline">\(\hat{y}_t =\)</span> Brecha del Producto Doméstica y</p></li>
+<li><p><span class="math inline">\(\varepsilon_t =\)</span> Choque de política monetaria no sistémico.</p></li>
+</ul></li>
+<li><p><strong>Bloque externo</strong></p></li>
+</ul>
+<p>En este caso, todas las variables siguen procesos autorregresivos simples</p>
+<span class="math display">\[\begin{array}{ll}
+\textbf{Brecha del Producto Foránea} &amp; \textbf{Tasa natural (tendencia) de intéres real foránea} \\
+\hat{y}^*_t = \rho_y \hat{y}^*_{t-1} + \varepsilon^{\hat{y}^*}_t
+&amp; \tilde{r}^*_t = \rho_{\tilde{r}} \tilde{r}^*_{t-1} + (1 - \rho_{\tilde{r}}) \tilde{r}^{*SS} + \varepsilon^{\tilde{r}^*}_t \\[1.5ex]
+
+\textbf{Tasa de interés nominal foránea} &amp; \textbf{Brecha de la Tasa de interés real foránea} \\
+i^*_t = \rho_i i^*_{t-1} + (1 - \rho_i)(r^*_t + \pi^*_t) + \varepsilon^{i^*}_t
+&amp; \hat{r}^*_t = r^*_t - \tilde{r}^*_t \\[1.5ex]
+
+\textbf{Tasa de interés real foránea} &amp; \textbf{Inflación foránea} \\
+r^*_t = i^*_t - \pi^*_t
+&amp; \pi^*_t = \rho_\pi \pi^*_{t-1} + (1 - \rho_\pi)\pi^{*SS} + \varepsilon^{\pi^*}_t
+\end{array}\]</span>
+</div>
+<div id="modelos-estado-espacio" class="section level4 hasAnchor" number="5.7.1.2">
+<h4><span class="header-section-number">5.7.1.2</span> Modelos Estado-Espacio<a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#modelos-estado-espacio" class="anchor-section" aria-label="Anchor link to header"></a></h4>
+<p>La idea general detrás de los <em>Modelos Estado-Espacio</em> es que una (múltiples) variable observable <span class="math inline">\(Y_1,...Y_T\)</span> depende de un posible estado no observable <span class="math inline">\(X_t\)</span> que sigue un proceso estocástico. La relación entre <span class="math inline">\(Y_t\)</span> y <span class="math inline">\(X_t\)</span> es descrita por la <strong>Ecuación de Observación</strong></p>
+<p><span class="math display" id="eq:Obs">\[\begin{equation}
+Y_t = C X_T + v_t
+\tag{5.4}
+\end{equation}\]</span></p>
+<p>donde <span class="math inline">\(C\)</span> es una matriz de parámetros conocidos y <span class="math inline">\(v_t\)</span> es un vector de errores observados (si los hay), los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza <span class="math inline">\(R\)</span>, es decir, <span class="math inline">\(v_t \sim iid(0, R)\)</span>. De este modo, la ecuación <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Obs">(5.4)</a> describe la relación estática entre las variables observables y no observables.</p>
+<p>La ecuación que describe la dinámica de las variables de estado, también conocida como <strong>Ecuación de Transición</strong>, es definida como</p>
+<p><span class="math display" id="eq:Tra">\[\begin{equation}
+X_t = A X_{t-1} + \varepsilon_t,
+\tag{5.5}
+\end{equation}\]</span></p>
+<p>en donde <span class="math inline">\(A\)</span> es una matriz de parámetros conocidos, <span class="math inline">\(\varepsilon_t\)</span> es un vector de errores, los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza <span class="math inline">\(Q\)</span>, es decir, <span class="math inline">\(\varepsilon_t \sim iid(0,Q)\)</span>. Adicionalmente, se asume que <span class="math inline">\(v_t\)</span> y <span class="math inline">\(\varepsilon_t\)</span> son independientes entre sí, es decir, <span class="math inline">\(Cov(v_t,\varepsilon_t) = 0\)</span>.</p>
+<p>En la <em>Figura 5.15</em> se puede observar un ejemplo de la relación de las variables en los <em>Modelos Estado-Espacio</em> en el <em>QPM</em> básico del IMF (2020).</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:unnamed-chunk-16"></span>
+<img src="Plots/StateSpace.png" alt="State-space models. Recuperado de IMF (2020)." width="60%" />
+<p class="caption">
+Figure 5.15: State-space models. Recuperado de IMF (2020).
+</p>
+</div>
+<p>Afortunadamente, nuestro <em>Modelo QPM</em> está construido de tal manera que tenemos <strong>ecuaciones de transición</strong> y <strong>observación</strong> que vinculan las variables observables con las no observables:</p>
+<pre><code>% ======================================
+% Basic Quarterly Projection Model (QPM)
+% ======================================
+
+!transition_variables
+&#39;Real GDP (100*log)&#39;                                               L_GDP
+&#39;Trend in Real GDP (100*log)&#39;                                      L_GDP_BAR
+&#39;Output Gap (in %)&#39;                                                L_GDP_GAP
+&#39;Quarterly Growth in Real GDP(in % pa)&#39;                            DLA_GDP
+&#39;Real GDP Growth YoY (in % pa)&#39;                                    D4L_GDP
+&#39;Real GDP Trend Growth QoQ annualized (in % pa)&#39;                   DLA_GDP_BAR
+
+&#39;Real Monetary Condition Index (in % pa)&#39;                          MCI
+
+&#39;CPI (level, 100*log)&#39;                                             L_CPI
+&#39;CPI Inflation QoQ annualized (in % pa)&#39;                           DLA_CPI
+&#39;Expected CPI Inflation QoQ annualized (in % pa)&#39;                  E_DLA_CPI
+&#39;CPI Inflation YoY (in % pa)&#39;                                      D4L_CPI
+&#39;Inflation Target (in % pa)&#39;                                       D4L_CPI_TAR
+
+&#39;Real Marginal Cost  (in %)&#39;                                       RMC
+
+&#39;Nominal Exchange Rate (LCY/FCY, 100*log)&#39;                         L_S
+&#39;Nominal Exch. Rate Depreciation QoQ annualized (in % pa)&#39;         DLA_S
+&#39;Nominal Exch. Rate Depreciation YoY (in % pa)&#39;                    D4L_S
+&#39;Country Risk Premium (in % pa)&#39;                                   PREM
+
+&#39;Nominal Policy Interest Rate (in % pa)&#39;                           RS
+&#39;Real Interest Rate (in % pa)&#39;                                     RR
+&#39;Trend Real Interest Rate (in % pa)&#39;                               RR_BAR
+&#39;Real Interest Rate Gap (in %)&#39;                                    RR_GAP
+&#39;Nominal Policy Neutral Interest Rate (in % pa)&#39;                   RSNEUTRAL
+
+&#39;Real Exchange Rate (level, 100*log)&#39;                              L_Z
+&#39;Trend Real Exchange Rate (level, 100*log)&#39;                        L_Z_BAR
+&#39;Real Exchange Rate Gap (in %)&#39;                                    L_Z_GAP
+&#39;Real Exchange Rate Depreciation QoQ annualized (in % pa)&#39;         DLA_Z
+&#39;Trend Real Exchange Rate Depreciation QoQ annualized(in % pa)&#39;    DLA_Z_BAR
+
+&#39;Foreign Output Gap (in %)&#39;                                        L_GDP_RW_GAP
+&#39;Foreign Nominal Interest Rate (in % pa)&#39;                          RS_RW
+&#39;Foreign Real Interest Rate (in % pa)&#39;                             RR_RW 
+&#39;Foreign Real Interest Rate Trend (in % pa)&#39;                       RR_RW_BAR
+&#39;Foreign Real Interest Rate Gap (in %)&#39;                            RR_RW_GAP
+&#39;Foreign CPI (level, 100*log)&#39;                                     L_CPI_RW
+&#39;Foreign Inflation QoQ annualized (in % pa)&#39;                       DLA_CPI_RW
+
+% ------------------------------------------------------------------------------- %
+!transition_shocks
+&#39;Shock: Output gap (demand)&#39;                                       SHK_L_GDP_GAP
+&#39;Shock: CPI inflation (cost-push)&#39;                                 SHK_DLA_CPI 
+&#39;Shock: Exchange rate (UIP)&#39;                                       SHK_L_S 
+&#39;Shock: Interest rate (monetary policy)&#39;                           SHK_RS 
+&#39;Shock: Inflation target&#39;                                          SHK_D4L_CPI_TAR
+
+&#39;Shock: Real interest rate&#39;                                        SHK_RR_BAR 
+&#39;Shock: Real exchange rate depreciation&#39;                           SHK_DLA_Z_BAR 
+&#39;Shock: Potential GDP growth&#39;                                      SHK_DLA_GDP_BAR
+
+&#39;Shock: Foreign output gap&#39;                                        SHK_L_GDP_RW_GAP 
+&#39;Shock: Foreign nominal interest rate&#39;                             SHK_RS_RW 
+&#39;Shock: Foreign inflation&#39;                                         SHK_DLA_CPI_RW 
+&#39;Shock: Foreign real interest rate&#39;                                SHK_RR_RW_BAR
+
+% ------------------------------------------------------------------------------- %
+!parameters
+b1 b2 b3 b4
+a1 a2 a3
+e1
+g1 g2 g3
+
+rho_D4L_CPI_TAR
+rho_DLA_Z_BAR 
+rho_RR_BAR
+rho_DLA_GDP_BAR
+ 
+rho_L_GDP_RW_GAP
+rho_RS_RW 
+rho_DLA_CPI_RW
+rho_RR_RW_BAR
+
+ss_D4L_CPI_TAR
+ss_DLA_Z_BAR
+ss_RR_BAR 
+ss_DLA_GDP_BAR
+
+ss_DLA_CPI_RW 
+ss_RR_RW_BAR
+
+%% ------------------------------------------------------------------------------- %
+!transition_equations
+%% === Aggregate demand (the IS curve) ===
+L_GDP_GAP = b1*L_GDP_GAP{-1} - b2*MCI + b3*L_GDP_RW_GAP + SHK_L_GDP_GAP;
+
+%-- Real monetary conditions index
+MCI = b4*RR_GAP + (1-b4)*(- L_Z_GAP);
+
+%% === Inflation (the Phillips curve) ===
+DLA_CPI =  a1*DLA_CPI{-1} + (1-a1)*DLA_CPI{+1} + a2*RMC + SHK_DLA_CPI;
+
+%-- Real marginal cost
+RMC = a3*L_GDP_GAP + (1-a3)*L_Z_GAP;
+
+%- expected inflation
+E_DLA_CPI = DLA_CPI{+1};
+
+%% === Monetary policy reaction function (a forward-looking Taylor-type Rule) ===
+RS = g1*RS{-1} + (1-g1)*(RSNEUTRAL + g2*(D4L_CPI{+4} - D4L_CPI_TAR{+4}) + g3*L_GDP_GAP) + SHK_RS;
+
+%- Neutral nominal policy interest rate
+RSNEUTRAL = RR_BAR + D4L_CPI{+1};
+
+%% === Modified Uncovered Interest Rate Parity (UIP) condition ===
+L_S = (1-e1)*L_S{+1} + e1*(L_S{-1} + 2/4*(D4L_CPI_TAR - ss_DLA_CPI_RW + DLA_Z_BAR)) + (- RS + RS_RW + PREM)/4 + SHK_L_S;
+
+%% === Definitions ===
+
+%- Fisher equation (RIR)
+RR = RS - D4L_CPI{+1};
+
+%- Real exchange rate (RER)
+L_Z = L_S + L_CPI_RW - L_CPI;
+
+%- Long-term version of UIP (consistency of trends)
+DLA_Z_BAR{+1} = RR_BAR - RR_RW_BAR - PREM;
+
+%% === Identities ===
+DLA_GDP_BAR = 4*(L_GDP_BAR - L_GDP_BAR{-1});
+DLA_Z_BAR   = 4*(L_Z_BAR - L_Z_BAR{-1});
+DLA_Z       = 4*(L_Z - L_Z{-1});
+DLA_GDP     = 4*(L_GDP - L_GDP{-1});
+DLA_CPI     = 4*(L_CPI - L_CPI{-1});
+DLA_S       = 4*(L_S - L_S{-1});
+
+D4L_GDP     = L_GDP - L_GDP{-4};
+D4L_CPI     = L_CPI - L_CPI{-4};
+D4L_S       = L_S - L_S{-4};
+
+%% === Gaps ===
+RR_GAP    = RR - RR_BAR;
+L_Z_GAP   = L_Z - L_Z_BAR;
+L_GDP_GAP = L_GDP - L_GDP_BAR;
+
+%% === Trends ===
+D4L_CPI_TAR = rho_D4L_CPI_TAR*D4L_CPI_TAR{-1} + (1-rho_D4L_CPI_TAR)*ss_D4L_CPI_TAR + SHK_D4L_CPI_TAR;
+DLA_Z_BAR   = rho_DLA_Z_BAR*DLA_Z_BAR{-1} + (1-rho_DLA_Z_BAR)*ss_DLA_Z_BAR + SHK_DLA_Z_BAR;
+RR_BAR      = rho_RR_BAR*RR_BAR{-1} + (1-rho_RR_BAR)*ss_RR_BAR + SHK_RR_BAR;
+DLA_GDP_BAR = rho_DLA_GDP_BAR*DLA_GDP_BAR{-1} + (1-rho_DLA_GDP_BAR)*ss_DLA_GDP_BAR + SHK_DLA_GDP_BAR;
+
+%% === Foreign Sector Equations ===
+L_GDP_RW_GAP = rho_L_GDP_RW_GAP*L_GDP_RW_GAP{-1} + SHK_L_GDP_RW_GAP;
+DLA_CPI_RW   = rho_DLA_CPI_RW*DLA_CPI_RW{-1} + (1-rho_DLA_CPI_RW)*ss_DLA_CPI_RW + SHK_DLA_CPI_RW;
+RS_RW        = rho_RS_RW*RS_RW{-1} + (1-rho_RS_RW)*(RR_RW_BAR + DLA_CPI_RW) + SHK_RS_RW;
+RR_RW_BAR    = rho_RR_RW_BAR*RR_RW_BAR{-1} + (1-rho_RR_RW_BAR)*ss_RR_RW_BAR + SHK_RR_RW_BAR;
+RR_RW        = RS_RW - DLA_CPI_RW;
+RR_RW_GAP    = RR_RW - RR_RW_BAR;
+
+DLA_CPI_RW   = 4*(L_CPI_RW - L_CPI_RW{-1});
+
+%% ------------------------------------------------------------------------------- %
+!measurement_variables
+OBS_L_GDP
+OBS_L_CPI
+OBS_RS
+OBS_L_S
+OBS_D4L_CPI_TAR
+
+OBS_L_GDP_RW_GAP
+OBS_DLA_CPI_RW 
+OBS_RS_RW
+
+!measurement_equations
+OBS_L_GDP = L_GDP;
+OBS_L_CPI = L_CPI;
+OBS_RS    = RS;
+OBS_L_S   = L_S;
+OBS_D4L_CPI_TAR = D4L_CPI_TAR;
+
+OBS_L_GDP_RW_GAP = L_GDP_RW_GAP;
+OBS_DLA_CPI_RW   = DLA_CPI_RW;
+OBS_RS_RW        = RS_RW;
+
+%% ------------------------------------------------------------------------------- %
+Legend
+_GAP        cyclical deviation from a trend
+_BAR        trend (equilibrium)
+ss_         steady-state value  
+DLA_        q-o-q change
+D4L_        y-o-y change  
+_RW         foreign variable
+SHK_        equation residual
+</code></pre>
+<p>Sin embargo, la <strong>Ecuación de Transición</strong> de los estados presentes dependen de los estados pasados, mientras que el <em>Modelo QPM</em> es prospectivo, es decir, las variables dependen de sus expectativas así que la ecuación toma la forma de</p>
+<p><span class="math display" id="eq:Pros">\[\begin{equation}
+F \mathbb{E}_t[X_{t+1}] + G X_t + H X_{t-1} + M \eta_t = 0
+\tag{5.6}
+\end{equation}\]</span></p>
+<p>donde <span class="math inline">\(F\)</span>, <span class="math inline">\(G\)</span>, <span class="math inline">\(H\)</span>, <span class="math inline">\(M\)</span> son matrices de parámetros estructurales conocidos, <span class="math inline">\(\mathbb{E}_t\)</span> es el operador de expectativas y <span class="math inline">\(\eta_t\)</span> es un vector de choques estructurales. Para pasar de este modelo a la <em>Forma Estado-Espacio</em>, tenemos que resolver para <em>Expectativas Racionales</em>. Para esto, proponemos una <em>hipótesis de solución</em></p>
+<p><span class="math display" id="eq:Hip">\[\begin{equation}
+X_t = A X_{t-1} + P \eta_t
+\quad \text{con} \quad
+\varepsilon_t \equiv P \eta_t
+\tag{5.7}
+\end{equation}\]</span></p>
+<p>Ahora, suponemos que <span class="math inline">\(\eta_t\)</span> sigue un proceso autorregresivo, es decir, tiene su propia dinámica:</p>
+<p><span class="math display">\[\begin{equation}
+\eta_{t+1} = S \eta_t + \gamma_{t+1}
+\quad \text{donde} \quad
+\gamma_{t+1} \sim iid(0,W)
+\end{equation}\]</span></p>
+<p>Así, sabemos que</p>
+<p><span class="math display">\[\begin{equation}
+\mathbb{E}_t[X_{t+1}] = A X_t + P \mathbb{E}_t[\eta_{t+1}] = A (A X_{t-1} + P \eta_t) + P S \eta_t
+\end{equation}\]</span></p>
+<p>De este modo, si sustituimos la ecuación <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Hip">(5.7)</a> en la <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Pros">(5.6)</a>, tenemos que las matrices deben de satisfacer la identidad</p>
+<p><span class="math display" id="eq:Iden">\[\begin{equation}
+F [A (A X_{t-1} + P \eta_t) + P (S \eta_t)] + G [A X_{t-1} + P \eta_t] + H X_{t-1} + M \eta_t = 0
+\tag{5.8}
+\end{equation}\]</span></p>
+<p>para todos los valores <span class="math inline">\(X_{t-1}\)</span> y <span class="math inline">\(\eta_t\)</span>, de tal modo que <span class="math inline">\(A\)</span> y <span class="math inline">\(P\)</span> son las soluciones de ecuaciones</p>
+<p><span class="math display" id="eq:Sol">\[\begin{equation}
+F A^2 + G A + H = 0,
+\quad \quad
+F A P + F P S + G P + M = 0
+\tag{5.9}
+\end{equation}\]</span></p>
+<p>De esta forma, obtenemos nuestro modelo en la <em>Forma Estado-Espacio</em>.</p>
+</div>
+</div>
+<div id="recursión-del-filtro-kalman" class="section level3 hasAnchor" number="5.7.2">
+<h3><span class="header-section-number">5.7.2</span> Recursión del Filtro Kalman<a href="#recursi%C3%B3n-del-filtro-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Ya que tenemos nuestro modelo en la <em>Forma Estado-Espacio</em> como se muestra en las ecuaciones <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Obs">(5.4)</a> y <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Tra">(5.5)</a>, podemos hacer uso del <strong>Filtro Kalman</strong>.</p>
+<p>Para comenzar, definamos <span class="math inline">\(Y_{t/t-1}\)</span> y <span class="math inline">\(X_{t/t-1}\)</span> como los valores predichos de <span class="math inline">\(Y_t\)</span> y <span class="math inline">\(X_t\)</span>, respectivamente, condicionado a la información del periodo <span class="math inline">\(_{t-1}\)</span>. Además, definamos <span class="math inline">\(X_{t/t}\)</span> como la estimación de <span class="math inline">\(X_t\)</span> condicionada a la información del periodo <span class="math inline">\(_t\)</span>.</p>
+<p>Como se mencionó en un inicio, el <strong>Filtro Kalman</strong> utiliza un algoritmo recursivo para cada periodo <span class="math inline">\(1,2,...,T\)</span>. Cada recursión está compuesta de dos pasos. Supongamos que tenemos los datos observados y las estimaciones del estado para el periodo <span class="math inline">\(_{t-1}\)</span>, es decir, conocemos <span class="math inline">\(Y_{t-1}\)</span> y <span class="math inline">\(X_{t-1/t-1}\)</span>. De este modo, para el periodo <span class="math inline">\(_t\)</span>:</p>
+<ul>
+<li><strong>Paso 1.</strong> Predicción del estado y observación de las variables en el periodo <span class="math inline">\(_t\)</span> dada la información de <span class="math inline">\(_{t-1}\)</span>. Como no tenemos nueva información, el promedio de la predicción se basa en el <em>Modelo Estado-Espacio</em> <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Obs">(5.4)</a> - <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Tra">(5.5)</a>:</li>
+</ul>
+<p><span class="math display" id="eq:Xt">\[\begin{equation}
+X_{t/t-1} = A X_{t-1/t-1}
+\tag{5.10}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Yt">\[\begin{equation}
+Y_{t/t-1} = C X_{t/t-1}
+\tag{5.11}
+\end{equation}\]</span></p>
+<ul>
+<li><strong>Paso 2.</strong> Actualización de la estimación del estado dada la información en el periodo <span class="math inline">\(_t\)</span>. Una vez que conocemos la nueva información del periodo <span class="math inline">\(_t\)</span>, existirá una discrepancia entre la información actual (<span class="math inline">\(Y_t\)</span>) y la predicción del modelo (<span class="math inline">\(Y_{t/t-1}\)</span>). El <strong>Filtro Kalman</strong> utiliza dicha discrepancia para actualizar la estimación de los estados no observables utilizando la matriz <span class="math inline">\(K_t\)</span>, que se llama <strong>Ganancia de Kalman</strong>:</li>
+</ul>
+<p><span class="math display" id="eq:Xt1">\[\begin{equation}
+X_{t/t} = X_{t/t-1} + K_t (Y_t - Y_{t/t-1})
+\tag{5.12}
+\end{equation}\]</span></p>
+</div>
+<div id="ganancia-de-kalman" class="section level3 hasAnchor" number="5.7.3">
+<h3><span class="header-section-number">5.7.3</span> Ganancia de Kalman<a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#ganancia-de-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Supongamos que los errores siguen una distribución normal, es decir, <span class="math inline">\(v_t \sim N(0,R), \varepsilon_t \sim N(0,Q)\)</span>.</p>
+<p>Para la primera estimación (Paso 1) de la <em>Recursión de Kalman</em>, <span class="math inline">\(P_{t/t-1}\)</span> denota la varianza del error de predicción de las variables de estado (<span class="math inline">\(X_t\)</span>) dada la información del periodo <span class="math inline">\(_{t-1}\)</span>, o sea, <span class="math inline">\(P_{t/t-1} = Var_{t-1}[(X_t - X_{t/t-1})]\)</span>. De manera similar, <span class="math inline">\(F_{t/t-1}\)</span> es la varianza del error de predicción de las variables observables (<span class="math inline">\(Y_t\)</span>) dada la información del periodo <span class="math inline">\(_{t-1}\)</span>, o bien, <span class="math inline">\(F_{t/t-1} = Var_{t-1}[(Y_t - Y_{t/t-1})]\)</span>.</p>
+<p>Para la actualización (Paso 2) de la <em>Recursión de Kalman</em>, <span class="math inline">\(P_{t/t}\)</span> denota la varianza del error de las variables de estado (<span class="math inline">\(X_t\)</span>) dada la información del periodo <span class="math inline">\(_t\)</span>, es decir, <span class="math inline">\(P_{t/t} = Var_t[(X_t - X_{t/t})]\)</span>.</p>
+<p>Así, la distribución multivariada del vector <span class="math inline">\((Y_t,X_t)\)</span> toma la forma</p>
+<p><span class="math display" id="eq:Mat">\[\begin{equation}
+\begin{pmatrix}
+Y_t \\ X_t
+\end{pmatrix}
+\Bigg|
+Y_t,...,Y_{t-1} \sim N
+\Bigg(\begin{pmatrix}
+Y_{t/t-1} \\ X_{t/t-1}
+\end{pmatrix},
+\begin{pmatrix}
+F_{t/t-1} &amp; C P_{t/t-1} \\
+P_{t/t-1} C&#39; &amp; P_{t/t-1}
+\end{pmatrix}\Bigg).
+\tag{5.13}
+\end{equation}\]</span></p>
+<p>De <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Mat">(5.13)</a>, la distribución condicional de <span class="math inline">\(X_t\)</span> dado <span class="math inline">\(Y_t\)</span> toma la forma de</p>
+<p><span class="math display" id="eq:Xt2">\[\begin{equation}
+X_t \mid Y_t, Y_1, ... , Y_{t-1} \sim N
+\begin{aligned}
+( &amp; X_{t|t-1} + P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} [Y_t - Y_{t|t-1}], \\
+&amp; P_{t|t-1} - P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} C P_{t|t-1} )
+\end{aligned}
+\tag{5.14}
+\end{equation}\]</span></p>
+<p>Y de la ecuación <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Xt2">(5.14)</a> obtenemos directamente que</p>
+<p><span class="math display" id="eq:Xt3">\[\begin{equation}
+X_{t|t} = X_{t|t-1} + P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} \left[ Y_t - Y_{t|t-1} \right] = X_{t|t-1} + K_t \left[ Y_t - Y_{t|t-1} \right],
+\tag{5.15}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Pt">\[\begin{equation}
+P_{t|t} = P_{t|t-1} - P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} C P_{t|t-1} = (I - K_t C) P_{t|t-1},
+\tag{5.16}
+\end{equation}\]</span></p>
+<p>en donde la <strong>Ganancia de Kalman</strong> es</p>
+<p><span class="math display" id="eq:Kt">\[\begin{equation}
+K_t = P_{t/t-1} C&#39; F_{t/t-1} {}^{-1}.
+\tag{5.17}
+\end{equation}\]</span></p>
+<p>Notese que <span class="math inline">\(F_{t/t-1}\)</span> sigue:</p>
+<p><span class="math display">\[\begin{equation}
+F_{t|t-1} = Var_{t-1} \left[( Y_t - Y_{t|t-1} \right)] = Var_{t-1} \left[( C X_t + v_t - C X_{t|t-1} \right)] = C P_{t|t-1} C&#39; + R
+\end{equation}\]</span></p>
+<p>Por el contrario, <span class="math inline">\(P_{t/t-1}\)</span> sigue:</p>
+<p><span class="math display">\[\begin{align}
+P_{t|t-1} &amp;= Var_{t-1} \left[( X_t - X_{t|t-1} \right)]
+\\ &amp;= Var_{t-1} \left[( A X_{t-1} + \varepsilon_t - A X_{t-1|t-1} \right)]
+\\ &amp;= A P_{t-1|t-1} A&#39; + Q
+\\ &amp;= A (I - K_{t-1} C) P_{t-1|t-2} A&#39; + Q
+\end{align}\]</span></p>
+<p>Y si sustituimos <span class="math inline">\(F_{t/t-1}\)</span> y <span class="math inline">\(P_{t/t-1}\)</span> en las ecuaciones <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Xt3">(5.15)</a> - <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Kt">(5.17)</a>, obtenemos las siguientes ecuaciones para el algoritmo del <strong>Filtro Kalman</strong></p>
+<p><span class="math display" id="eq:Kt1">\[\begin{equation}
+K_t = P_{t/t-1} C&#39; (C P_{t/t-1} C&#39; + R)^{-1}
+\tag{5.18}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Xt4">\[\begin{equation}
+X_{t/t} = X_{t/t-1} + K_t [Y_t - Y_{t/t-1}]
+\tag{5.19}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Pt1">\[\begin{equation}
+P_{t+1|t} = A (I - K_t C) P_{t/t-1} A&#39; + Q
+\tag{5.20}
+\end{equation}\]</span></p>
+<p>De este modo, la <strong>Ganancia de Kalman</strong> en <a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#eq:Kt1">(5.18)</a> depende de manera positiva de la varianza del error de predicción del estado (<span class="math inline">\(P_{t/t-1}\)</span>) y de manera negativa de la varianza de la ecuación de observación <span class="math inline">\(R\)</span>. Esto es bastante intuitivo:</p>
+<ul>
+<li><p>Si existen grandes errores en las predicciones del estado <span class="math inline">\(X_{t/t-1}\)</span> en el Paso 1 de la <em>Recursión de Kalman</em>, es decir, <span class="math inline">\(P_{t/t-1}\)</span> es grande, se le da más peso a la nueva información observada <span class="math inline">\(Y_t\)</span>, lo cual significa que la <strong>Ganancia de Kalman</strong> es grande. En particular, esto es cierto para las ecuaciones de transición que no se cumplen de manera estricta, es decir, <span class="math inline">\(Q\)</span> es grande;</p></li>
+<li><p>Si la información es ruidosa, o sea, <span class="math inline">\(R\)</span> es grande, se le da menos peso a la información nueva por lo que <span class="math inline">\(K_t\)</span> es pequeño.</p></li>
+</ul>
+</div>
+<div id="algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman" class="section level3 hasAnchor" number="5.7.4">
+<h3><span class="header-section-number">5.7.4</span> Algoritmo del Filtro Kalman y del Suavizador de Kalman<a href="causalidad-de-granger-modelos-multivariados-de-vectores-autoregresivos-y-de-cointegración-y-modelos-ardl.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>Ya que encontramos las expresiones más relevantes, podemos combinar todas para entender cómo funciona el <strong>Filtro Kalman</strong>.</p>
+<p>Sabemos que el filtro es recursivo. De este modo, para poder correrlo necesitamos <em>condiciones iniciales</em> para todos los estados al principio de la muestra (<span class="math inline">\(X_{0|0}\)</span>), al igual que para la varianza del error de predicción del estado (<span class="math inline">\(P_{0|0}\)</span>). Para muestras pequeñas, las <em>condiciones iniciales</em> pueden afectar significativamente los resultados del filtro. Si no tenemos información previa, una opción es asumir que las <em>condiciones iniciales</em> de los estados y de la varianza del error de predicción no están lejos de sus valores en estado estacionario. En particular, para modelos estacionarios, se puede establecer que las <em>condiciones iniciales</em> son iguales a los valores en estado estacionario.</p>
+<p>Ahora, ya que hemos asignado las <em>condiciones iniciales</em>, el <strong>Filtro Kalman</strong> corre el algortimo recursivo para cada periodo de tiempo <span class="math inline">\(1,2,...,T\)</span>. Cada recursión está compuesta de dos pasos:</p>
+<ul>
+<li><strong>Paso 1.</strong> Predicción utilizando el <em>Modelo Estado-Espacio</em>:</li>
+</ul>
+<p><span class="math display" id="eq:P1">\[\begin{equation}
+X_{t/t-1} = A X_{t-1/t-1},
+\tag{5.21}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:P2">\[\begin{equation}
+Y_{t/t-1} = C X_{t/t-1}.
+\tag{5.22}
+\end{equation}\]</span></p>
+<ul>
+<li><strong>Paso 2.</strong> Actualización utilzando la información:</li>
+</ul>
+<p><span class="math display" id="eq:A1">\[\begin{equation}
+K_t = P_{t/t-1} C&#39; (C P_{t/t-1} C&#39; + R)^{-1},
+\tag{5.23}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:A2">\[\begin{equation}
+X_{t/t} = X_{t/t-1} + K_t [Y_t - Y_{t/t-1}],
+\tag{5.24}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:A3">\[\begin{equation}
+P_{t+1/t} = A (I - K_t C) P_{t/t-1} A&#39; + Q.
+\tag{5.25}
+\end{equation}\]</span></p>
+<p>El <strong>Filtro Kalman</strong> nos proporciona el estimador lineal óptimo de mínimos cuadrados del estado, dada la información hasta el periodo <span class="math inline">\(_t\)</span>. Si los errores están distribuidos normalmente, es óptimo entre todos los estimadores de <span class="math inline">\(X_t\)</span> condicionados a la información disponible hasta ese periodo.</p>
+<p>Para cada periodo <span class="math inline">\(_t\)</span>, el <strong>Filtro Kalman</strong> utiliza únicamente la información disponible hasta ese periodo para estimar <span class="math inline">\(X_t\)</span>. Dichas estimaciones se encuentran en <span class="math inline">\(X_{t/t-1}\)</span> (del Paso 1) y en <span class="math inline">\(X_{t/t}\)</span> (del Paso 2). Sin embargo, para estimar <span class="math inline">\(X_t\)</span>, comúnmente es deseable utilizar toda la información disponible, hasta el último periodo <span class="math inline">\(T\)</span>. Es decir, podría ser deseable obtener estimaciones <span class="math inline">\(X_{t/T}\)</span>, que se conocen como <strong>estimaciones suavizadas</strong> de los estados. Precisamente eso es lo que hace el <strong>Suavizador de Kalman (Kalman smoother)</strong>.</p>
+<p>Para correr el <strong>Suavizador de Kalman</strong>, necesitamos primero correr el <strong>Filtro Kalman</strong> y obtener todas las estimaciones de los estados: <span class="math inline">\(X_{1/1}, X_{2/2},...,X_{T/T}\)</span>.</p>
+<p>Después, el algortimo del <strong>Suavizador de Kalman</strong> funciona recursivamente hacia atrás, desde <span class="math inline">\(T-1, T-2,...,1\)</span>. Para cada periodo <span class="math inline">\(_{t+1}\)</span>, observamos la diferencia entre las estimaciones suavizadas y las estimaciones filtradas de los estados: <span class="math inline">\(X_{t+1/T}-X_{t+1/t}\)</span>. El <strong>Suavizador de Kalman</strong> utiliza la diferencia para actualizar las estimaciones filtradas de los estados en el periodo <span class="math inline">\(_t\)</span>, con el fin de obtener las estimaciones suavizadas:</p>
+<p><span class="math display" id="eq:Sua">\[\begin{equation}
+X_{t/T} = X_{t/t} + J_t [X_{t+1/T} - X_{t+1/t}].
+\tag{5.26}
+\end{equation}\]</span></p>
+<p>En la <em>Figura 5.16</em>, podemos observar los resultados del código de Matlab. Otra de las virtudes del <strong>Filtro Kalman</strong> es que podemos hacer una especie de descomposición de la varianza para, así, observar de donde vinieron los choques:</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:unnamed-chunk-17"></span>
+<img src="Plots/Filtration.png" alt="Simulación de la Descomposición de la Brecha del Producto. Elaboración propia con datos de IMF (2020)." width="80%" />
+<p class="caption">
+Figure 5.16: Simulación de la Descomposición de la Brecha del Producto. Elaboración propia con datos de IMF (2020).
+</p>
+</div>
+<p><strong><em>Nota: Para este ejemplo, se ocupa el QPM básico presentado por IMF (2020) en su curso “Monetary Policy Analysis and Forecasting” que se puede tomar en la plataforma edX. Asimismo, el código de Matlab fue realizado por el IMF.</em></strong></p>
+
 </div>
 </div>
 </div>
