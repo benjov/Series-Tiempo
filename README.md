@@ -70,9 +70,13 @@ Las funciones `arroots.R`, `maroots.R` y `plot.armaroots.R` de la raíz del repo
 ## Autores
 
 - Benjamín Oliva Vázquez — benjov@ciencias.unam.mx
-- Jaime Vázquez Alamilla - jaime.vazquez@ciencias.unam.mx
+- Jaime Vázquez Alamilla — jaime.vazquez@ciencias.unam.mx
 - Omar Alfaro Rivera — omarxalpha@gmail.com
-- Marcos Emiliano Pérez Caullieres - emilianoprzcls@gmail.com
-- Luis Gerardo Ruíz González - gerardorg2203@gmail.com 
+- Marcos Emiliano Pérez Caullieres — emilianoprzcls@gmail.com
+- Luis Gerardo Ruíz González — gerardorg2203@gmail.com
 
 Para comentarios o correcciones escribir a benjov@ciencias.unam.mx.
+
+## Derechos
+
+© 2026, los autores. Todos los derechos reservados. Este repositorio se publica para consulta y para que los ejemplos puedan reproducirse; la obra está en preparación editorial, de modo que cualquier otro uso —redistribución, obras derivadas o uso comercial— requiere autorización previa. Escribir a benjov@ciencias.unam.mx.
