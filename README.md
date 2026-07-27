@@ -8,7 +8,7 @@ Libro de texto para los cursos **Análisis de Series de Tiempo** (Facultad de Ec
 | Recurso | Enlace |
 |:--------|:-------|
 | Sitio web | https://benjov.github.io/Series-Tiempo/ |
-| Versión PDF | https://github.com/benjov/Series-Tiempo/blob/main/docs/Notas-Series-Tiempo.pdf |
+| Repositorio (código y datos) | https://github.com/benjov/Series-Tiempo |
 
 ## Contenido
 
@@ -30,6 +30,8 @@ Desde R o RStudio:
 bookdown::render_book("index.Rmd")                          # HTML (gitbook) → docs/
 bookdown::render_book("index.Rmd", "bookdown::pdf_book")   # PDF → docs/Notas-Series-Tiempo.pdf
 ```
+
+El repositorio publica **el sitio web**: las fuentes, las bases de datos y los scripts permiten reproducir tanto el HTML como el PDF, pero el archivo `docs/Notas-Series-Tiempo.pdf` no se versiona (está en `.gitignore`) porque es el material que se envía a la editorial. Quien clone el repositorio lo obtiene compilando la segunda línea del bloque anterior.
 
 Desde la terminal, `Rscript` necesita saber dónde está pandoc (en macOS, el que trae RStudio):
 

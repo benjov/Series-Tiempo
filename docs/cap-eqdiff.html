@@ -1,98 +1,363 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="" xml:lang="">
 <head>
-<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Capítulo 2 Series de Tiempo y Ecuaciones en Diferencia | Análisis de Series de Tiempo</title>
-<meta name="author" content="Benjamín Oliva Vázquez">
-<meta name="author" content="Jaime Vázquez Alamilla">
-<meta name="author" content="Omar Alfaro Rivera">
-<meta name="author" content="Marcos Emiliano Pérez Caullieres">
-<meta name="author" content="Luis Gerardo Ruíz González">
-<meta name="description" content="2.1 La naturaleza de los datos de Series de Tiempo El análisis de series de tiempo tiene muchas aplicaciones en diversos campos de la ciencia. Por ejemplo, en la economía continuamente se está...">
-<meta name="generator" content="bookdown 0.34 with bs4_book()">
-<meta property="og:title" content="Capítulo 2 Series de Tiempo y Ecuaciones en Diferencia | Análisis de Series de Tiempo">
-<meta property="og:type" content="book">
-<meta property="og:description" content="2.1 La naturaleza de los datos de Series de Tiempo El análisis de series de tiempo tiene muchas aplicaciones en diversos campos de la ciencia. Por ejemplo, en la economía continuamente se está...">
-<meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="Capítulo 2 Series de Tiempo y Ecuaciones en Diferencia | Análisis de Series de Tiempo">
-<meta name="twitter:description" content="2.1 La naturaleza de los datos de Series de Tiempo El análisis de series de tiempo tiene muchas aplicaciones en diversos campos de la ciencia. Por ejemplo, en la economía continuamente se está...">
-<!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
-<script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.5.0/transition.js"></script><script src="libs/bs3compat-0.5.0/tabs.js"></script><script src="libs/bs3compat-0.5.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
-<script src="libs/bs4_book-1.0.0/bs4_book.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/autocomplete.js/0.38.0/autocomplete.jquery.min.js" integrity="sha512-GU9ayf+66Xx2TmpxqJpliWbT5PiGYxpaG8rfnBEk1LL8l1KGkRShhngwdXK1UgqhAzWpZHSiYPc09/NwDQIGyg==" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/mark.js/8.11.1/mark.min.js" integrity="sha512-5CYOlHXGh6QpOFA/TeTylKLWfB3ftPsde7AnmhuitiTX4K5SqCLBeKro6sPS8ilsz1Q4NRx3v8Ko2IBiszzdww==" crossorigin="anonymous"></script><!-- CSS --><style type="text/css">
-    
-    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
-  </style>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Capítulo 2 Series de Tiempo y Ecuaciones en Diferencia | Análisis de Series de Tiempo</title>
+  <meta name="description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="generator" content="bookdown 0.34 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Capítulo 2 Series de Tiempo y Ecuaciones en Diferencia | Análisis de Series de Tiempo" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="github-repo" content="https://github.com/benjov/Series-Tiempo" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Capítulo 2 Series de Tiempo y Ecuaciones en Diferencia | Análisis de Series de Tiempo" />
+  
+  <meta name="twitter:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  
+
+<meta name="author" content="Benjamín Oliva Vázquez" />
+<meta name="author" content="Jaime Vázquez Alamilla" />
+<meta name="author" content="Omar Alfaro Rivera" />
+<meta name="author" content="Marcos Emiliano Pérez Caullieres" />
+<meta name="author" content="Luis Gerardo Ruíz González" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="introducción.html"/>
+<link rel="next" href="cap-estacionarios.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
 <style type="text/css">
-    /* Used with Pandoc 2.11+ new --citeproc when CSL is used */
-    div.csl-bib-body { }
-    div.csl-entry {
-      clear: both;
-        }
-    .hanging div.csl-entry {
-      margin-left:2em;
-      text-indent:-2em;
-    }
-    div.csl-left-margin {
-      min-width:2em;
-      float:left;
-    }
-    div.csl-right-inline {
-      margin-left:2em;
-      padding-left:1em;
-    }
-    div.csl-indent {
-      margin-left: 2em;
-    }
-  </style>
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
 </head>
-<body data-spy="scroll" data-target="#toc">
 
-<div class="container-fluid">
-<div class="row">
-  <header class="col-sm-12 col-lg-3 sidebar sidebar-book"><a class="sr-only sr-only-focusable" href="#content">Skip to main content</a>
+<body>
 
-    <div class="d-flex align-items-start justify-content-between">
-      <h1>
-        <a href="index.html" title="Teoría y aplicaciones en R con datos de la economía mexicana">Análisis de Series de Tiempo</a>:
-        <small class="text-muted">Teoría y aplicaciones en R con datos de la economía mexicana</small>
-      </h1>
-      <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
-    </div>
 
-    <div id="main-nav" class="collapse-lg">
-      <form role="search">
-        <input id="search" class="form-control" type="search" placeholder="Search" aria-label="Search">
-</form>
 
-      <nav aria-label="Table of contents"><h2>Table of contents</h2>
-        <ul class="book-toc list-unstyled">
-<li><a class="" href="index.html">Análisis de Series de Tiempo</a></li>
-<li><a class="" href="introducci%C3%B3n.html"><span class="header-section-number">1</span> Introducción</a></li>
-<li><a class="active" href="cap-eqdiff.html"><span class="header-section-number">2</span> Series de Tiempo y Ecuaciones en Diferencia</a></li>
-<li><a class="" href="cap-estacionarios.html"><span class="header-section-number">3</span> Procesos Estacionarios y Modelos Univariados</a></li>
-<li><a class="" href="cap-noestacionarios.html"><span class="header-section-number">4</span> Procesos No Estacionarios Univariados</a></li>
-<li><a class="" href="cap-var.html"><span class="header-section-number">5</span> Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman</a></li>
-<li><a class="" href="cap-volatilidad.html"><span class="header-section-number">6</span> Modelos Univariados y Multivariados de Volatilidad</a></li>
-<li><a class="" href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y Modelos No Lineales</a></li>
-<li><a class="" href="bibliograf%C3%ADa.html">Bibliografía</a></li>
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">Análisis de Series de Tiempo</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path=""><a href="#an%C3%A1lisis-de-series-de-tiempo"><i class="fa fa-check"></i>Análisis de Series de Tiempo</a>
+<ul>
+<li class="chapter" data-level="" data-path=""><a href="#teor%C3%ADa-y-aplicaciones-en-r-con-datos-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i>Teoría y aplicaciones en R con datos de la economía mexicana</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#presentaci%C3%B3n"><i class="fa fa-check"></i>Presentación</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#sobre-esta-edici%C3%B3n"><i class="fa fa-check"></i>Sobre esta edición</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="02-Elementos_Eq_Diff.html"><a href="#introducci%C3%B3n"><i class="fa fa-check"></i><b>1</b> Introducción</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="introducción.html"><a href="introducción.html"><i class="fa fa-check"></i><b>1.1</b> Sobre este libro</a></li>
+<li class="chapter" data-level="1.2" data-path="introducción.html"><a href="introducción.html#estructura-del-libro"><i class="fa fa-check"></i><b>1.2</b> Estructura del libro</a></li>
+<li class="chapter" data-level="1.3" data-path="introducción.html"><a href="introducción.html#prerrequisitos"><i class="fa fa-check"></i><b>1.3</b> Prerrequisitos</a></li>
+<li class="chapter" data-level="1.4" data-path="introducción.html"><a href="introducción.html#sec-R"><i class="fa fa-check"></i><b>1.4</b> Software: R</a></li>
+<li class="chapter" data-level="1.5" data-path="introducción.html"><a href="introducción.html#convenciones-notacionales"><i class="fa fa-check"></i><b>1.5</b> Convenciones notacionales</a></li>
+<li class="chapter" data-level="1.6" data-path="02-Elementos_Eq_Diff.html"><a href="#por-qu%C3%A9-estudiar-el-an%C3%A1lisis-de-series-de-tiempo-en-econom%C3%ADa"><i class="fa fa-check"></i><b>1.6</b> Por qué estudiar el análisis de series de tiempo en economía</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html"><i class="fa fa-check"></i><b>2</b> Series de Tiempo y Ecuaciones en Diferencia</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#la-naturaleza-de-los-datos-de-series-de-tiempo"><i class="fa fa-check"></i><b>2.1</b> La naturaleza de los datos de Series de Tiempo</a></li>
+<li class="chapter" data-level="2.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejemplos-y-aplicaciones-de-las-series-de-tiempo"><i class="fa fa-check"></i><b>2.2</b> Ejemplos y aplicaciones de las Series de Tiempo</a></li>
+<li class="chapter" data-level="2.3" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-para-procesos-deterministas"><i class="fa fa-check"></i><b>2.3</b> Ecuaciones en Diferencia para procesos deterministas</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-primer-orden"><i class="fa fa-check"></i><b>2.3.1</b> Ecuaciones en Diferencia Lineales de Primer Orden</a></li>
+<li class="chapter" data-level="2.3.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior"><i class="fa fa-check"></i><b>2.3.2</b> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#operador-de-rezago-l"><i class="fa fa-check"></i><b>2.4</b> Operador de rezago L</a></li>
+<li class="chapter" data-level="2.5" data-path="02-Elementos_Eq_Diff.html"><a href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos"><i class="fa fa-check"></i><b>2.5</b> De las Ecuaciones en Diferencia a los Procesos Estocásticos</a></li>
+<li class="chapter" data-level="2.6" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejercicios"><i class="fa fa-check"></i><b>2.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html"><i class="fa fa-check"></i><b>3</b> Procesos Estacionarios y Modelos Univariados</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="02-Elementos_Eq_Diff.html"><a href="#definici%C3%B3n-de-ergodicidad-y-estacionariedad"><i class="fa fa-check"></i><b>3.1</b> Definición de ergodicidad y estacionariedad</a></li>
+<li class="chapter" data-level="3.2" data-path="02-Elementos_Eq_Diff.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n"><i class="fa fa-check"></i><b>3.2</b> Función de autocorrelación</a></li>
+<li class="chapter" data-level="3.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-estacionarios-univariados"><i class="fa fa-check"></i><b>3.3</b> Procesos estacionarios univariados</a></li>
+<li class="chapter" data-level="3.4" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-autorregresivos-ar"><i class="fa fa-check"></i><b>3.4</b> Procesos Autorregresivos (AR)</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar1"><i class="fa fa-check"></i><b>3.4.1</b> AR(1)</a></li>
+<li class="chapter" data-level="3.4.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar2"><i class="fa fa-check"></i><b>3.4.2</b> AR(2)</a></li>
+<li class="chapter" data-level="3.4.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arp"><i class="fa fa-check"></i><b>3.4.3</b> AR(p)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="02-Elementos_Eq_Diff.html"><a href="#procesos-de-medias-m%C3%B3viles-ma"><i class="fa fa-check"></i><b>3.5</b> Procesos de Medias Móviles (MA)</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ma1"><i class="fa fa-check"></i><b>3.5.1</b> MA(1)</a></li>
+<li class="chapter" data-level="3.5.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#maq"><i class="fa fa-check"></i><b>3.5.2</b> MA(q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-armap-q-y-arimap-d-q"><i class="fa fa-check"></i><b>3.6</b> Procesos ARMA(p, q) y ARIMA(p, d, q)</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arma1-1"><i class="fa fa-check"></i><b>3.6.1</b> ARMA(1, 1)</a></li>
+<li class="chapter" data-level="3.6.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#armap-q"><i class="fa fa-check"></i><b>3.6.2</b> ARMA(p, q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="02-Elementos_Eq_Diff.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n-parcial"><i class="fa fa-check"></i><b>3.7</b> Función de Autocorrelación Parcial</a></li>
+<li class="chapter" data-level="3.8" data-path="02-Elementos_Eq_Diff.html"><a href="#selecci%C3%B3n-de-las-constantes-p-q-d-en-un-arp-un-maq-un-armap-q-o-un-arimap-d-q"><i class="fa fa-check"></i><b>3.8</b> Selección de las constantes p, q, d en un AR(p), un MA(q), un ARMA(p, q) o un ARIMA(p, d, q)</a></li>
+<li class="chapter" data-level="3.9" data-path="02-Elementos_Eq_Diff.html"><a href="#pron%C3%B3sticos"><i class="fa fa-check"></i><b>3.9</b> Pronósticos</a></li>
+<li class="chapter" data-level="3.10" data-path="02-Elementos_Eq_Diff.html"><a href="#desestacionalizaci%C3%B3n-y-filtrado-de-series"><i class="fa fa-check"></i><b>3.10</b> Desestacionalización y filtrado de Series</a>
+<ul>
+<li class="chapter" data-level="3.10.1" data-path="02-Elementos_Eq_Diff.html"><a href="#motivaci%C3%B3n"><i class="fa fa-check"></i><b>3.10.1</b> Motivación</a></li>
+<li class="chapter" data-level="3.10.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#filtro-hodrick-prescott"><i class="fa fa-check"></i><b>3.10.2</b> Filtro Hodrick-Prescott</a></li>
+</ul></li>
+<li class="chapter" data-level="3.11" data-path="02-Elementos_Eq_Diff.html"><a href="#resumen-del-cap%C3%ADtulo"><i class="fa fa-check"></i><b>3.11</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="3.12" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejercicios-1"><i class="fa fa-check"></i><b>3.12</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html"><i class="fa fa-check"></i><b>4</b> Procesos No Estacionarios Univariados</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="02-Elementos_Eq_Diff.html"><a href="#definici%C3%B3n-y-formas-de-no-estacionariedad"><i class="fa fa-check"></i><b>4.1</b> Definición y formas de No Estacionariedad</a></li>
+<li class="chapter" data-level="4.2" data-path="02-Elementos_Eq_Diff.html"><a href="#simulaci%C3%B3n-caminata-aleatoria-vs.-proceso-estacionario"><i class="fa fa-check"></i><b>4.2</b> Simulación: Caminata Aleatoria vs. Proceso Estacionario</a></li>
+<li class="chapter" data-level="4.3" data-path="02-Elementos_Eq_Diff.html"><a href="#pruebas-de-ra%C3%ADces-unitarias"><i class="fa fa-check"></i><b>4.3</b> Pruebas de Raíces Unitarias</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-df"><i class="fa fa-check"></i><b>4.3.1</b> Dickey - Fuller (DF)</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-aumentada-adf"><i class="fa fa-check"></i><b>4.3.2</b> Dickey - Fuller Aumentada (ADF)</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#phillips---perron-pp"><i class="fa fa-check"></i><b>4.3.3</b> Phillips - Perron (PP)</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#kwiatkowski---phillips---schmidt---shin-kpss"><i class="fa fa-check"></i><b>4.3.4</b> Kwiatkowski - Phillips - Schmidt - Shin (KPSS)</a></li>
+<li class="chapter" data-level="4.3.5" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#zivot---andrews-za"><i class="fa fa-check"></i><b>4.3.5</b> Zivot - Andrews (ZA)</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="02-Elementos_Eq_Diff.html"><a href="#resumen-y-gu%C3%ADa-de-decisi%C3%B3n"><i class="fa fa-check"></i><b>4.4</b> Resumen y Guía de Decisión</a></li>
+<li class="chapter" data-level="4.5" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#ejercicios-2"><i class="fa fa-check"></i><b>4.5</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="cap-var.html"><a href="cap-var.html"><i class="fa fa-check"></i><b>5</b> Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="cap-var.html"><a href="cap-var.html#causalidad-de-granger"><i class="fa fa-check"></i><b>5.1</b> Causalidad de Granger</a></li>
+<li class="chapter" data-level="5.2" data-path="02-Elementos_Eq_Diff.html"><a href="#definici%C3%B3n-y-representaci%C3%B3n-del-sistema-o-modelo-de-vectores-autorregresivos-varp"><i class="fa fa-check"></i><b>5.2</b> Definición y representación del Sistema o Modelo de Vectores Autorregresivos (VAR(p))</a></li>
+<li class="chapter" data-level="5.3" data-path="02-Elementos_Eq_Diff.html"><a href="#an%C3%A1lisis-de-impulso-respuesta"><i class="fa fa-check"></i><b>5.3</b> Análisis de Impulso-Respuesta</a></li>
+<li class="chapter" data-level="5.4" data-path="02-Elementos_Eq_Diff.html"><a href="#identificaci%C3%B3n-de-los-choques-estructurales-en-los-modelos-var"><i class="fa fa-check"></i><b>5.4</b> Identificación de los Choques Estructurales en los Modelos VAR</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="02-Elementos_Eq_Diff.html"><a href="#var-recursivo---identificaci%C3%B3n-recursiva"><i class="fa fa-check"></i><b>5.4.1</b> VAR Recursivo - Identificación Recursiva</a></li>
+<li class="chapter" data-level="5.4.2" data-path="02-Elementos_Eq_Diff.html"><a href="#var-estructural---restricci%C3%B3n-de-largo-plazo"><i class="fa fa-check"></i><b>5.4.2</b> VAR Estructural - Restricción de largo plazo</a></li>
+<li class="chapter" data-level="5.4.3" data-path="02-Elementos_Eq_Diff.html"><a href="#var-estructural---imposici%C3%B3n-de-restricciones-de-signo"><i class="fa fa-check"></i><b>5.4.3</b> VAR Estructural - Imposición de restricciones de signo</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="02-Elementos_Eq_Diff.html"><a href="#cointegraci%C3%B3n"><i class="fa fa-check"></i><b>5.5</b> Cointegración</a>
+<ul>
+<li class="chapter" data-level="5.5.1" data-path="02-Elementos_Eq_Diff.html"><a href="#definici%C3%B3n-y-propiedades-del-proceso-de-cointegraci%C3%B3n"><i class="fa fa-check"></i><b>5.5.1</b> Definición y propiedades del proceso de cointegración</a></li>
+<li class="chapter" data-level="5.5.2" data-path="02-Elementos_Eq_Diff.html"><a href="#cointegraci%C3%B3n-para-modelos-de-m%C3%A1s-de-una-ecuaci%C3%B3n-o-para-modelos-basados-en-vectores-autorregresivos"><i class="fa fa-check"></i><b>5.5.2</b> Cointegración para modelos de más de una ecuación o para modelos basados en Vectores Autorregresivos</a></li>
+</ul></li>
+<li class="chapter" data-level="5.6" data-path="cap-var.html"><a href="cap-var.html#modelos-ardl"><i class="fa fa-check"></i><b>5.6</b> Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="5.6.1" data-path="02-Elementos_Eq_Diff.html"><a href="#teor%C3%ADa"><i class="fa fa-check"></i><b>5.6.1</b> Teoría</a></li>
+<li class="chapter" data-level="5.6.2" data-path="cap-var.html"><a href="cap-var.html#ejemplo"><i class="fa fa-check"></i><b>5.6.2</b> Ejemplo</a></li>
+</ul></li>
+<li class="chapter" data-level="5.7" data-path="cap-var.html"><a href="cap-var.html#filtro-kalman"><i class="fa fa-check"></i><b>5.7</b> Filtro Kalman</a>
+<ul>
+<li class="chapter" data-level="5.7.1" data-path="02-Elementos_Eq_Diff.html"><a href="#modelos-estado-espacio-y-teor%C3%ADa-econ%C3%B3mica"><i class="fa fa-check"></i><b>5.7.1</b> Modelos Estado-Espacio y Teoría Económica</a></li>
+<li class="chapter" data-level="5.7.2" data-path="02-Elementos_Eq_Diff.html"><a href="#recursi%C3%B3n-del-filtro-kalman"><i class="fa fa-check"></i><b>5.7.2</b> Recursión del Filtro Kalman</a></li>
+<li class="chapter" data-level="5.7.3" data-path="cap-var.html"><a href="cap-var.html#ganancia-de-kalman"><i class="fa fa-check"></i><b>5.7.3</b> Ganancia de Kalman</a></li>
+<li class="chapter" data-level="5.7.4" data-path="cap-var.html"><a href="cap-var.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman"><i class="fa fa-check"></i><b>5.7.4</b> Algoritmo del Filtro Kalman y del Suavizador de Kalman</a></li>
+<li class="chapter" data-level="5.7.5" data-path="02-Elementos_Eq_Diff.html"><a href="#ejemplo-la-brecha-del-producto-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i><b>5.7.5</b> Ejemplo: la brecha del producto de la economía mexicana</a></li>
+<li class="chapter" data-level="5.7.6" data-path="02-Elementos_Eq_Diff.html"><a href="#representaci%C3%B3n-estado-espacio-de-modelos-arma"><i class="fa fa-check"></i><b>5.7.6</b> Representación Estado-Espacio de modelos ARMA</a></li>
+<li class="chapter" data-level="5.7.7" data-path="02-Elementos_Eq_Diff.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud"><i class="fa fa-check"></i><b>5.7.7</b> Estimación por Máxima Verosimilitud</a></li>
+</ul></li>
+<li class="chapter" data-level="5.8" data-path="02-Elementos_Eq_Diff.html"><a href="#resumen-del-cap%C3%ADtulo-1"><i class="fa fa-check"></i><b>5.8</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="5.9" data-path="cap-var.html"><a href="cap-var.html#ejercicios-3"><i class="fa fa-check"></i><b>5.9</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html"><i class="fa fa-check"></i><b>6</b> Modelos Univariados y Multivariados de Volatilidad</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="02-Elementos_Eq_Diff.html"><a href="#motivaci%C3%B3n-1"><i class="fa fa-check"></i><b>6.1</b> Motivación</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#valor-en-riesgo-var"><i class="fa fa-check"></i><b>6.1.1</b> Valor en Riesgo (VaR)</a></li>
+<li class="chapter" data-level="6.1.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#prueba-de-normalidad"><i class="fa fa-check"></i><b>6.1.2</b> Prueba de normalidad</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-univariados"><i class="fa fa-check"></i><b>6.2</b> Modelos ARCH y GARCH Univariados</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#propiedades-varianza-no-condicional-y-colas-pesadas"><i class="fa fa-check"></i><b>6.2.1</b> Propiedades: varianza no condicional y colas pesadas</a></li>
+<li class="chapter" data-level="6.2.2" data-path="02-Elementos_Eq_Diff.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud-1"><i class="fa fa-check"></i><b>6.2.2</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="6.2.3" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-arch1"><i class="fa fa-check"></i><b>6.2.3</b> Ejemplo ARCH(1)</a></li>
+<li class="chapter" data-level="6.2.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-garch10"><i class="fa fa-check"></i><b>6.2.4</b> Ejemplo GARCH(1,0)</a></li>
+<li class="chapter" data-level="6.2.5" data-path="02-Elementos_Eq_Diff.html"><a href="#selecci%C3%B3n-garchpq-%C3%B3ptimo"><i class="fa fa-check"></i><b>6.2.5</b> Selección GARCH(p,q) óptimo</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="02-Elementos_Eq_Diff.html"><a href="#extensiones-asimetr%C3%ADa-y-garch-en-media"><i class="fa fa-check"></i><b>6.3</b> Extensiones: asimetría y GARCH en media</a></li>
+<li class="chapter" data-level="6.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-multivariados"><i class="fa fa-check"></i><b>6.4</b> Modelos ARCH y GARCH Multivariados</a>
+<ul>
+<li class="chapter" data-level="6.4.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#especificaciones-restringidas-de-uso-frecuente"><i class="fa fa-check"></i><b>6.4.1</b> Especificaciones restringidas de uso frecuente</a></li>
+</ul></li>
+<li class="chapter" data-level="6.5" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#pruebas-para-detectar-efectos-arch"><i class="fa fa-check"></i><b>6.5</b> Pruebas para detectar efectos ARCH</a></li>
+<li class="chapter" data-level="6.6" data-path="02-Elementos_Eq_Diff.html"><a href="#ejemplo-correlaci%C3%B3n-din%C3%A1mica-entre-bitcoin-y-ethereum"><i class="fa fa-check"></i><b>6.6</b> Ejemplo: correlación dinámica entre Bitcoin y Ethereum</a></li>
+<li class="chapter" data-level="6.7" data-path="02-Elementos_Eq_Diff.html"><a href="#resumen-del-cap%C3%ADtulo-2"><i class="fa fa-check"></i><b>6.7</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="6.8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejercicios-4"><i class="fa fa-check"></i><b>6.8</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="cap-panel.html"><a href="cap-panel.html"><i class="fa fa-check"></i><b>7</b> Modelos de Datos Panel, Panel VAR y Modelos No Lineales</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="cap-panel.html"><a href="cap-panel.html#modelos-de-datos-panel-y-panel-var"><i class="fa fa-check"></i><b>7.1</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="7.1.1" data-path="02-Elementos_Eq_Diff.html"><a href="#motivaci%C3%B3n-2"><i class="fa fa-check"></i><b>7.1.1</b> Motivación</a></li>
+<li class="chapter" data-level="7.1.2" data-path="02-Elementos_Eq_Diff.html"><a href="#estimadores-b%C3%A1sicos-agrupado-efectos-fijos-y-efectos-aleatorios"><i class="fa fa-check"></i><b>7.1.2</b> Estimadores básicos: agrupado, efectos fijos y efectos aleatorios</a></li>
+<li class="chapter" data-level="7.1.3" data-path="02-Elementos_Eq_Diff.html"><a href="#pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>7.1.3</b> Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="7.1.4" data-path="02-Elementos_Eq_Diff.html"><a href="#ejemplo-pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>7.1.4</b> Ejemplo: Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="7.1.5" data-path="02-Elementos_Eq_Diff.html"><a href="#ejemplo-diferencias-en-diferencias-en-el-inpc-de-servicios-de-an%C3%A1lisis-cl%C3%ADnicos"><i class="fa fa-check"></i><b>7.1.5</b> Ejemplo: Diferencias en Diferencias en el INPC de servicios de análisis clínicos</a></li>
+<li class="chapter" data-level="7.1.6" data-path="cap-panel.html"><a href="cap-panel.html#panel-var"><i class="fa fa-check"></i><b>7.1.6</b> Panel VAR</a></li>
+</ul></li>
+<li class="chapter" data-level="7.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplos-panel-varp"><i class="fa fa-check"></i><b>7.2</b> Ejemplos: Panel VAR(p)</a>
+<ul>
+<li class="chapter" data-level="7.2.1" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-1"><i class="fa fa-check"></i><b>7.2.1</b> Ejemplo 1</a></li>
+<li class="chapter" data-level="7.2.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-2"><i class="fa fa-check"></i><b>7.2.2</b> Ejemplo 2:</a></li>
+</ul></li>
+<li class="chapter" data-level="7.3" data-path="02-Elementos_Eq_Diff.html"><a href="#cointegraci%C3%B3n-en-panel"><i class="fa fa-check"></i><b>7.3</b> Cointegración en Panel</a>
+<ul>
+<li class="chapter" data-level="7.3.1" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-pedroni"><i class="fa fa-check"></i><b>7.3.1</b> Prueba de Pedroni</a></li>
+<li class="chapter" data-level="7.3.2" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-kao"><i class="fa fa-check"></i><b>7.3.2</b> Prueba de Kao</a></li>
+<li class="chapter" data-level="7.3.3" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-westerlund"><i class="fa fa-check"></i><b>7.3.3</b> Prueba de Westerlund</a></li>
+<li class="chapter" data-level="7.3.4" data-path="02-Elementos_Eq_Diff.html"><a href="#ejemplo-inversi%C3%B3n-y-valor-de-la-empresa-en-el-panel-de-grunfeld"><i class="fa fa-check"></i><b>7.3.4</b> Ejemplo: inversión y valor de la empresa en el panel de Grunfeld</a></li>
+</ul></li>
+<li class="chapter" data-level="7.4" data-path="cap-panel.html"><a href="cap-panel.html#modelos-no-lineales"><i class="fa fa-check"></i><b>7.4</b> Modelos No Lineales</a>
+<ul>
+<li class="chapter" data-level="7.4.1" data-path="02-Elementos_Eq_Diff.html"><a href="#modelos-de-cambio-de-r%C3%A9gimen"><i class="fa fa-check"></i><b>7.4.1</b> Modelos de cambio de régimen</a></li>
+<li class="chapter" data-level="7.4.2" data-path="02-Elementos_Eq_Diff.html"><a href="#reg%C3%ADmenes-determinados-por-informaci%C3%B3n-observable"><i class="fa fa-check"></i><b>7.4.2</b> Regímenes determinados por información observable</a></li>
+<li class="chapter" data-level="7.4.3" data-path="02-Elementos_Eq_Diff.html"><a href="#reg%C3%ADmenes-determinados-por-variables-no-observables"><i class="fa fa-check"></i><b>7.4.3</b> Regímenes determinados por variables no observables</a></li>
+</ul></li>
+<li class="chapter" data-level="7.5" data-path="02-Elementos_Eq_Diff.html"><a href="#ejemplo-modelos-de-cambio-de-r%C3%A9gimen-tar"><i class="fa fa-check"></i><b>7.5</b> Ejemplo: Modelos de Cambio de Régimen (TAR)</a></li>
+<li class="chapter" data-level="7.6" data-path="02-Elementos_Eq_Diff.html"><a href="#resumen-del-cap%C3%ADtulo-3"><i class="fa fa-check"></i><b>7.6</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="7.7" data-path="cap-panel.html"><a href="cap-panel.html#ejercicios-5"><i class="fa fa-check"></i><b>7.7</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path=""><a href="#bibliograf%C3%ADa"><i class="fa fa-check"></i>Bibliografía</a></li>
+<li class="divider"></li>
+<li><a href="https://github.com/benjov/Series-Tiempo" target="blank">Repositorio en GitHub</a></li>
+
 </ul>
 
-        <div class="book-extra">
-          
-        </div>
       </nav>
-</div>
-  </header><main class="col-sm-12 col-md-9 col-lg-7" id="content"><div id="cap-eqdiff" class="section level1" number="2">
-<h1>
-<span class="header-section-number">Capítulo 2</span> Series de Tiempo y Ecuaciones en Diferencia<a class="anchor" aria-label="anchor" href="#cap-eqdiff"><i class="fas fa-link"></i></a>
-</h1>
-<div id="la-naturaleza-de-los-datos-de-series-de-tiempo" class="section level2" number="2.1">
-<h2>
-<span class="header-section-number">2.1</span> La naturaleza de los datos de Series de Tiempo<a class="anchor" aria-label="anchor" href="#la-naturaleza-de-los-datos-de-series-de-tiempo"><i class="fas fa-link"></i></a>
-</h2>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Análisis de Series de Tiempo</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="cap-eqdiff" class="section level1 hasAnchor" number="2">
+<h1><span class="header-section-number">Capítulo 2</span> Series de Tiempo y Ecuaciones en Diferencia<a href="cap-eqdiff.html#cap-eqdiff" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<div id="la-naturaleza-de-los-datos-de-series-de-tiempo" class="section level2 hasAnchor" number="2.1">
+<h2><span class="header-section-number">2.1</span> La naturaleza de los datos de Series de Tiempo<a href="cap-eqdiff.html#la-naturaleza-de-los-datos-de-series-de-tiempo" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>El análisis de series de tiempo tiene muchas aplicaciones en diversos
 campos de la ciencia. Por ejemplo, en la economía continuamente se está
 expuesto a información recopilada de los mercados financieros,
@@ -117,62 +382,57 @@ frecuentista o de frecuencia, mediante el cual se busca reconocer la
 importancia que tienen para los investigadores los ciclos –por ejemplo,
 ciclos estacionales, momentos de crisis económicas, etc.–.</p>
 </div>
-<div id="ejemplos-y-aplicaciones-de-las-series-de-tiempo" class="section level2" number="2.2">
-<h2>
-<span class="header-section-number">2.2</span> Ejemplos y aplicaciones de las Series de Tiempo<a class="anchor" aria-label="anchor" href="#ejemplos-y-aplicaciones-de-las-series-de-tiempo"><i class="fas fa-link"></i></a>
-</h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://readxl.tidyverse.org">readxl</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">Base_1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://readxl.tidyverse.org/reference/read_excel.html">read_excel</a></span><span class="op">(</span><span class="st">"BD/Base_1_TimeSeries.xlsx"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">IGAE_2018</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="va">Base_1</span><span class="op">$</span><span class="va">IGAE_2018</span>, start <span class="op">=</span> <span class="fl">2002</span>, freq <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="va">IGAE_PRIM_2018</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="va">Base_1</span><span class="op">$</span><span class="va">IGAE_PRIM_2018</span>, start <span class="op">=</span> <span class="fl">2002</span>, freq <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="va">ICC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="va">Base_1</span><span class="op">$</span><span class="va">ICC</span>, start <span class="op">=</span> <span class="fl">2002</span>, freq <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="va">ICC_LAG</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="va">Base_1</span><span class="op">$</span><span class="va">ICC_LAG</span>, start <span class="op">=</span> <span class="fl">2002</span>, freq <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="va">IPC_BMV</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="va">Base_1</span><span class="op">$</span><span class="va">IPC_BMV</span>, start <span class="op">=</span> <span class="fl">2002</span>, freq <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span><span class="va">TDC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="va">Base_1</span><span class="op">$</span><span class="va">TDC</span>, start <span class="op">=</span> <span class="fl">2002</span>, freq <span class="op">=</span> <span class="fl">12</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co">## Rótulos del periodo muestral, calculados de los datos para que el texto y</span></span>
-<span><span class="co">## los títulos de las figuras no dependan de la fecha de corte de la base.</span></span>
-<span><span class="va">meses_es</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"enero"</span>, <span class="st">"febrero"</span>, <span class="st">"marzo"</span>, <span class="st">"abril"</span>, <span class="st">"mayo"</span>, <span class="st">"junio"</span>,</span>
-<span>               <span class="st">"julio"</span>, <span class="st">"agosto"</span>, <span class="st">"septiembre"</span>, <span class="st">"octubre"</span>, <span class="st">"noviembre"</span>,</span>
-<span>               <span class="st">"diciembre"</span><span class="op">)</span></span>
-<span><span class="va">meses_abr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Ene"</span>, <span class="st">"Feb"</span>, <span class="st">"Mar"</span>, <span class="st">"Abr"</span>, <span class="st">"May"</span>, <span class="st">"Jun"</span>,</span>
-<span>               <span class="st">"Jul"</span>, <span class="st">"Ago"</span>, <span class="st">"Sep"</span>, <span class="st">"Oct"</span>, <span class="st">"Nov"</span>, <span class="st">"Dic"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">fin_cap2</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/start.html">end</a></span><span class="op">(</span><span class="va">IGAE_2018</span><span class="op">)</span></span>
-<span><span class="va">fin_cap2_txt</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">meses_es</span><span class="op">[</span><span class="va">fin_cap2</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span>, <span class="st">"de"</span>, <span class="va">fin_cap2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
-<span><span class="va">per_cap2</span>      <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Ene.2002-"</span>, <span class="va">meses_abr</span><span class="op">[</span><span class="va">fin_cap2</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span>, <span class="st">"."</span>, <span class="va">fin_cap2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
+<div id="ejemplos-y-aplicaciones-de-las-series-de-tiempo" class="section level2 hasAnchor" number="2.2">
+<h2><span class="header-section-number">2.2</span> Ejemplos y aplicaciones de las Series de Tiempo<a href="cap-eqdiff.html#ejemplos-y-aplicaciones-de-las-series-de-tiempo" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="cap-eqdiff.html#cb2-1" tabindex="-1"></a><span class="fu">library</span>(readxl)</span>
+<span id="cb2-2"><a href="cap-eqdiff.html#cb2-2" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="cap-eqdiff.html#cb2-3" tabindex="-1"></a>Base_1 <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">&quot;BD/Base_1_TimeSeries.xlsx&quot;</span>)</span>
+<span id="cb2-4"><a href="cap-eqdiff.html#cb2-4" tabindex="-1"></a></span>
+<span id="cb2-5"><a href="cap-eqdiff.html#cb2-5" tabindex="-1"></a>IGAE_2018 <span class="ot">&lt;-</span> <span class="fu">ts</span>(Base_1<span class="sc">$</span>IGAE_2018, <span class="at">start =</span> <span class="dv">2002</span>, <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb2-6"><a href="cap-eqdiff.html#cb2-6" tabindex="-1"></a>IGAE_PRIM_2018 <span class="ot">&lt;-</span> <span class="fu">ts</span>(Base_1<span class="sc">$</span>IGAE_PRIM_2018, <span class="at">start =</span> <span class="dv">2002</span>, <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb2-7"><a href="cap-eqdiff.html#cb2-7" tabindex="-1"></a>ICC <span class="ot">&lt;-</span> <span class="fu">ts</span>(Base_1<span class="sc">$</span>ICC, <span class="at">start =</span> <span class="dv">2002</span>, <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb2-8"><a href="cap-eqdiff.html#cb2-8" tabindex="-1"></a>ICC_LAG <span class="ot">&lt;-</span> <span class="fu">ts</span>(Base_1<span class="sc">$</span>ICC_LAG, <span class="at">start =</span> <span class="dv">2002</span>, <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb2-9"><a href="cap-eqdiff.html#cb2-9" tabindex="-1"></a>IPC_BMV <span class="ot">&lt;-</span> <span class="fu">ts</span>(Base_1<span class="sc">$</span>IPC_BMV, <span class="at">start =</span> <span class="dv">2002</span>, <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb2-10"><a href="cap-eqdiff.html#cb2-10" tabindex="-1"></a>TDC <span class="ot">&lt;-</span> <span class="fu">ts</span>(Base_1<span class="sc">$</span>TDC, <span class="at">start =</span> <span class="dv">2002</span>, <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb2-11"><a href="cap-eqdiff.html#cb2-11" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="cap-eqdiff.html#cb2-12" tabindex="-1"></a><span class="do">## Rótulos del periodo muestral, calculados de los datos para que el texto y</span></span>
+<span id="cb2-13"><a href="cap-eqdiff.html#cb2-13" tabindex="-1"></a><span class="do">## los títulos de las figuras no dependan de la fecha de corte de la base.</span></span>
+<span id="cb2-14"><a href="cap-eqdiff.html#cb2-14" tabindex="-1"></a>meses_es  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;enero&quot;</span>, <span class="st">&quot;febrero&quot;</span>, <span class="st">&quot;marzo&quot;</span>, <span class="st">&quot;abril&quot;</span>, <span class="st">&quot;mayo&quot;</span>, <span class="st">&quot;junio&quot;</span>,</span>
+<span id="cb2-15"><a href="cap-eqdiff.html#cb2-15" tabindex="-1"></a>               <span class="st">&quot;julio&quot;</span>, <span class="st">&quot;agosto&quot;</span>, <span class="st">&quot;septiembre&quot;</span>, <span class="st">&quot;octubre&quot;</span>, <span class="st">&quot;noviembre&quot;</span>,</span>
+<span id="cb2-16"><a href="cap-eqdiff.html#cb2-16" tabindex="-1"></a>               <span class="st">&quot;diciembre&quot;</span>)</span>
+<span id="cb2-17"><a href="cap-eqdiff.html#cb2-17" tabindex="-1"></a>meses_abr <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Ene&quot;</span>, <span class="st">&quot;Feb&quot;</span>, <span class="st">&quot;Mar&quot;</span>, <span class="st">&quot;Abr&quot;</span>, <span class="st">&quot;May&quot;</span>, <span class="st">&quot;Jun&quot;</span>,</span>
+<span id="cb2-18"><a href="cap-eqdiff.html#cb2-18" tabindex="-1"></a>               <span class="st">&quot;Jul&quot;</span>, <span class="st">&quot;Ago&quot;</span>, <span class="st">&quot;Sep&quot;</span>, <span class="st">&quot;Oct&quot;</span>, <span class="st">&quot;Nov&quot;</span>, <span class="st">&quot;Dic&quot;</span>)</span>
+<span id="cb2-19"><a href="cap-eqdiff.html#cb2-19" tabindex="-1"></a></span>
+<span id="cb2-20"><a href="cap-eqdiff.html#cb2-20" tabindex="-1"></a>fin_cap2      <span class="ot">&lt;-</span> <span class="fu">end</span>(IGAE_2018)</span>
+<span id="cb2-21"><a href="cap-eqdiff.html#cb2-21" tabindex="-1"></a>fin_cap2_txt  <span class="ot">&lt;-</span> <span class="fu">paste</span>(meses_es[fin_cap2[<span class="dv">2</span>]], <span class="st">&quot;de&quot;</span>, fin_cap2[<span class="dv">1</span>])</span>
+<span id="cb2-22"><a href="cap-eqdiff.html#cb2-22" tabindex="-1"></a>per_cap2      <span class="ot">&lt;-</span> <span class="fu">paste0</span>(<span class="st">&quot;Ene.2002-&quot;</span>, meses_abr[fin_cap2[<span class="dv">2</span>]], <span class="st">&quot;.&quot;</span>, fin_cap2[<span class="dv">1</span>])</span></code></pre></div>
 <p>Un primer ejemplo que puede ilustrar la presencia de los dos tipos de
 enfoques antes mencionados es la Figura <a href="cap-eqdiff.html#fig:fig1">2.1</a>. En esta figura
 se muestra la evolución del Indicador Global de la Actividad Económica
 (IGAE) en su versión global o del total de la economía y en su versión
 únicamente para las actividades primarias entre enero de 2002 y
 mayo de 2026.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Las dos series se superponen con par(new = TRUE), así que deben compartir</span></span>
-<span><span class="co"># la misma escala vertical; se calcula de los datos para que ninguna quede</span></span>
-<span><span class="co"># recortada al actualizar la base.</span></span>
-<span><span class="va">lim_igae</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">IGAE_2018</span>, <span class="va">IGAE_PRIM_2018</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">IGAE_2018</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"red"</span>, ylab <span class="op">=</span> <span class="st">"Índice"</span>, </span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylim <span class="op">=</span> <span class="va">lim_igae</span><span class="op">)</span> </span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">T</span><span class="op">)</span> </span>
-<span><span class="co"># Indicador Global de la Actividad Económica, Act. Prim., base 2018</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">IGAE_PRIM_2018</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"blue"</span>, </span>
-<span>     ylab <span class="op">=</span> <span class="st">"Índice"</span>, xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylim <span class="op">=</span> <span class="va">lim_igae</span><span class="op">)</span></span>
-<span><span class="co"># Leyenda</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"IGAE"</span>,<span class="st">"IGAE Act. Prim."</span><span class="op">)</span>, cex <span class="op">=</span> <span class="fl">0.8</span>, </span>
-<span>       lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig1"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig1-1.png" alt="Indicador Global de la Actividad Económica (IGAE) total y de las Actividades Primarias (2018 = 100), Ene.2002-May.2026" width="672"><p class="caption">
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="cap-eqdiff.html#cb3-1" tabindex="-1"></a><span class="co"># Las dos series se superponen con par(new = TRUE), así que deben compartir</span></span>
+<span id="cb3-2"><a href="cap-eqdiff.html#cb3-2" tabindex="-1"></a><span class="co"># la misma escala vertical; se calcula de los datos para que ninguna quede</span></span>
+<span id="cb3-3"><a href="cap-eqdiff.html#cb3-3" tabindex="-1"></a><span class="co"># recortada al actualizar la base.</span></span>
+<span id="cb3-4"><a href="cap-eqdiff.html#cb3-4" tabindex="-1"></a>lim_igae <span class="ot">&lt;-</span> <span class="fu">range</span>(IGAE_2018, IGAE_PRIM_2018, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb3-5"><a href="cap-eqdiff.html#cb3-5" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="cap-eqdiff.html#cb3-6" tabindex="-1"></a><span class="fu">plot</span>(IGAE_2018, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
+<span id="cb3-7"><a href="cap-eqdiff.html#cb3-7" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_igae) </span>
+<span id="cb3-8"><a href="cap-eqdiff.html#cb3-8" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> T) </span>
+<span id="cb3-9"><a href="cap-eqdiff.html#cb3-9" tabindex="-1"></a><span class="co"># Indicador Global de la Actividad Económica, Act. Prim., base 2018</span></span>
+<span id="cb3-10"><a href="cap-eqdiff.html#cb3-10" tabindex="-1"></a><span class="fu">plot</span>(IGAE_PRIM_2018, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;blue&quot;</span>, </span>
+<span id="cb3-11"><a href="cap-eqdiff.html#cb3-11" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_igae)</span>
+<span id="cb3-12"><a href="cap-eqdiff.html#cb3-12" tabindex="-1"></a><span class="co"># Leyenda</span></span>
+<span id="cb3-13"><a href="cap-eqdiff.html#cb3-13" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;IGAE&quot;</span>,<span class="st">&quot;IGAE Act. Prim.&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, </span>
+<span id="cb3-14"><a href="cap-eqdiff.html#cb3-14" tabindex="-1"></a>       <span class="at">lty =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;red&quot;</span>, <span class="st">&quot;blue&quot;</span>))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig1"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig1-1.png" alt="Indicador Global de la Actividad Económica (IGAE) total y de las Actividades Primarias (2018 = 100), Ene.2002-May.2026" width="672" />
+<p class="caption">
 Figura 2.1: Indicador Global de la Actividad Económica (IGAE) total y de las Actividades Primarias (2018 = 100), Ene.2002-May.2026
 </p>
 </div>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="cap-eqdiff.html#cb4-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> F)</span></code></pre></div>
 <p>Como se puede observar, el IGAE del total de la economía muestra,
 principalmente, que el enfoque del tiempo es más relevante. Es decir,
 que existe cierta persistencia en el indicador, lo que significa que la
@@ -195,29 +455,27 @@ evolución reciente del índice de Confianza del Consumidor (ICC) en dos
 de sus versiones: i) el Índice global y ii) el Índice de confianza de
 los consumidores cuando estos consideran la situación actual de la
 economía en relación con el año anterior.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">lim_icc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">ICC</span>, <span class="va">ICC_LAG</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">ICC</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"red"</span>, ylab <span class="op">=</span> <span class="st">"Índice"</span>, </span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylim <span class="op">=</span> <span class="va">lim_icc</span><span class="op">)</span></span>
-<span><span class="co"># Comando que indica a R que sin borrar la grafica anterior, </span></span>
-<span><span class="co"># grafique la siguiente.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">T</span><span class="op">)</span> </span>
-<span><span class="co"># Índice ¿Cómo considera usted la situación económica del país</span></span>
-<span><span class="co"># hoy en día comparada con la de hace 12 meses? (en puntos)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">ICC_LAG</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"blue"</span>, ylab <span class="op">=</span> <span class="st">"Índice"</span>, </span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylim <span class="op">=</span> <span class="va">lim_icc</span><span class="op">)</span></span>
-<span><span class="co"># Leyenda</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html">legend</a></span><span class="op">(</span><span class="st">"bottomleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"ICC"</span>,<span class="st">"ICC lag"</span><span class="op">)</span>, cex <span class="op">=</span> <span class="fl">0.8</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, </span>
-<span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig2"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig2-1.png" alt="Índice de Confianza del Consumidor (ICC): General y resultado de ¿Cómo considera usted la situación económica del país hoy en día comparada con la de hace 12 meses? (puntos), Ene.2002-May.2026" width="672"><p class="caption">
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="cap-eqdiff.html#cb5-1" tabindex="-1"></a>lim_icc <span class="ot">&lt;-</span> <span class="fu">range</span>(ICC, ICC_LAG, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb5-2"><a href="cap-eqdiff.html#cb5-2" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="cap-eqdiff.html#cb5-3" tabindex="-1"></a><span class="fu">plot</span>(ICC, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
+<span id="cb5-4"><a href="cap-eqdiff.html#cb5-4" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_icc)</span>
+<span id="cb5-5"><a href="cap-eqdiff.html#cb5-5" tabindex="-1"></a><span class="co"># Comando que indica a R que sin borrar la grafica anterior, </span></span>
+<span id="cb5-6"><a href="cap-eqdiff.html#cb5-6" tabindex="-1"></a><span class="co"># grafique la siguiente.</span></span>
+<span id="cb5-7"><a href="cap-eqdiff.html#cb5-7" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> T) </span>
+<span id="cb5-8"><a href="cap-eqdiff.html#cb5-8" tabindex="-1"></a><span class="co"># Índice ¿Cómo considera usted la situación económica del país</span></span>
+<span id="cb5-9"><a href="cap-eqdiff.html#cb5-9" tabindex="-1"></a><span class="co"># hoy en día comparada con la de hace 12 meses? (en puntos)</span></span>
+<span id="cb5-10"><a href="cap-eqdiff.html#cb5-10" tabindex="-1"></a><span class="fu">plot</span>(ICC_LAG, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
+<span id="cb5-11"><a href="cap-eqdiff.html#cb5-11" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_icc)</span>
+<span id="cb5-12"><a href="cap-eqdiff.html#cb5-12" tabindex="-1"></a><span class="co"># Leyenda</span></span>
+<span id="cb5-13"><a href="cap-eqdiff.html#cb5-13" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;ICC&quot;</span>,<span class="st">&quot;ICC lag&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">lty =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, </span>
+<span id="cb5-14"><a href="cap-eqdiff.html#cb5-14" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;red&quot;</span>, <span class="st">&quot;blue&quot;</span>))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig2"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig2-1.png" alt="Índice de Confianza del Consumidor (ICC): General y resultado de ¿Cómo considera usted la situación económica del país hoy en día comparada con la de hace 12 meses? (puntos), Ene.2002-May.2026" width="672" />
+<p class="caption">
 Figura 2.2: Índice de Confianza del Consumidor (ICC): General y resultado de ¿Cómo considera usted la situación económica del país hoy en día comparada con la de hace 12 meses? (puntos), Ene.2002-May.2026
 </p>
 </div>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="cap-eqdiff.html#cb6-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> F)</span></code></pre></div>
 <p>Destacamos que el ICC mide las expectativas de los consumidores en razón
 de la información pasada y de la esperada, según dichos consumidores.
 Así, es probable que las dos series de tiempo exhiban un gran peso para
@@ -236,23 +494,21 @@ valor de las acciones de empresas que cotizan en la BMV y el volumen de
 acciones comercializadas, en conjunto. En el mundo de las finanzas se ha
 interpretado que el IPC refleja el rendimiento del capital promedio
 invertido en las empresas que cotizan en la BMV.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">IPC_BMV</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"red"</span>, ylab <span class="op">=</span> <span class="st">"Índice"</span>, </span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, main <span class="op">=</span> <span class="st">"Índice de Precios y \nCotizaciones BMV"</span><span class="op">)</span></span>
-<span><span class="co"># Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">TDC</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"blue"</span>, ylab <span class="op">=</span> <span class="st">"Pesos por Dólar"</span>,</span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, main <span class="op">=</span> <span class="st">"Tipo de Cambio"</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig3"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig3-1.png" alt="Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (panel izquierdo) y Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, pesos por dólar (panel derecho), Ene.2002-May.2026" width="672"><p class="caption">
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="cap-eqdiff.html#cb7-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
+<span id="cb7-2"><a href="cap-eqdiff.html#cb7-2" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="cap-eqdiff.html#cb7-3" tabindex="-1"></a><span class="co"># Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores</span></span>
+<span id="cb7-4"><a href="cap-eqdiff.html#cb7-4" tabindex="-1"></a><span class="fu">plot</span>(IPC_BMV, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
+<span id="cb7-5"><a href="cap-eqdiff.html#cb7-5" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Índice de Precios y </span><span class="sc">\n</span><span class="st">Cotizaciones BMV&quot;</span>)</span>
+<span id="cb7-6"><a href="cap-eqdiff.html#cb7-6" tabindex="-1"></a><span class="co"># Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera</span></span>
+<span id="cb7-7"><a href="cap-eqdiff.html#cb7-7" tabindex="-1"></a><span class="fu">plot</span>(TDC, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Pesos por Dólar&quot;</span>,</span>
+<span id="cb7-8"><a href="cap-eqdiff.html#cb7-8" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">main =</span> <span class="st">&quot;Tipo de Cambio&quot;</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig3"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig3-1.png" alt="Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (panel izquierdo) y Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, pesos por dólar (panel derecho), Ene.2002-May.2026" width="672" />
+<p class="caption">
 Figura 2.3: Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (panel izquierdo) y Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, pesos por dólar (panel derecho), Ene.2002-May.2026
 </p>
 </div>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="cap-eqdiff.html#cb8-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div>
 <p>Por otro lado, en la Figura <a href="cap-eqdiff.html#fig:fig3">2.3</a> se presenta la evolución del
 Tipo de Cambio (TDC) –indicador financiero que se suele utilizar como
 medio de reserva de valor–. Esto, en razón de que el TDC es conocido
@@ -261,33 +517,31 @@ contracíclicos de la economía mexicana. No obstante, ambos indicadores
 no son comparables. Para hacerlos comparables en la Figura
 <a href="cap-eqdiff.html#fig:fig4">2.4</a> se presentan en versión índice con una base en el primer
 mes de la muestra.</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">IPC_BMV_I</span> <span class="op">&lt;-</span> <span class="fl">100</span><span class="op">*</span><span class="va">IPC_BMV</span><span class="op">/</span><span class="va">IPC_BMV</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="va">TDC_I</span> <span class="op">&lt;-</span> <span class="fl">100</span><span class="op">*</span><span class="va">TDC</span><span class="op">/</span><span class="va">TDC</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="co"># Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana </span></span>
-<span><span class="co"># de Valores</span></span>
-<span><span class="va">lim_idx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html">range</a></span><span class="op">(</span><span class="va">IPC_BMV_I</span>, <span class="va">TDC_I</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">IPC_BMV_I</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"red"</span>, ylab <span class="op">=</span> <span class="st">"Índice"</span>, </span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylim <span class="op">=</span> <span class="va">lim_idx</span><span class="op">)</span></span>
-<span><span class="co"># Comando que indica a R que sin borrar la grafica anterior, </span></span>
-<span><span class="co"># grafique la siguiente.</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">T</span><span class="op">)</span></span>
-<span><span class="co"># Índice del Tipo de Cambio para Solventar Obligaciones en </span></span>
-<span><span class="co"># Moneda Extranjera</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">TDC_I</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, col <span class="op">=</span> <span class="st">"blue"</span>, ylab <span class="op">=</span> <span class="st">"Índice"</span>, </span>
-<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylim <span class="op">=</span> <span class="va">lim_idx</span><span class="op">)</span></span>
-<span><span class="co"># Leyenda</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Índice del IPC"</span>,<span class="st">"Índice del TDC"</span><span class="op">)</span>, cex <span class="op">=</span> <span class="fl">0.8</span>, </span>
-<span>       lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">1</span>, col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"red"</span>, <span class="st">"blue"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig4"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig4-1.png" alt="Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores e Índice del Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera (ambos, enero de 2002 = 100), Ene.2002-May.2026" width="672"><p class="caption">
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="cap-eqdiff.html#cb9-1" tabindex="-1"></a>IPC_BMV_I <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span>IPC_BMV<span class="sc">/</span>IPC_BMV[<span class="dv">1</span>]</span>
+<span id="cb9-2"><a href="cap-eqdiff.html#cb9-2" tabindex="-1"></a>TDC_I <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span>TDC<span class="sc">/</span>TDC[<span class="dv">1</span>]</span>
+<span id="cb9-3"><a href="cap-eqdiff.html#cb9-3" tabindex="-1"></a><span class="co"># Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana </span></span>
+<span id="cb9-4"><a href="cap-eqdiff.html#cb9-4" tabindex="-1"></a><span class="co"># de Valores</span></span>
+<span id="cb9-5"><a href="cap-eqdiff.html#cb9-5" tabindex="-1"></a>lim_idx <span class="ot">&lt;-</span> <span class="fu">range</span>(IPC_BMV_I, TDC_I, <span class="at">na.rm =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb9-6"><a href="cap-eqdiff.html#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="cap-eqdiff.html#cb9-7" tabindex="-1"></a><span class="fu">plot</span>(IPC_BMV_I, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
+<span id="cb9-8"><a href="cap-eqdiff.html#cb9-8" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_idx)</span>
+<span id="cb9-9"><a href="cap-eqdiff.html#cb9-9" tabindex="-1"></a><span class="co"># Comando que indica a R que sin borrar la grafica anterior, </span></span>
+<span id="cb9-10"><a href="cap-eqdiff.html#cb9-10" tabindex="-1"></a><span class="co"># grafique la siguiente.</span></span>
+<span id="cb9-11"><a href="cap-eqdiff.html#cb9-11" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> T)</span>
+<span id="cb9-12"><a href="cap-eqdiff.html#cb9-12" tabindex="-1"></a><span class="co"># Índice del Tipo de Cambio para Solventar Obligaciones en </span></span>
+<span id="cb9-13"><a href="cap-eqdiff.html#cb9-13" tabindex="-1"></a><span class="co"># Moneda Extranjera</span></span>
+<span id="cb9-14"><a href="cap-eqdiff.html#cb9-14" tabindex="-1"></a><span class="fu">plot</span>(TDC_I, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
+<span id="cb9-15"><a href="cap-eqdiff.html#cb9-15" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_idx)</span>
+<span id="cb9-16"><a href="cap-eqdiff.html#cb9-16" tabindex="-1"></a><span class="co"># Leyenda</span></span>
+<span id="cb9-17"><a href="cap-eqdiff.html#cb9-17" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Índice del IPC&quot;</span>,<span class="st">&quot;Índice del TDC&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, </span>
+<span id="cb9-18"><a href="cap-eqdiff.html#cb9-18" tabindex="-1"></a>       <span class="at">lty =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;red&quot;</span>, <span class="st">&quot;blue&quot;</span>))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig4"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig4-1.png" alt="Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores e Índice del Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera (ambos, enero de 2002 = 100), Ene.2002-May.2026" width="672" />
+<p class="caption">
 Figura 2.4: Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores e Índice del Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera (ambos, enero de 2002 = 100), Ene.2002-May.2026
 </p>
 </div>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">F</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="cap-eqdiff.html#cb10-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> F)</span></code></pre></div>
 <p>En la perspectiva de la Figura <a href="cap-eqdiff.html#fig:fig4">2.4</a> se puede apreciar que el
 TDC no es tan rentable, ya que una inversión en la BMV mediante el IPC,
 en el largo plazo, muestra más rendimientos. Asimismo, la Figura
@@ -300,28 +554,26 @@ también resulta de gran interés en el análisis de series de tiempo: los
 datos de alta frecuencia y de comportamiento no regular. En la Figura
 <a href="cap-eqdiff.html#fig:fig5">2.5</a> se muestran las diferencias logarítmicas de las series
 de IGAE de la actividad total, el IPC y el TDC.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">3</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co"># Indicador Global de la Actividad Económica, base 2018</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">IGAE_2018</span><span class="op">)</span>, lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>     col <span class="op">=</span> <span class="st">"darkred"</span>, ylab <span class="op">=</span> <span class="st">"Var. %"</span>, xlab <span class="op">=</span> <span class="st">"Tiempo"</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Indicador Global de la Actividad Económica"</span><span class="op">)</span></span>
-<span><span class="co"># Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">IPC_BMV</span><span class="op">)</span>, lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>, </span>
-<span>     col <span class="op">=</span> <span class="st">"darkgreen"</span>, ylab <span class="op">=</span> <span class="st">"Var. %"</span>, xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, </span>
-<span>     main <span class="op">=</span> <span class="st">"Índice de Precios y Cotizaciones BMV"</span><span class="op">)</span></span>
-<span><span class="co"># Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">TDC</span><span class="op">)</span>, lag <span class="op">=</span> <span class="fl">1</span><span class="op">)</span>, type <span class="op">=</span> <span class="st">"l"</span>, lwd <span class="op">=</span> <span class="fl">1</span>,</span>
-<span>     col <span class="op">=</span> <span class="st">"darkblue"</span>, ylab <span class="op">=</span> <span class="st">"Var. %"</span>, xlab <span class="op">=</span> <span class="st">"Tiempo"</span>,</span>
-<span>     main <span class="op">=</span> <span class="st">"Tipo de Cambio"</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig5"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig5-1.png" alt="Tasas de crecimiento mensuales (diferencias logarítmicas) del Indicador Global de la Actividad Económica, el Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores y el Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, Ene.2002-May.2026" width="672"><p class="caption">
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="cap-eqdiff.html#cb11-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">1</span>))</span>
+<span id="cb11-2"><a href="cap-eqdiff.html#cb11-2" tabindex="-1"></a><span class="co"># Indicador Global de la Actividad Económica, base 2018</span></span>
+<span id="cb11-3"><a href="cap-eqdiff.html#cb11-3" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(IGAE_2018), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
+<span id="cb11-4"><a href="cap-eqdiff.html#cb11-4" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Var. %&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb11-5"><a href="cap-eqdiff.html#cb11-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Indicador Global de la Actividad Económica&quot;</span>)</span>
+<span id="cb11-6"><a href="cap-eqdiff.html#cb11-6" tabindex="-1"></a><span class="co"># Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores</span></span>
+<span id="cb11-7"><a href="cap-eqdiff.html#cb11-7" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(IPC_BMV), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, </span>
+<span id="cb11-8"><a href="cap-eqdiff.html#cb11-8" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkgreen&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Var. %&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, </span>
+<span id="cb11-9"><a href="cap-eqdiff.html#cb11-9" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Índice de Precios y Cotizaciones BMV&quot;</span>)</span>
+<span id="cb11-10"><a href="cap-eqdiff.html#cb11-10" tabindex="-1"></a><span class="co"># Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera</span></span>
+<span id="cb11-11"><a href="cap-eqdiff.html#cb11-11" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(TDC), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
+<span id="cb11-12"><a href="cap-eqdiff.html#cb11-12" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Var. %&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb11-13"><a href="cap-eqdiff.html#cb11-13" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Tipo de Cambio&quot;</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig5"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig5-1.png" alt="Tasas de crecimiento mensuales (diferencias logarítmicas) del Indicador Global de la Actividad Económica, el Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores y el Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, Ene.2002-May.2026" width="672" />
+<p class="caption">
 Figura 2.5: Tasas de crecimiento mensuales (diferencias logarítmicas) del Indicador Global de la Actividad Económica, el Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores y el Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, Ene.2002-May.2026
 </p>
 </div>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="cap-eqdiff.html#cb12-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div>
 <p>Dichas diferencias se pueden interpretar como una tasa de crecimiento de
 las series por las siguientes razones. Consideremos una serie de tiempo
 dada por <span class="math inline">\(y_t\)</span>, cuya versión logarítmica es <span class="math inline">\(ln(y_t)\)</span>. De esta forma, la
@@ -364,16 +616,14 @@ obstante, se han observado cambios radicales, cuando menos en el año
 observado para el IPC. En cambio, el IGAE muestra un comportamiento más
 estable o estacionario –concepto que abordaremos más adelante–.</p>
 </div>
-<div id="ecuaciones-en-diferencia-para-procesos-deterministas" class="section level2" number="2.3">
-<h2>
-<span class="header-section-number">2.3</span> Ecuaciones en Diferencia para procesos deterministas<a class="anchor" aria-label="anchor" href="#ecuaciones-en-diferencia-para-procesos-deterministas"><i class="fas fa-link"></i></a>
-</h2>
+<div id="ecuaciones-en-diferencia-para-procesos-deterministas" class="section level2 hasAnchor" number="2.3">
+<h2><span class="header-section-number">2.3</span> Ecuaciones en Diferencia para procesos deterministas<a href="cap-eqdiff.html#ecuaciones-en-diferencia-para-procesos-deterministas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>El tratamiento de las ecuaciones en diferencia que se desarrolla en esta
-sección y en las siguientes sigue a Guerrero <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-guerrero2003">2003</a>)</span>; para la
+sección y en las siguientes sigue a Guerrero <span class="citation">(<a href="bibliografía.html#ref-guerrero2003">2003</a>)</span>; para la
 clasificación de los casos según las raíces del polinomio característico
-puede consultarse también Enders <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-enders2015">2015</a>, cap. 1)</span>, y para el
+puede consultarse también Enders <span class="citation">(<a href="bibliografía.html#ref-enders2015">2015</a>, cap. 1)</span>, y para el
 manejo del operador de rezagos, Kirchgässner, Wolters y Hassler
-<span class="citation">(<a href="bibliograf%C3%ADa.html#ref-kirchgassner2013">2013, sec. 1.3</a>)</span>.</p>
+<span class="citation">(<a href="bibliografía.html#ref-kirchgassner2013">2013, sec. 1.3</a>)</span>.</p>
 <p>Hasta aquí hemos descrito series de tiempo observadas. Para modelarlas
 necesitamos un lenguaje que describa cómo se encadena el valor de una
 variable con sus propios valores previos, y ese lenguaje es el de las
@@ -419,10 +669,8 @@ diferencia entre el incremento del tiempo, esto es:</p>
 <span class="math inline">\(\Delta t = 1\)</span>, de modo que los denominadores desaparecen y las
 expresiones <a href="cap-eqdiff.html#eq:Diff1">(2.5)</a> y <a href="cap-eqdiff.html#eq:Diff2">(2.6)</a> coinciden. En lo que sigue
 usaremos siempre la primera forma.</p>
-<div id="ecuaciones-en-diferencia-lineales-de-primer-orden" class="section level3" number="2.3.1">
-<h3>
-<span class="header-section-number">2.3.1</span> Ecuaciones en Diferencia Lineales de Primer Orden<a class="anchor" aria-label="anchor" href="#ecuaciones-en-diferencia-lineales-de-primer-orden"><i class="fas fa-link"></i></a>
-</h3>
+<div id="ecuaciones-en-diferencia-lineales-de-primer-orden" class="section level3 hasAnchor" number="2.3.1">
+<h3><span class="header-section-number">2.3.1</span> Ecuaciones en Diferencia Lineales de Primer Orden<a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-primer-orden" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>El primer caso que se suele estudiar en relación con las Ecuaciones en
 Diferencia es el de las Ecuaciones en Diferencia Lineales de Primer
 Orden. Al respecto, al igual que en el caso continuo, las variaciones de
@@ -657,42 +905,42 @@ los resultados se muestran en el Cuadro <a href="cap-eqdiff.html#tab:table1">2.1
 el segundo proceso converge de una forma más rápida que el primero. Los
 resultados del Cuadro <a href="cap-eqdiff.html#tab:table1">2.1</a> se ilustran en las Figuras
 <a href="cap-eqdiff.html#fig:fig21">2.6</a> y <a href="cap-eqdiff.html#fig:fig22">2.7</a>.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://yihui.org/knitr/">knitr</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://tidyverse.tidyverse.org">tidyverse</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://haozhu233.github.io/kableExtra/">kableExtra</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">Tiempo</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">100</span><span class="op">)</span></span>
-<span><span class="va">Zt</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">101</span><span class="op">)</span></span>
-<span><span class="va">Zt2</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html">rep</a></span><span class="op">(</span><span class="cn">NA</span>,<span class="fl">101</span><span class="op">)</span></span>
-<span><span class="va">Zt</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">=</span> <span class="fl">10</span></span>
-<span><span class="va">Zt2</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span> <span class="op">=</span> <span class="fl">10</span></span>
-<span></span>
-<span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span><span class="op">:</span><span class="fl">101</span><span class="op">)</span><span class="op">)</span><span class="op">{</span></span>
-<span>  <span class="va">Zt</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">=</span> <span class="fl">2</span><span class="op">+</span><span class="fl">0.9</span><span class="op">*</span><span class="va">Zt</span><span class="op">[</span><span class="va">i</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span></span>
-<span>  <span class="va">Zt2</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">=</span> <span class="fl">2</span> <span class="op">-</span> <span class="fl">0.5</span><span class="op">*</span><span class="va">Zt2</span><span class="op">[</span><span class="va">i</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span></span>
-<span><span class="op">}</span></span>
-<span><span class="va">lista</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="fl">97</span><span class="op">:</span><span class="fl">101</span><span class="op">)</span></span>
-<span><span class="va">Tiempo1</span> <span class="op">=</span> <span class="va">Tiempo</span><span class="op">[</span><span class="va">lista</span><span class="op">]</span></span>
-<span><span class="va">Zt1</span><span class="op">=</span><span class="va">Zt</span><span class="op">[</span><span class="va">lista</span><span class="op">]</span></span>
-<span><span class="va">Zt21</span><span class="op">=</span><span class="va">Zt2</span><span class="op">[</span><span class="va">lista</span><span class="op">]</span></span>
-<span></span>
-<span><span class="va">tabla1</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">Tiempo1</span>, <span class="va">Zt1</span>, <span class="va">Zt21</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">tabla1</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Tiempo"</span>, <span class="st">"$Z_t =2+0.9Z_{t-1}$"</span>, </span>
-<span>                      <span class="st">"$Z_t = 2-0.5Z_{t-1}$"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">tabla1</span>, </span>
-<span>      caption <span class="op">=</span> <span class="st">"Dos ejemplos de Ecuaciones Lineales de Primer Orden"</span>, </span>
-<span>      format <span class="op">=</span> <span class="st">"pandoc"</span><span class="op">)</span> <span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/kableExtra/man/kable_styling.html">kable_styling</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
-<div class="inline-table"><table class="table table-sm">
-<caption>
-<span id="tab:table1">Cuadro 2.1: </span>Dos ejemplos de Ecuaciones Lineales de Primer Orden</caption>
-<thead><tr class="header">
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="cap-eqdiff.html#cb13-1" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb13-2"><a href="cap-eqdiff.html#cb13-2" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
+<span id="cb13-3"><a href="cap-eqdiff.html#cb13-3" tabindex="-1"></a><span class="fu">library</span>(kableExtra)</span>
+<span id="cb13-4"><a href="cap-eqdiff.html#cb13-4" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="cap-eqdiff.html#cb13-5" tabindex="-1"></a>Tiempo <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>)</span>
+<span id="cb13-6"><a href="cap-eqdiff.html#cb13-6" tabindex="-1"></a>Zt <span class="ot">=</span> <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="dv">101</span>)</span>
+<span id="cb13-7"><a href="cap-eqdiff.html#cb13-7" tabindex="-1"></a>Zt2 <span class="ot">=</span> <span class="fu">rep</span>(<span class="cn">NA</span>,<span class="dv">101</span>)</span>
+<span id="cb13-8"><a href="cap-eqdiff.html#cb13-8" tabindex="-1"></a>Zt[<span class="dv">1</span>] <span class="ot">=</span> <span class="dv">10</span></span>
+<span id="cb13-9"><a href="cap-eqdiff.html#cb13-9" tabindex="-1"></a>Zt2[<span class="dv">1</span>] <span class="ot">=</span> <span class="dv">10</span></span>
+<span id="cb13-10"><a href="cap-eqdiff.html#cb13-10" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="cap-eqdiff.html#cb13-11" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="fu">c</span>(<span class="dv">2</span><span class="sc">:</span><span class="dv">101</span>)){</span>
+<span id="cb13-12"><a href="cap-eqdiff.html#cb13-12" tabindex="-1"></a>  Zt[i] <span class="ot">=</span> <span class="dv">2</span><span class="fl">+0.9</span><span class="sc">*</span>Zt[i<span class="dv">-1</span>]</span>
+<span id="cb13-13"><a href="cap-eqdiff.html#cb13-13" tabindex="-1"></a>  Zt2[i] <span class="ot">=</span> <span class="dv">2</span> <span class="sc">-</span> <span class="fl">0.5</span><span class="sc">*</span>Zt2[i<span class="dv">-1</span>]</span>
+<span id="cb13-14"><a href="cap-eqdiff.html#cb13-14" tabindex="-1"></a>}</span>
+<span id="cb13-15"><a href="cap-eqdiff.html#cb13-15" tabindex="-1"></a>lista <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>, <span class="dv">97</span><span class="sc">:</span><span class="dv">101</span>)</span>
+<span id="cb13-16"><a href="cap-eqdiff.html#cb13-16" tabindex="-1"></a>Tiempo1 <span class="ot">=</span> Tiempo[lista]</span>
+<span id="cb13-17"><a href="cap-eqdiff.html#cb13-17" tabindex="-1"></a>Zt1<span class="ot">=</span>Zt[lista]</span>
+<span id="cb13-18"><a href="cap-eqdiff.html#cb13-18" tabindex="-1"></a>Zt21<span class="ot">=</span>Zt2[lista]</span>
+<span id="cb13-19"><a href="cap-eqdiff.html#cb13-19" tabindex="-1"></a></span>
+<span id="cb13-20"><a href="cap-eqdiff.html#cb13-20" tabindex="-1"></a>tabla1 <span class="ot">=</span> <span class="fu">data.frame</span>(Tiempo1, Zt1, Zt21)</span>
+<span id="cb13-21"><a href="cap-eqdiff.html#cb13-21" tabindex="-1"></a><span class="fu">colnames</span>(tabla1) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Tiempo&quot;</span>, <span class="st">&quot;$Z_t =2+0.9Z_{t-1}$&quot;</span>, </span>
+<span id="cb13-22"><a href="cap-eqdiff.html#cb13-22" tabindex="-1"></a>                      <span class="st">&quot;$Z_t = 2-0.5Z_{t-1}$&quot;</span>)</span>
+<span id="cb13-23"><a href="cap-eqdiff.html#cb13-23" tabindex="-1"></a></span>
+<span id="cb13-24"><a href="cap-eqdiff.html#cb13-24" tabindex="-1"></a><span class="fu">kable</span>(tabla1, </span>
+<span id="cb13-25"><a href="cap-eqdiff.html#cb13-25" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">&quot;Dos ejemplos de Ecuaciones Lineales de Primer Orden&quot;</span>, </span>
+<span id="cb13-26"><a href="cap-eqdiff.html#cb13-26" tabindex="-1"></a>      <span class="at">format =</span> <span class="st">&quot;pandoc&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb13-27"><a href="cap-eqdiff.html#cb13-27" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">font_size =</span> <span class="dv">10</span>)</span></code></pre></div>
+<table>
+<caption><span id="tab:table1">Cuadro 2.1: </span>Dos ejemplos de Ecuaciones Lineales de Primer Orden</caption>
+<thead>
+<tr class="header">
 <th align="right">Tiempo</th>
 <th align="right"><span class="math inline">\(Z_t =2+0.9Z_{t-1}\)</span></th>
 <th align="right"><span class="math inline">\(Z_t = 2-0.5Z_{t-1}\)</span></th>
-</tr></thead>
+</tr>
+</thead>
 <tbody>
 <tr class="odd">
 <td align="right">0</td>
@@ -800,36 +1048,32 @@ resultados del Cuadro <a href="cap-eqdiff.html#tab:table1">2.1</a> se ilustran e
 <td align="right">1.333333</td>
 </tr>
 </tbody>
-</table></div>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">tabla</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span> <span class="va">Tiempo</span>, <span class="va">Zt</span>, <span class="va">Zt2</span> <span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span> data <span class="op">=</span> <span class="va">tabla</span> , <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">Tiempo</span>, y <span class="op">=</span> <span class="va">Zt</span><span class="op">)</span> <span class="op">)</span><span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>col<span class="op">=</span><span class="st">"blue4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>col<span class="op">=</span> <span class="st">"blue4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>y<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/expression.html">expression</a></span><span class="op">(</span><span class="va">Z</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig21"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig21-1.png" alt="Evolución del proceso dado por $Z_t =2+0.9Z_{t-1}$" width="672"><p class="caption">
+</table>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="cap-eqdiff.html#cb14-1" tabindex="-1"></a>tabla <span class="ot">&lt;-</span> <span class="fu">data.frame</span>( Tiempo, Zt, Zt2 )</span>
+<span id="cb14-2"><a href="cap-eqdiff.html#cb14-2" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="cap-eqdiff.html#cb14-3" tabindex="-1"></a><span class="fu">ggplot</span>( <span class="at">data =</span> tabla , <span class="fu">aes</span>(<span class="at">x =</span> Tiempo, <span class="at">y =</span> Zt) )<span class="sc">+</span></span>
+<span id="cb14-4"><a href="cap-eqdiff.html#cb14-4" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">col=</span><span class="st">&quot;blue4&quot;</span>) <span class="sc">+</span></span>
+<span id="cb14-5"><a href="cap-eqdiff.html#cb14-5" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">col=</span> <span class="st">&quot;blue4&quot;</span>) <span class="sc">+</span></span>
+<span id="cb14-6"><a href="cap-eqdiff.html#cb14-6" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y=</span><span class="fu">expression</span>(Z[t]))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig21"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig21-1.png" alt="Evolución del proceso dado por $Z_t =2+0.9Z_{t-1}$" width="672" />
+<p class="caption">
 Figura 2.6: Evolución del proceso dado por <span class="math inline">\(Z_t =2+0.9Z_{t-1}\)</span>
 </p>
 </div>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tabla</span> , <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">Tiempo</span>, y<span class="op">=</span><span class="va">Zt2</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>col<span class="op">=</span><span class="st">"red4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>col<span class="op">=</span> <span class="st">"red4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>y<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/expression.html">expression</a></span><span class="op">(</span><span class="va">Z</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig22"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig22-1.png" alt="Evolución del proceso dado por $Z_t =2-0.5Z_{t-1}$" width="672"><p class="caption">
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="cap-eqdiff.html#cb15-1" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> tabla , <span class="fu">aes</span>(<span class="at">x =</span> Tiempo, <span class="at">y=</span>Zt2)) <span class="sc">+</span></span>
+<span id="cb15-2"><a href="cap-eqdiff.html#cb15-2" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">col=</span><span class="st">&quot;red4&quot;</span>) <span class="sc">+</span></span>
+<span id="cb15-3"><a href="cap-eqdiff.html#cb15-3" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">col=</span> <span class="st">&quot;red4&quot;</span>) <span class="sc">+</span></span>
+<span id="cb15-4"><a href="cap-eqdiff.html#cb15-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y=</span><span class="fu">expression</span>(Z[t]))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig22"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig22-1.png" alt="Evolución del proceso dado por $Z_t =2-0.5Z_{t-1}$" width="672" />
+<p class="caption">
 Figura 2.7: Evolución del proceso dado por <span class="math inline">\(Z_t =2-0.5Z_{t-1}\)</span>
 </p>
 </div>
 </div>
-<div id="ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior" class="section level3" number="2.3.2">
-<h3>
-<span class="header-section-number">2.3.2</span> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior<a class="anchor" aria-label="anchor" href="#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior"><i class="fas fa-link"></i></a>
-</h3>
+<div id="ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior" class="section level3 hasAnchor" number="2.3.2">
+<h3><span class="header-section-number">2.3.2</span> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior<a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Como un segundo caso a estudiar se ubica el caso de las Ecuaciones en
 Diferencia Lineales de Segundo Orden y, en su caso, de orden superior.
 Primero, sea una ecuación como la siguiente, la cual es lineal y de
@@ -1087,7 +1331,7 @@ es resultado del siguiente procedimiento. Sea:</p>
 <p>Por lo que si hacemos la primera derivada de la expresión anterior
 tenemos que:</p>
 <p><span class="math display">\[\begin{eqnarray}
-    f'(g) &amp; = &amp; \frac{1}{(1 - g)^2} \nonumber \\
+    f&#39;(g) &amp; = &amp; \frac{1}{(1 - g)^2} \nonumber \\
     &amp; = &amp; \sum_{j = 0}^{\infty} j g^{j-1} \nonumber \\
     &amp; = &amp; 0 + g^0 + 2 g^1 + 3 g^2 + \ldots \nonumber \\
     &amp; = &amp; \sum_{j = 0}^{\infty} (1 + j) g^j \nonumber
@@ -1146,32 +1390,32 @@ expresar la ecuación como:</p>
 tomemos un cuadro similar al de los ejemplos anteriores. En el Cuadro
 <a href="cap-eqdiff.html#tab:table2">2.2</a> y la Figura <a href="cap-eqdiff.html#fig:fig23">2.8</a> mostramos los resultados
 de la trayectoria para 100 períodos.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">t</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span><span class="op">:</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">Zt</span> <span class="op">=</span> <span class="fl">10</span><span class="op">-</span><span class="fl">450</span><span class="op">*</span><span class="op">(</span><span class="fl">0.4</span><span class="op">^</span><span class="va">t</span><span class="op">)</span><span class="op">+</span><span class="fl">440</span><span class="op">*</span><span class="op">(</span><span class="fl">0.5</span><span class="op">^</span><span class="va">t</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">tabla_2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span> <span class="va">t</span>, <span class="va">Zt</span><span class="op">)</span> </span>
-<span></span>
-<span><span class="va">lista</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">16</span>, <span class="fl">97</span><span class="op">:</span><span class="fl">101</span><span class="op">)</span></span>
-<span><span class="va">t1</span> <span class="op">=</span> <span class="va">t</span><span class="op">[</span><span class="va">lista</span><span class="op">]</span></span>
-<span><span class="va">Zt1</span><span class="op">=</span><span class="va">Zt</span><span class="op">[</span><span class="va">lista</span><span class="op">]</span></span>
-<span></span>
-<span></span>
-<span><span class="va">tabla1</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span><span class="va">t1</span>, <span class="va">Zt1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">tabla1</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Tiempo"</span>, <span class="st">"$Z_t =10-450(0.4)^t+440(0.5)^t$"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span><span class="va">tabla1</span>, </span>
-<span>      caption <span class="op">=</span> <span class="st">"Un ejemplo de Ecuación de Segundo Orden"</span>, </span>
-<span>      format <span class="op">=</span> <span class="st">"pandoc"</span><span class="op">)</span><span class="op"><a href="https://magrittr.tidyverse.org/reference/pipe.html">%&gt;%</a></span></span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/kableExtra/man/kable_styling.html">kable_styling</a></span><span class="op">(</span>font_size <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></code></pre></div>
-<div class="inline-table"><table class="table table-sm">
-<caption>
-<span id="tab:table2">Cuadro 2.2: </span>Un ejemplo de Ecuación de Segundo Orden</caption>
-<thead><tr class="header">
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="cap-eqdiff.html#cb16-1" tabindex="-1"></a>t <span class="ot">=</span> <span class="fu">ts</span>(<span class="fu">c</span>(<span class="dv">0</span><span class="sc">:</span><span class="dv">100</span>))</span>
+<span id="cb16-2"><a href="cap-eqdiff.html#cb16-2" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="cap-eqdiff.html#cb16-3" tabindex="-1"></a>Zt <span class="ot">=</span> <span class="dv">10-450</span><span class="sc">*</span>(<span class="fl">0.4</span><span class="sc">^</span>t)<span class="sc">+</span><span class="dv">440</span><span class="sc">*</span>(<span class="fl">0.5</span><span class="sc">^</span>t)</span>
+<span id="cb16-4"><a href="cap-eqdiff.html#cb16-4" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="cap-eqdiff.html#cb16-5" tabindex="-1"></a>tabla_2 <span class="ot">&lt;-</span> <span class="fu">data.frame</span>( t, Zt) </span>
+<span id="cb16-6"><a href="cap-eqdiff.html#cb16-6" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="cap-eqdiff.html#cb16-7" tabindex="-1"></a>lista <span class="ot">=</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">16</span>, <span class="dv">97</span><span class="sc">:</span><span class="dv">101</span>)</span>
+<span id="cb16-8"><a href="cap-eqdiff.html#cb16-8" tabindex="-1"></a>t1 <span class="ot">=</span> t[lista]</span>
+<span id="cb16-9"><a href="cap-eqdiff.html#cb16-9" tabindex="-1"></a>Zt1<span class="ot">=</span>Zt[lista]</span>
+<span id="cb16-10"><a href="cap-eqdiff.html#cb16-10" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="cap-eqdiff.html#cb16-11" tabindex="-1"></a></span>
+<span id="cb16-12"><a href="cap-eqdiff.html#cb16-12" tabindex="-1"></a>tabla1 <span class="ot">=</span> <span class="fu">data.frame</span>(t1, Zt1)</span>
+<span id="cb16-13"><a href="cap-eqdiff.html#cb16-13" tabindex="-1"></a><span class="fu">colnames</span>(tabla1) <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Tiempo&quot;</span>, <span class="st">&quot;$Z_t =10-450(0.4)^t+440(0.5)^t$&quot;</span>)</span>
+<span id="cb16-14"><a href="cap-eqdiff.html#cb16-14" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="cap-eqdiff.html#cb16-15" tabindex="-1"></a><span class="fu">kable</span>(tabla1, </span>
+<span id="cb16-16"><a href="cap-eqdiff.html#cb16-16" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">&quot;Un ejemplo de Ecuación de Segundo Orden&quot;</span>, </span>
+<span id="cb16-17"><a href="cap-eqdiff.html#cb16-17" tabindex="-1"></a>      <span class="at">format =</span> <span class="st">&quot;pandoc&quot;</span>)<span class="sc">%&gt;%</span></span>
+<span id="cb16-18"><a href="cap-eqdiff.html#cb16-18" tabindex="-1"></a>  <span class="fu">kable_styling</span>(<span class="at">font_size =</span> <span class="dv">10</span>)</span></code></pre></div>
+<table>
+<caption><span id="tab:table2">Cuadro 2.2: </span>Un ejemplo de Ecuación de Segundo Orden</caption>
+<thead>
+<tr class="header">
 <th align="right">Tiempo</th>
 <th align="right"><span class="math inline">\(Z_t =10-450(0.4)^t+440(0.5)^t\)</span></th>
-</tr></thead>
+</tr>
+</thead>
 <tbody>
 <tr class="odd">
 <td align="right">0</td>
@@ -1258,15 +1502,14 @@ de la trayectoria para 100 períodos.</p>
 <td align="right">10.00000</td>
 </tr>
 </tbody>
-</table></div>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">tabla_2</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">t</span>, y<span class="op">=</span><span class="va">Zt</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_line</a></span><span class="op">(</span>col<span class="op">=</span><span class="st">"green4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>col<span class="op">=</span> <span class="st">"green4"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>y<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/expression.html">expression</a></span><span class="op">(</span><span class="va">Z</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig23"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig23-1.png" alt="Evolución del proceso dado por $Z_t =3+0.9Z_{t-1}-0.2Z_{t-2}$" width="672"><p class="caption">
+</table>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="cap-eqdiff.html#cb17-1" tabindex="-1"></a><span class="fu">ggplot</span>(<span class="at">data =</span> tabla_2, <span class="fu">aes</span>(<span class="at">x =</span> t, <span class="at">y=</span>Zt)) <span class="sc">+</span></span>
+<span id="cb17-2"><a href="cap-eqdiff.html#cb17-2" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">col=</span><span class="st">&quot;green4&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-3"><a href="cap-eqdiff.html#cb17-3" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">col=</span> <span class="st">&quot;green4&quot;</span>) <span class="sc">+</span></span>
+<span id="cb17-4"><a href="cap-eqdiff.html#cb17-4" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">y=</span><span class="fu">expression</span>(Z[t]))</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig23"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig23-1.png" alt="Evolución del proceso dado por $Z_t =3+0.9Z_{t-1}-0.2Z_{t-2}$" width="672" />
+<p class="caption">
 Figura 2.8: Evolución del proceso dado por <span class="math inline">\(Z_t =3+0.9Z_{t-1}-0.2Z_{t-2}\)</span>
 </p>
 </div>
@@ -1285,7 +1528,7 @@ este tipo se puede escribir como:</p>
     (1 - a_1 L - a_2 L^2 - \ldots - a_p L^p) Z_t &amp; = &amp; a_0
     \tag{2.49}
 \end{eqnarray}\]</span></p>
-<p>Por el Teorema Fundamental del Álgebra<a class="footnote-ref" tabindex="0" data-toggle="popover" data-content='&lt;p&gt;El Teorema Fundamental del Álgebra establece que todo polinomio de grado &lt;span class="math inline"&gt;\(p \geq 1\)&lt;/span&gt; con coeficientes en &lt;span class="math inline"&gt;\(\mathbb{C}\)&lt;/span&gt; tiene exactamente &lt;span class="math inline"&gt;\(p\)&lt;/span&gt; raíces en &lt;span class="math inline"&gt;\(\mathbb{C}\)&lt;/span&gt;, contadas con multiplicidad. En particular, garantiza que el polinomio &lt;span class="math inline"&gt;\(1 - a_1 L - a_2 L^2 - \ldots - a_p L^p\)&lt;/span&gt; puede factorizarse en exactamente &lt;span class="math inline"&gt;\(p\)&lt;/span&gt; factores lineales de la forma &lt;span class="math inline"&gt;\((1 - g_i L)\)&lt;/span&gt;.&lt;/p&gt;'><sup>1</sup></a> es posible escribir la ecuación
+<p>Por el Teorema Fundamental del Álgebra<a href="#fn1" class="footnote-ref" id="fnref1"><sup>1</sup></a> es posible escribir la ecuación
 <a href="cap-eqdiff.html#eq:EDOP2">(2.49)</a> como:</p>
 <p><span class="math display" id="eq:EDOP3">\[\begin{eqnarray}
     (1 - g_1 L)(1 - g_2 L) \ldots (1 - g_p L) Z_t &amp; = &amp; a_0
@@ -1337,7 +1580,7 @@ solución general en la ecuación <a href="cap-eqdiff.html#eq:EDOPGEN2">(2.52)</
 <p>Si retomamos el método descrito párrafos arriba tenemos las siguientes
 expresiones. Cuando <span class="math inline">\(m = 2\)</span>:</p>
 <p><span class="math display">\[\begin{equation}
-    f'(g) = \frac{1}{(1 - g)^2} = \sum_{j = 0}^{\infty} j g^{j-1} = \sum_{j = 0}^{\infty} (1 + j) g^j \nonumber
+    f&#39;(g) = \frac{1}{(1 - g)^2} = \sum_{j = 0}^{\infty} j g^{j-1} = \sum_{j = 0}^{\infty} (1 + j) g^j \nonumber
 \end{equation}\]</span></p>
 <p>En el otro extremo, cuando <span class="math inline">\(m = p\)</span>, la derivada de orden <span class="math inline">\(p-1\)</span> es
 <span class="math inline">\(f^{(p-1)}(g) = (p-1)! \, / \, (1-g)^p\)</span>, por lo que:</p>
@@ -1395,39 +1638,36 @@ descrita en la ecuación <a href="cap-eqdiff.html#eq:COND3">(2.61)</a> se puede 
 círculo unitario como el de la Figura <a href="cap-eqdiff.html#fig:fig24">2.9</a>: si todas las
 raíces <span class="math inline">\(g_i\)</span> se ubican dentro de éste, podemos decir que el proceso es
 convergente en el largo plazo.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Crear datos para el círculo unitario</span></span>
-<span><span class="va">theta</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html">seq</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">2</span><span class="op">*</span><span class="va">pi</span>, length.out <span class="op">=</span> <span class="fl">200</span><span class="op">)</span></span>
-<span><span class="va">circle_data</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">cos</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span>, y <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Trig.html">sin</a></span><span class="op">(</span><span class="va">theta</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Raíces de ejemplo: dos convergentes (reales) y una divergente</span></span>
-<span><span class="va">raices</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>x     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1.2</span><span class="op">)</span>,</span>
-<span>                     y     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
-<span>                     Tipo  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Convergente"</span>, <span class="st">"Convergente"</span>, <span class="st">"Divergente"</span><span class="op">)</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">circle_data</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">x</span>, y <span class="op">=</span> <span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_path.html">geom_path</a></span><span class="op">(</span>color <span class="op">=</span> <span class="st">"black"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_hline</a></span><span class="op">(</span>yintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fl">0</span>, linetype <span class="op">=</span> <span class="st">"dashed"</span>, color <span class="op">=</span> <span class="st">"grey60"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html">geom_point</a></span><span class="op">(</span>data <span class="op">=</span> <span class="va">raices</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>color <span class="op">=</span> <span class="va">Tipo</span><span class="op">)</span>, size <span class="op">=</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_color_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Convergente"</span> <span class="op">=</span> <span class="st">"blue4"</span>,</span>
-<span>                                <span class="st">"Divergente"</span>  <span class="op">=</span> <span class="st">"red3"</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/coord_fixed.html">coord_fixed</a></span><span class="op">(</span>ratio <span class="op">=</span> <span class="fl">1</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/lims.html">xlim</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/lims.html">ylim</a></span><span class="op">(</span><span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">"Parte real"</span>, y <span class="op">=</span> <span class="st">"Parte imaginaria"</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">"bottom"</span>, legend.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="figure" style="text-align: center">
-<span style="display:block;" id="fig:fig24"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig24-1.png" alt="Círculo unitario y condición de convergencia $|g_i| &lt; 1$. Las raíces $g_1 = 0.4$ y $g_2 = 0.5$ (azules) son las del ejemplo de segundo orden desarrollado en esta sección y se ubican dentro del círculo, por lo que el proceso converge; una raíz como $g_3 = 1.2$ (roja) queda fuera del círculo y daría lugar a un proceso divergente" width="432"><p class="caption">
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="cap-eqdiff.html#cb18-1" tabindex="-1"></a><span class="co"># Crear datos para el círculo unitario</span></span>
+<span id="cb18-2"><a href="cap-eqdiff.html#cb18-2" tabindex="-1"></a>theta <span class="ot">&lt;-</span> <span class="fu">seq</span>(<span class="dv">0</span>, <span class="dv">2</span><span class="sc">*</span>pi, <span class="at">length.out =</span> <span class="dv">200</span>)</span>
+<span id="cb18-3"><a href="cap-eqdiff.html#cb18-3" tabindex="-1"></a>circle_data <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x =</span> <span class="fu">cos</span>(theta), <span class="at">y =</span> <span class="fu">sin</span>(theta))</span>
+<span id="cb18-4"><a href="cap-eqdiff.html#cb18-4" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="cap-eqdiff.html#cb18-5" tabindex="-1"></a><span class="co"># Raíces de ejemplo: dos convergentes (reales) y una divergente</span></span>
+<span id="cb18-6"><a href="cap-eqdiff.html#cb18-6" tabindex="-1"></a>raices <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">x     =</span> <span class="fu">c</span>(<span class="fl">0.4</span>, <span class="fl">0.5</span>, <span class="fl">1.2</span>),</span>
+<span id="cb18-7"><a href="cap-eqdiff.html#cb18-7" tabindex="-1"></a>                     <span class="at">y     =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb18-8"><a href="cap-eqdiff.html#cb18-8" tabindex="-1"></a>                     <span class="at">Tipo  =</span> <span class="fu">c</span>(<span class="st">&quot;Convergente&quot;</span>, <span class="st">&quot;Convergente&quot;</span>, <span class="st">&quot;Divergente&quot;</span>))</span>
+<span id="cb18-9"><a href="cap-eqdiff.html#cb18-9" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="cap-eqdiff.html#cb18-10" tabindex="-1"></a><span class="fu">ggplot</span>(circle_data, <span class="fu">aes</span>(<span class="at">x =</span> x, <span class="at">y =</span> y)) <span class="sc">+</span></span>
+<span id="cb18-11"><a href="cap-eqdiff.html#cb18-11" tabindex="-1"></a>  <span class="fu">geom_path</span>(<span class="at">color =</span> <span class="st">&quot;black&quot;</span>) <span class="sc">+</span></span>
+<span id="cb18-12"><a href="cap-eqdiff.html#cb18-12" tabindex="-1"></a>  <span class="fu">geom_hline</span>(<span class="at">yintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">color =</span> <span class="st">&quot;grey60&quot;</span>) <span class="sc">+</span></span>
+<span id="cb18-13"><a href="cap-eqdiff.html#cb18-13" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> <span class="dv">0</span>, <span class="at">linetype =</span> <span class="st">&quot;dashed&quot;</span>, <span class="at">color =</span> <span class="st">&quot;grey60&quot;</span>) <span class="sc">+</span></span>
+<span id="cb18-14"><a href="cap-eqdiff.html#cb18-14" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">data =</span> raices, <span class="fu">aes</span>(<span class="at">color =</span> Tipo), <span class="at">size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb18-15"><a href="cap-eqdiff.html#cb18-15" tabindex="-1"></a>  <span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(<span class="st">&quot;Convergente&quot;</span> <span class="ot">=</span> <span class="st">&quot;blue4&quot;</span>,</span>
+<span id="cb18-16"><a href="cap-eqdiff.html#cb18-16" tabindex="-1"></a>                                <span class="st">&quot;Divergente&quot;</span>  <span class="ot">=</span> <span class="st">&quot;red3&quot;</span>)) <span class="sc">+</span></span>
+<span id="cb18-17"><a href="cap-eqdiff.html#cb18-17" tabindex="-1"></a>  <span class="fu">coord_fixed</span>(<span class="at">ratio =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
+<span id="cb18-18"><a href="cap-eqdiff.html#cb18-18" tabindex="-1"></a>  <span class="fu">xlim</span>(<span class="sc">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span>) <span class="sc">+</span> <span class="fu">ylim</span>(<span class="sc">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb18-19"><a href="cap-eqdiff.html#cb18-19" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">x =</span> <span class="st">&quot;Parte real&quot;</span>, <span class="at">y =</span> <span class="st">&quot;Parte imaginaria&quot;</span>) <span class="sc">+</span></span>
+<span id="cb18-20"><a href="cap-eqdiff.html#cb18-20" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;bottom&quot;</span>, <span class="at">legend.title =</span> <span class="fu">element_blank</span>())</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig24"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig24-1.png" alt="Círculo unitario y condición de convergencia $|g_i| &lt; 1$. Las raíces $g_1 = 0.4$ y $g_2 = 0.5$ (azules) son las del ejemplo de segundo orden desarrollado en esta sección y se ubican dentro del círculo, por lo que el proceso converge; una raíz como $g_3 = 1.2$ (roja) queda fuera del círculo y daría lugar a un proceso divergente" width="432" />
+<p class="caption">
 Figura 2.9: Círculo unitario y condición de convergencia <span class="math inline">\(|g_i| &lt; 1\)</span>. Las raíces <span class="math inline">\(g_1 = 0.4\)</span> y <span class="math inline">\(g_2 = 0.5\)</span> (azules) son las del ejemplo de segundo orden desarrollado en esta sección y se ubican dentro del círculo, por lo que el proceso converge; una raíz como <span class="math inline">\(g_3 = 1.2\)</span> (roja) queda fuera del círculo y daría lugar a un proceso divergente
 </p>
 </div>
 </div>
 </div>
-<div id="operador-de-rezago-l" class="section level2" number="2.4">
-<h2>
-<span class="header-section-number">2.4</span> Operador de rezago L<a class="anchor" aria-label="anchor" href="#operador-de-rezago-l"><i class="fas fa-link"></i></a>
-</h2>
+<div id="operador-de-rezago-l" class="section level2 hasAnchor" number="2.4">
+<h2><span class="header-section-number">2.4</span> Operador de rezago L<a href="cap-eqdiff.html#operador-de-rezago-l" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>Denotemos, como se ha mencionado con anterioridad, con <span class="math inline">\(L\)</span> al operador
 de rezago, el cual nos permitirá construir una relación entre
 diferencias y medias móviles como se verá más adelante en los procesos
@@ -1543,10 +1783,8 @@ para una serie de <span class="math inline">\(Z_t\)</span>:</p>
 más de medias móviles, resulta en uno de diferencias pero de mayor
 grado, en este caso de grado 4.</p>
 </div>
-<div id="de-las-ecuaciones-en-diferencia-a-los-procesos-estocásticos" class="section level2" number="2.5">
-<h2>
-<span class="header-section-number">2.5</span> De las Ecuaciones en Diferencia a los Procesos Estocásticos<a class="anchor" aria-label="anchor" href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos"><i class="fas fa-link"></i></a>
-</h2>
+<div id="de-las-ecuaciones-en-diferencia-a-los-procesos-estocásticos" class="section level2 hasAnchor" number="2.5">
+<h2><span class="header-section-number">2.5</span> De las Ecuaciones en Diferencia a los Procesos Estocásticos<a href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>Hasta aquí hemos estudiado ecuaciones en diferencia <strong>deterministas</strong>:
 dado un valor inicial <span class="math inline">\(Z_0\)</span>, la trayectoria futura del proceso queda
 completamente determinada por los parámetros <span class="math inline">\(a_0, a_1, \ldots, a_p\)</span>.
@@ -1593,110 +1831,121 @@ formalmente los procesos estocásticos estacionarios, sus propiedades y
 los métodos de estimación e identificación de modelos <span class="math inline">\(AR(p)\)</span>, <span class="math inline">\(MA(q)\)</span> y
 <span class="math inline">\(ARMA(p,q)\)</span>.</p>
 </div>
-<div id="ejercicios" class="section level2" number="2.6">
-<h2>
-<span class="header-section-number">2.6</span> Ejercicios<a class="anchor" aria-label="anchor" href="#ejercicios"><i class="fas fa-link"></i></a>
-</h2>
+<div id="ejercicios" class="section level2 hasAnchor" number="2.6">
+<h2><span class="header-section-number">2.6</span> Ejercicios<a href="cap-eqdiff.html#ejercicios" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Los marcados como <em>(Teórico)</em> se resuelven analíticamente, con lápiz y papel; los marcados como <em>(Computacional)</em> requieren replicar o extender el código desarrollado en este capítulo.</p>
 <ol style="list-style-type: decimal">
-<li>
-<p><strong>(Teórico)</strong> Considere la ecuación en diferencia de primer orden <span class="math inline">\(Z_t = 2 + 0.5 Z_{t-1}\)</span>, con condición inicial <span class="math inline">\(Z_0 = 10\)</span>.</p>
+<li><p><strong>(Teórico)</strong> Considere la ecuación en diferencia de primer orden <span class="math inline">\(Z_t = 2 + 0.5 Z_{t-1}\)</span>, con condición inicial <span class="math inline">\(Z_0 = 10\)</span>.</p>
 <ol style="list-style-type: lower-alpha">
 <li>Encuentre la solución general de la ecuación mediante el método iterativo (sustitución recursiva hacia atrás).</li>
 <li>Determine el punto de equilibrio de largo plazo <span class="math inline">\(Z^*\)</span>.</li>
 <li>Describa la trayectoria de <span class="math inline">\(Z_t\)</span> desde la condición inicial: ¿es monótona u oscilatoria?, ¿converge al equilibrio?</li>
 <li>Repita los incisos anteriores para la ecuación <span class="math inline">\(Z_t = 2 - 0.5 Z_{t-1}\)</span> (mismo <span class="math inline">\(a_0\)</span>, pero <span class="math inline">\(a_1 = -0.5\)</span>) y explique en qué cambia la forma de la trayectoria.</li>
-</ol>
-</li>
-<li>
-<p><strong>(Teórico)</strong> Considere la ecuación en diferencia de segundo orden <span class="math inline">\(Z_t = 4 + 0.9 Z_{t-1} - 0.2 Z_{t-2}\)</span>.</p>
+</ol></li>
+<li><p><strong>(Teórico)</strong> Considere la ecuación en diferencia de segundo orden <span class="math inline">\(Z_t = 4 + 0.9 Z_{t-1} - 0.2 Z_{t-2}\)</span>.</p>
 <ol style="list-style-type: lower-alpha">
 <li>Factorice el polinomio <span class="math inline">\(1 - 0.9 L + 0.2 L^2 = (1 - g_1 L)(1 - g_2 L)\)</span> y encuentre los valores de <span class="math inline">\(g_1\)</span> y <span class="math inline">\(g_2\)</span>.</li>
 <li>Verifique si se cumple la condición de convergencia <span class="math inline">\(|g_i| &lt; 1\)</span>, <span class="math inline">\(i = 1, 2\)</span>.</li>
 <li>Calcule el punto de equilibrio de largo plazo.</li>
 <li>Plantee la solución general de la ecuación en términos de <span class="math inline">\(g_1\)</span>, <span class="math inline">\(g_2\)</span> y las constantes <span class="math inline">\(s_1\)</span> y <span class="math inline">\(s_2\)</span> que dependen de las condiciones iniciales.</li>
-</ol>
-</li>
-<li>
-<p><strong>(Teórico)</strong> Considere ahora la ecuación <span class="math inline">\(Z_t = 5 + 1.2 Z_{t-1} - 0.85 Z_{t-2}\)</span>.</p>
+</ol></li>
+<li><p><strong>(Teórico)</strong> Considere ahora la ecuación <span class="math inline">\(Z_t = 5 + 1.2 Z_{t-1} - 0.85 Z_{t-2}\)</span>.</p>
 <ol style="list-style-type: lower-alpha">
 <li>Muestre que las raíces <span class="math inline">\(g_1\)</span> y <span class="math inline">\(g_2\)</span> son un par de números complejos conjugados.</li>
 <li>Calcule el módulo <span class="math inline">\(r = \sqrt{g_1 g_2} = \sqrt{-a_2}\)</span> y determine si la trayectoria es convergente.</li>
 <li>Describa cualitativamente la trayectoria de <span class="math inline">\(Z_t\)</span>: ¿qué papel juega la parte imaginaria de las raíces?</li>
 <li>Calcule el punto de equilibrio de largo plazo.</li>
-</ol>
-</li>
-<li>
-<p><strong>(Teórico)</strong> En este capítulo se argumentó que las condiciones <span class="math inline">\(\sum_{i} a_i &lt; 1\)</span> y <span class="math inline">\(|a_p| &lt; 1\)</span> son <strong>necesarias</strong> pero no <strong>suficientes</strong> para la convergencia de una ecuación en diferencia de orden <span class="math inline">\(p\)</span>. Considere la ecuación <span class="math inline">\(Z_t = a_0 - 0.5 Z_{t-1} + 0.6 Z_{t-2}\)</span>.</p>
+</ol></li>
+<li><p><strong>(Teórico)</strong> En este capítulo se argumentó que las condiciones <span class="math inline">\(\sum_{i} a_i &lt; 1\)</span> y <span class="math inline">\(|a_p| &lt; 1\)</span> son <strong>necesarias</strong> pero no <strong>suficientes</strong> para la convergencia de una ecuación en diferencia de orden <span class="math inline">\(p\)</span>. Considere la ecuación <span class="math inline">\(Z_t = a_0 - 0.5 Z_{t-1} + 0.6 Z_{t-2}\)</span>.</p>
 <ol style="list-style-type: lower-alpha">
 <li>Verifique que ambas condiciones necesarias se cumplen.</li>
 <li>Encuentre las raíces <span class="math inline">\(g_1\)</span> y <span class="math inline">\(g_2\)</span> y muestre que una de ellas es mayor que 1 en valor absoluto, por lo que la trayectoria es divergente.</li>
 <li>Verifique que la condición suficiente <span class="math inline">\(\sum_{i} |a_i| &lt; 1\)</span> no se cumple en este caso. ¿Qué ilustra este ejemplo sobre la diferencia entre condiciones necesarias y suficientes?</li>
-</ol>
-</li>
-<li>
-<p><strong>(Computacional)</strong> Escriba una función en R que simule una ecuación en diferencia de primer orden <span class="math inline">\(Z_t = a_0 + a_1 Z_{t-1}\)</span> dados <span class="math inline">\(a_0\)</span>, <span class="math inline">\(a_1\)</span>, la condición inicial <span class="math inline">\(Z_0\)</span> y el número de periodos <span class="math inline">\(T\)</span>.</p>
+</ol></li>
+<li><p><strong>(Computacional)</strong> Escriba una función en R que simule una ecuación en diferencia de primer orden <span class="math inline">\(Z_t = a_0 + a_1 Z_{t-1}\)</span> dados <span class="math inline">\(a_0\)</span>, <span class="math inline">\(a_1\)</span>, la condición inicial <span class="math inline">\(Z_0\)</span> y el número de periodos <span class="math inline">\(T\)</span>.</p>
 <ol style="list-style-type: lower-alpha">
 <li>Simule 50 periodos con <span class="math inline">\(a_0 = 1\)</span>, <span class="math inline">\(Z_0 = 0\)</span> y cada uno de los valores <span class="math inline">\(a_1 \in \{0.5, -0.5, 0.95, 1, 1.05\}\)</span>.</li>
 <li>Grafique las cinco trayectorias y clasifique cada una como: convergente monótona, convergente oscilatoria, divergente o caso frontera.</li>
 <li>Relacione cada trayectoria con la condición <span class="math inline">\(|a_1| &lt; 1\)</span> estudiada en el capítulo. ¿Qué tiene de especial el caso <span class="math inline">\(a_1 = 1\)</span>?</li>
-</ol>
-</li>
-<li>
-<p><strong>(Computacional)</strong> Utilice el archivo <code>BD/Base_1_TimeSeries.xlsx</code> empleado en este capítulo.</p>
+</ol></li>
+<li><p><strong>(Computacional)</strong> Utilice el archivo <code>BD/Base_1_TimeSeries.xlsx</code> empleado en este capítulo.</p>
 <ol style="list-style-type: lower-alpha">
 <li>Grafique el IGAE (columna <code>IGAE_2018</code>) y el IPC de la Bolsa Mexicana de Valores (columna <code>IPC_BMV</code>) en niveles.</li>
 <li>Para cada serie, calcule y grafique la variación porcentual anual, es decir, la diferencia logarítmica respecto al mismo mes del año anterior: <span class="math inline">\(\Delta_{12} ln(X_t) = ln(X_t) - ln(X_{t-12})\)</span>.</li>
 <li>Compare las gráficas en niveles con las de variaciones anuales: ¿cuál de las dos transformaciones parece fluctuar alrededor de una media constante? ¿Qué componente (tendencia o estacionalidad) elimina la diferencia anual? Este contraste anticipa la discusión de estacionariedad del Capítulo <a href="cap-estacionarios.html#cap-estacionarios">3</a>.</li>
+</ol></li>
 </ol>
-</li>
+
+</div>
+</div>
+<div class="footnotes">
+<hr />
+<ol start="1">
+<li id="fn1"><p>El Teorema Fundamental del Álgebra establece que todo polinomio de grado <span class="math inline">\(p \geq 1\)</span> con coeficientes en <span class="math inline">\(\mathbb{C}\)</span> tiene exactamente <span class="math inline">\(p\)</span> raíces en <span class="math inline">\(\mathbb{C}\)</span>, contadas con multiplicidad. En particular, garantiza que el polinomio <span class="math inline">\(1 - a_1 L - a_2 L^2 - \ldots - a_p L^p\)</span> puede factorizarse en exactamente <span class="math inline">\(p\)</span> factores lineales de la forma <span class="math inline">\((1 - g_i L)\)</span>.<a href="cap-eqdiff.html#fnref1" class="footnote-back">↩︎</a></p></li>
 </ol>
 </div>
-</div>
+            </section>
 
-  <div class="chapter-nav">
-<div class="prev"><a href="introducci%C3%B3n.html"><span class="header-section-number">1</span> Introducción</a></div>
-<div class="next"><a href="cap-estacionarios.html"><span class="header-section-number">3</span> Procesos Estacionarios y Modelos Univariados</a></div>
-</div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
-    <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
-      <ul class="nav navbar-nav">
-<li><a class="nav-link" href="#cap-eqdiff"><span class="header-section-number">2</span> Series de Tiempo y Ecuaciones en Diferencia</a></li>
-<li><a class="nav-link" href="#la-naturaleza-de-los-datos-de-series-de-tiempo"><span class="header-section-number">2.1</span> La naturaleza de los datos de Series de Tiempo</a></li>
-<li><a class="nav-link" href="#ejemplos-y-aplicaciones-de-las-series-de-tiempo"><span class="header-section-number">2.2</span> Ejemplos y aplicaciones de las Series de Tiempo</a></li>
-<li>
-<a class="nav-link" href="#ecuaciones-en-diferencia-para-procesos-deterministas"><span class="header-section-number">2.3</span> Ecuaciones en Diferencia para procesos deterministas</a><ul class="nav navbar-nav">
-<li><a class="nav-link" href="#ecuaciones-en-diferencia-lineales-de-primer-orden"><span class="header-section-number">2.3.1</span> Ecuaciones en Diferencia Lineales de Primer Orden</a></li>
-<li><a class="nav-link" href="#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior"><span class="header-section-number">2.3.2</span> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior</a></li>
-</ul>
-</li>
-<li><a class="nav-link" href="#operador-de-rezago-l"><span class="header-section-number">2.4</span> Operador de rezago L</a></li>
-<li><a class="nav-link" href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos"><span class="header-section-number">2.5</span> De las Ecuaciones en Diferencia a los Procesos Estocásticos</a></li>
-<li><a class="nav-link" href="#ejercicios"><span class="header-section-number">2.6</span> Ejercicios</a></li>
-</ul>
-
-      <div class="book-extra">
-        <ul class="list-unstyled">
-          
-        </ul>
-</div>
-    </nav>
-</div>
-
-</div>
-</div> <!-- .container -->
-
-<footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
-
-  <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Análisis de Series de Tiempo</strong>: Teoría y aplicaciones en R con datos de la economía mexicana" was written by Benjamín Oliva Vázquez, Jaime Vázquez Alamilla, Omar Alfaro Rivera, Marcos Emiliano Pérez Caullieres, Luis Gerardo Ruíz González. It was last built on julio de 2026.</p>
+          </div>
+        </div>
+      </div>
+<a href="introducción.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="cap-estacionarios.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
   </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+"sharing": {
+"github": false,
+"facebook": true,
+"twitter": true,
+"linkedin": false,
+"weibo": false,
+"instapaper": false,
+"vk": false,
+"whatsapp": false,
+"all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+},
+"fontsettings": {
+"theme": "white",
+"family": "sans",
+"size": 2
+},
+"edit": {
+"link": "https://github.com/benjov/Series-Tiempo/edit/main/02-Elementos_Eq_Diff.Rmd",
+"text": "Edit"
+},
+"history": {
+"link": null,
+"text": null
+},
+"view": {
+"link": null,
+"text": null
+},
+"download": null,
+"search": {
+"engine": "fuse",
+"options": null
+},
+"toc": {
+"collapse": "subsection"
+}
+});
+});
+</script>
 
-  <div class="col-12 col-md-6 mt-3">
-    <p>This book was built by the <a class="text-light" href="https://bookdown.org">bookdown</a> R package.</p>
-  </div>
-
-</div></div>
-</footer><!-- dynamically load mathjax for compatibility with self-contained --><script>
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
   (function () {
     var script = document.createElement("script");
     script.type = "text/javascript";
@@ -1708,22 +1957,7 @@ los métodos de estimación e identificación de modelos <span class="math inlin
     script.src = src;
     document.getElementsByTagName("head")[0].appendChild(script);
   })();
-</script><script type="text/x-mathjax-config">const popovers = document.querySelectorAll('a.footnote-ref[data-toggle="popover"]');
-for (let popover of popovers) {
-  const div = document.createElement('div');
-  div.setAttribute('style', 'position: absolute; top: 0, left:0; width:0, height:0, overflow: hidden; visibility: hidden;');
-  div.innerHTML = popover.getAttribute('data-content');
-
-  var has_math = div.querySelector("span.math");
-  if (has_math) {
-    document.body.appendChild(div);
-    MathJax.Hub.Queue(["Typeset", MathJax.Hub, div]);
-    MathJax.Hub.Queue(function() {
-      popover.setAttribute('data-content', div.innerHTML);
-      document.body.removeChild(div);
-    })
-  }
-}
 </script>
 </body>
+
 </html>

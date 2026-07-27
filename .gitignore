@@ -11,9 +11,12 @@
 
 
 # Bookdown build cache (figuras generadas automáticamente)
-_bookdown_files/
-Notas-Series-Tiempo_files/
-bookdown-demo_files/
+# Las rutas van ancladas con "/" para que apliquen SOLO a la raíz del proyecto:
+# sin la barra inicial, "Notas-Series-Tiempo_files/" también ignoraba
+# docs/Notas-Series-Tiempo_files/, es decir, las figuras del sitio publicado.
+/_bookdown_files/
+/Notas-Series-Tiempo_files/
+/bookdown-demo_files/
 
 # Archivos intermedios de compilación
 Notas-Series-Tiempo.Rmd
@@ -24,6 +27,10 @@ Notas-Series-Tiempo.knit.md
 Notas-Series-Tiempo_cache/
 docs/Notas-Series-Tiempo.tex
 bookdown-demo.log
+
+# El PDF del libro no se publica: es el material que va a la editorial.
+# Se compila en local (ver README) y se queda en local.
+docs/Notas-Series-Tiempo.pdf
 
 # Bibliografía auto-generada por knitr::write_bib()
 packages.bib
