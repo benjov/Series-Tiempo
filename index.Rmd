@@ -40,6 +40,12 @@ knitr::write_bib(paquetes_libro[paquetes_libro %in% rownames(installed.packages(
 # Ancho máximo de las salidas impresas de R (evita desbordes en el PDF)
 options(width = 70)
 
+# Los rótulos de los ejes de fecha (gráficas de xts/zoo del cap. 6) toman los
+# nombres de los meses del LC_TIME del sistema: sin esto, quien compile con el
+# sistema en inglés regenera esas figuras con "Sep/Mar/Jul" en vez de
+# "sep/mar/jul". Si el locale no está disponible, R avisa y sigue.
+suppressWarnings(Sys.setlocale("LC_TIME", "es_MX.UTF-8"))
+
 library(readxl)
 
 ```

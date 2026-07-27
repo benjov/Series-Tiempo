@@ -4799,7 +4799,9 @@ implementación del filtro.</p>
 <span id="cb65-6"><a href="cap-estacionarios.html#cb65-6" tabindex="-1"></a></span>
 <span id="cb65-7"><a href="cap-estacionarios.html#cb65-7" tabindex="-1"></a>INPC_hpf <span class="ot">&lt;-</span> <span class="fu">hpfilter</span>(INPC, <span class="at">freq =</span> <span class="dv">14400</span>)</span>
 <span id="cb65-8"><a href="cap-estacionarios.html#cb65-8" tabindex="-1"></a></span>
-<span id="cb65-9"><a href="cap-estacionarios.html#cb65-9" tabindex="-1"></a><span class="fu">plot</span>(INPC_hpf)</span></code></pre></div>
+<span id="cb65-9"><a href="cap-estacionarios.html#cb65-9" tabindex="-1"></a><span class="co"># ask = FALSE dibuja los dos paneles de corrido; sin él, el método de</span></span>
+<span id="cb65-10"><a href="cap-estacionarios.html#cb65-10" tabindex="-1"></a><span class="co"># mFilter pide un Enter entre gráficas cuando se ejecuta en la consola.</span></span>
+<span id="cb65-11"><a href="cap-estacionarios.html#cb65-11" tabindex="-1"></a><span class="fu">plot</span>(INPC_hpf, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig52"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig52-1.png" alt="Descomposición del Índice Nacional de Precios al Consumidor ($INPC_t$) en su tendencia o trayectoria de largo plazo y su ciclo de corto plazo utilizando un filtro Hodrick y Prescott [-@hodrickprescott1997]" width="95%" />
 <p class="caption">
@@ -4808,7 +4810,7 @@ Figura 3.22: Descomposición del Índice Nacional de Precios al Consumidor (<spa
 </div>
 <div class="sourceCode" id="cb66"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb66-1"><a href="cap-estacionarios.html#cb66-1" tabindex="-1"></a>TC_hpf <span class="ot">&lt;-</span> <span class="fu">hpfilter</span>(TC, <span class="at">freq =</span> <span class="dv">14400</span>)</span>
 <span id="cb66-2"><a href="cap-estacionarios.html#cb66-2" tabindex="-1"></a></span>
-<span id="cb66-3"><a href="cap-estacionarios.html#cb66-3" tabindex="-1"></a><span class="fu">plot</span>(TC_hpf)</span></code></pre></div>
+<span id="cb66-3"><a href="cap-estacionarios.html#cb66-3" tabindex="-1"></a><span class="fu">plot</span>(TC_hpf, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig53"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig53-1.png" alt="Descomposición del Tipo de Cambio FIX ($TC_t$) en su tendencia o trayectoria de largo plazo y su ciclo de corto plazo utilizando un filtro Hodrick y Prescott [-@hodrickprescott1997]" width="95%" />
 <p class="caption">

@@ -1164,7 +1164,9 @@ summary(D_flu_tar4_05)
 
 ```{r fig-setar-05, fig.cap="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes", fig.align='center', fig.height=6}
 
-plot(D_flu_tar4_05)
+# ask = FALSE evita que tsDyn pida un Enter entre los paneles del
+# diagnóstico cuando el libro se compila desde la consola.
+plot(D_flu_tar4_05, ask = FALSE)
 
 ```
 
@@ -1191,7 +1193,7 @@ mortalidad.
 
 ```{r fig-setar-auto, fig.cap="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla", fig.align='center', fig.height=6}
 
-plot(D_flu_tar4)
+plot(D_flu_tar4, ask = FALSE)
 
 ```
 

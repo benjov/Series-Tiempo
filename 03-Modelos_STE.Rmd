@@ -3179,7 +3179,9 @@ TC <- ts(Datos_Ad$TC_Ad, start = c(2000, 1), freq = 12)
 
 INPC_hpf <- hpfilter(INPC, freq = 14400)
 
-plot(INPC_hpf)
+# ask = FALSE dibuja los dos paneles de corrido; sin él, el método de
+# mFilter pide un Enter entre gráficas cuando se ejecuta en la consola.
+plot(INPC_hpf, ask = FALSE)
 
 ```
 
@@ -3187,7 +3189,7 @@ plot(INPC_hpf)
 
 TC_hpf <- hpfilter(TC, freq = 14400)
 
-plot(TC_hpf)
+plot(TC_hpf, ask = FALSE)
 
 ```
 
