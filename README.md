@@ -31,6 +31,8 @@ bookdown::render_book("index.Rmd")                          # HTML (gitbook) →
 bookdown::render_book("index.Rmd", "bookdown::pdf_book")   # PDF → docs/Notas-Series-Tiempo.pdf
 ```
 
+Sin segundo argumento se usa el primer formato de `_output.yml` (`gitbook`), que es el del sitio publicado. Conviene compilar siempre un formato a la vez y no *todos los formatos*, para no sobrescribir `docs/` con una salida distinta de la que se publica.
+
 El repositorio publica **el sitio web**: las fuentes, las bases de datos y los scripts permiten reproducir tanto el HTML como el PDF, pero el archivo `docs/Notas-Series-Tiempo.pdf` no se versiona (está en `.gitignore`) porque es el material que se envía a la editorial. Quien clone el repositorio lo obtiene compilando la segunda línea del bloque anterior.
 
 Desde la terminal, `Rscript` necesita saber dónde está pandoc (en macOS, el que trae RStudio):
