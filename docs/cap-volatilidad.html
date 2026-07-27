@@ -10,14 +10,14 @@
 <meta name="author" content="Omar Alfaro Rivera">
 <meta name="author" content="Marcos Emiliano Pérez Caullieres">
 <meta name="author" content="Luis Gerardo Ruíz González">
-<meta name="description" content="6.1 Motivación En este capítulo discutiremos los modelos de Heterocedasticidad Condicional Autorregresiva (ARCH, por sus siglas en inglés) y los modelos de Heterocedasticidad Condicional...">
+<meta name="description" content="6.1 Motivación La exposición de los modelos univariados de este capítulo –los hechos estilizados que los motivan, la especificación ARCH y GARCH y sus extensiones asimétricas– sigue a Brooks...">
 <meta name="generator" content="bookdown 0.34 with bs4_book()">
 <meta property="og:title" content="Capítulo 6 Modelos Univariados y Multivariados de Volatilidad | Análisis de Series de Tiempo">
 <meta property="og:type" content="book">
-<meta property="og:description" content="6.1 Motivación En este capítulo discutiremos los modelos de Heterocedasticidad Condicional Autorregresiva (ARCH, por sus siglas en inglés) y los modelos de Heterocedasticidad Condicional...">
+<meta property="og:description" content="6.1 Motivación La exposición de los modelos univariados de este capítulo –los hechos estilizados que los motivan, la especificación ARCH y GARCH y sus extensiones asimétricas– sigue a Brooks...">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Capítulo 6 Modelos Univariados y Multivariados de Volatilidad | Análisis de Series de Tiempo">
-<meta name="twitter:description" content="6.1 Motivación En este capítulo discutiremos los modelos de Heterocedasticidad Condicional Autorregresiva (ARCH, por sus siglas en inglés) y los modelos de Heterocedasticidad Condicional...">
+<meta name="twitter:description" content="6.1 Motivación La exposición de los modelos univariados de este capítulo –los hechos estilizados que los motivan, la especificación ARCH y GARCH y sus extensiones asimétricas– sigue a Brooks...">
 <!-- JS --><script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.6/clipboard.min.js" integrity="sha256-inc5kl9MA1hkeYUt+EC3BhlIgyp/2jDIyBLS6k3UxPI=" crossorigin="anonymous"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/fuse.js/6.4.6/fuse.js" integrity="sha512-zv6Ywkjyktsohkbp9bb45V6tEMoWhzFzXis+LrMehmJZZSys19Yxf1dopHx7WzIKxr5tK2dVcYmaCk2uqdjF4A==" crossorigin="anonymous"></script><script src="https://kit.fontawesome.com/6ecbd6c532.js" crossorigin="anonymous"></script><script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="libs/bootstrap-4.6.0/bootstrap.min.css" rel="stylesheet">
 <script src="libs/bootstrap-4.6.0/bootstrap.bundle.min.js"></script><script src="libs/bs3compat-0.5.0/transition.js"></script><script src="libs/bs3compat-0.5.0/tabs.js"></script><script src="libs/bs3compat-0.5.0/bs3compat.js"></script><link href="libs/bs4_book-1.0.0/bs4_book.css" rel="stylesheet">
@@ -56,7 +56,8 @@
 
     <div class="d-flex align-items-start justify-content-between">
       <h1>
-        <a href="index.html" title="">Análisis de Series de Tiempo</a>
+        <a href="index.html" title="Teoría y aplicaciones en R con datos de la economía mexicana">Análisis de Series de Tiempo</a>:
+        <small class="text-muted">Teoría y aplicaciones en R con datos de la economía mexicana</small>
       </h1>
       <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
     </div>
@@ -70,12 +71,12 @@
         <ul class="book-toc list-unstyled">
 <li><a class="" href="index.html">Análisis de Series de Tiempo</a></li>
 <li><a class="" href="introducci%C3%B3n.html"><span class="header-section-number">1</span> Introducción</a></li>
-<li><a class="" href="cap-eqdiff.html"><span class="header-section-number">2</span> Introducción al Análisis de Series de Tiempo y Elementos de Ecuaciones en Diferencia</a></li>
+<li><a class="" href="cap-eqdiff.html"><span class="header-section-number">2</span> Series de Tiempo y Ecuaciones en Diferencia</a></li>
 <li><a class="" href="cap-estacionarios.html"><span class="header-section-number">3</span> Procesos Estacionarios y Modelos Univariados</a></li>
 <li><a class="" href="cap-noestacionarios.html"><span class="header-section-number">4</span> Procesos No Estacionarios Univariados</a></li>
-<li><a class="" href="cap-var.html"><span class="header-section-number">5</span> Causalidad de Granger, Modelos Multivariados de Vectores Autorregresivos y de Cointegración, Modelos ARDL y Filtro Multivariado</a></li>
+<li><a class="" href="cap-var.html"><span class="header-section-number">5</span> Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman</a></li>
 <li><a class="active" href="cap-volatilidad.html"><span class="header-section-number">6</span> Modelos Univariados y Multivariados de Volatilidad</a></li>
-<li><a class="" href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y otros Modelos No Lineales</a></li>
+<li><a class="" href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y Modelos No Lineales</a></li>
 <li><a class="" href="bibliograf%C3%ADa.html">Bibliografía</a></li>
 </ul>
 
@@ -92,13 +93,14 @@
 <h2>
 <span class="header-section-number">6.1</span> Motivación<a class="anchor" aria-label="anchor" href="#motivaci%C3%B3n-1"><i class="fas fa-link"></i></a>
 </h2>
+<p>La exposición de los modelos univariados de este capítulo –los hechos estilizados que los motivan, la especificación ARCH y GARCH y sus extensiones asimétricas– sigue a Brooks <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-brooks2019">2019</a>, cap. 9)</span>; la parte multivariada sigue a Lütkepohl <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-lutkepohl2005">2005</a>, cap. 16)</span>.</p>
 <p>En este capítulo discutiremos los modelos de Heterocedasticidad Condicional Autorregresiva (ARCH, por sus siglas en inglés) y los modelos de Heterocedasticidad Condicional Autorregresiva Generalizados (GARCH, por sus siglas en inglés), los cuales tienen la característica de modelar situaciones como las que ilustra la Figura <a href="cap-volatilidad.html#fig:fig102">6.2</a>. Es decir:</p>
 <ol style="list-style-type: decimal">
 <li><p>Existen zonas donde la variación de los datos es mayor y zonas donde la variación es más estable–a estas situaciones se les conoce como de variabilidad por clúster–, y</p></li>
 <li><p>los datos corresponden a información de alta frecuencia.</p></li>
 </ol>
 <p>Iniciemos por las bibliotecas necesarias:</p>
-<div class="sourceCode" id="cb146"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb126"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://R-Forge.R-project.org/projects/expm/">expm</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://Matrix.R-forge.R-project.org">Matrix</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
@@ -116,8 +118,8 @@
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">MTS</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://www.unstarched.net">rmgarch</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://www.rcpp.org">Rcpp</a></span><span class="op">)</span></span></code></pre></div>
-<p>Para el análisis de temas financieros existe una librería de mucha utilidad llamada <strong>quantmod</strong>. En primer lugar esta librería permite acceder a datos financieros de un modo muy simple, es posible descargar series financieras desde <em>yahoo</em>, la <em>FRED (Federal Reserve Economic Data)</em>, <em>google</em>, etc. Por otro lado, también es una librería que permite realizar gráficos altamente estéticos con unas cuantas líneas de código. Usaremos datos de la cotización del bitcoin (ticker: “BTC-USD”) descargados de Yahoo Finance, con corte al 7 de julio de 2026; la serie está almacenada en la carpeta <code>BD/</code> del repositorio para garantizar la reproducibilidad de los resultados que se discuten en el texto.</p>
-<div class="sourceCode" id="cb147"><pre class="downlit sourceCode r">
+<p>Para el análisis de temas financieros existe un paquete de mucha utilidad llamado <strong>quantmod</strong>. En primer lugar, este paquete permite acceder a datos financieros de un modo muy simple: es posible descargar series financieras desde <em>Yahoo Finance</em>, la <em>FRED (Federal Reserve Economic Data)</em>, entre otras fuentes. Por otro lado, también permite realizar gráficos de uso común en finanzas con unas cuantas líneas de código. Usaremos datos de la cotización del bitcoin (ticker: “BTC-USD”) descargados de Yahoo Finance, con corte al 7 de julio de 2026; la serie está almacenada en la carpeta <code>BD/</code> del repositorio para garantizar la reproducibilidad de los resultados que se discuten en el texto. Con el mismo procedimiento y la misma fecha de corte se congeló la serie del Ethereum (<code>BD/ETH_USD.RData</code>), que utilizaremos en el ejemplo multivariado del final del capítulo.</p>
+<div class="sourceCode" id="cb127"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Datos congelados (corte: 2026-07-07) para reproducibilidad.</span></span>
 <span><span class="co">## Quien desee replicar el ejercicio con datos vivos puede descomentar</span></span>
 <span><span class="co">## las siguientes líneas para descargar la serie actualizada desde</span></span>
@@ -136,7 +138,7 @@
 <span><span class="st">                    addMACD()'</span>,<span class="co"># subset='2021',</span></span>
 <span>                theme<span class="op">=</span><span class="st">"white"</span><span class="op">)</span></span></code></pre></div>
 <div class="inline-figure"><img src="Notas-Series-Tiempo_files/figure-html/Data_ARCH-1.png" width="672"></div>
-<div class="sourceCode" id="cb148"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb128"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">head</a></span><span class="op">(</span><span class="va">BTC</span><span class="op">)</span></span></code></pre></div>
 <pre><code>##            BTC-USD.Open BTC-USD.High BTC-USD.Low BTC-USD.Close
 ## 2014-09-17      465.864      468.174     452.422       457.334
@@ -152,7 +154,7 @@
 ## 2014-09-20       36863600          408.904
 ## 2014-09-21       26580100          398.821
 ## 2014-09-22       24127600          402.152</code></pre>
-<div class="sourceCode" id="cb150"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb130"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html">tail</a></span><span class="op">(</span><span class="va">BTC</span><span class="op">)</span></span></code></pre></div>
 <pre><code>##            BTC-USD.Open BTC-USD.High BTC-USD.Low BTC-USD.Close
 ## 2026-07-02     60004.77     62117.88    59532.32      61485.30
@@ -169,7 +171,7 @@
 ## 2026-07-06    36552222303         63995.02
 ## 2026-07-07    31026493556         63297.39</code></pre>
 <p>Para fines del ejercicio de este capítulo, usaremos el precio ajustado del activo. Esto nos servirá para calcular el rendimiento diario, o puesto en lenguaje de series temporales podemos decir que usaremos la serie en diferencias logarítmicas.</p>
-<div class="sourceCode" id="cb152"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb132"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">BTC</span><span class="op">$</span><span class="va">`BTC-USD.Adjusted`</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:fig101"></span>
@@ -178,7 +180,7 @@ Figura 6.1: Evolución del precio del Bitcoin
 </p>
 </div>
 <p>Una de las preguntas relevantes al observar la serie en diferencias, es si podríamos afirmar que esta serie cumple con el supuesto de homocedasticidad. Para ello, la Figura <a href="cap-volatilidad.html#fig:fig102">6.2</a> muestra que las variaciones en el precio del Bitcoin muestran un escenario en el que no se cumple dicho supuesto.</p>
-<div class="sourceCode" id="cb153"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb133"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">BTC</span><span class="op">$</span><span class="va">`BTC-USD.Adjusted`</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span></span></code></pre></div>
@@ -188,53 +190,129 @@ Figura 6.1: Evolución del precio del Bitcoin
 Figura 6.2: Evolución del rendimiento (diferencias logarítmicas) del Bitcoin
 </p>
 </div>
-<div id="value-at-risk-var" class="section level3" number="6.1.1">
+<div id="valor-en-riesgo-var" class="section level3" number="6.1.1">
 <h3>
-<span class="header-section-number">6.1.1</span> Value at Risk (VaR)<a class="anchor" aria-label="anchor" href="#value-at-risk-var"><i class="fas fa-link"></i></a>
+<span class="header-section-number">6.1.1</span> Valor en Riesgo (VaR)<a class="anchor" aria-label="anchor" href="#valor-en-riesgo-var"><i class="fas fa-link"></i></a>
 </h3>
-<p>Utilicemos como ejemplo el Valor en Riesgo. Este es básicamente un cálculo que nos permite estimar el monto que una acción o portafolio podría perder dada una probabilidad <span class="math inline">\((1-\alpha)\)</span>. Supongamos un <span class="math inline">\(\alpha = 0.05\)</span>, de esta forma, la Figura <a href="cap-volatilidad.html#fig:fig103">6.3</a> ilustra la región de la distribución que consideraríamos como el VaR.</p>
-<div class="sourceCode" id="cb154"><pre class="downlit sourceCode r">
+<p>Utilicemos como ejemplo el Valor en Riesgo (VaR, <em>Value at Risk</em>). Se trata del cuantil <span class="math inline">\(\alpha\)</span> de la distribución de rendimientos: la pérdida que no se excede con probabilidad <span class="math inline">\(1 - \alpha\)</span>. Supongamos un <span class="math inline">\(\alpha = 0.05\)</span>; de esta forma, la Figura <a href="cap-volatilidad.html#fig:fig103">6.3</a> ilustra la región de la distribución que consideraríamos como el VaR.</p>
+<div class="sourceCode" id="cb134"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">alpha</span> <span class="op">&lt;-</span> <span class="fl">0.05</span></span>
 <span></span>
-<span><span class="va">VaR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span> <span class="va">logret</span>, <span class="va">alpha</span> <span class="op">)</span></span>
+<span><span class="co"># VaR histórico (no condicional): cuantil alpha de los rendimientos</span></span>
+<span><span class="va">VaR</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">logret</span>, <span class="va">alpha</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span> <span class="va">VaR</span>, <span class="fl">4</span> <span class="op">)</span><span class="op">*</span><span class="fl">100</span></span></code></pre></div>
-<pre><code>##   5% 
-## -5.4</code></pre>
-<div class="sourceCode" id="cb156"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/qplot.html">qplot</a></span><span class="op">(</span><span class="va">logret</span> , geom <span class="op">=</span> <span class="st">'histogram'</span><span class="op">)</span> <span class="op">+</span> </span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">'lightblue'</span> , bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">logret</span><span class="op">[</span><span class="va">logret</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">logret</span> , <span class="fl">0.05</span><span class="op">)</span><span class="op">]</span><span class="op">)</span> , </span>
-<span>                  fill <span class="op">=</span> <span class="st">'red'</span> , bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">'Daily Returns'</span><span class="op">)</span></span></code></pre></div>
+<span><span class="co"># Déficit esperado (Expected Shortfall): pérdida promedio condicional</span></span>
+<span><span class="co"># a que se rebase el VaR</span></span>
+<span><span class="va">ES</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">logret</span><span class="op">[</span><span class="va">logret</span> <span class="op">&lt;</span> <span class="va">VaR</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>Medida <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"VaR (5\\%)"</span>, <span class="st">"Déficit esperado (5\\%)"</span><span class="op">)</span>,</span>
+<span>             Valor  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fl">100</span><span class="op">*</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">VaR</span><span class="op">)</span>, <span class="va">ES</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Medida"</span>, <span class="st">"Rendimiento diario (\\%)"</span><span class="op">)</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="st">"Valor en Riesgo y déficit esperado históricos al 5\\% para los rendimientos diarios del Bitcoin."</span>,</span>
+<span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  escape    <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table table-sm">
+<caption>
+<span id="tab:VaR">Cuadro 6.1: </span>Valor en Riesgo y déficit esperado históricos al 5% para los rendimientos diarios del Bitcoin.
+</caption>
+<thead><tr>
+<th style="text-align:left;">
+Medida
+</th>
+<th style="text-align:right;">
+Rendimiento diario (%)
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+VaR (5%)
+</td>
+<td style="text-align:right;">
+-5.4010
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Déficit esperado (5%)
+</td>
+<td style="text-align:right;">
+-8.5707
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>Es decir, en el 5% de los días con peor desempeño el Bitcoin perdió al
+menos 5.4% de su valor, y la pérdida
+promedio en esos días –el déficit esperado o <em>expected shortfall</em>– fue
+de 8.57%. La distinción es relevante en la
+administración de riesgos: el VaR indica el umbral de pérdida, mientras
+que el déficit esperado informa sobre la magnitud de las pérdidas cuando
+ese umbral se rebasa.</p>
+<div class="sourceCode" id="cb135"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">df_ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>logret <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="va">df_ret</span>, <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">logret</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span>fill <span class="op">=</span> <span class="st">'lightblue'</span>, color <span class="op">=</span> <span class="st">'white'</span>, bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_histogram.html">geom_histogram</a></span><span class="op">(</span>data <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html">subset</a></span><span class="op">(</span><span class="va">df_ret</span>, <span class="va">logret</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">VaR</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                 fill <span class="op">=</span> <span class="st">'red'</span>, color <span class="op">=</span> <span class="st">'white'</span>, bins <span class="op">=</span> <span class="fl">30</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_abline.html">geom_vline</a></span><span class="op">(</span>xintercept <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">VaR</span><span class="op">)</span>, linetype <span class="op">=</span> <span class="st">'dashed'</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">'Rendimiento diario (diferencias logarítmicas)'</span>,</span>
+<span>       y <span class="op">=</span> <span class="st">'Frecuencia'</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:fig103"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig103-1.png" alt="Histograma de rendimientos del Bitcoin" width="672"><p class="caption">
-Figura 6.3: Histograma de rendimientos del Bitcoin
+<img src="Notas-Series-Tiempo_files/figure-html/fig103-1.png" alt="Histograma de los rendimientos diarios del Bitcoin. En rojo, el 5\% de los días con las mayores pérdidas: la frontera de esa región es el Valor en Riesgo" width="672"><p class="caption">
+Figura 6.3: Histograma de los rendimientos diarios del Bitcoin. En rojo, el 5% de los días con las mayores pérdidas: la frontera de esa región es el Valor en Riesgo
 </p>
 </div>
 <p>Ahora bien, una de las preguntas que nos podemos hacer es si los rendimientos del Bitcoin se aproximan a una distribución normal. Para ello, la Figura <a href="cap-volatilidad.html#fig:fig104">6.4</a> ilustra esta comparación, de la cual podemos observar que una prueba de normalidad rechaza esa hipótesis–el estadístico Jarque-Bera indica que la serie de rendimientos no tiene una distribución normal–.</p>
-<div class="sourceCode" id="cb157"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">normal_dist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">100000</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb136"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">1234</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Distribución normal de referencia: misma media y desviación estándar</span></span>
+<span><span class="va">normal_dist</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="fl">100000</span>, <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/sd.html">sd</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># VaR al 5% que implicaría el supuesto de normalidad</span></span>
 <span><span class="va">VaR_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/quantile.html">quantile</a></span><span class="op">(</span><span class="va">normal_dist</span>, <span class="fl">0.05</span><span class="op">)</span></span>
-<span><span class="va">ES_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html">mean</a></span><span class="op">(</span><span class="va">normal_dist</span><span class="op">[</span><span class="va">normal_dist</span><span class="op">&lt;</span><span class="va">VaR</span><span class="op">]</span><span class="op">)</span></span>
-<span>  </span>
-<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span><span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html">geom_density</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">logret</span>, geom <span class="op">=</span><span class="st">'density'</span>, col <span class="op">=</span> <span class="st">'returns'</span><span class="op">)</span><span class="op">)</span><span class="op">+</span></span>
-<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html">geom_density</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span><span class="va">normal_dist</span>, col <span class="op">=</span> <span class="st">'normal'</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<span></span>
+<span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html">ggplot</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html">geom_density</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span>, colour <span class="op">=</span> <span class="st">'Rendimientos observados'</span><span class="op">)</span>,</span>
+<span>               linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_density.html">geom_density</a></span><span class="op">(</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html">aes</a></span><span class="op">(</span>x <span class="op">=</span> <span class="va">normal_dist</span>, colour <span class="op">=</span> <span class="st">'Normal de referencia'</span><span class="op">)</span>,</span>
+<span>               linewidth <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/scale_manual.html">scale_colour_manual</a></span><span class="op">(</span>values <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">'Rendimientos observados'</span> <span class="op">=</span> <span class="st">'darkred'</span>,</span>
+<span>                                 <span class="st">'Normal de referencia'</span>    <span class="op">=</span> <span class="st">'darkblue'</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/labs.html">labs</a></span><span class="op">(</span>x <span class="op">=</span> <span class="st">'Rendimiento diario'</span>, y <span class="op">=</span> <span class="st">'Densidad'</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/theme.html">theme</a></span><span class="op">(</span>legend.position <span class="op">=</span> <span class="st">'bottom'</span>, legend.title <span class="op">=</span> <span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html">element_blank</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:fig104"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig104-1.png" alt="Densidad de rendimientos del Bitcoin Vs. una distribución normal" width="672"><p class="caption">
-Figura 6.4: Densidad de rendimientos del Bitcoin Vs. una distribución normal
+<img src="Notas-Series-Tiempo_files/figure-html/fig104-1.png" alt="Densidad estimada de los rendimientos del Bitcoin frente a una distribución normal con la misma media y varianza" width="672"><p class="caption">
+Figura 6.4: Densidad estimada de los rendimientos del Bitcoin frente a una distribución normal con la misma media y varianza
 </p>
 </div>
-<div class="sourceCode" id="cb158"><pre class="downlit sourceCode r">
+<p>La comparación es reveladora: la densidad de los rendimientos observados
+es más apuntada en el centro y tiene colas más gruesas que la normal. La
+consecuencia práctica se aprecia al comparar cuantiles. Al 5%, el VaR
+que implica el supuesto de normalidad
+(5.64%) es incluso algo más severo
+que el histórico (5.4%), porque en la
+zona central la normal tiene más masa que la distribución empírica. Pero
+al adentrarnos en la cola la situación se invierte: al 1% el cuantil
+histórico es 10.54%
+frente a 7.96%
+bajo normalidad. Es decir, el supuesto de normalidad subestima
+justamente el riesgo de los eventos extremos, que es el que más importa
+en la administración de riesgos.</p>
+<div class="sourceCode" id="cb137"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">vector_ret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">##Kurtosis</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/moments/man/kurtosis.html">kurtosis</a></span><span class="op">(</span><span class="va">vector_ret</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>## [1] 14.86</code></pre>
-<div class="sourceCode" id="cb160"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb139"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">##Sesgo</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/moments/man/skewness.html">skewness</a></span><span class="op">(</span><span class="va">vector_ret</span><span class="op">)</span>,<span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 <pre><code>## [1] -0.71</code></pre>
@@ -244,7 +322,7 @@ Figura 6.4: Densidad de rendimientos del Bitcoin Vs. una distribución normal
 <span class="header-section-number">6.1.2</span> Prueba de normalidad<a class="anchor" aria-label="anchor" href="#prueba-de-normalidad"><i class="fas fa-link"></i></a>
 </h3>
 <p>Formalicemos la observación anterior con la prueba de Jarque-Bera, cuya hipótesis nula es que la serie se distribuye como una normal, es decir, <span class="math inline">\(H_0: K = S = 0\)</span>, donde <span class="math inline">\(K\)</span> es el exceso de curtosis y <span class="math inline">\(S\)</span> el sesgo:</p>
-<div class="sourceCode" id="cb162"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb141"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/moments/man/jarque.test.html">jarque.test</a></span><span class="op">(</span><span class="va">vector_ret</span><span class="op">)</span></span></code></pre></div>
 <pre><code>## 
 ##  Jarque-Bera Normality Test
@@ -357,7 +435,7 @@ Figura 6.4: Densidad de rendimientos del Bitcoin Vs. una distribución normal
 <span class="header-section-number">6.2.3</span> Ejemplo ARCH(1)<a class="anchor" aria-label="anchor" href="#ejemplo-arch1"><i class="fas fa-link"></i></a>
 </h3>
 <p>Hasta ahora, las distribuciones utilizadas para medir el Valor en Riesgo de un activo (Bitcoin, en este caso) asumen que no existe correlación serial en los retornos diarios del activo. Observemos un par de gráficas de la función de autocorrelación para corroborar este hecho–ver la Figura <a href="cap-volatilidad.html#fig:fig105">6.5</a>–.</p>
-<div class="sourceCode" id="cb164"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb143"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/acf.html">acf</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:fig105"></span>
@@ -366,7 +444,7 @@ Figura 6.5: Función de autocorrelación de los rendimientos del Bitcoin
 </p>
 </div>
 <p>La idea de clusterización de volatilidad asume que períodos de alta volatilidad serán seguidos por alta volatilidad y viceversa. Por esta razón, la función de autocorrelación útil para saber si existen clústers de volatilidad es utilizando el valor absoluto, ya que lo que importa es saber si la serie está autocorrelacionada en la magnitud de los movimientos. La Figura <a href="cap-volatilidad.html#fig:fig106">6.6</a> muestra el comportamiento de los rendimientos en valor absoluto y la Figura <a href="cap-volatilidad.html#fig:fig107">6.7</a> su función de autocorrelación.</p>
-<div class="sourceCode" id="cb165"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb144"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:fig106"></span>
@@ -374,7 +452,7 @@ Figura 6.5: Función de autocorrelación de los rendimientos del Bitcoin
 Figura 6.6: Evolución de los rendimientos del Bitcoin en valor absoluto
 </p>
 </div>
-<div class="sourceCode" id="cb166"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb145"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/acf.html">acf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <div class="figure" style="text-align: center">
 <span style="display:block;" id="fig:fig107"></span>
@@ -383,7 +461,7 @@ Figura 6.7: Función de autocorrelación de los rendimientos del Bitcoin en valo
 </p>
 </div>
 <p>Otra manera de corroborar esta idea es volviendo IID nuestra serie de datos y observar que de este modo se pierde la autocorrelación serial, lo que refuerza la idea de que en esta serie existen clusters de volatilidad.</p>
-<div class="sourceCode" id="cb167"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb146"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logret_random</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/vector.html">as.vector</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span>, size <span class="op">=</span>  <span class="fu"><a href="https://rdrr.io/r/base/length.html">length</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span>, replace <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/acf.html">acf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">logret_random</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -393,7 +471,7 @@ Figura 6.7: Función de autocorrelación de los rendimientos del Bitcoin en valo
 Figura 6.8: Función de autocorrelación del valor absoluto de los rendimientos del Bitcoin reordenados aleatoriamente
 </p>
 </div>
-<div class="sourceCode" id="cb168"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb147"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>,<span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">logret</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="va">logret_random</span>, type <span class="op">=</span> <span class="st">'l'</span><span class="op">)</span></span></code></pre></div>
@@ -403,77 +481,117 @@ Figura 6.8: Función de autocorrelación del valor absoluto de los rendimientos 
 Figura 6.9: Rendimientos del Bitcoin: serie original vs. serie reordenada aleatoriamente
 </p>
 </div>
-<p>Ahora busquemos una prueba formal. El primer enfoque para comprobar si debemos aceptar o rechazar la hipótesis de que necesitamos estimar un ARCH(q) es realizar una prueba de efectos ARCH. De acuerdo con esta, nuestros datos de Bitcoin muestran que se rechaza la hipótesis de no efectos ARCH. Esta prueba resulta del siguiente código de R:</p>
-<div class="sourceCode" id="cb169"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">logret_mean</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dynlm/man/dynlm.html">dynlm</a></span><span class="op">(</span><span class="va">logret</span><span class="op">~</span><span class="fl">1</span><span class="op">)</span></span>
+<p>Ahora busquemos una prueba formal. La prueba de efectos ARCH de Engle <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-engle1982">1982</a>)</span> es una prueba de multiplicadores de Lagrange: se estima la media condicional de la serie, se recuperan los residuales <span class="math inline">\(\hat{U}_t\)</span> y se regresan sus cuadrados sobre sus propios rezagos,
+<span class="math display">\[\hat{U}^2_t = \gamma_0 + \gamma_1 \hat{U}^2_{t-1} + \ldots + \gamma_q \hat{U}^2_{t-q} + \nu_t,\]</span>
+para contrastar la hipótesis nula <span class="math inline">\(H_0 : \gamma_1 = \ldots = \gamma_q = 0\)</span> (ausencia de efectos ARCH) mediante la estadística <span class="math inline">\(T \cdot R^2\)</span>, que se distribuye <span class="math inline">\(\chi^2_{(q)}\)</span>. El Cuadro <a href="cap-volatilidad.html#tab:ArchTest">6.2</a> reporta el resultado de esa regresión auxiliar y de la prueba para los rendimientos del Bitcoin:</p>
+<div class="sourceCode" id="cb148"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Media condicional (una constante, por simplicidad) y residuales al cuadrado</span></span>
+<span><span class="va">logret_mean</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/dynlm/man/dynlm.html">dynlm</a></span><span class="op">(</span><span class="va">logret</span> <span class="op">~</span> <span class="fl">1</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/urca/man/summary-methods.html">summary</a></span><span class="op">(</span><span class="va">logret_mean</span><span class="op">)</span></span></code></pre></div>
-<pre><code>## 
-## Time series regression with "ts" data:
-## Start = 1, End = 4311
-## 
-## Call:
-## dynlm(formula = logret ~ 1)
-## 
-## Residuals:
-##      Min       1Q   Median       3Q      Max 
-## -0.46587 -0.01384 -0.00007  0.01459  0.22398 
-## 
-## Coefficients:
-##              Estimate Std. Error t value Pr(&gt;|t|)  
-## (Intercept) 0.0011436  0.0005338   2.142   0.0322 *
-## ---
-## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-## 
-## Residual standard error: 0.03505 on 4310 degrees of freedom</code></pre>
-<div class="sourceCode" id="cb171"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ehatsq</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="va">logret_mean</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">ehatsq</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/ts.html">ts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/residuals.html">resid</a></span><span class="op">(</span><span class="va">logret_mean</span><span class="op">)</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ARCH_m</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/dynlm/man/dynlm.html">dynlm</a></span><span class="op">(</span><span class="va">ehatsq</span><span class="op">~</span><span class="fu">L</span><span class="op">(</span><span class="va">ehatsq</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co"># Regresión auxiliar de la prueba de efectos ARCH</span></span>
+<span><span class="va">ARCH_m</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/dynlm/man/dynlm.html">dynlm</a></span><span class="op">(</span><span class="va">ehatsq</span> <span class="op">~</span> <span class="fu">L</span><span class="op">(</span><span class="va">ehatsq</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/urca/man/summary-methods.html">summary</a></span><span class="op">(</span><span class="va">ARCH_m</span><span class="op">)</span></span></code></pre></div>
-<pre><code>## 
-## Time series regression with "ts" data:
-## Start = 2, End = 4311
-## 
-## Call:
-## dynlm(formula = ehatsq ~ L(ehatsq))
-## 
-## Residuals:
-##       Min        1Q    Median        3Q       Max 
-## -0.017970 -0.001062 -0.000939 -0.000299  0.215977 
-## 
-## Coefficients:
-##               Estimate Std. Error t value            Pr(&gt;|t|)    
-## (Intercept) 0.00106096 0.00007146  14.846 &lt;0.0000000000000002 ***
-## L(ehatsq)   0.13523487 0.01509409   8.959 &lt;0.0000000000000002 ***
-## ---
-## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
-## 
-## Residual standard error: 0.004531 on 4308 degrees of freedom
-## Multiple R-squared:  0.01829,    Adjusted R-squared:  0.01806 
-## F-statistic: 80.27 on 1 and 4308 DF,  p-value: &lt; 0.00000000000000022</code></pre>
-<div class="sourceCode" id="cb173"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/acf.html">acf</a></span><span class="op">(</span><span class="va">ARCH_m</span><span class="op">$</span><span class="va">residuals</span><span class="op">)</span></span></code></pre></div>
-<div class="inline-figure"><img src="Notas-Series-Tiempo_files/figure-html/ArchTest-1.png" width="672"></div>
-<div class="sourceCode" id="cb174"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/acf.html">acf</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html">abs</a></span><span class="op">(</span><span class="va">ARCH_m</span><span class="op">$</span><span class="va">residuals</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div class="inline-figure"><img src="Notas-Series-Tiempo_files/figure-html/ArchTest-2.png" width="672"></div>
-<div class="sourceCode" id="cb175"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/FinTS/man/ArchTest.html">ArchTest</a></span><span class="op">(</span><span class="va">logret</span>, lags <span class="op">=</span> <span class="fl">1</span>, demean <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<pre><code>## 
-##  ARCH LM-test; Null hypothesis: no ARCH effects
-## 
-## data:  logret
-## Chi-squared = 78.84, df = 1, p-value &lt; 0.00000000000000022</code></pre>
+<span><span class="co"># Prueba formal de efectos ARCH (Engle, 1982)</span></span>
+<span><span class="va">arch_lm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/FinTS/man/ArchTest.html">ArchTest</a></span><span class="op">(</span><span class="va">logret</span>, lags <span class="op">=</span> <span class="fl">1</span>, demean <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>    Concepto <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Coeficiente de $\\hat{U}^2_{t-1}$"</span>,</span>
+<span>                 <span class="st">"Estadístico $t$ del coeficiente"</span>,</span>
+<span>                 <span class="st">"$R^2$ de la regresión auxiliar"</span>,</span>
+<span>                 <span class="st">"Estadístico ARCH-LM ($T \\cdot R^2$)"</span>,</span>
+<span>                 <span class="st">"Grados de libertad"</span>,</span>
+<span>                 <span class="st">"Valor $p$"</span><span class="op">)</span>,</span>
+<span>    Valor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/urca/man/summary-methods.html">summary</a></span><span class="op">(</span><span class="va">ARCH_m</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/urca/man/summary-methods.html">summary</a></span><span class="op">(</span><span class="va">ARCH_m</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/urca/man/summary-methods.html">summary</a></span><span class="op">(</span><span class="va">ARCH_m</span><span class="op">)</span><span class="op">$</span><span class="va">r.squared</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">arch_lm</span><span class="op">$</span><span class="va">statistic</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">arch_lm</span><span class="op">$</span><span class="va">parameter</span><span class="op">)</span>,</span>
+<span>              <span class="fu"><a href="https://rdrr.io/r/base/Round.html">signif</a></span><span class="op">(</span><span class="va">arch_lm</span><span class="op">$</span><span class="va">p.value</span>, <span class="fl">4</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Concepto"</span>, <span class="st">"Valor"</span><span class="op">)</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="st">"Prueba de efectos ARCH sobre los rendimientos del Bitcoin: regresión auxiliar y estadística ARCH-LM con un rezago."</span>,</span>
+<span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  escape    <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table table-sm">
+<caption>
+<span id="tab:ArchTest">Cuadro 6.2: </span>Prueba de efectos ARCH sobre los rendimientos del Bitcoin: regresión auxiliar y estadística ARCH-LM con un rezago.
+</caption>
+<thead><tr>
+<th style="text-align:left;">
+Concepto
+</th>
+<th style="text-align:right;">
+Valor
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Coeficiente de <span class="math inline">\(\hat{U}^2_{t-1}\)</span>
+</td>
+<td style="text-align:right;">
+0.1352
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Estadístico <span class="math inline">\(t\)</span> del coeficiente
+</td>
+<td style="text-align:right;">
+8.9595
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(R^2\)</span> de la regresión auxiliar
+</td>
+<td style="text-align:right;">
+0.0183
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Estadístico ARCH-LM (<span class="math inline">\(T \cdot R^2\)</span>)
+</td>
+<td style="text-align:right;">
+78.8401
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Grados de libertad
+</td>
+<td style="text-align:right;">
+1.0000
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Valor <span class="math inline">\(p\)</span>
+</td>
+<td style="text-align:right;">
+0.0000
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>El coeficiente del residual al cuadrado rezagado es positivo y
+significativo, y la estadística ARCH-LM rechaza contundentemente la
+hipótesis nula de ausencia de efectos ARCH. Se justifica, por lo tanto,
+modelar explícitamente la varianza condicional.</p>
 <p>La prueba puede repetirse para diferentes especificaciones de ARCH, sin embargo, para efectos ilustrativos usaremos un ARCH(1). Estimemos un ARCH(1), considerando la siguiente especificación:</p>
 <p><span class="math display">\[\begin{eqnarray*}
-    Y_t &amp; = &amp; \mu+\sqrt{h_t}\varepsilon_t \\
-    h_t &amp; = &amp; \omega+\alpha_1 \varepsilon_{t-1}^2 \\
+    Y_t &amp; = &amp; \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t \\
+    h_t &amp; = &amp; \omega + \alpha_1 U_{t-1}^2 \\
     \varepsilon_t &amp; \sim &amp; iid(0,1)
 \end{eqnarray*}\]</span></p>
-<p>Considerando que la media es una AR(2), los resultados de esta estimación se muestran en el Cuadro <a href="cap-volatilidad.html#tab:arima-summary">6.1</a>. En la estimación empleamos una distribución <span class="math inline">\(t\)</span> de Student estandarizada para las innovaciones (argumento <code>distribution.model = "std"</code> de <code>rugarch</code>), en línea con las colas pesadas de los rendimientos que documentamos al inicio del capítulo.</p>
-<div class="sourceCode" id="cb177"><pre class="downlit sourceCode r">
+<p>Donde, para no multiplicar la notación, escribimos <span class="math inline">\(h_t \equiv \sigma^2_{t|t-1}\)</span> y <span class="math inline">\(U_t = \sqrt{h_t}\,\varepsilon_t\)</span> es la innovación de la ecuación de la media: nótese que lo que entra en la ecuación de la varianza es el cuadrado de esa innovación, <span class="math inline">\(U^2_{t-1}\)</span>, y no el del choque estandarizado <span class="math inline">\(\varepsilon_{t-1}\)</span>, cuya varianza es uno por construcción.</p>
+<p>Considerando que la media es una AR(2), los resultados de esta estimación se muestran en el Cuadro <a href="cap-volatilidad.html#tab:arima-summary">6.3</a>. En la estimación empleamos una distribución <span class="math inline">\(t\)</span> de Student estandarizada para las innovaciones (argumento <code>distribution.model = "std"</code> de <code>rugarch</code>), en línea con las colas pesadas de los rendimientos que documentamos al inicio del capítulo.</p>
+<div class="sourceCode" id="cb149"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="http://www.unstarched.net">rugarch</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">model.spec</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/ugarchspec-methods.html">ugarchspec</a></span><span class="op">(</span>variance.model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">'sGARCH'</span>, garchOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -498,7 +616,7 @@ Figura 6.9: Rendimientos del Bitcoin: serie original vs. serie reordenada aleat
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:arima-summary">Cuadro 6.1: </span>Estimación del modelo ARCH(1) con media AR(2).
+<span id="tab:arima-summary">Cuadro 6.3: </span>Estimación del modelo ARCH(1) con media AR(2).
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -642,18 +760,19 @@ shape
 </tbody>
 </table></div>
 </div>
-<div id="ejemplo-garch01" class="section level3" number="6.2.4">
+<div id="ejemplo-garch10" class="section level3" number="6.2.4">
 <h3>
-<span class="header-section-number">6.2.4</span> Ejemplo GARCH(0,1)<a class="anchor" aria-label="anchor" href="#ejemplo-garch01"><i class="fas fa-link"></i></a>
+<span class="header-section-number">6.2.4</span> Ejemplo GARCH(1,0)<a class="anchor" aria-label="anchor" href="#ejemplo-garch10"><i class="fas fa-link"></i></a>
 </h3>
-<p>Estimemos un GARCH(0,1) usando la siguiente especificación:
+<p>Estimemos ahora el caso complementario: un modelo en el que la varianza condicional depende únicamente de su propio rezago y no de los errores al cuadrado. Con la convención <span class="math inline">\(GARCH(p, q)\)</span> de la ecuación <a href="cap-volatilidad.html#eq:GARCHEffect">(6.2)</a> –donde <span class="math inline">\(p\)</span> es el número de rezagos de <span class="math inline">\(\sigma^2_t\)</span> y <span class="math inline">\(q\)</span> el de rezagos de <span class="math inline">\(U^2_t\)</span>– se trata de un <span class="math inline">\(GARCH(1, 0)\)</span>:
 <span class="math display">\[\begin{eqnarray*}
-Y_t &amp; = &amp; \mu+\sqrt{h_t}\varepsilon_t \\
-    h_t &amp; = &amp; \omega+\beta_1 \sigma^2_{t-1} \\
+Y_t &amp; = &amp; \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t \\
+    h_t &amp; = &amp; \omega + \beta_1 h_{t-1} \\
     \varepsilon_t &amp; \sim &amp; iid(0,1)
 \end{eqnarray*}\]</span></p>
-<p>Considerando que la media es una AR(2), los resultados de esta estimación se muestran en el Cuadro <a href="cap-volatilidad.html#tab:estimaciones">6.2</a>.</p>
-<div class="sourceCode" id="cb178"><pre class="downlit sourceCode r">
+<p>Conviene advertir aquí una fuente frecuente de confusión: el argumento <code>garchOrder</code> de <code><a href="https://rdrr.io/pkg/rugarch/man/ugarchspec-methods.html">ugarchspec()</a></code> recibe los órdenes en el orden inverso al de nuestra notación, es decir, <code>garchOrder = c(q, p)</code>. Por eso el <span class="math inline">\(GARCH(1,0)\)</span> se especifica con <code>garchOrder = c(0, 1)</code>.</p>
+<p>Considerando que la media es una AR(2), los resultados de esta estimación se muestran en el Cuadro <a href="cap-volatilidad.html#tab:estimaciones">6.4</a>.</p>
+<div class="sourceCode" id="cb150"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model.spec</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/ugarchspec-methods.html">ugarchspec</a></span><span class="op">(</span>variance.model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">'sGARCH'</span>, garchOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                        mean.model     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>armaOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                        distribution.model <span class="op">=</span> <span class="st">"std"</span><span class="op">)</span></span>
@@ -668,7 +787,7 @@ Y_t &amp; = &amp; \mu+\sqrt{h_t}\varepsilon_t \\
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
 <span>  <span class="va">df_garch01</span>,</span>
 <span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Estimado"</span>, <span class="st">"Error Est."</span>, <span class="st">"Estad. $t$"</span>, <span class="st">"Prob. $(&gt;|t|)$"</span>, <span class="st">"Signif."</span><span class="op">)</span>,</span>
-<span>  caption   <span class="op">=</span> <span class="st">"Estimación del modelo GARCH(0,1) con media AR(2)."</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="st">"Estimación del modelo GARCH(1,0) con media AR(2)."</span>,</span>
 <span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"c"</span><span class="op">)</span>,</span>
 <span>  digits    <span class="op">=</span> <span class="fl">4</span>,</span>
 <span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -676,7 +795,7 @@ Y_t &amp; = &amp; \mu+\sqrt{h_t}\varepsilon_t \\
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:estimaciones">Cuadro 6.2: </span>Estimación del modelo GARCH(0,1) con media AR(2).
+<span id="tab:estimaciones">Cuadro 6.4: </span>Estimación del modelo GARCH(1,0) con media AR(2).
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -825,24 +944,24 @@ shape
 <span class="header-section-number">6.2.5</span> Selección GARCH(p,q) óptimo<a class="anchor" aria-label="anchor" href="#selecci%C3%B3n-garchpq-%C3%B3ptimo"><i class="fas fa-link"></i></a>
 </h3>
 <p>¿Cómo seleccionamos el orden adecuado para un GARCH(p,q)? Una respuesta la ofrecen los criterios de información, partiendo de la especificación general:</p>
-<p><span class="math inline">\(Y_t = \mu+\sqrt{h_t}\varepsilon_t\)</span></p>
-<p><span class="math inline">\(h_t = \omega+\sum_{i=1}^p\beta_i h_{t-i}+\sum_{j=1}^q\alpha_j\varepsilon^2_{t-j}\)</span></p>
+<p><span class="math inline">\(Y_t = \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t\)</span></p>
+<p><span class="math inline">\(h_t = \omega + \sum_{i=1}^p \beta_i h_{t-i} + \sum_{j=1}^q \alpha_j U^2_{t-j}\)</span></p>
 <p><span class="math inline">\(\varepsilon_t \sim iid(0,1)\)</span></p>
 <div id="criterios-de-información" class="section level4" number="6.2.5.1">
 <h4>
 <span class="header-section-number">6.2.5.1</span> Criterios de información<a class="anchor" aria-label="anchor" href="#criterios-de-informaci%C3%B3n"><i class="fas fa-link"></i></a>
 </h4>
-<div class="sourceCode" id="cb179"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb151"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ic</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/uGARCHfit-class.html">infocriteria</a></span><span class="op">(</span><span class="va">fit.garch.n</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span>Criterio <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">ic</span><span class="op">)</span>, Valor <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">ic</span><span class="op">)</span>, <span class="fl">6</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  caption  <span class="op">=</span> <span class="st">"Criterios de información del modelo GARCH(0,1)."</span>,</span>
+<span>  caption  <span class="op">=</span> <span class="st">"Criterios de información del modelo GARCH(1,0)."</span>,</span>
 <span>  align    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
 <span>  booktabs <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:info-criteria">Cuadro 6.3: </span>Criterios de información del modelo GARCH(0,1).
+<span id="tab:info-criteria">Cuadro 6.5: </span>Criterios de información del modelo GARCH(1,0).
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -893,7 +1012,7 @@ Hannan-Quinn
 <span class="header-section-number">6.2.5.2</span> Selección del modelo óptimo<a class="anchor" aria-label="anchor" href="#selecci%C3%B3n-del-modelo-%C3%B3ptimo"><i class="fas fa-link"></i></a>
 </h4>
 <p>Podemos hacer una búsqueda del mejor modelo de entre varios que probemos en un espectro de hasta un GARCH(4,4), manteniendo para la media condicional la misma especificación AR(2) empleada en las estimaciones anteriores. Los resultados son los reportados en el siguiente Cuadro.</p>
-<div class="sourceCode" id="cb180"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb152"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/source.html">source</a></span><span class="op">(</span><span class="st">"lag_opt_GARCH.R"</span><span class="op">)</span></span>
 <span><span class="va">crit_garch</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html">as.data.frame</a></span><span class="op">(</span><span class="fu">Lag_Opt_GARCH</span><span class="op">(</span><span class="va">logret</span>, <span class="fl">4</span>, <span class="fl">4</span>, arma <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
@@ -907,7 +1026,7 @@ Hannan-Quinn
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:criterios">Cuadro 6.4: </span>Criterios de información AIC en función de <span class="math inline">\(p\)</span> y <span class="math inline">\(q\)</span> para GARCH(<span class="math inline">\(p\)</span>,<span class="math inline">\(q\)</span>).
+<span id="tab:criterios">Cuadro 6.6: </span>Criterios de información AIC en función de <span class="math inline">\(p\)</span> y <span class="math inline">\(q\)</span> para GARCH(<span class="math inline">\(p\)</span>,<span class="math inline">\(q\)</span>).
 </caption>
 <thead><tr>
 <th style="text-align:center;">
@@ -1155,8 +1274,8 @@ AIC
 <h4>
 <span class="header-section-number">6.2.5.3</span> Estimación de modelo óptimo<a class="anchor" aria-label="anchor" href="#estimaci%C3%B3n-de-modelo-%C3%B3ptimo"><i class="fas fa-link"></i></a>
 </h4>
-<p>De esta forma, con los datos al corte señalado, el modelo óptimo es un GARCH(3,1). Los resultados de la estimación se muestran en el Cuadro <a href="cap-volatilidad.html#tab:garch-estimates">6.5</a>.</p>
-<div class="sourceCode" id="cb181"><pre class="downlit sourceCode r">
+<p>De esta forma, con los datos al corte señalado, el modelo óptimo es un GARCH(3,1). Los resultados de la estimación se muestran en el Cuadro <a href="cap-volatilidad.html#tab:garch-estimates">6.7</a>.</p>
+<div class="sourceCode" id="cb153"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">model.spec</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/ugarchspec-methods.html">ugarchspec</a></span><span class="op">(</span>variance.model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">'sGARCH'</span>, garchOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                        mean.model     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>armaOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                        distribution.model <span class="op">=</span> <span class="st">"std"</span><span class="op">)</span></span>
@@ -1179,7 +1298,7 @@ AIC
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:garch-estimates">Cuadro 6.5: </span>Estimación del modelo GARCH(3,1) óptimo con media AR(2).
+<span id="tab:garch-estimates">Cuadro 6.7: </span>Estimación del modelo GARCH(3,1) óptimo con media AR(2).
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -1393,13 +1512,13 @@ shape
     \tag{6.7}
 \end{equation}\]</span></p>
 <p>Es decir, el pronóstico de la varianza <strong>revierte geométricamente</strong> hacia la varianza no condicional <span class="math inline">\(\bar{\sigma}^2\)</span> a una velocidad gobernada por la persistencia <span class="math inline">\(\alpha_1 + \beta_1\)</span>: cuanto más cercana a 1 sea la suma, más lentamente se disipa un episodio de alta volatilidad. La misma lógica se extiende al GARCH(p, q) con persistencia <span class="math inline">\(\sum_i \alpha_i + \sum_j \beta_j\)</span>.</p>
-<p>Para realizar pronósticos con la estimación de un GARCH, utilizando la librería <em>rugarch</em>, es necesario utilizar la función <strong>ugarchforecast()</strong>. Emplearemos el modelo GARCH(3,1) con media AR(2) que resultó óptimo en la sección anterior (objeto <code>model.fit</code>):</p>
-<div class="sourceCode" id="cb182"><pre class="downlit sourceCode r">
+<p>Para realizar pronósticos con la estimación de un GARCH, utilizando el paquete <em>rugarch</em>, es necesario utilizar la función <strong>ugarchforecast()</strong>. Emplearemos el modelo GARCH(3,1) con media AR(2) que resultó óptimo en la sección anterior (objeto <code>model.fit</code>):</p>
+<div class="sourceCode" id="cb154"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/uGARCHfit-class.html">getspec</a></span><span class="op">(</span><span class="va">model.fit</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">setfixed</span><span class="op">(</span><span class="va">spec</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">as.list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html">coef</a></span><span class="op">(</span><span class="va">model.fit</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Esta función precisa como argumentos nuestra estimación del modelo GARCH, con una modificación en la manera en que se presentan los coeficientes, realizada en la última línea del código anterior y que llamamos <em>spec</em>. <em>n.ahead</em> es el número de periodos que vamos a pronosticar, <em>n.roll</em> señala el número de pronósticos móviles que utilizaremos, en caso de que haya más información para realizar el pronóstico. Finalmente damos como input nuestro set de datos y como producto obtendremos el pronostico de Sigma tanto como de la serie.</p>
-<div class="sourceCode" id="cb183"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb155"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">forecast</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/ugarchforecast-methods.html">ugarchforecast</a></span><span class="op">(</span><span class="va">spec</span>, n.ahead <span class="op">=</span> <span class="fl">12</span>, n.roll <span class="op">=</span> <span class="fl">0</span>, <span class="va">logret</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/uGARCHfit-class.html">sigma</a></span><span class="op">(</span><span class="va">forecast</span><span class="op">)</span></span></code></pre></div>
@@ -1416,7 +1535,7 @@ shape
 ## T+10 0.02423233
 ## T+11 0.02455141
 ## T+12 0.02486508</code></pre>
-<div class="sourceCode" id="cb185"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb157"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/fitted.values.html">fitted</a></span><span class="op">(</span><span class="va">forecast</span><span class="op">)</span></span></code></pre></div>
 <pre><code>##       4311-01-01
 ## T+1  0.001665495
@@ -1431,7 +1550,7 @@ shape
 ## T+10 0.001138287
 ## T+11 0.001138287
 ## T+12 0.001138287</code></pre>
-<div class="sourceCode" id="cb187"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb159"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">forecast</span></span></code></pre></div>
 <pre><code>## 
 ## *------------------------------------*
@@ -1588,6 +1707,44 @@ shape
     \sigma_{11, t-1} \\ \sigma_{12, t-1} \\ \sigma_{22, t-1}
     \end{bmatrix}
 \end{eqnarray*}\]</span></p>
+<div id="especificaciones-restringidas-de-uso-frecuente" class="section level3" number="6.4.1">
+<h3>
+<span class="header-section-number">6.4.1</span> Especificaciones restringidas de uso frecuente<a class="anchor" aria-label="anchor" href="#especificaciones-restringidas-de-uso-frecuente"><i class="fas fa-link"></i></a>
+</h3>
+<p>La formulación <span class="math inline">\(Vech\)</span> anterior es la más general, pero también la menos
+práctica: con <span class="math inline">\(K\)</span> series y un modelo de orden <span class="math inline">\((1,1)\)</span> se deben estimar
+del orden de <span class="math inline">\(K^4/2\)</span> parámetros –para <span class="math inline">\(K = 5\)</span>, más de trescientos–,
+además de que hay que garantizar que la matriz <span class="math inline">\(\Sigma_{t|t-1}\)</span> resulte
+definida positiva en cada periodo. Por ello, en el trabajo aplicado se
+utilizan versiones restringidas. Las tres familias más comunes son:</p>
+<ul>
+<li><p><strong>VECH diagonal y BEKK.</strong> La versión diagonal impone que las matrices
+<span class="math inline">\(\Gamma_j\)</span> y <span class="math inline">\(\mathbf{G}_m\)</span> sean diagonales, de modo que cada varianza y
+cada covarianza dependen únicamente de su propio pasado –el caso
+ilustrado arriba–. La parametrización BEKK de Engle y Kroner
+<span class="citation">(<a href="bibliograf%C3%ADa.html#ref-englekroner1995">1995</a>)</span> escribe en cambio
+<span class="math inline">\(\Sigma_t = \mathbf{C}'\mathbf{C} + \mathbf{A}' \mathbf{U}_{t-1} \mathbf{U}_{t-1}' \mathbf{A} + \mathbf{B}' \Sigma_{t-1} \mathbf{B}\)</span>,
+forma cuadrática que garantiza por construcción que <span class="math inline">\(\Sigma_t\)</span> sea
+definida positiva.</p></li>
+<li><p><strong>Correlación condicional constante (CCC).</strong> Bollerslev
+<span class="citation">(<a href="bibliograf%C3%ADa.html#ref-bollerslev1990">1990</a>)</span> propone estimar un GARCH univariado para cada serie y
+suponer que la matriz de correlaciones <span class="math inline">\(\mathbf{R}\)</span> es constante, de modo
+que <span class="math inline">\(\Sigma_t = \mathbf{D}_t \mathbf{R} \mathbf{D}_t\)</span>, donde
+<span class="math inline">\(\mathbf{D}_t\)</span> es la matriz diagonal de desviaciones estándar
+condicionales. El número de parámetros se reduce drásticamente, a costa
+de un supuesto fuerte: las correlaciones no cambian en el tiempo.</p></li>
+<li><p><strong>Correlación condicional dinámica (DCC).</strong> Engle <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-engle2002">2002</a>)</span> relaja
+ese supuesto permitiendo que la matriz de correlaciones evolucione,
+<span class="math inline">\(\Sigma_t = \mathbf{D}_t \mathbf{R}_t \mathbf{D}_t\)</span>, con <span class="math inline">\(\mathbf{R}_t\)</span>
+gobernada por una recursión tipo GARCH sobre los residuales
+estandarizados. Es hoy la especificación más utilizada en finanzas,
+porque combina parsimonia con la posibilidad de estudiar el contagio
+entre mercados. En R se estima con las funciones <code><a href="https://rdrr.io/pkg/rmgarch/man/dccspec-methods.html">dccspec()</a></code> y
+<code><a href="https://rdrr.io/pkg/rmgarch/man/dccfit-methods.html">dccfit()</a></code> del paquete <code>rmgarch</code>, que se apoyan en las estimaciones
+univariadas de <code>rugarch</code>. Es la especificación que aplicaremos en el
+ejemplo de la siguiente sección.</p></li>
+</ul>
+</div>
 </div>
 <div id="pruebas-para-detectar-efectos-arch" class="section level2" number="6.5">
 <h2>
@@ -1611,12 +1768,196 @@ shape
 \end{equation}\]</span></p>
 <p>Donde la matriz <span class="math inline">\(\hat{\Sigma}_{ARCH}\)</span> se calcula de acuerdo con la ecuación <a href="cap-volatilidad.html#eq:ARCH-LM">(6.13)</a> y la matriz <span class="math inline">\(\hat{\Sigma}_{0}\)</span> sin considerar una estructura dada para los errores.</p>
 </div>
-<div id="resumen-del-capítulo-2" class="section level2" number="6.6">
+<div id="ejemplo-correlación-dinámica-entre-bitcoin-y-ethereum" class="section level2" number="6.6">
 <h2>
-<span class="header-section-number">6.6</span> Resumen del capítulo<a class="anchor" aria-label="anchor" href="#resumen-del-cap%C3%ADtulo-2"><i class="fas fa-link"></i></a>
+<span class="header-section-number">6.6</span> Ejemplo: correlación dinámica entre Bitcoin y Ethereum<a class="anchor" aria-label="anchor" href="#ejemplo-correlaci%C3%B3n-din%C3%A1mica-entre-bitcoin-y-ethereum"><i class="fas fa-link"></i></a>
+</h2>
+<p>Apliquemos el modelo DCC a un sistema bivariado. A la serie del Bitcoin
+que hemos usado en todo el capítulo le agregamos la del Ethereum
+(<em>ticker</em> <code>ETH-USD</code>), congelada con la misma fecha de corte en
+<code>BD/ETH_USD.RData</code>. La pregunta de interés es de manejo de riesgo: ¿qué
+tan estable es la correlación entre ambos criptoactivos? Si fuera
+constante, una cartera que los combine tendría un beneficio de
+diversificación predecible; si se dispara justo en los episodios de
+turbulencia, la diversificación falla precisamente cuando más se
+necesita.</p>
+<div class="sourceCode" id="cb161"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/load.html">load</a></span><span class="op">(</span><span class="st">"BD/BTC_USD.RData"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/load.html">load</a></span><span class="op">(</span><span class="st">"BD/ETH_USD.RData"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Rendimientos diarios de ambos activos, sobre las fechas en común</span></span>
+<span><span class="va">ret2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html">na.omit</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/merge.html">merge</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">BTC</span><span class="op">$</span><span class="va">`BTC-USD.Adjusted`</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                      <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">ETH</span><span class="op">$</span><span class="va">`ETH-USD.Adjusted`</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                      join <span class="op">=</span> <span class="st">"inner"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">ret2</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"BTC"</span>, <span class="st">"ETH"</span><span class="op">)</span></span></code></pre></div>
+<p>La muestra conjunta tiene 3162 observaciones, de
+10/11/2017 a 07/07/2026
+–el Ethereum empieza a cotizar después que el Bitcoin, de modo que el
+periodo común es más corto–, y su correlación no condicional es de
+0.796.</p>
+<p>Antes de estimar conviene verificar que el sistema en efecto presenta
+efectos ARCH <strong>multivariados</strong>, con la prueba que planteamos en la
+sección anterior. La función <code><a href="https://rdrr.io/pkg/MTS/man/MarchTest.html">MarchTest()</a></code> del paquete <code>MTS</code> reporta
+varias versiones del contraste:</p>
+<div class="sourceCode" id="cb162"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">prueba_march</span> <span class="op">&lt;-</span> <span class="fu">MTS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MTS/man/MarchTest.html">MarchTest</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/matrix.html">as.matrix</a></span><span class="op">(</span><span class="va">ret2</span><span class="op">)</span>, lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span></code></pre></div>
+<pre><code>## Q(m) of squared series(LM test):  
+## Test statistic:  530.8596  p-value:  0 
+## Rank-based Test:  
+## Test statistic:  892.6097  p-value:  0 
+## Q_k(m) of squared series:  
+## Test statistic:  158.2136  p-value:  0 
+## Robust Test(5%) :  219.5226  p-value:  0</code></pre>
+<p>Las cuatro versiones rechazan la hipótesis nula de ausencia de efectos
+ARCH con valores <span class="math inline">\(p\)</span> nulos, de modo que modelar la matriz de varianzas y
+covarianzas condicional está plenamente justificado. Especificamos
+entonces un DCC(1,1) con márgenes <span class="math inline">\(GARCH(1,1)\)</span> y distribución <span class="math inline">\(t\)</span> de
+Student –coherentes con las colas pesadas que documentamos al inicio del
+capítulo– y una <span class="math inline">\(t\)</span> multivariada para el sistema:</p>
+<div class="sourceCode" id="cb164"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">esp_uni</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/ugarchspec-methods.html">ugarchspec</a></span><span class="op">(</span>variance.model <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"sGARCH"</span>,</span>
+<span>                                            garchOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                      mean.model     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html">list</a></span><span class="op">(</span>armaOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                      distribution.model <span class="op">=</span> <span class="st">"std"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">esp_dcc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rmgarch/man/dccspec-methods.html">dccspec</a></span><span class="op">(</span>uspec <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/rugarch/man/multispec-methods.html">multispec</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/lapply.html">replicate</a></span><span class="op">(</span><span class="fl">2</span>, <span class="va">esp_uni</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>                   dccOrder <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span>, distribution <span class="op">=</span> <span class="st">"mvt"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">dcc_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/rmgarch/man/dccfit-methods.html">dccfit</a></span><span class="op">(</span><span class="va">esp_dcc</span>, data <span class="op">=</span> <span class="va">ret2</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">par_dcc</span> <span class="op">&lt;-</span> <span class="va">dcc_fit</span><span class="op">@</span><span class="va">mfit</span><span class="op">$</span><span class="va">matcoef</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"[Joint]dcca1"</span>, <span class="st">"[Joint]dccb1"</span>,</span>
+<span>                                  <span class="st">"[Joint]mshape"</span><span class="op">)</span>, <span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">rownames</a></span><span class="op">(</span><span class="va">par_dcc</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"$\\alpha$ (DCC)"</span>, <span class="st">"$\\beta$ (DCC)"</span>,</span>
+<span>                       <span class="st">"Grados de libertad"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
+<span>  <span class="va">par_dcc</span>,</span>
+<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Estimado"</span>, <span class="st">"Error Est."</span>, <span class="st">"Estad. $t$"</span>, <span class="st">"Prob. $(&gt;|t|)$"</span><span class="op">)</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="st">"Parámetros de la ecuación de correlación dinámica del modelo DCC-GARCH(1,1) para los rendimientos de Bitcoin y Ethereum."</span>,</span>
+<span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  digits    <span class="op">=</span> <span class="fl">4</span>,</span>
+<span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  escape    <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table table-sm">
+<caption>
+<span id="tab:DCC-fit">Cuadro 6.8: </span>Parámetros de la ecuación de correlación dinámica del modelo DCC-GARCH(1,1) para los rendimientos de Bitcoin y Ethereum.
+</caption>
+<thead><tr>
+<th style="text-align:left;">
+</th>
+<th style="text-align:right;">
+Estimado
+</th>
+<th style="text-align:right;">
+Error Est.
+</th>
+<th style="text-align:right;">
+Estad. <span class="math inline">\(t\)</span>
+</th>
+<th style="text-align:right;">
+Prob. <span class="math inline">\((&gt;|t|)\)</span>
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(\alpha\)</span> (DCC)
+</td>
+<td style="text-align:right;">
+0.0491
+</td>
+<td style="text-align:right;">
+0.0081
+</td>
+<td style="text-align:right;">
+6.0412
+</td>
+<td style="text-align:right;">
+0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(\beta\)</span> (DCC)
+</td>
+<td style="text-align:right;">
+0.9453
+</td>
+<td style="text-align:right;">
+0.0103
+</td>
+<td style="text-align:right;">
+91.9684
+</td>
+<td style="text-align:right;">
+0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Grados de libertad
+</td>
+<td style="text-align:right;">
+4.0000
+</td>
+<td style="text-align:right;">
+0.7160
+</td>
+<td style="text-align:right;">
+5.5870
+</td>
+<td style="text-align:right;">
+0
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los dos parámetros de la ecuación de correlación del Cuadro
+<a href="cap-volatilidad.html#tab:DCC-fit">6.8</a> son significativos, lo que descarta de entrada la
+hipótesis de correlación constante: si
+<span class="math inline">\(\alpha = \beta = 0\)</span>, el DCC colapsa al modelo CCC de Bollerslev
+<span class="citation">(<a href="bibliograf%C3%ADa.html#ref-bollerslev1990">1990</a>)</span>. Su suma,
+0.9944,
+se interpreta igual que la persistencia de un GARCH univariado: la
+correlación se mueve, pero lo hace con mucha inercia, de modo que los
+desplazamientos son duraderos. Los grados de libertad estimados de la <span class="math inline">\(t\)</span>
+multivariada
+(4) confirman además
+que la distribución conjunta tiene colas mucho más pesadas que la normal.</p>
+<div class="sourceCode" id="cb165"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">rho_t</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/xts/man/xts.html">xts</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/rmgarch/man/goGARCHfit-class.html">rcor</a></span><span class="op">(</span><span class="va">dcc_fit</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span>, <span class="op">]</span>, order.by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/pkg/zoo/man/index.html">index</a></span><span class="op">(</span><span class="va">ret2</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html">plot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/zoo/man/zoo.html">zoo</a></span><span class="op">(</span><span class="va">rho_t</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"darkblue"</span>, lwd <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>     xlab <span class="op">=</span> <span class="st">"Tiempo"</span>, ylab <span class="op">=</span> <span class="st">"Correlación condicional"</span>,</span>
+<span>     main <span class="op">=</span> <span class="st">"Correlación dinámica entre Bitcoin y Ethereum"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/cor.html">cor</a></span><span class="op">(</span><span class="va">ret2</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">]</span>, lty <span class="op">=</span> <span class="fl">2</span>, col <span class="op">=</span> <span class="st">"darkred"</span><span class="op">)</span></span></code></pre></div>
+<div class="figure" style="text-align: center">
+<span style="display:block;" id="fig:fig-dcc"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-dcc-1.png" alt="Correlación condicional entre los rendimientos diarios de Bitcoin y Ethereum estimada con un modelo DCC-GARCH(1,1). La línea punteada es la correlación no condicional de toda la muestra" width="672"><p class="caption">
+Figura 6.10: Correlación condicional entre los rendimientos diarios de Bitcoin y Ethereum estimada con un modelo DCC-GARCH(1,1). La línea punteada es la correlación no condicional de toda la muestra
+</p>
+</div>
+<p>La Figura <a href="cap-volatilidad.html#fig:fig-dcc">6.10</a> muestra por qué el supuesto de correlación
+constante habría sido inadecuado. En los primeros meses de la muestra la
+correlación es baja e inestable –llega a caer a
+0.014 en 11/12/2017,
+cuando el Ethereum era un activo aún incipiente–, y después se
+estabiliza en niveles altos. El punto relevante para la administración de
+riesgos es lo que ocurre en los episodios de estrés: durante el desplome
+de marzo de 2020 la correlación promedió
+0.914, es decir, los dos activos cayeron
+prácticamente al unísono. Es el fenómeno que en la literatura financiera
+se conoce como <strong>contagio</strong>, y la razón por la que una cartera
+diversificada entre criptoactivos ofrece mucha menos protección de lo que
+sugeriría su correlación promedio.</p>
+</div>
+<div id="resumen-del-capítulo-2" class="section level2" number="6.7">
+<h2>
+<span class="header-section-number">6.7</span> Resumen del capítulo<a class="anchor" aria-label="anchor" href="#resumen-del-cap%C3%ADtulo-2"><i class="fas fa-link"></i></a>
 </h2>
 <p>En este capítulo introdujimos los modelos de heterocedasticidad condicional, diseñados para capturar la variabilidad agrupada (<em>volatility clustering</em>) que caracteriza a las series financieras de alta frecuencia.</p>
-<p><strong>Motivación.</strong> Las series de rendimientos financieros presentan dos hechos estilizados que los modelos ARMA estándar no capturan: (i) períodos de alta volatilidad seguidos de alta volatilidad y períodos de baja volatilidad seguidos de baja volatilidad, y (ii) colas pesadas en la distribución de los rendimientos. La prueba ARCH-LM (Engle, 1982) contrasta formalmente si los residuales al cuadrado presentan autocorrelación, lo que indica efectos ARCH.</p>
+<p><strong>Motivación.</strong> Las series de rendimientos financieros presentan dos hechos estilizados que los modelos ARMA estándar no capturan: (i) períodos de alta volatilidad seguidos de alta volatilidad y períodos de baja volatilidad seguidos de baja volatilidad, y (ii) colas pesadas en la distribución de los rendimientos. La prueba ARCH-LM de Engle <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-engle1982">1982</a>)</span> contrasta formalmente si los residuales al cuadrado presentan autocorrelación, lo que indica efectos ARCH.</p>
 <p><strong>Modelos ARCH y GARCH univariados.</strong> El modelo ARCH(<span class="math inline">\(q\)</span>) de Engle <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-engle1982">1982</a>)</span> especifica la varianza condicional como función de los cuadrados de los errores pasados:
 <span class="math display">\[h_t = \omega + \alpha_1 U_{t-1}^2 + \ldots + \alpha_q U_{t-q}^2\]</span>
 El modelo GARCH(<span class="math inline">\(p,q\)</span>) de Bollerslev <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-bollerslev1986">1986</a>)</span> añade términos de varianza condicional rezagada, logrando parsimonia frente al ARCH(<span class="math inline">\(\infty\)</span>) equivalente:
@@ -1624,12 +1965,12 @@ El modelo GARCH(<span class="math inline">\(p,q\)</span>) de Bollerslev <span cl
 La condición de estacionariedad débil requiere <span class="math inline">\(\sum_{i} \alpha_i + \sum_{j} \beta_j &lt; 1\)</span>; bajo ella el proceso tiene varianza no condicional constante <span class="math inline">\(\bar{\sigma}^2 = \omega / (1 - \sum_i \alpha_i - \sum_j \beta_j)\)</span> y colas más pesadas que la normal, y los pronósticos de varianza revierten geométricamente a <span class="math inline">\(\bar{\sigma}^2\)</span> a la velocidad de la persistencia <span class="math inline">\(\sum_i \alpha_i + \sum_j \beta_j\)</span>. La estimación se realiza por máxima verosimilitud (o cuasi-máxima verosimilitud) evaluando recursivamente la varianza condicional. La selección del orden <span class="math inline">\((p,q)\)</span> se realiza con los criterios AIC, BIC, Shibata y Hannan-Quinn disponibles en la función <code><a href="https://rdrr.io/pkg/rugarch/man/uGARCHfit-class.html">infocriteria()</a></code> del paquete <code>rugarch</code>. En la práctica, el GARCH(1,1) es suficiente para la mayoría de las series financieras.</p>
 <p><strong>Extensiones.</strong> El TGARCH/GJR-GARCH y el EGARCH capturan el efecto apalancamiento (los choques negativos elevan la volatilidad más que los positivos), mientras que el GARCH-M incorpora la varianza condicional en la ecuación de la media como premio al riesgo.</p>
 <p><strong>Valor en Riesgo (VaR).</strong> El VaR al nivel <span class="math inline">\(\alpha\)</span> se obtiene como el cuantil <span class="math inline">\(\alpha\)</span> de la distribución de rendimientos. Los modelos GARCH mejoran la estimación dinámica del VaR al actualizar la varianza condicional periodo a periodo.</p>
-<p><strong>Modelos ARCH y GARCH multivariados (M-GARCH).</strong> En sistemas de <span class="math inline">\(K\)</span> variables, el M-GARCH extiende el modelo univariado apilando las varianzas y covarianzas condicionales mediante el operador <span class="math inline">\(Vech(\cdot)\)</span>. La proliferación de parámetros obliga a trabajar con versiones restringidas (matrices diagonales). La prueba M-ARCH-LM generaliza la prueba univariada y sigue una distribución <span class="math inline">\(\chi^2\)</span> bajo la hipótesis nula de no efectos ARCH.</p>
+<p><strong>Modelos ARCH y GARCH multivariados (M-GARCH).</strong> En sistemas de <span class="math inline">\(K\)</span> variables, el M-GARCH extiende el modelo univariado apilando las varianzas y covarianzas condicionales mediante el operador <span class="math inline">\(Vech(\cdot)\)</span>. La proliferación de parámetros obliga a trabajar con versiones restringidas: VECH diagonal, BEKK, correlación condicional constante (CCC) y correlación condicional dinámica (DCC). La prueba M-ARCH-LM generaliza la prueba univariada y sigue una distribución <span class="math inline">\(\chi^2\)</span> bajo la hipótesis nula de no efectos ARCH. El ejemplo del par Bitcoin-Ethereum ilustra el resultado que motiva todo el enfoque: la correlación entre dos activos no es constante y tiende a elevarse en los episodios de estrés, justo cuando la diversificación debería proteger.</p>
 <p>El capítulo siguiente extiende el análisis a datos en panel, permitiendo explotar tanto la dimensión temporal como la transversal de los datos.</p>
 </div>
-<div id="ejercicios-4" class="section level2" number="6.7">
+<div id="ejercicios-4" class="section level2" number="6.8">
 <h2>
-<span class="header-section-number">6.7</span> Ejercicios<a class="anchor" aria-label="anchor" href="#ejercicios-4"><i class="fas fa-link"></i></a>
+<span class="header-section-number">6.8</span> Ejercicios<a class="anchor" aria-label="anchor" href="#ejercicios-4"><i class="fas fa-link"></i></a>
 </h2>
 <p>Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Los marcados como <em>(Teórico)</em> se resuelven analíticamente; los marcados como <em>(Computacional)</em> utilizan los paquetes <code>quantmod</code>, <code>FinTS</code> y <code>rugarch</code> empleados en este capítulo. Tenga presente que los ejercicios con datos descargados en vivo producirán resultados distintos según la fecha de descarga.</p>
 <ol style="list-style-type: decimal">
@@ -1683,19 +2024,28 @@ La condición de estacionariedad débil requiere <span class="math inline">\(\su
 <li>Compare el VaR dinámico del inciso anterior con el VaR incondicional calculado como el cuantil histórico del 5% de los rendimientos. ¿Qué ventaja ofrece el enfoque GARCH para la administración de riesgos?</li>
 </ol>
 </li>
+<li>
+<p><strong>(Computacional)</strong> Extienda el ejemplo multivariado del capítulo, que estimó un DCC-GARCH(1,1) para el par Bitcoin-Ethereum.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Estime, sobre los mismos datos, un modelo de correlación condicional <strong>constante</strong> (CCC): basta con fijar <code>dccOrder = c(0, 0)</code> o, equivalentemente, comparar contra la correlación no condicional. Contraste ambos modelos con los criterios de información de <code><a href="https://rdrr.io/pkg/rugarch/man/uGARCHfit-class.html">infocriteria()</a></code> y verifique que la evidencia favorece al DCC.</li>
+<li>Grafique, junto con la correlación condicional, las dos volatilidades condicionales marginales (<code>sigma(dcc_fit)</code>). ¿Los episodios de correlación alta coinciden con los de volatilidad alta?</li>
+<li>Calcule la varianza condicional de una cartera con pesos iguales, <span class="math inline">\(\sigma^2_{p,t} = 0.25(\sigma^2_{1,t} + \sigma^2_{2,t} + 2\sigma_{12,t})\)</span>, y compárela con la que se obtendría suponiendo correlación constante. ¿En qué periodos el supuesto de correlación constante subestima el riesgo de la cartera?</li>
+<li>Repita el ejercicio con un par de activos de naturaleza distinta –por ejemplo, un criptoactivo y un índice accionario como el S&amp;P 500 (<code>^GSPC</code>)– y compare el nivel y la estabilidad de la correlación con los del par Bitcoin-Ethereum.</li>
+</ol>
+</li>
 </ol>
 </div>
 </div>
   <div class="chapter-nav">
-<div class="prev"><a href="cap-var.html"><span class="header-section-number">5</span> Causalidad de Granger, Modelos Multivariados de Vectores Autorregresivos y de Cointegración, Modelos ARDL y Filtro Multivariado</a></div>
-<div class="next"><a href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y otros Modelos No Lineales</a></div>
+<div class="prev"><a href="cap-var.html"><span class="header-section-number">5</span> Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman</a></div>
+<div class="next"><a href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y Modelos No Lineales</a></div>
 </div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
     <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
       <ul class="nav navbar-nav">
 <li><a class="nav-link" href="#cap-volatilidad"><span class="header-section-number">6</span> Modelos Univariados y Multivariados de Volatilidad</a></li>
 <li>
 <a class="nav-link" href="#motivaci%C3%B3n-1"><span class="header-section-number">6.1</span> Motivación</a><ul class="nav navbar-nav">
-<li><a class="nav-link" href="#value-at-risk-var"><span class="header-section-number">6.1.1</span> Value at Risk (VaR)</a></li>
+<li><a class="nav-link" href="#valor-en-riesgo-var"><span class="header-section-number">6.1.1</span> Valor en Riesgo (VaR)</a></li>
 <li><a class="nav-link" href="#prueba-de-normalidad"><span class="header-section-number">6.1.2</span> Prueba de normalidad</a></li>
 </ul>
 </li>
@@ -1704,15 +2054,18 @@ La condición de estacionariedad débil requiere <span class="math inline">\(\su
 <li><a class="nav-link" href="#propiedades-varianza-no-condicional-y-colas-pesadas"><span class="header-section-number">6.2.1</span> Propiedades: varianza no condicional y colas pesadas</a></li>
 <li><a class="nav-link" href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud-1"><span class="header-section-number">6.2.2</span> Estimación por Máxima Verosimilitud</a></li>
 <li><a class="nav-link" href="#ejemplo-arch1"><span class="header-section-number">6.2.3</span> Ejemplo ARCH(1)</a></li>
-<li><a class="nav-link" href="#ejemplo-garch01"><span class="header-section-number">6.2.4</span> Ejemplo GARCH(0,1)</a></li>
+<li><a class="nav-link" href="#ejemplo-garch10"><span class="header-section-number">6.2.4</span> Ejemplo GARCH(1,0)</a></li>
 <li><a class="nav-link" href="#selecci%C3%B3n-garchpq-%C3%B3ptimo"><span class="header-section-number">6.2.5</span> Selección GARCH(p,q) óptimo</a></li>
 </ul>
 </li>
 <li><a class="nav-link" href="#extensiones-asimetr%C3%ADa-y-garch-en-media"><span class="header-section-number">6.3</span> Extensiones: asimetría y GARCH en media</a></li>
-<li><a class="nav-link" href="#modelos-arch-y-garch-multivariados"><span class="header-section-number">6.4</span> Modelos ARCH y GARCH Multivariados</a></li>
+<li>
+<a class="nav-link" href="#modelos-arch-y-garch-multivariados"><span class="header-section-number">6.4</span> Modelos ARCH y GARCH Multivariados</a><ul class="nav navbar-nav"><li><a class="nav-link" href="#especificaciones-restringidas-de-uso-frecuente"><span class="header-section-number">6.4.1</span> Especificaciones restringidas de uso frecuente</a></li></ul>
+</li>
 <li><a class="nav-link" href="#pruebas-para-detectar-efectos-arch"><span class="header-section-number">6.5</span> Pruebas para detectar efectos ARCH</a></li>
-<li><a class="nav-link" href="#resumen-del-cap%C3%ADtulo-2"><span class="header-section-number">6.6</span> Resumen del capítulo</a></li>
-<li><a class="nav-link" href="#ejercicios-4"><span class="header-section-number">6.7</span> Ejercicios</a></li>
+<li><a class="nav-link" href="#ejemplo-correlaci%C3%B3n-din%C3%A1mica-entre-bitcoin-y-ethereum"><span class="header-section-number">6.6</span> Ejemplo: correlación dinámica entre Bitcoin y Ethereum</a></li>
+<li><a class="nav-link" href="#resumen-del-cap%C3%ADtulo-2"><span class="header-section-number">6.7</span> Resumen del capítulo</a></li>
+<li><a class="nav-link" href="#ejercicios-4"><span class="header-section-number">6.8</span> Ejercicios</a></li>
 </ul>
 
       <div class="book-extra">
@@ -1729,7 +2082,7 @@ La condición de estacionariedad débil requiere <span class="math inline">\(\su
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Análisis de Series de Tiempo</strong>" was written by Benjamín Oliva Vázquez, Jaime Vázquez Alamilla, Omar Alfaro Rivera, Marcos Emiliano Pérez Caullieres, Luis Gerardo Ruíz González. It was last built on julio de 2026.</p>
+    <p>"<strong>Análisis de Series de Tiempo</strong>: Teoría y aplicaciones en R con datos de la economía mexicana" was written by Benjamín Oliva Vázquez, Jaime Vázquez Alamilla, Omar Alfaro Rivera, Marcos Emiliano Pérez Caullieres, Luis Gerardo Ruíz González. It was last built on julio de 2026.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

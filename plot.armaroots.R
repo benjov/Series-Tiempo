@@ -1,3 +1,11 @@
+# -----------------------------------------------------------------------------
+# ATRIBUCIÓN: estas funciones (arroots, maroots y plot.armaroots) están tomadas
+# del código que Rob J. Hyndman publicó en su blog Hyndsight, en la entrada
+# "Plotting the characteristic roots for ARIMA models"
+# (https://robjhyndman.com/hyndsight/arma-roots/), y que es también la base de
+# la función plot.Arima del paquete forecast. Se reproducen aquí, con
+# comentarios traducidos al español, únicamente con fines didácticos.
+# -----------------------------------------------------------------------------
 # Plot de las raices del polinomio caracteristico 
 plot.armaroots <- function(x, xlab="Real", ylab="Imaginary",
                            main = paste("Inverse roots of", x$type, 

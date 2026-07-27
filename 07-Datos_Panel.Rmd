@@ -1,20 +1,154 @@
-# Modelos de Datos Panel, Panel VAR y otros Modelos No Lineales {#cap-panel}
+# Modelos de Datos Panel, Panel VAR y Modelos No Lineales {#cap-panel}
 
 ## Modelos de Datos Panel y Panel VAR
 
 ### Motivación
 
-Los datos panel son una extensión natural del análisis de series de tiempo en el que observamos una misma variable a lo largo del tiempo, pero para múltiples individuos. Denotemos con $Y_{it}$  el componente o individuo $i$, $i = 1, 2, \ldots, N$ en el tiempo $t$, $t = 1, 2, \ldots, T$. Típicamente, las series de tiempo en forma de panel se caracterizan por ser de dimensión de individuos corta y de dimensión temporal larga. 
+Los datos panel son una extensión natural del análisis de series de tiempo en el que observamos una misma variable a lo largo del tiempo, pero para múltiples individuos. Denotemos con $Y_{it}$ el componente o individuo $i$, $i = 1, 2, \ldots, N$ en el tiempo $t$, $t = 1, 2, \ldots, T$.
+
+Conviene distinguir dos situaciones que aparecen recurrentemente en este capítulo, porque los métodos apropiados difieren entre ellas. En los **paneles micro** el número de individuos es grande y el número de periodos pequeño ($N$ grande, $T$ pequeño): es el caso de encuestas de hogares o de bases de empresas. En los **paneles macro** --los más cercanos al análisis de series de tiempo-- el número de individuos es moderado y el número de periodos es relativamente largo ($N$ moderado, $T$ grande): países, estados o ciudades observados durante varias décadas. Las pruebas de raíz unitaria y de cointegración en panel de este capítulo están diseñadas para el segundo caso, mientras que los estimadores de panel dinámico por GMM que veremos más adelante fueron concebidos para el primero.
 
 En general, escribiremos:
 \begin{equation}
-    Y_{it} = \alpha_i + \beta_i X_{it} + U_{it}
+    Y_{it} = \alpha_i + \beta X_{it} + U_{it}
+    (\#eq:eqPanelBase)
 \end{equation}
 
-Donde $\alpha_i$ es un efecto fijo especificado como:
+Donde $\beta$ es el efecto --común a todos los individuos-- de la variable explicativa y $\alpha_i$ es un término específico de cada individuo que recoge toda la heterogeneidad no observada que es constante en el tiempo. Podemos pensar en $\alpha_i$ como el resultado de un conjunto de características fijas del individuo, observables o no:
 \begin{equation}
-    \alpha_i = \beta_0 + \gamma_i Z_i
+    \alpha_i = \beta_0 + \gamma' \mathbf{Z}_i
 \end{equation}
+
+Donde $\mathbf{Z}_i$ es un vector de características invariantes en el tiempo. La utilidad de los datos panel radica precisamente en que permiten controlar por $\alpha_i$ **sin** tener que observar $\mathbf{Z}_i$.
+
+### Estimadores básicos: agrupado, efectos fijos y efectos aleatorios
+
+Antes de pasar a las pruebas de raíz unitaria y a los modelos dinámicos,
+conviene fijar los tres estimadores estáticos que utilizaremos a lo largo
+del capítulo. Todos parten de la ecuación \@ref(eq:eqPanelBase) y se
+distinguen por el tratamiento que dan al término individual $\alpha_i$:
+
+1. **Estimador agrupado (*pooling*).** Ignora la estructura de panel y
+estima la ecuación por MCO sobre las $N \times T$ observaciones,
+suponiendo que $\alpha_i = \alpha$ para todo $i$. Es consistente sólo si
+esa restricción es cierta; en caso contrario, la heterogeneidad no
+observada queda dentro del error y, si está correlacionada con $X_{it}$,
+el estimador está sesgado. Este es el problema clásico de **variable
+omitida** en datos panel.
+
+2. **Estimador de efectos fijos (*within*).** Trata a $\alpha_i$ como un
+parámetro a estimar (o, equivalentemente, lo elimina). La transformación
+*within* consiste en restar a cada variable su promedio individual:
+\begin{equation}
+    (Y_{it} - \bar{Y}_i) = \beta (X_{it} - \bar{X}_i) + (U_{it} - \bar{U}_i)
+    (\#eq:eqWithin)
+\end{equation}
+Donde $\bar{Y}_i = \frac{1}{T}\sum_t Y_{it}$. Como $\alpha_i$ es
+constante en el tiempo, desaparece de la ecuación \@ref(eq:eqWithin), de
+modo que $\beta$ se estima consistentemente **aun cuando** $\alpha_i$
+esté correlacionado con los regresores. El costo es doble: no permite
+identificar el efecto de variables que no varían en el tiempo (quedan
+absorbidas por $\alpha_i$) y utiliza únicamente la variación dentro de
+cada individuo, por lo que es menos eficiente si la variación relevante
+es entre individuos.
+
+3. **Estimador de efectos aleatorios.** Supone que $\alpha_i$ es una
+variable aleatoria con media $\beta_0$ y varianza $\sigma^2_\alpha$, **no
+correlacionada** con los regresores. Bajo ese supuesto, la estimación por
+mínimos cuadrados generalizados aprovecha tanto la variación *within*
+como la variación *between* y resulta más eficiente que efectos fijos;
+pero si el supuesto de no correlación falla, es inconsistente.
+
+La elección entre efectos fijos y aleatorios se resuelve, en la práctica,
+con la **prueba de Hausman**, cuya hipótesis nula es que ambos
+estimadores son consistentes --es decir, que
+$Cov(\alpha_i, X_{it}) = 0$-- y por lo tanto que la diferencia entre sus
+coeficientes se debe únicamente al azar. Si se rechaza, se prefiere
+efectos fijos. Adicionalmente, una prueba $F$ de significancia conjunta
+de los efectos individuales permite contrastar el modelo de efectos fijos
+contra el agrupado.
+
+**Ejemplo**. Estimemos con la base Grunfeld la ecuación de inversión
+$inv_{it} = \alpha_i + \beta_1 value_{it} + \beta_2 capital_{it} + U_{it}$
+con los tres estimadores. Los resultados se reportan en el Cuadro
+\@ref(tab:panel-estimadores).
+
+```{r panel-estimadores, warning=FALSE, message=FALSE}
+library(plm)
+
+data("Grunfeld", package = "plm")
+
+mod_pool <- plm(inv ~ value + capital, data = Grunfeld,
+                index = c("firm", "year"), model = "pooling")
+
+mod_fe   <- plm(inv ~ value + capital, data = Grunfeld,
+                index = c("firm", "year"), model = "within")
+
+mod_re   <- plm(inv ~ value + capital, data = Grunfeld,
+                index = c("firm", "year"), model = "random")
+
+vars_com <- c("value", "capital")
+
+tab_panel <- data.frame(
+  Variable  = c("$value_{it}$", "$capital_{it}$"),
+  Agrupado  = round(coef(mod_pool)[vars_com], 4),
+  EF_within = round(coef(mod_fe)[vars_com], 4),
+  EA_random = round(coef(mod_re)[vars_com], 4))
+
+knitr::kable(
+  tab_panel,
+  col.names = c("Variable", "Agrupado (MCO)", "Efectos fijos", "Efectos aleatorios"),
+  caption   = "Ecuación de inversión de Grunfeld estimada con los tres estimadores de panel.",
+  align     = c("l", "r", "r", "r"),
+  booktabs  = TRUE,
+  escape    = FALSE,
+  row.names = FALSE
+)
+```
+
+Las diferencias entre columnas son informativas: el coeficiente del
+capital pasa de `r round(coef(mod_pool)["capital"], 3)` en el estimador
+agrupado a `r round(coef(mod_fe)["capital"], 3)` al controlar por los
+efectos individuales, lo que sugiere que el modelo agrupado estaba
+recogiendo diferencias permanentes de escala entre empresas. El Cuadro
+\@ref(tab:panel-pruebas) reporta las dos pruebas de especificación
+correspondientes.
+
+```{r panel-pruebas, warning=FALSE, message=FALSE}
+prueba_F <- pFtest(mod_fe, mod_pool)
+prueba_H <- phtest(mod_fe, mod_re)
+
+knitr::kable(
+  data.frame(
+    Prueba = c("$F$ de efectos individuales",
+               "Hausman"),
+    Estadistico = round(c(as.numeric(prueba_F$statistic),
+                          as.numeric(prueba_H$statistic)), 4),
+    gl = c(paste(prueba_F$parameter, collapse = ", "),
+           as.character(prueba_H$parameter)),
+    pvalor = signif(c(prueba_F$p.value, prueba_H$p.value), 4)),
+  col.names = c("Prueba", "Estadístico", "Grados de libertad", "Valor $p$"),
+  caption   = paste("Pruebas de especificación del modelo de panel para la",
+                    "ecuación de inversión de Grunfeld. La prueba $F$",
+                    "contrasta efectos fijos contra el modelo agrupado; la de",
+                    "Hausman, efectos fijos contra efectos aleatorios."),
+  align     = c("l", "r", "c", "r"),
+  booktabs  = TRUE,
+  escape    = FALSE,
+  row.names = FALSE
+)
+```
+
+La prueba $F$ rechaza contundentemente la hipótesis de ausencia de
+efectos individuales, por lo que el estimador agrupado queda descartado.
+La prueba de Hausman, en cambio, **no** rechaza su hipótesis nula
+(valor $p$ = `r round(prueba_H$p.value, 3)`), de modo que en este ejemplo
+los efectos aleatorios serían admisibles y más eficientes. Vale la pena
+notar que en la práctica aplicada se suele preferir el estimador de
+efectos fijos incluso en esta situación, por ser robusto a la correlación
+entre la heterogeneidad no observada y los regresores. En lo que resta del
+capítulo utilizaremos efectos fijos, tanto en el ejemplo de diferencias en
+diferencias como en las regresiones de cointegración en panel.
 
 ### Pruebas de Raíces Unitarias en Panel
 
@@ -33,7 +167,7 @@ Donde $i = 1, \ldots, N$, $t = 1, \ldots, T$ y $\varepsilon_{it}$ es una v.a. ii
 
 Al igual que en el caso univariado, en este tipo de pruebas buscamos identificar cuándo las series son I(1) y cuándo I(0). Para tal efecto, la prueba de raíz unitaria que utilizaremos está basada en una prueba Dickey-Fuller Aumentada en la cual la hipótesis nula ($H_0$) es que todas las series en el panel son no estacionarias, es decir, son I(1). Es decir,
 \begin{equation}
-    H_0 : \rho_i = 0
+    H_0 : \rho_i = 0 \quad \text{para todo } i = 1, \ldots, N
 \end{equation}
 
 Por su parte, en el caso de la hipótesis alternativa tendremos dos:
@@ -51,94 +185,46 @@ library(plm)
 
 ```
 
-Descarga de datos de la librería `plm`:
+Los ejemplos utilizan bases de datos incluidas en el paquete `plm`, por lo que basta cargarlas con `data()`:
 
 ```{r DataPanel}
 
-data("EmplUK", package="plm")
-
-data("Produc", package="plm")
-
-data("Grunfeld", package="plm")
-
-data("Wages", package="plm")
+data("Grunfeld", package = "plm")
 
 ```
 
-Descripción de los datos: Grunfeld [-@grunfeld1958] contiene 20 observaciones anuales de inversión bruta real (invest), valor real de la empresa (value) y valor real del capital (capital) para 10 grandes empresas de EE.UU. durante 1935–1954.
+Descripción de los datos: Grunfeld [-@grunfeld1958] contiene 20 observaciones anuales de inversión bruta real (`inv`), valor real de la empresa (`value`) y valor real del capital (`capital`) para 10 grandes empresas de Estados Unidos durante 1935–1954. Para aplicar las pruebas de raíz unitaria necesitamos la serie de inversión de cada empresa en una columna distinta (formato ancho), que es el que espera la función `purtest()`:
 
-```{r}
+```{r PanelWide}
 
-names(Grunfeld)
+# Una columna por empresa (formato ancho)
+Invest <- data.frame(split(Grunfeld$inv, Grunfeld$firm))
 
-```
+names(Invest) <- paste0("Firm_", 1:10)
 
-```{r}
+# Series en logaritmos y en primeras diferencias
+ts_LInvest  <- ts(log(Invest), start = 1935, end = 1954, freq = 1)
 
-head(Grunfeld)
+ts_DLInvest <- diff(ts_LInvest, lag = 1, differences = 1)
 
-```
-
-```{r}
-
-Invest <- data.frame(split( Grunfeld$inv, Grunfeld$firm )) # individuals in columns
-
-names(Invest)
+str(Invest)
 
 ```
 
-```{r}
+La Figura \@ref(fig:fig111) muestra la evolución de la inversión de las diez empresas.
 
-names(Invest) <- c( "Firm_1", "Firm_2", "Firm_3", "Firm_4", 
-                    "Firm_5", "Firm_6", "Firm_7", "Firm_8", 
-                    "Firm_9", "Firm_10" )
+```{r fig111, fig.cap = "Evolución de la inversión bruta real por empresa, panel de Grunfeld (1935-1954)", fig.align='center'}
 
-names(Invest)
+matplot(1935:1954, Invest, type = "l", lty = 1, lwd = 1.5,
+        col = rainbow(10, v = 0.85),
+        xlab = "Tiempo", ylab = "Inversión bruta real")
 
-```
-
-Gráfica:
-
-```{r fig111, fig.cap = "Evolución de la inversión por empresa", fig.align='center'}
-
-plot(Invest$Firm_1, type = "l", col = 1, ylim = c(0, 1500), lty = 1,
-     xlab = "Tiempo", ylab = "Inversión bruta real")
-lines(Invest$Firm_2, type = "l", col = 2, lty = 2)
-lines(Invest$Firm_3, type = "l", col = 3, lty = 1)
-lines(Invest$Firm_4, type = "l", col = 4, lty = 2)
-lines(Invest$Firm_5, type = "l", col = 5, lty = 1)
-lines(Invest$Firm_6, type = "l", col = 6, lty = 2)
-lines(Invest$Firm_7, type = "l", col = 7, lty = 1)
-lines(Invest$Firm_8, type = "l", col = 8, lty = 2)
-lines(Invest$Firm_9, type = "l", col = 9, lty = 1)
-lines(Invest$Firm_10, type = "l", col = 10, lty = 2)
-legend("topleft", legend=c("Firm_1", "Firm_2", "Firm_3", "Firm_4", "Firm_5",
-                           "Firm_6", "Firm_7", "Firm_8", "Firm_9", "Firm_10"),
-       col = c(1, 2, 3, 4, 5, 6, 7, 8, 9, 10), lty = 1:2)
+legend("topleft", legend = names(Invest), ncol = 2, cex = 0.7,
+       col = rainbow(10, v = 0.85), lty = 1, lwd = 1.5)
 
 ```
 
-Prueba de raíz unitaria en panel [@levinlinchu2002; @impeseranshin2003; @maddalachoi1999; @hadri2000]:
-
-Consideremos la prueba de Levin et al. [-@levinlinchu2002]:
-
-```{r}
-
-purtest(log(Invest), test = "levinlin", exo = "intercept", 
-        lags = "AIC", pmax = 4)
-
-```
-
-Alternativamente:
-
-```{r}
-
-ts_LInvest <- ts(log(Invest), start = 1935, end = 1954, freq = 1)
-
-ts_DLInvest <- diff(ts(log(Invest), start = 1935, end = 1954, freq = 1), 
-                     lag = 1, differences = 1)
-
-```
+Existen varias pruebas de raíz unitaria en panel [@levinlinchu2002; @impeseranshin2003; @maddalachoi1999; @hadri2000]. Apliquemos primero la de Levin, Lin y Chu [-@levinlinchu2002], que impone un coeficiente autorregresivo común a todas las series (hipótesis alternativa homogénea, $H_1^A$), sobre el logaritmo de la inversión en niveles y en primeras diferencias:
 
 ```{r}
 
@@ -154,7 +240,9 @@ purtest(ts_DLInvest, test = "levinlin", exo = "intercept",
 
 ```
 
-Consideremos la prueba de raíz unitaria de Im, Pesaran y Shin [-@impeseranshin2003]:
+En niveles el valor $p$ es superior a 0.10, por lo que no se rechaza la hipótesis nula de raíz unitaria en el panel; en primeras diferencias se rechaza de manera contundente. Nótese la advertencia que emite `purtest()` sobre la longitud de las series ($T = 20$): en paneles tan cortos la selección automática de rezagos y las aproximaciones asintóticas de la prueba deben tomarse con reserva.
+
+Consideremos ahora la prueba de Im, Pesaran y Shin [-@impeseranshin2003], que promedia las pruebas ADF individuales y por lo tanto admite que el coeficiente autorregresivo difiera entre empresas (hipótesis alternativa heterogénea, $H_1^B$):
 
 ```{r}
 
@@ -170,7 +258,9 @@ purtest(ts_DLInvest, test = "ips", exo = "intercept",
 
 ```
 
-### Ejemplo: Modelo Dif-in-Dif para el INPC de análisis clínicos (update nov-2022)
+La conclusión coincide con la de la prueba anterior: el panel de inversión es $I(1)$. Conviene subrayar la diferencia en la interpretación de un rechazo en cada prueba. En la prueba de Levin, Lin y Chu el rechazo significa que **todas** las series del panel son estacionarias, mientras que en la de Im, Pesaran y Shin sólo permite afirmar que **al menos una** lo es. Por ello, cuando se sospecha que la velocidad de reversión a la media difiere entre individuos, la prueba IPS es la especificación adecuada, aunque su conclusión sea menos informativa.
+
+### Ejemplo: Diferencias en Diferencias en el INPC de servicios de análisis clínicos
 
 Este ejemplo modela el efecto que tiene que una empresa de laboratorios de análisis clínicos compre a sus competidores en diferentes ciudades del país. Para lo cual usaremos información del Índice Nacional de Precios al Consumidor de los servicios de análisis clínicos.
 
@@ -281,90 +371,23 @@ Transformaciones:
 # Log de INPC
 Data$LINPC <- log( as.numeric(Data$INPC) , base = exp(1))
 
-# Volvemos factor a la fecha
+# Volvemos factor (ordenado) a la fecha. Los niveles se construyen de
+# forma programática --de julio de 2002 al último mes disponible-- para
+# evitar errores de captura en una lista larga de etiquetas.
+meses_abr <- c("Ene", "Feb", "Mar", "Abr", "May", "Jun",
+               "Jul", "Ago", "Sep", "Oct", "Nov", "Dic")
+
+niveles_periodo <- paste(rep(meses_abr, times = 21),
+                         rep(2002:2022, each = 12))
+niveles_periodo <- niveles_periodo[
+  seq(which(niveles_periodo == "Jul 2002"),
+      which(niveles_periodo == "Oct 2022"))]
+
+# Verificación: todas las fechas de la base deben tener un nivel asignado
+stopifnot(all(Data$Fecha %in% niveles_periodo))
+
 Data$Periodo <- factor(Data$Fecha, order = TRUE,
-                       levels = c( "Jul 2002", "Ago 2002", "Sep 2002", 
-                                   "Oct 2002", "Nov 2002", "Dic 2002",
-                                   "Ene 2003", "Feb 2003", "Mar 2003", 
-                                   "Abr 2003", "May 2003", "Jun 2003",
-                                   "Jul 2003", "Ago 2003", "Sep 2003", 
-                                   "Oct 2003", "Nov 2003", "Dic 2003",
-                                   "Ene 2004", "Feb 2004", "Mar 2004", 
-                                   "Abr 2004", "May 2004", "Jun 2004",
-                                   "Jul 2004", "Ago 2004", "Sep 2004", 
-                                   "Oct 2004", "Nov 2004", "Dic 2004",
-                                   "Ene 2005", "Feb 2005", "Mar 2005", 
-                                   "Abr 2005", "May 2005", "Jun 2005",
-                                   "Jul 2005", "Ago 2005", "Sep 2005", 
-                                   "Oct 2005", "Nov 2005", "Dic 2005",
-                                   "Ene 2006", "Feb 2006", "Mar 2006", 
-                                   "Abr 2006", "May 2006", "Jun 2006",
-                                   "Jul 2006", "Ago 2006", "Sep 2006", 
-                                   "Oct 2006", "Nov 2006", "Dic 2006",
-                                   "Ene 2007", "Feb 2007", "Mar 2007", 
-                                   "Abr 2007", "May 2007", "Jun 2007",
-                                   "Jul 2007", "Ago 2007", "Sep 2007", 
-                                   "Oct 2007", "Nov 2007", "Dic 2007",
-                                   "Ene 2008", "Feb 2008", "Mar 2008", 
-                                   "Abr 2008", "May 2008", "Jun 2008",
-                                   "Jul 2008", "Ago 2008", "Sep 2008", 
-                                   "Oct 2008", "Nov 2008", "Dic 2008",
-                                   "Ene 2009", "Feb 2009", "Mar 2009", 
-                                   "Abr 2009", "May 2009", "Jun 2009",
-                                   "Jul 2009", "Ago 2009", "Sep 2009", 
-                                   "Oct 2009", "Nov 2009", "Dic 2009",
-                                   "Ene 2010", "Feb 2010", "Mar 2010", 
-                                   "Abr 2010", "May 2010", "Jun 2010",
-                                   "Jul 2010", "Ago 2010", "Sep 2010", 
-                                   "Oct 2010", "Nov 2010", "Dic 2010",
-                                   "Ene 2011", "Feb 2011", "Mar 2011", 
-                                   "Abr 2011", "May 2011", "Jun 2011",
-                                   "Jul 2011", "Ago 2011", "Sep 2011", 
-                                   "Oct 2011", "Nov 2011", "Dic 2011",
-                                   "Ene 2012", "Feb 2012", "Mar 2012", 
-                                   "Abr 2012", "May 2012", "Jun 2012",
-                                   "Jul 2012", "Ago 2012", "Sep 2012", 
-                                   "Oct 2012", "Nov 2012", "Dic 2012",
-                                   "Ene 2013", "Feb 2013", "Mar 2013", 
-                                   "Abr 2013", "May 2013", "Jun 2013",
-                                   "Jul 2013", "Ago 2013", "Sep 2013", 
-                                   "Oct 2013", "Nov 2013", "Dic 2013",
-                                   "Ene 2014", "Feb 2014", "Mar 2014", 
-                                   "Abr 2014", "May 2014", "Jun 2014",
-                                   "Jul 2014", "Ago 2014", "Sep 2014", 
-                                   "Oct 2014", "Nov 2014", "Dic 2014",
-                                   "Ene 2015", "Feb 2015", "Mar 2015", 
-                                   "Abr 2015", "May 2015", "Jun 2015",
-                                   "Jul 2015", "Ago 2015", "Sep 2015", 
-                                   "Oct 2015", "Nov 2015", "Dic 2015",
-                                   "Ene 2016", "Feb 2016", "Mar 2016", 
-                                   "Abr 2016", "May 2016", "Jun 2016",
-                                   "Jul 2016", "Ago 2016", "Sep 2016", 
-                                   "Oct 2016", "Nov 2016", "Dic 2016",
-                                   "Ene 2017", "Feb 2017", "Mar 2017", 
-                                   "Abr 2017", "May 2017", "Jun 2017",
-                                   "Jul 2017", "Ago 2017", "Sep 2017", 
-                                   "Oct 2017", "Nov 2017", "Dic 2017",
-                                   "Ene 2018", "Feb 2018", "Mar 2018", 
-                                   "Abr 2018", "May 2018", "Jun 2018",
-                                   "Jul 2018", "Ago 2018", "Sep 2018", 
-                                   "Oct 2018", "Nov 2018", "Dic 2018",
-                                   "Ene 2019", "Feb 2019", "Mar 2019", 
-                                   "Abr 2019", "May 2019", "Jun 2019",
-                                   "Jul 2019", "Ago 2019", "Sep 2019", 
-                                   "Oct 2019", "Nov 2019", "Dic 2019",
-                                   "Ene 2020", "Feb 2020", "Mar 2020", 
-                                   "Abr 2020", "May 2020", "Jun 2020",
-                                   "Jul 2020", "Ago 2020", "Sep 2020", 
-                                   "Oct 2020", "Nov 2020", "Dic 2020",
-                                   "Ene 2021", "Feb 2021", "Mar 2021", 
-                                   "Abr 2021", "May 2021", "Jun 2021",
-                                   "Jul 2021", "Ago 2021", "Sep 2021", 
-                                   "Oct 2021", "Nov 2021", "Dic 2021",
-                                   "Ene 2022", "Feb 2022", "Mar 2022", 
-                                   "Abr 2022", "May 2022", "Jun 2022",
-                                   "Jul 2022", "Ago 2022", "Sep 2022", "
-                                   Oct 2022", "Nov 2022", "Dic 2022" ))
+                       levels = niveles_periodo)
 
 ```
 
@@ -471,34 +494,81 @@ purtest(ts_DLINPC, test = "hadri", exo = "trend", # exo = c("none", "intercept",
 
 ```
 
-Estimación PANEL con TREND:
+**Estimación del efecto del tratamiento.** Estimamos la ecuación
+\@ref(eq:eqDiD) por efectos fijos de ciudad, incluyendo una tendencia
+temporal. La variable `Dummy_FIRMA` es la interacción
+$T_t \times D_i$: toma el valor de 1 en las ciudades y meses en los que
+la empresa ya había adquirido a su competidor, por lo que su coeficiente
+es el estimador de diferencias en diferencias, $\hat{\theta}$. Se
+estiman dos especificaciones: una que incluye controles por la presencia
+de cada marca en la ciudad y otra que sólo incluye el tratamiento y la
+tendencia.
 
-```{r}
-# Modelo Final
-fixed <- plm( LINPC ~ Dummy_FIRMA + Marca_01 + Marca_02 + Marca_03 + Marca_04 + Marca_05 + 
+```{r DiDest, warning=FALSE, message=FALSE}
+# Especificación 1: con controles por marca presente en la ciudad
+fixed_1 <- plm( LINPC ~ Dummy_FIRMA + Marca_01 + Marca_02 + Marca_03 + Marca_04 + Marca_05 + 
               Marca_06 + Marca_07 + Marca_08 + Marca_09 + Marca_10 + Marca_11 + as.numeric(Periodo),
              data = Data, 
              index=c("Ciudad", "Periodo"), 
              model = "within")
 
-summary(fixed)
-
-```
-
-```{r}
-# Modelo Final
-fixed <- plm( LINPC ~ Dummy_FIRMA + as.numeric(Periodo),
+# Especificación 2: sólo tratamiento y tendencia
+fixed_2 <- plm( LINPC ~ Dummy_FIRMA + as.numeric(Periodo),
              data = Data, 
              index=c("Ciudad", "Periodo"), 
              model = "within")
 
-summary(fixed)
+did_tab <- data.frame(
+  Especificacion = c("Con controles de marca", "Sólo tratamiento y tendencia"),
+  Theta = round(c(coef(fixed_1)["Dummy_FIRMA"], coef(fixed_2)["Dummy_FIRMA"]), 5),
+  SE    = round(c(sqrt(diag(vcov(fixed_1)))["Dummy_FIRMA"],
+                  sqrt(diag(vcov(fixed_2)))["Dummy_FIRMA"]), 5),
+  t     = round(c(coef(summary(fixed_1))["Dummy_FIRMA", 3],
+                  coef(summary(fixed_2))["Dummy_FIRMA", 3]), 3),
+  p     = signif(c(coef(summary(fixed_1))["Dummy_FIRMA", 4],
+                   coef(summary(fixed_2))["Dummy_FIRMA", 4]), 4))
 
+knitr::kable(
+  did_tab,
+  col.names = c("Especificación", "$\\hat{\\theta}$", "Error Est.", "Estad. $t$", "Valor $p$"),
+  caption   = "Estimador de diferencias en diferencias del efecto de la adquisición sobre el logaritmo del INPC de análisis clínicos (efectos fijos por ciudad y tendencia temporal).",
+  align     = c("l", "r", "r", "r", "r"),
+  booktabs  = TRUE,
+  escape    = FALSE,
+  row.names = FALSE
+)
 ```
+
+El coeficiente estimado es negativo y estadísticamente significativo en
+ambas especificaciones. Dado que la variable dependiente está en
+logaritmos, un $\hat{\theta}$ de
+`r round(coef(fixed_2)["Dummy_FIRMA"], 4)` implica que, en las ciudades
+tratadas y a partir del momento de la adquisición, el índice de precios de
+los servicios de análisis clínicos fue aproximadamente
+`r abs(round(100*coef(fixed_2)["Dummy_FIRMA"], 2))`\% menor que lo que
+sugeriría la trayectoria del grupo de control. El signo y la
+significancia del efecto son robustos a la inclusión de los controles por
+marca, pero su magnitud no lo es: con controles el efecto estimado es de
+`r abs(round(100*coef(fixed_1)["Dummy_FIRMA"], 2))`\%, casi el triple.
+Esa sensibilidad indica que parte del efecto que la especificación
+sencilla atribuye a la adquisición se explica por la composición de
+marcas presentes en cada ciudad, por lo que la especificación con
+controles es la preferible.
+
+Dos advertencias son necesarias para interpretar este ejercicio. Primera,
+la validez del estimador depende del supuesto de **tendencias paralelas**:
+en ausencia del tratamiento, las ciudades tratadas y no tratadas habrían
+seguido trayectorias de precios paralelas. Segunda, cuando el tratamiento
+se adopta en momentos distintos según la unidad --como ocurre aquí, pues
+las adquisiciones no fueron simultáneas-- la estimación por efectos fijos
+con una sola variable de interacción recupera un promedio ponderado de
+efectos que puede diferir del efecto promedio del tratamiento; la
+literatura reciente sobre DiD con adopción escalonada propone estimadores
+alternativos para ese caso.
 
 ### Panel VAR
 
-En esta sección extenderemos el caso del modelo VAR(p) a uno en forma panel. En este caso asumimos que las variables exógenas son los $p$ rezagos de las $k$ variables endógenas. Consideremos el siguiente caso de un modelo panel VAR con efectos fijos --ciertamente es posible hacer estimaciones con efectos aleatorios, no obstante, requiere de supuestos adicionales que no contemplamos en estas notas--, el cual es la forma más común de estimación:
+En esta sección extenderemos el caso del modelo VAR(p) a uno en forma panel. En este caso asumimos que las variables exógenas son los $p$ rezagos de las $k$ variables endógenas. Consideremos el siguiente caso de un modelo panel VAR con efectos fijos --ciertamente es posible hacer estimaciones con efectos aleatorios, no obstante, requiere de supuestos adicionales que no contemplamos en este libro--, el cual es la forma más común de estimación:
 \begin{equation}
     \mathbf{Y}_{it} = \mu_i + \sum_{l = 1}^p \mathbf{A}_l \mathbf{Y}_{i t - l} + \mathbf{B} \mathbf{X}_{it} + \varepsilon_{it}
    (\#eq:eqPVAR)
@@ -573,12 +643,13 @@ Se estima un modelo en el que el empleo ($n$) es explicado por sus valores pasad
 
 data("abdata")
 
-names(abdata)
-
-head(abdata)
+str(abdata, list.len = 8, give.attr = FALSE)
 ```
 
-Estimación
+**Estimación.** Replicamos la especificación del Cuadro 4b de Arellano y
+Bond [-@arrellanobond1991]: transformación en primeras diferencias
+(`transformation = "fd"`), GMM en dos etapas y los niveles rezagados de
+$n$ desde el segundo rezago como instrumentos.
 
 ```{r}
 
@@ -598,9 +669,25 @@ Arellano_Bond_1991_table4b <- pvargmm( dependent_vars = c("n"),
 
 ```{r}
 
-summary(Arellano_Bond_1991_table4b)
+resumen_ab <- summary(Arellano_Bond_1991_table4b)
+
+resumen_ab
 
 ```
+
+La lectura de los resultados sigue la lógica del panel dinámico. El
+coeficiente del primer rezago del empleo es positivo y significativo, lo
+que confirma una persistencia elevada del empleo a nivel de empresa,
+mientras que el segundo rezago no resulta significativo. Los salarios
+tienen el efecto negativo que anticipa la teoría de la demanda de trabajo
+y la producción, un efecto positivo. Respecto del diagnóstico, la prueba
+de sobreidentificación de Hansen arroja un estadístico de
+`r round(resumen_ab$hansen_j_test$statistic, 3)` con un valor $p$ de
+`r round(resumen_ab$hansen_j_test$p.value, 3)`: no se rechaza la validez
+del conjunto de instrumentos, aunque conviene recordar la advertencia de
+Roodman [-@roodman2009] sobre la proliferación de instrumentos --aquí se
+permiten hasta 99 rezagos como instrumentos--, que tiende a debilitar
+justamente esta prueba.
 
 ### Ejemplo 2:
 
@@ -640,7 +727,20 @@ summary(ex1_dahlberg_data)
 
 ```
 
-Selección de rezagos óptimos mediante el procedimiento de Andrews y Lu [-@andrewslu2001]:
+Los resultados muestran un sistema en el que las tres variables se
+determinan conjuntamente, lo que justifica tratarlas como endógenas en
+lugar de estimar tres ecuaciones separadas. En particular, el rezago de
+las transferencias entra con signo negativo y muy significativo en las
+ecuaciones de gasto y de ingresos --un municipio que recibió más
+transferencias el año anterior gasta y recauda menos este año--, mientras
+que el rezago del gasto es significativo en la ecuación de ingresos. En
+cambio, el rezago de los ingresos no resulta significativo ni en su
+propia ecuación ni en la del gasto.
+
+**Selección del orden de rezagos.** Aplicamos los criterios MMSC de
+Andrews y Lu [-@andrewslu2001], que se construyen a partir del estadístico
+$J$ de Hansen y penalizan el número de parámetros y de instrumentos.
+Compararemos el PVAR(1) estimado con un PVAR(2):
 
 ```{r}
 
@@ -677,6 +777,13 @@ Andrews_Lu_MMSC(ex2_dahlberg_data)
 
 ```
 
+La comparación de los criterios MMSC entre el PVAR(1) y el PVAR(2) se
+realiza como con cualquier criterio de información: se elige la
+especificación con el menor valor. Conviene reportar los tres criterios
+(MMSC-AIC, MMSC-BIC y MMSC-HQIC), ya que --al igual que en el caso
+univariado-- el criterio tipo BIC penaliza más la inclusión de parámetros
+y suele seleccionar órdenes menores.
+
 Al igual que en el VAR de series de tiempo (Capítulo \@ref(cap-var)), la estabilidad del Panel VAR se verifica con los eigenvalores de la matriz compañera del sistema: el proceso es estable si todos los módulos son estrictamente menores que 1, es decir, si todas las raíces se encuentran dentro del círculo unitario. La Figura \@ref(fig:fig-stab-pvar) muestra las tres raíces del modelo estimado, todas al interior del círculo, por lo que el PVAR(1) es estable:
 
 ```{r fig-stab-pvar, warning = FALSE, message = FALSE, fig.cap="Raíces de la matriz compañera del Panel VAR(1) estimado. El proceso es estable porque todos los eigenvalores están dentro del círculo unitario.", fig.align='center', fig.width=5.5, fig.height=5.5}
@@ -710,11 +817,11 @@ Funciones de impulso-respuesta (comentadas; descomentar para ejecutar):
 
 ``` 
 
-## Cointegración
+## Cointegración en Panel
 
-La extensión de los conceptos de cointegración al contexto panel sigue la misma lógica que en el caso univariado: si las series $Y_{it}$ son $I(1)$ pero existe una combinación lineal estacionaria, se dice que cointegran. El procedimiento más utilizado es el propuesto por Pedroni (1999, 2004), que plantea siete estadísticos de prueba bajo la hipótesis nula de no cointegración, permitiendo tanto coeficientes de cointegración homogéneos como heterogéneos entre individuos.
+La extensión de los conceptos de cointegración al contexto panel sigue la misma lógica que en el caso univariado: si las series $Y_{it}$ son $I(1)$ pero existe una combinación lineal estacionaria, se dice que cointegran. El procedimiento más utilizado es el propuesto por Pedroni [-@pedroni1999; -@pedroni2004], que plantea siete estadísticos de prueba bajo la hipótesis nula de no cointegración, permitiendo tanto coeficientes de cointegración homogéneos como heterogéneos entre individuos.
 
-### Prueba de Pedroni (1999, 2004)
+### Prueba de Pedroni
 
 Para cada individuo $i = 1, \ldots, N$ se estima la regresión de cointegración de largo plazo:
 \begin{equation}
@@ -744,17 +851,17 @@ Bajo la hipótesis nula de no cointegración, todos los estadísticos estandariz
     \frac{\text{Estadístico} - \mu_{NT}}{\sigma_{NT}} \xrightarrow{d} N(0, 1)
 \end{equation}
 
-donde $\mu_{NT}$ y $\sigma_{NT}$ son momentos que dependen del número de regresores $m$ y se tabulan en @pedroni1999. Los estadísticos Panel-$\nu$ divergen hacia la derecha bajo la alternativa; los demás seis divergen hacia la izquierda, de modo que valores muy negativos llevan a rechazar $H_0$.
+donde $\mu_{NT}$ y $\sigma_{NT}$ son momentos que dependen del número de regresores $m$ y se tabulan en Pedroni [-@pedroni1999]. Los estadísticos Panel-$\nu$ divergen hacia la derecha bajo la alternativa; los demás seis divergen hacia la izquierda, de modo que valores muy negativos llevan a rechazar $H_0$.
 
 La ventaja de los estadísticos between-dimension sobre los within-dimension es que permiten vectores de cointegración heterogéneos entre individuos bajo la hipótesis alternativa, lo que los hace más adecuados en paneles con coeficientes de largo plazo que varían entre individuos.
 
-### Prueba de Kao (1999)
+### Prueba de Kao
 
-@kao1999 propone pruebas más restrictivas que imponen el mismo vector de cointegración para todos los individuos y no incluyen tendencia determinista individual. Sus estadísticos también se basan en los residuales de la regresión de cointegración y convergen a $N(0,1)$ bajo la hipótesis nula de no cointegración.
+Kao [-@kao1999] propone pruebas más restrictivas que imponen el mismo vector de cointegración para todos los individuos y no incluyen tendencia determinista individual. Sus estadísticos también se basan en los residuales de la regresión de cointegración y convergen a $N(0,1)$ bajo la hipótesis nula de no cointegración.
 
-### Prueba de Westerlund (2007)
+### Prueba de Westerlund
 
-@westerlund2007 propone cuatro estadísticos basados en la corrección de errores: en lugar de probar raíz unitaria en los residuales, se estima un modelo de corrección de errores para cada individuo y se prueba si el coeficiente de ajuste $\alpha_i$ es significativamente negativo. Este enfoque tiene mayor potencia que las pruebas residuales cuando la dinámica de corto plazo varía entre individuos, y permite controlar la dependencia transversal mediante remuestreo (*bootstrap*).
+Westerlund [-@westerlund2007] propone cuatro estadísticos basados en la corrección de errores: en lugar de probar raíz unitaria en los residuales, se estima un modelo de corrección de errores para cada individuo y se prueba si el coeficiente de ajuste $\alpha_i$ es significativamente negativo. Este enfoque tiene mayor potencia que las pruebas residuales cuando la dinámica de corto plazo varía entre individuos, y permite controlar la dependencia transversal mediante remuestreo (*bootstrap*).
 
 ### Ejemplo: inversión y valor de la empresa en el panel de Grunfeld
 
@@ -799,7 +906,7 @@ coef(summary(eq_lp))
 
 La elasticidad estimada de largo plazo es cercana a uno: en el largo plazo, la inversión crece proporcionalmente con el valor de mercado de la empresa.
 
-**Paso 3: prueba residual (idea de Kao).** Si existe cointegración, los residuales $\hat{e}_{it}$ de la regresión anterior deben ser estacionarios. Siguiendo la lógica de @kao1999, estimamos la regresión ADF *agrupada* sobre los residuales, imponiendo el mismo coeficiente $\rho$ para todas las empresas:
+**Paso 3: prueba residual (idea de Kao).** Si existe cointegración, los residuales $\hat{e}_{it}$ de la regresión anterior deben ser estacionarios. Siguiendo la lógica de Kao [-@kao1999], estimamos la regresión ADF *agrupada* sobre los residuales, imponiendo el mismo coeficiente $\rho$ para todas las empresas:
 
 ```{r}
 
@@ -836,6 +943,10 @@ El coeficiente de ajuste estimado es $\hat{\alpha} \approx -0.26$ y altamente si
 
 ### Modelos de cambio de régimen
 
+La exposición de los modelos de umbral de esta sección --SETAR, STAR y
+su extensión a varios regímenes-- sigue a Franses y van Dijk
+[-@fransesvandijk2000, cap. 3].
+
 En años recientes, los modelos de serie de tiempo han sido incorporados en análisis de la existencia de diferentes estados que son generados por procesos estocásticos subyacentes. En esta sección del curso revisaremos algunos modelos de cambio de régimen. Restringimos nuestra revisión a modelos que asuman que la dinámica de las series puede ser descrita por modelos del tipo AR y dejamos fuera procesos del tipo MA.
 
 En general distinguimos que existen dos tipos de modelos:
@@ -866,7 +977,7 @@ Donde $\Omega_{t-1} = \{ y_{t-1}, y_{t-2}, \ldots \}$. Existe una variante de es
     y_t = (\phi_{01} + \phi_{11} y_{t-1}) (1 - G(y_{t-1}; \gamma, c)) + (\phi_{02} + \phi_{12} y_{t-1}) G(y_{t-1}; \gamma, c) + \varepsilon_t
 \end{equation}
 
-Donde $G(y_{t-1}; \gamma, c)$ es una función de distribución de probabilidad que suaviza la transición entre regímenes. La práctica común es suponer que esta tiene una forma logística:
+Donde $G(y_{t-1}; \gamma, c)$ es una función continua que suaviza la transición entre regímenes, propuesta en este contexto por Teräsvirta [-@terasvirta1994]. La práctica común es suponer que tiene una forma logística:
 \begin{equation}
     G(y_{t-1}; \gamma, c) = \frac{1}{1 + e^{-\gamma (y_{t-1} - c)}}
 \end{equation}
@@ -887,12 +998,12 @@ En el segundo caso:
     &  & + \varepsilon_t
 \end{eqnarray*}
 
-De igual forma que en el caso de los modelos ARIMA y VAR, el número de rezagos utilizados es determinado mediante el uso de criterios de información como el de Akaike:
+De igual forma que en el caso de los modelos ARIMA y VAR, el número de rezagos se determina con criterios de información. Para un modelo SETAR de dos regímenes, Tong [-@tong1990] propone sumar los criterios de Akaike de los modelos $AR$ de cada régimen:
 \begin{equation}
     AIC(p_1, p_2) = n_1 ln(\hat{\sigma}^2_1) + n_2 ln(\hat{\sigma}^2_2) + 2(p_1 + 1) + 2(p_2 + 1)
 \end{equation}
 
-Los modelos SETAR y STAR generan procesos estacionarios siempre que cumplan ciertas condiciones. En estas notas nos enfocaremos únicamente en el modelo SETAR, el cual genera un proceso estacionario cuando:
+Los modelos SETAR y STAR generan procesos estacionarios siempre que cumplan ciertas condiciones. En este libro nos enfocaremos únicamente en el modelo SETAR. Las condiciones exactas se deben a Chan, Petruccelli, Tong y Woolford [-@chanetal1985] y las reproducimos en la formulación de Franses y van Dijk [-@fransesvandijk2000, p. 79]: el modelo SETAR de primer orden es estacionario si y sólo si se cumple alguna de las siguientes condiciones:
 1. $\phi_{11} < 1$, $\phi_{12} < 1$, $\phi_{11} \cdot \phi_{12} < 1$
 
 2. $\phi_{11} = 1$, $\phi_{12} < 1$, $\phi_{01} > 0$
@@ -903,7 +1014,7 @@ Los modelos SETAR y STAR generan procesos estacionarios siempre que cumplan cier
 
 5. $\phi_{11} \cdot \phi_{12} = 1$, $\phi_{11} < 0$, $\phi_{02} + \phi_{12} \cdot \phi_{01} > 0$
 
-Finalmente, en ocasiones podemos estar interesados en modelos donde los regímenes sean más de 2, es decir, digamos $m$ umbrales bajo un modelo SETAR o STAR. Por ejemplo, en el caso de un modelo SETAR podemos verificar que $m$ regímenes implican $m + 1$ umbrales: $c_0, c_1, \ldots, c_m$. En cuyo caso:
+Finalmente, en ocasiones podemos estar interesados en modelos con más de dos regímenes bajo una especificación SETAR o STAR. En el caso de un modelo SETAR, $m$ regímenes quedan delimitados por $m + 1$ puntos de corte $c_0, c_1, \ldots, c_m$, de los cuales sólo $m - 1$ son umbrales que deben estimarse, pues los dos extremos son infinitos:
 \begin{equation*}
     -\infty = c_0 < c_1 < \ldots < c_{m-1} < c_m = \infty
 \end{equation*}
@@ -924,7 +1035,7 @@ Este tipo de modelos asume que el régimen ocurre en el momento $t$ y que no pue
         \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } s_t = 1 \\
         \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } s_t = 2
     \end{cases}
-    \label{eqSwchingObs}
+    (\#eq:eqSwitchingObs)
 \end{equation}
 
 O en un formato más corto de notación:
@@ -993,7 +1104,9 @@ library(tsDyn)
 
 ```
 
-Datos: tasas mensuales de muertes por gripe en Estados Unidos (11 años):
+Datos: tasas mensuales de muertes por influenza y neumonía en Estados
+Unidos (11 años). La serie es la que utilizan Shumway y Stoffer
+[-@shumwaystoffer2017] en el paquete `astsa`:
 
 ```{r echo = FALSE}
 
@@ -1013,19 +1126,31 @@ D_flu = diff(flu, lag = 1)
 
 ```
 
-Gráficas:
+La Figura \@ref(fig:fig-flu) muestra la serie en niveles y en primeras
+diferencias. En niveles se aprecia con claridad el patrón estacional de
+los brotes de influenza; en diferencias destaca la asimetría que motiva un
+modelo de umbral: los incrementos son abruptos --el inicio del brote-- y
+las caídas, aunque también rápidas, siguen una dinámica distinta.
 
-```{r}
+```{r fig-flu, fig.cap="Tasa mensual de muertes por influenza y neumonía en Estados Unidos (panel superior) y su primera diferencia (panel inferior)", fig.align='center', fig.height=7}
 
-plot(flu, type = "b", col = "darkred", ylab = "", 
+par(mfrow = c(2, 1))
+
+plot(flu, type = "b", col = "darkred", ylab = "Muertes por 10,000 habitantes",
+     xlab = "Meses",
      main = "Tasas mensuales de muertes por gripe en Estados Unidos")
 
-plot(D_flu, type="b", col = "darkred", ylab = "", 
+plot(D_flu, type = "b", col = "darkblue", ylab = "Diferencia mensual",
+     xlab = "Meses",
      main = "Diferencias de las tasas mensuales de muertes por gripe en EE.UU.")
+
+par(mfrow = c(1, 1))
 
 ```
 
-El paquete `tsDyn` simplifica la estimación en pocos pasos:
+El paquete `tsDyn` simplifica la estimación en pocos pasos. Estimamos
+primero un SETAR con cuatro rezagos ($m = 4$), variable de transición
+$y_{t-1}$ (`thDelay = 0`) y un umbral fijado en $c = 0.05$:
 
 ```{r}
 
@@ -1037,19 +1162,34 @@ summary(D_flu_tar4_05)
 
 ```
 
-```{r}
+```{r fig-setar-05, fig.cap="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes", fig.align='center', fig.height=6}
 
 plot(D_flu_tar4_05)
 
 ```
 
-Si no se especifica el umbral (`th`), `setar` lo busca automáticamente en una grilla (resultado típico: ~0.038):
+Si no se especifica el umbral (`th`), `setar` lo busca automáticamente
+sobre una grilla de valores candidatos, eligiendo el que minimiza la suma
+de residuales al cuadrado del modelo:
 
 ```{r}
 
 D_flu_tar4 <- setar(D_flu, m = 4, thDelay = 0)
 
 summary(D_flu_tar4)
+
+```
+
+El umbral estimado es $\hat{c} =$
+`r round(as.numeric(getTh(D_flu_tar4)), 4)`, muy cercano al valor de 0.05
+que habíamos impuesto, lo que indica que la partición en regímenes es
+robusta. La interpretación económica --o, en este caso,
+epidemiológica-- es directa: cuando el cambio mensual en la tasa de
+mortalidad del mes anterior supera el umbral, la serie se encuentra en
+fase de brote y su dinámica es distinta de la del régimen de baja
+mortalidad.
+
+```{r fig-setar-auto, fig.cap="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla", fig.align='center', fig.height=6}
 
 plot(D_flu_tar4)
 
@@ -1059,13 +1199,13 @@ plot(D_flu_tar4)
 
 Este capítulo amplió el análisis de series de tiempo a dos dimensiones adicionales: la dimensión transversal (datos panel) y la no linealidad (modelos de cambio de régimen).
 
-**Datos panel.** Los datos panel combinan series de tiempo para múltiples individuos o unidades ($N$ individuos, $T$ periodos). El modelo básico incluye efectos fijos $\alpha_i$ que capturan heterogeneidad no observada constante en el tiempo. Las pruebas de raíz unitaria en panel (Levin et al. 2002, Im et al. 2003, Maddala y Wu 1999, Hadri 2000) amplían el poder estadístico al explotar la dimensión transversal; plantean hipótesis nulas de no estacionariedad con hipótesis alternativas homogéneas o heterogéneas según la prueba.
+**Datos panel.** Los datos panel combinan series de tiempo para múltiples individuos o unidades ($N$ individuos, $T$ periodos). El modelo básico incluye efectos fijos $\alpha_i$ que capturan heterogeneidad no observada constante en el tiempo. Las pruebas de raíz unitaria en panel [@levinlinchu2002; @impeseranshin2003; @maddalachoi1999; @hadri2000] amplían el poder estadístico al explotar la dimensión transversal; plantean hipótesis nulas de no estacionariedad con hipótesis alternativas homogéneas o heterogéneas según la prueba.
 
 **Diferencia en diferencias (DiD).** El estimador DiD identifica el efecto causal de un tratamiento comparando la variación en el tiempo del grupo tratado con la del grupo de control. Su validez descansa en el supuesto de tendencias paralelas: en ausencia del tratamiento, ambos grupos habrían seguido trayectorias paralelas.
 
 **Panel VAR.** El Panel VAR (PVAR) combina las ventajas del VAR clásico con la dimensión transversal del panel. Dado que el estimador *within* es sesgado en paneles dinámicos con $T$ pequeño (sesgo de Nickell), se estima mediante GMM con instrumentos basados en los rezagos de las propias variables, controlando por efectos fijos mediante transformación de primeras diferencias o desviaciones ortogonales; la validez de los instrumentos se evalúa con la prueba de Hansen y las pruebas de autocorrelación de orden 1 y 2. La selección del número de rezagos sigue el criterio de Andrews y Lu [-@andrewslu2001].
 
-**Cointegración en panel.** Cuando las series del panel son $I(1)$, las pruebas de Pedroni, Kao y Westerlund permiten contrastar la existencia de relaciones de largo plazo. Las pruebas residuales verifican la estacionariedad de los residuales de la regresión de cointegración, mientras que el enfoque de corrección de errores verifica que las desviaciones del equilibrio se corrijan ($\alpha < 0$); ambos enfoques se ilustraron con el panel de Grunfeld.
+**Cointegración en panel.** Cuando las series del panel son $I(1)$, las pruebas de Pedroni [-@pedroni1999], Kao [-@kao1999] y Westerlund [-@westerlund2007] permiten contrastar la existencia de relaciones de largo plazo. Las pruebas residuales verifican la estacionariedad de los residuales de la regresión de cointegración, mientras que el enfoque de corrección de errores verifica que las desviaciones del equilibrio se corrijan ($\alpha < 0$); ambos enfoques se ilustraron con el panel de Grunfeld.
 
 **Modelos no lineales.** Cuando la dinámica de una serie cambia de forma discreta según el estado del sistema, los modelos de cambio de régimen son más apropiados que los modelos lineales.
 
@@ -1106,9 +1246,9 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     a. Estime el modelo por *pooling*, por efectos fijos (*within*) y por efectos aleatorios con `plm()`, y compare los coeficientes estimados.
     b. Aplique la prueba de Hausman con `phtest()` y concluya qué especificación es preferible.
     c. Interprete económicamente el coeficiente de $value_{it}$ en la especificación elegida.
-    d. Extraiga los efectos fijos estimados con `fixef()` y comente qué tan heterogéneas son las empresas del panel.
+    d. Extraiga los efectos fijos estimados con `plm::fixef()` --conviene usar el prefijo del paquete, porque otros paquetes también exportan una función `fixef()`-- y comente qué tan heterogéneas son las empresas del panel.
 
-5. **(Computacional)** Utilice la base `Produc` del paquete `plm` (producto estatal bruto y otras variables para 48 estados de Estados Unidos, 1970-1986) y analice el orden de integración del logaritmo del producto estatal bruto, $ln(gsp_{it})$.
+5. **(Computacional)** Utilice la base `Produc` del paquete `plm` (producto estatal bruto y otras variables para 48 estados de Estados Unidos, 1970-1986, tomada de Munnell [-@munnell1990]) y analice el orden de integración del logaritmo del producto estatal bruto, $ln(gsp_{it})$.
 
     a. Construya la matriz de series por estado, como se hizo en este capítulo con la base Grunfeld, y aplique la prueba de Levin, Lin y Chu con `purtest(..., test = "levinlin")`, con especificaciones de intercepto y de tendencia.
     b. Aplique la prueba de Im, Pesaran y Shin (`test = "ips"`) con las mismas especificaciones.

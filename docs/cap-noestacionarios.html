@@ -56,7 +56,8 @@
 
     <div class="d-flex align-items-start justify-content-between">
       <h1>
-        <a href="index.html" title="">Análisis de Series de Tiempo</a>
+        <a href="index.html" title="Teoría y aplicaciones en R con datos de la economía mexicana">Análisis de Series de Tiempo</a>:
+        <small class="text-muted">Teoría y aplicaciones en R con datos de la economía mexicana</small>
       </h1>
       <button class="btn btn-outline-primary d-lg-none ml-2 mt-1" type="button" data-toggle="collapse" data-target="#main-nav" aria-expanded="true" aria-controls="main-nav"><i class="fas fa-bars"></i><span class="sr-only">Show table of contents</span></button>
     </div>
@@ -70,12 +71,12 @@
         <ul class="book-toc list-unstyled">
 <li><a class="" href="index.html">Análisis de Series de Tiempo</a></li>
 <li><a class="" href="introducci%C3%B3n.html"><span class="header-section-number">1</span> Introducción</a></li>
-<li><a class="" href="cap-eqdiff.html"><span class="header-section-number">2</span> Introducción al Análisis de Series de Tiempo y Elementos de Ecuaciones en Diferencia</a></li>
+<li><a class="" href="cap-eqdiff.html"><span class="header-section-number">2</span> Series de Tiempo y Ecuaciones en Diferencia</a></li>
 <li><a class="" href="cap-estacionarios.html"><span class="header-section-number">3</span> Procesos Estacionarios y Modelos Univariados</a></li>
 <li><a class="active" href="cap-noestacionarios.html"><span class="header-section-number">4</span> Procesos No Estacionarios Univariados</a></li>
-<li><a class="" href="cap-var.html"><span class="header-section-number">5</span> Causalidad de Granger, Modelos Multivariados de Vectores Autorregresivos y de Cointegración, Modelos ARDL y Filtro Multivariado</a></li>
+<li><a class="" href="cap-var.html"><span class="header-section-number">5</span> Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman</a></li>
 <li><a class="" href="cap-volatilidad.html"><span class="header-section-number">6</span> Modelos Univariados y Multivariados de Volatilidad</a></li>
-<li><a class="" href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y otros Modelos No Lineales</a></li>
+<li><a class="" href="cap-panel.html"><span class="header-section-number">7</span> Modelos de Datos Panel, Panel VAR y Modelos No Lineales</a></li>
 <li><a class="" href="bibliograf%C3%ADa.html">Bibliografía</a></li>
 </ul>
 
@@ -99,7 +100,7 @@
 <li><p>Estacionariedad alrededor de una media, y</p></li>
 <li><p>Estacionariedad alrededor del cero.</p></li>
 </ol>
-<p>A continuación, discutiremos cómo es posible que una serie sea estacionaria alrededor de una tendencia determinística. Diremos que una tendencia es determinística si ésta puede ser aproximada o modelada por un polinomio en función de <span class="math inline">\(t\)</span>, la cual incluye posibles transformaciones logarítmicas.</p>
+<p>A continuación, discutiremos cómo es posible que una serie sea estacionaria alrededor de una tendencia determinística. Diremos que una tendencia es determinística si ésta puede ser aproximada o modelada por un polinomio en función de <span class="math inline">\(t\)</span>, el cual puede aplicarse a la serie original o a alguna transformación de ella, como su logaritmo.</p>
 <p>Bajo este enfoque, el proceso está lejos de cumplir con la definición de estacionariedad que hemos establecido en capítulos previos, pero relajaremos el supuesto y reconoceremos que una serie puede ser estacionaria en varianza bajo una tendencia determinística. Así, diremos que la serie será descrita por una ecuación dada por:
 <span class="math display" id="eq:YTrend">\[\begin{equation}
     Y_t = \sum^m_{j = 0} \delta_j t^j + X_t
@@ -184,7 +185,7 @@
 <span class="header-section-number">4.2</span> Simulación: Caminata Aleatoria vs. Proceso Estacionario<a class="anchor" aria-label="anchor" href="#simulaci%C3%B3n-caminata-aleatoria-vs.-proceso-estacionario"><i class="fas fa-link"></i></a>
 </h2>
 <p>Antes de presentar las pruebas formales, resulta útil visualizar la diferencia entre un proceso estacionario y uno con raíz unitaria. El siguiente ejemplo simula dos series de <span class="math inline">\(T = 300\)</span> observaciones generadas con el mismo ruido blanco <span class="math inline">\(U_t \sim N(0,1)\)</span>: un <span class="math inline">\(AR(1)\)</span> estacionario con <span class="math inline">\(\phi = 0.7\)</span> y una caminata aleatoria (<span class="math inline">\(\phi = 1\)</span>).</p>
-<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb67"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html">set.seed</a></span><span class="op">(</span><span class="fl">2024</span><span class="op">)</span></span>
 <span><span class="cn">T</span>   <span class="op">&lt;-</span> <span class="fl">300</span></span>
 <span><span class="va">e</span>   <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html">rnorm</a></span><span class="op">(</span><span class="cn">T</span><span class="op">)</span></span>
@@ -213,7 +214,7 @@
 Figura 4.1: AR(1) estacionario vs. Caminata Aleatoria. Ambos procesos usan el mismo ruido blanco.
 </p>
 </div>
-<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb68"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>La figura ilustra dos características clave. Primero, el <span class="math inline">\(AR(1)\)</span> estacionario regresa continuamente a su media (línea roja punteada), mientras que la caminata aleatoria se aleja de ella de forma permanente. Segundo, los choques en el proceso estacionario tienen un efecto transitorio —que se disipa con el tiempo—, en tanto que los choques en la caminata aleatoria se acumulan y tienen un efecto permanente sobre el nivel de la serie.</p>
 <p>En términos de sus momentos, la caminata aleatoria <span class="math inline">\(Y_t = Y_{t-1} + U_t\)</span> con valor inicial <span class="math inline">\(Y_0 = 0\)</span> satisface:
@@ -233,8 +234,8 @@ Figura 4.1: AR(1) estacionario vs. Caminata Aleatoria. Ambos procesos usan el m
 <li><p>Estacionariedad alrededor de una media, y</p></li>
 <li><p>Estacionariedad alrededor del cero.</p></li>
 </ol>
-<p>A continuación, mostraremos como ejemplo la aplicación de las pruebas de raíces unitarias a la serie de Tipo de Cambio en forma logarítmica y de diferencias logarítmicas. Asumamos que determinamos el valor de los rezagos de la prueba con el criterio de <span class="math inline">\(p = int\{ 4 (T/100)^{1/4} \}\)</span>. En la práctica, existen otras formas de determinar el valor de <span class="math inline">\(p\)</span>, como el criterio de AIC, pero es decisión del investigador cuál usar.</p>
-<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
+<p>A continuación, mostraremos como ejemplo la aplicación de las pruebas de raíces unitarias a la serie de Tipo de Cambio en forma logarítmica y de diferencias logarítmicas. Asumamos que determinamos el valor de los rezagos de la prueba con la regla propuesta por Schwert <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-schwert1989">1989</a>)</span>, <span class="math inline">\(p = int\{ 4 (T/100)^{1/4} \}\)</span>, donde <span class="math inline">\(int\{ \cdot \}\)</span> denota la parte entera. En la práctica, existen otras formas de determinar el valor de <span class="math inline">\(p\)</span> –por ejemplo, elegirlo con un criterio de información como el de Akaike, o partir de un valor alto e ir eliminando rezagos no significativos–, pero es decisión del investigador cuál usar. Lo importante es que <span class="math inline">\(p\)</span> sea suficiente para que los residuales de la regresión de prueba no presenten autocorrelación, pues de ello depende la validez de la prueba.</p>
+<div class="sourceCode" id="cb69"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://ggplot2.tidyverse.org">ggplot2</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va"><a href="https://dplyr.tidyverse.org">dplyr</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html">library</a></span><span class="op">(</span><span class="va">stats</span><span class="op">)</span></span>
@@ -267,9 +268,25 @@ Figura 4.1: AR(1) estacionario vs. Caminata Aleatoria. Ambos procesos usan el m
 <span></span>
 <span><span class="va">DaLDatos</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/diff.html">diff</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html">log</a></span><span class="op">(</span><span class="va">Datos</span>, base <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html">exp</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span>, </span>
 <span>                 lag <span class="op">=</span> <span class="fl">12</span>, </span>
-<span>                 differences <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<span>                 differences <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co">## Tamaño de muestra, fecha final y número de rezagos de las pruebas.</span></span>
+<span><span class="co">## Se calculan a partir de los datos --y no se fijan a mano-- para que el</span></span>
+<span><span class="co">## texto y los cuadros sigan siendo correctos si se actualiza la base.</span></span>
+<span><span class="va">T_obs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html">nrow</a></span><span class="op">(</span><span class="va">Datos</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fin_num</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/start.html">end</a></span><span class="op">(</span><span class="va">Datos</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">meses_es</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"enero"</span>, <span class="st">"febrero"</span>, <span class="st">"marzo"</span>, <span class="st">"abril"</span>, <span class="st">"mayo"</span>, <span class="st">"junio"</span>,</span>
+<span>              <span class="st">"julio"</span>, <span class="st">"agosto"</span>, <span class="st">"septiembre"</span>, <span class="st">"octubre"</span>, <span class="st">"noviembre"</span>,</span>
+<span>              <span class="st">"diciembre"</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fin_txt</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="va">meses_es</span><span class="op">[</span><span class="va">fin_num</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span><span class="op">]</span>, <span class="st">"de"</span>, <span class="va">fin_num</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># Regla de Schwert (1989): p = parte entera de 4 (T/100)^(1/4)</span></span>
+<span><span class="va">p_lags</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">floor</a></span><span class="op">(</span><span class="fl">4</span><span class="op">*</span><span class="op">(</span><span class="va">T_obs</span><span class="op">/</span><span class="fl">100</span><span class="op">)</span><span class="op">^</span><span class="op">(</span><span class="fl">1</span><span class="op">/</span><span class="fl">4</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Como primer paso, exploraremos las series en niveles (bajo una transformación logarítmica), como en la Figura <a href="cap-noestacionarios.html#fig:fig71">4.2</a>, y en diferencias logarítmicas, como en la Figura <a href="cap-noestacionarios.html#fig:fig72">4.3</a>. La Figura <a href="cap-noestacionarios.html#fig:fig73">4.4</a> muestra las diferencias anuales logarítmicas; finalmente, las Figuras <a href="cap-noestacionarios.html#fig:fig74">4.5</a> y <a href="cap-noestacionarios.html#fig:fig75">4.6</a> comparan las transformaciones entre sí. De dicha exploración, podemos concluir que las series parecen estacionarias en diferencias, pero no en niveles.</p>
-<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb70"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/plot.html">plot</a></span><span class="op">(</span><span class="va">LDatos</span>, </span>
 <span>     plot.type <span class="op">=</span> <span class="st">"m"</span>, nc <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>     col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"darkgreen"</span>, <span class="st">"darkblue"</span>, <span class="st">"darkred"</span>, <span class="st">"orange"</span>, <span class="st">"purple"</span><span class="op">)</span>, </span>
@@ -281,7 +298,7 @@ Figura 4.1: AR(1) estacionario vs. Caminata Aleatoria. Ambos procesos usan el m
 Figura 4.2: Series en Logaritmos
 </p>
 </div>
-<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb71"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/plot.html">plot</a></span><span class="op">(</span><span class="va">DLDatos</span>,</span>
 <span>     plot.type <span class="op">=</span> <span class="st">"m"</span>, nc <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>     col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"darkgreen"</span>, <span class="st">"darkblue"</span>, <span class="st">"darkred"</span>, <span class="st">"orange"</span>, <span class="st">"purple"</span><span class="op">)</span>,</span>
@@ -293,7 +310,7 @@ Figura 4.2: Series en Logaritmos
 Figura 4.3: Series en Diferencias Logarítmicas
 </p>
 </div>
-<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb72"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/plot.html">plot</a></span><span class="op">(</span><span class="va">DaLDatos</span>,</span>
 <span>     plot.type <span class="op">=</span> <span class="st">"m"</span>, nc <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>     col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"darkgreen"</span>, <span class="st">"darkblue"</span>, <span class="st">"darkred"</span>, <span class="st">"orange"</span>, <span class="st">"purple"</span><span class="op">)</span>,</span>
@@ -305,7 +322,7 @@ Figura 4.3: Series en Diferencias Logarítmicas
 Figura 4.4: Series en Diferencias Anuales Logarítmicas
 </p>
 </div>
-<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb73"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Comp_D</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">DLDatos</span>, <span class="va">DaLDatos</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">Comp_D</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"DL."</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">Datos</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                      <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"DaL."</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">Datos</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -321,7 +338,7 @@ Figura 4.4: Series en Diferencias Anuales Logarítmicas
 Figura 4.5: Comparación de Series en Diferencias Mensuales y Anuales (Logarítmicas)
 </p>
 </div>
-<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb74"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Comp_N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">cbind</a></span><span class="op">(</span><span class="va">LDatos</span>, <span class="va">DLDatos</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">Comp_N</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"L."</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">Datos</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                      <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"DL."</span>, <span class="fu"><a href="https://rdrr.io/r/base/colnames.html">colnames</a></span><span class="op">(</span><span class="va">Datos</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -341,6 +358,9 @@ Figura 4.6: Comparación de Series en Niveles (Logaritmos) y en Diferencias Loga
 <h3>
 <span class="header-section-number">4.3.1</span> Dickey - Fuller (DF)<a class="anchor" aria-label="anchor" href="#dickey---fuller-df"><i class="fas fa-link"></i></a>
 </h3>
+<p>La presentación de las tres especificaciones de la prueba y de la
+estrategia secuencial para elegir entre ellas sigue a Enders
+<span class="citation">(<a href="bibliograf%C3%ADa.html#ref-enders2015">2015</a>, cap. 4)</span>.</p>
 <p>La prueba de Dickey y Fuller <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-dickeyfuller1979">Dickey and Fuller 1979</a>, <a href="bibliograf%C3%ADa.html#ref-dickeyfuller1981">1981</a>)</span> parte de una forma del proceso <span class="math inline">\(Y_t\)</span> dada por:
 <span class="math display" id="eq:URDFG">\[\begin{equation}
     Y_t = \sum_{j = 0}^m \delta_j t^j + X_t
@@ -375,10 +395,10 @@ Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</spa
   \end{equation*}\]</span>
 Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</span> contra <span class="math inline">\(H_a : \beta &lt; 0\)</span>, por lo que es una prueba de una cola. Otra forma de decirlo es: probamos si el proceso tiene raíz unitaria contra si el proceso es estacionario sin considerar una constante o una tendencia determinística, es decir, es un proceso puramente aleatorio.</p></li>
 </ol>
-<p><strong>Ejemplo</strong>. A continuación mostramos los resultados de aplicar las pruebas de raíces unitarias a la serie <span class="math inline">\(LTC_t\)</span> (<span class="math inline">\(T = 282\)</span> observaciones mensuales), considerando <span class="math inline">\(p = int \{ 4 (282/100)^{(1/4)} \} = 5\)</span> para aquellas pruebas que requieren de rezagos: ADF, PP y KPSS. La convención es implementar las pruebas de raíces unitarias iniciando con el modelo más general hasta llegar al más restringido. Es decir, iniciar con el Modelo A, pasar al Modelo B y cerrar con el Modelo C.</p>
-<p>Iniciaremos implementando una prueba de DF simple (o una ADF sin rezagos). En este caso obtenemos los resultados mostrados en la siguiente Tabla. En esta se reportan los resultados de la prueba para cada uno de los 3 modelos (A, B y C) y los valores críticos (CV, por sus siglas en inglés) de la prueba para los niveles 1%, 5% y 10%–estos valores son los reportados por <span class="citation">MacKinnon (<a href="bibliograf%C3%ADa.html#ref-mackinnon1996">1996</a>)</span> para una prueba con distribución de 1 cola (izquierda). La convención es utilizar el nivel del 5% de significancia.</p>
-<p>Los resultados se presentan en el Cuadro <a href="cap-noestacionarios.html#tab:tab-DF-summary">4.1</a>, donde se reportan los estadísticos <span class="math inline">\(\tau\)</span> y los valores críticos de <span class="citation">MacKinnon (<a href="bibliograf%C3%ADa.html#ref-mackinnon1996">1996</a>)</span> para los tres modelos, tanto en niveles (<span class="math inline">\(LTC_t\)</span>) como en primeras diferencias (<span class="math inline">\(\Delta LTC_t\)</span>). Rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(t\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
-<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
+<p><strong>Ejemplo</strong>. A continuación mostramos los resultados de aplicar las pruebas de raíces unitarias a la serie <span class="math inline">\(LTC_t\)</span> (317 observaciones mensuales, de enero de 2000 a mayo de 2026), considerando <span class="math inline">\(p = int \{ 4 (317/100)^{(1/4)} \} = 5\)</span> para aquellas pruebas que requieren de rezagos: ADF, PP y KPSS. La convención es implementar las pruebas de raíces unitarias iniciando con el modelo más general hasta llegar al más restringido. Es decir, iniciar con el Modelo A, pasar al Modelo B y cerrar con el Modelo C.</p>
+<p>Iniciaremos implementando una prueba de DF simple (o una ADF sin rezagos). En este caso obtenemos los resultados mostrados en la siguiente Tabla. En esta se reportan los resultados de la prueba para cada uno de los 3 modelos (A, B y C) y los valores críticos (CV, por sus siglas en inglés) de la prueba para los niveles 1%, 5% y 10%–estos valores son los reportados por MacKinnon <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-mackinnon1996">1996</a>)</span> para una prueba con distribución de 1 cola (izquierda). La convención es utilizar el nivel del 5% de significancia.</p>
+<p>Los resultados se presentan en el Cuadro <a href="cap-noestacionarios.html#tab:tab-DF-summary">4.1</a>, donde se reportan los estadísticos <span class="math inline">\(\tau\)</span> y los valores críticos de MacKinnon <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-mackinnon1996">1996</a>)</span> para los tres modelos, tanto en niveles (<span class="math inline">\(LTC_t\)</span>) como en primeras diferencias (<span class="math inline">\(\Delta LTC_t\)</span>). Rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(t\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
+<div class="sourceCode" id="cb75"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Dickey-Fuller — Niveles</span></span>
 <span><span class="va">df_nA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"trend"</span>, lags <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="va">df_nB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"drift"</span>, lags <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
@@ -442,7 +462,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--2.0752
+-1.7597
 </td>
 <td style="text-align:right;">
 -3.98
@@ -459,7 +479,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--1.1724
+-1.3356
 </td>
 <td style="text-align:right;">
 -3.44
@@ -476,7 +496,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
-1.1815
+1.1109
 </td>
 <td style="text-align:right;">
 -2.58
@@ -493,7 +513,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--12.6805
+-13.7394
 </td>
 <td style="text-align:right;">
 -3.98
@@ -510,7 +530,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--12.6899
+-13.7398
 </td>
 <td style="text-align:right;">
 -3.44
@@ -527,7 +547,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
--12.6515
+-13.7055
 </td>
 <td style="text-align:right;">
 -2.58
@@ -541,6 +561,20 @@ CV 10%
 </tr>
 </tbody>
 </table></div>
+<p>Los resultados son claros. En niveles, ninguno de los tres modelos
+rechaza la hipótesis nula al 5%: los estadísticos
+(-1.76, -1.336 y
+1.111 para los modelos A, B y C,
+respectivamente) son mayores que sus valores críticos, por lo que no hay
+evidencia contra la presencia de una raíz unitaria en <span class="math inline">\(LTC_t\)</span>. Nótese
+además que en el Modelo C el estadístico es positivo, lo que refleja que
+la serie tiene una media distinta de cero y que esa especificación no es
+la adecuada. En cambio, al aplicar la prueba sobre la primera diferencia,
+los tres modelos rechazan la nula de manera contundente (por ejemplo,
+-13.74 contra un valor crítico de
+-2.87 al 5% en el Modelo B). Concluimos que
+<span class="math inline">\(LTC_t\)</span> es <span class="math inline">\(I(1)\)</span>: la serie no es estacionaria en niveles, pero sí lo es
+en su primera diferencia.</p>
 </div>
 <div id="dickey---fuller-aumentada-adf" class="section level3" number="4.3.2">
 <h3>
@@ -582,17 +616,17 @@ Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</spa
   \end{equation*}\]</span>
 Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</span> contra <span class="math inline">\(H_a : \beta &lt; 0\)</span>, por lo que es una prueba de una cola. Otra forma de decirlo es: probamos si el proceso tiene raíz unitaria contra si el proceso es estacionario sin considerar una constante o una tendencia determinística, es decir, es un proceso puramente aleatorio.</p></li>
 </ol>
-<p><strong>Ejemplo</strong>. El Cuadro <a href="cap-noestacionarios.html#tab:tab-ADF-summary">4.2</a> muestra los resultados de la prueba ADF con 5 rezagos (<span class="math inline">\(p = int \{ 4 (282/100)^{(1/4)} \} = 5\)</span>) para <span class="math inline">\(LTC_t\)</span> y <span class="math inline">\(\Delta LTC_t\)</span>. Al igual que en el caso anterior, rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(t\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
-<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
+<p><strong>Ejemplo</strong>. El Cuadro <a href="cap-noestacionarios.html#tab:tab-ADF-summary">4.2</a> muestra los resultados de la prueba ADF con 5 rezagos para <span class="math inline">\(LTC_t\)</span> y <span class="math inline">\(\Delta LTC_t\)</span>. Al igual que en el caso anterior, rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(t\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
+<div class="sourceCode" id="cb76"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Augmented Dickey-Fuller — Niveles</span></span>
-<span><span class="va">adf_nA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"trend"</span>, lags <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">adf_nB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"drift"</span>, lags <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">adf_nC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"none"</span>,  lags <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">adf_nA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"trend"</span>, lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">adf_nB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"drift"</span>, lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">adf_nC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"none"</span>,  lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Augmented Dickey-Fuller — Diferencias</span></span>
-<span><span class="va">adf_dA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"trend"</span>, lags <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">adf_dB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"drift"</span>, lags <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">adf_dC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"none"</span>,  lags <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">adf_dA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"trend"</span>, lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">adf_dB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"drift"</span>, lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">adf_dC</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"none"</span>,  lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html">rbind</a></span><span class="op">(</span><span class="fu">urdf_fila</span><span class="op">(</span><span class="st">"$LTC_t$ — A (tendencia)"</span>,        <span class="va">adf_nA</span><span class="op">)</span>,</span>
@@ -602,7 +636,8 @@ Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</spa
 <span>        <span class="fu">urdf_fila</span><span class="op">(</span><span class="st">"$\\Delta LTC_t$ — B (intercepto)"</span>, <span class="va">adf_dB</span><span class="op">)</span>,</span>
 <span>        <span class="fu">urdf_fila</span><span class="op">(</span><span class="st">"$\\Delta LTC_t$ — C (sin det.)"</span>,   <span class="va">adf_dC</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Modelo"</span>, <span class="st">"Estadístico $t$"</span>, <span class="va">cv_cols</span><span class="op">)</span>,</span>
-<span>  caption   <span class="op">=</span> <span class="st">"Resumen: prueba Augmented Dickey-Fuller (ADF, 5 rezagos) para $LTC_t$."</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Resumen: prueba Augmented Dickey-Fuller (ADF, "</span>, <span class="va">p_lags</span>,</span>
+<span>                     <span class="st">" rezagos) para $LTC_t$."</span><span class="op">)</span>,</span>
 <span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
 <span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  escape    <span class="op">=</span> <span class="cn">FALSE</span></span>
@@ -634,7 +669,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--2.4972
+-2.2133
 </td>
 <td style="text-align:right;">
 -3.98
@@ -651,7 +686,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--1.1265
+-1.3112
 </td>
 <td style="text-align:right;">
 -3.44
@@ -668,7 +703,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
-1.0273
+0.9090
 </td>
 <td style="text-align:right;">
 -2.58
@@ -685,7 +720,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--7.4125
+-7.8400
 </td>
 <td style="text-align:right;">
 -3.98
@@ -702,7 +737,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--7.4034
+-7.8051
 </td>
 <td style="text-align:right;">
 -3.44
@@ -719,7 +754,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
--7.2639
+-7.6961
 </td>
 <td style="text-align:right;">
 -2.58
@@ -733,6 +768,153 @@ CV 10%
 </tr>
 </tbody>
 </table></div>
+<p>La conclusión coincide con la de la prueba DF simple: en niveles el
+estadístico del Modelo A es -2.213 –frente a
+un valor crítico de -3.42 al 5%– y en
+primeras diferencias es -7.84, muy por debajo
+del valor crítico. La coincidencia entre DF y ADF no es automática:
+cuando los residuales de la regresión de prueba están autocorrelacionados,
+la prueba DF sin rezagos tiene un tamaño distorsionado y puede llevar a
+conclusiones equivocadas, por lo que en el trabajo aplicado se reporta la
+versión aumentada.</p>
+<div id="pruebas-conjuntas-y-estrategia-secuencial" class="section level4" number="4.3.2.1">
+<h4>
+<span class="header-section-number">4.3.2.1</span> Pruebas conjuntas y estrategia secuencial<a class="anchor" aria-label="anchor" href="#pruebas-conjuntas-y-estrategia-secuencial"><i class="fas fa-link"></i></a>
+</h4>
+<p>Las pruebas anteriores contrastan una sola restricción, <span class="math inline">\(H_0: \beta = 0\)</span>.
+Sin embargo, en los modelos A y B el resultado depende de si los términos
+determinísticos (<span class="math inline">\(\alpha\)</span> y <span class="math inline">\(\delta\)</span>) pertenecen realmente al proceso
+generador de datos: incluir una tendencia innecesaria reduce la potencia
+de la prueba, mientras que omitir una tendencia que sí está presente
+sesga la prueba hacia no rechazar la raíz unitaria. Por esta razón
+Dickey y Fuller <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-dickeyfuller1981">1981</a>)</span> propusieron también un conjunto de pruebas <strong>conjuntas</strong>
+de tipo <span class="math inline">\(F\)</span>, que la función <code><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df()</a></code> reporta de forma automática:</p>
+<ul>
+<li><p><span class="math inline">\(\phi_1\)</span>: en el Modelo B, contrasta <span class="math inline">\(H_0: (\alpha, \beta) = (0, 0)\)</span>,
+es decir, raíz unitaria <strong>sin</strong> deriva.</p></li>
+<li><p><span class="math inline">\(\phi_2\)</span>: en el Modelo A, contrasta
+<span class="math inline">\(H_0: (\alpha, \delta, \beta) = (0, 0, 0)\)</span>, es decir, raíz unitaria sin
+deriva ni tendencia.</p></li>
+<li><p><span class="math inline">\(\phi_3\)</span>: en el Modelo A, contrasta <span class="math inline">\(H_0: (\delta, \beta) = (0, 0)\)</span>, es
+decir, raíz unitaria sin tendencia (pero con deriva).</p></li>
+</ul>
+<p>Como estas estadísticas se calculan bajo la hipótesis nula de raíz
+unitaria, su distribución tampoco es la <span class="math inline">\(F\)</span> estándar y sus valores
+críticos también están tabulados en Dickey y Fuller
+<span class="citation">(<a href="bibliograf%C3%ADa.html#ref-dickeyfuller1981">1981</a>)</span>. El Cuadro
+<a href="cap-noestacionarios.html#tab:tab-DF-joint">4.3</a> reporta estas pruebas para <span class="math inline">\(LTC_t\)</span> con la misma
+especificación aumentada de 5 rezagos del ejemplo anterior.</p>
+<div class="sourceCode" id="cb77"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">adf_trend</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"trend"</span>, lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">adf_drift</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.df.html">ur.df</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"drift"</span>, lags <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">joint_df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html">data.frame</a></span><span class="op">(</span></span>
+<span>  Prueba <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"$\\phi_1$ (Modelo B)"</span>,</span>
+<span>             <span class="st">"$\\phi_2$ (Modelo A)"</span>,</span>
+<span>             <span class="st">"$\\phi_3$ (Modelo A)"</span><span class="op">)</span>,</span>
+<span>  Estadistico <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">adf_drift</span><span class="op">@</span><span class="va">teststat</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>                        <span class="va">adf_trend</span><span class="op">@</span><span class="va">teststat</span><span class="op">[</span><span class="fl">2</span><span class="op">]</span>,</span>
+<span>                        <span class="va">adf_trend</span><span class="op">@</span><span class="va">teststat</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span>, <span class="fl">4</span><span class="op">)</span>,</span>
+<span>  CV_1  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">adf_drift</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">adf_trend</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">adf_trend</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">1</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  CV_5  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">adf_drift</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">adf_trend</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">2</span><span class="op">]</span>, <span class="va">adf_trend</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">2</span><span class="op">]</span><span class="op">)</span>,</span>
+<span>  CV_10 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="va">adf_drift</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span>, <span class="va">adf_trend</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">3</span><span class="op">]</span>, <span class="va">adf_trend</span><span class="op">@</span><span class="va">cval</span><span class="op">[</span><span class="fl">3</span>, <span class="fl">3</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html">kable</a></span><span class="op">(</span></span>
+<span>  <span class="va">joint_df</span>,</span>
+<span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Prueba"</span>, <span class="st">"Estadístico $F$"</span>, <span class="va">cv_cols</span><span class="op">)</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste</a></span><span class="op">(</span><span class="st">"Pruebas conjuntas de la prueba ADF (5 rezagos) para"</span>,</span>
+<span>                    <span class="st">"$LTC_t$. Las hipótesis nulas son las enunciadas arriba:"</span>,</span>
+<span>                    <span class="st">"$\\phi_1$: $(\\alpha, \\beta) = (0,0)$;"</span>,</span>
+<span>                    <span class="st">"$\\phi_2$: $(\\alpha, \\delta, \\beta) = (0,0,0)$;"</span>,</span>
+<span>                    <span class="st">"$\\phi_3$: $(\\delta, \\beta) = (0,0)$."</span><span class="op">)</span>,</span>
+<span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
+<span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  escape    <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  row.names <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<div class="inline-table"><table class="table table-sm">
+<caption>
+<span id="tab:tab-DF-joint">Cuadro 4.3: </span>Pruebas conjuntas de la prueba ADF (5 rezagos) para <span class="math inline">\(LTC_t\)</span>. Las hipótesis nulas son las enunciadas arriba: <span class="math inline">\(\phi_1\)</span>: <span class="math inline">\((\alpha, \beta) = (0,0)\)</span>; <span class="math inline">\(\phi_2\)</span>: <span class="math inline">\((\alpha, \delta, \beta) = (0,0,0)\)</span>; <span class="math inline">\(\phi_3\)</span>: <span class="math inline">\((\delta, \beta) = (0,0)\)</span>.
+</caption>
+<thead><tr>
+<th style="text-align:left;">
+Prueba
+</th>
+<th style="text-align:right;">
+Estadístico <span class="math inline">\(F\)</span>
+</th>
+<th style="text-align:right;">
+CV 1%
+</th>
+<th style="text-align:right;">
+CV 5%
+</th>
+<th style="text-align:right;">
+CV 10%
+</th>
+</tr></thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(\phi_1\)</span> (Modelo B)
+</td>
+<td style="text-align:right;">
+1.4114
+</td>
+<td style="text-align:right;">
+6.47
+</td>
+<td style="text-align:right;">
+4.61
+</td>
+<td style="text-align:right;">
+3.79
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(\phi_2\)</span> (Modelo A)
+</td>
+<td style="text-align:right;">
+2.1149
+</td>
+<td style="text-align:right;">
+6.15
+</td>
+<td style="text-align:right;">
+4.71
+</td>
+<td style="text-align:right;">
+4.05
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(\phi_3\)</span> (Modelo A)
+</td>
+<td style="text-align:right;">
+2.6161
+</td>
+<td style="text-align:right;">
+8.34
+</td>
+<td style="text-align:right;">
+6.30
+</td>
+<td style="text-align:right;">
+5.36
+</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ninguna de las tres pruebas conjuntas rechaza su hipótesis nula al 5%,
+lo que refuerza la conclusión anterior: los datos son compatibles con una
+raíz unitaria y no aportan evidencia de que <span class="math inline">\(LTC_t\)</span> tenga una tendencia
+determinística. La estrategia secuencial recomendada consiste entonces en
+partir del modelo más general (A), verificar con <span class="math inline">\(\phi_3\)</span> si la tendencia
+es necesaria, pasar al Modelo B si no lo es, verificar con <span class="math inline">\(\phi_1\)</span> si la
+deriva es necesaria y, sólo en su ausencia, contrastar el Modelo C.</p>
+</div>
 </div>
 <div id="phillips---perron-pp" class="section level3" number="4.3.3">
 <h3>
@@ -740,15 +922,15 @@ CV 10%
 </h3>
 <p>La prueba de Phillips y Perron <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-phillipsperron1988">Phillips and Perron 1988</a>)</span> también está basada en un AR(1) descrito por la ecuación:
 <span class="math display" id="eq:URPP">\[\begin{equation}
-    Y_t = d \eta + \rho Y_{t-1} + U_t
+    Y_t = \mathbf{d}_t' \boldsymbol{\eta} + \rho Y_{t-1} + U_t
     \tag{4.14}
 \end{equation}\]</span></p>
-<p>Donde <span class="math inline">\(d\)</span> incluye a cualquiera de los componentes determinísticos como constante y tendencia.</p>
+<p>Donde <span class="math inline">\(\mathbf{d}_t\)</span> es un vector que recoge los componentes determinísticos del modelo –una constante, o una constante y una tendencia– y <span class="math inline">\(\boldsymbol{\eta}\)</span> es el vector de coeficientes asociados.</p>
 <p>Al igual que los casos pasados, la hipótesis a probar es <span class="math inline">\(H_0 : \rho = 1\)</span> contra la alternativa <span class="math inline">\(H_a : | \rho | &lt; 1\)</span>, y asumimos una estructura de MA(<span class="math inline">\(l\)</span>) que es un término de error de la forma:
 <span class="math display">\[\begin{equation}
     U_t = \psi(L) \varepsilon_t = \psi_0 \varepsilon_t + \psi_1 \varepsilon_{t-1} + \ldots + \psi_l \varepsilon_{t-l}
 \end{equation}\]</span></p>
-<p>Con <span class="math inline">\(\varepsilon_t\)</span> que es un ruido blanco con media cero y varianza <span class="math inline">\(\sigma^2\)</span>. En este modelo se elige el valor <span class="math inline">\(l\)</span> que hace que el componente sea un MA(<span class="math inline">\(l\)</span>). Las tablas estadísticas de PP para esta prueba pueden utilizar una estadística <span class="math inline">\(Z_\tau\)</span> o <span class="math inline">\(Z_\rho\)</span>, las cuales se pueden emplear indistintamente.</p>
+<p>Con <span class="math inline">\(\varepsilon_t\)</span> que es un ruido blanco con media cero y varianza <span class="math inline">\(\sigma^2\)</span>. En este modelo se elige el valor <span class="math inline">\(l\)</span> que hace que el componente sea un MA(<span class="math inline">\(l\)</span>). En realidad, la prueba PP no requiere que el error tenga exactamente esa forma: basta con que sea un proceso débilmente dependiente, y la corrección se realiza estimando de manera no paramétrica su varianza de largo plazo con una ventana de <span class="math inline">\(l\)</span> rezagos. La prueba admite dos versiones del estadístico, <span class="math inline">\(Z_\tau\)</span> y <span class="math inline">\(Z_\rho\)</span>, que se construyen respectivamente como correcciones del estadístico <span class="math inline">\(t\)</span> y del coeficiente <span class="math inline">\(\hat{\rho}\)</span> estimados por mínimos cuadrados; ambas conducen asintóticamente a la misma conclusión, pero <strong>tienen valores críticos distintos</strong>, por lo que no deben intercambiarse sus tablas. En los ejemplos utilizaremos la versión <span class="math inline">\(Z_\tau\)</span>, cuyos valores críticos son los mismos de la prueba ADF.</p>
 <p>En resumen, la prueba PP consiste en asumir un modelo general dado por la ecuación <a href="cap-noestacionarios.html#eq:URPP">(4.14)</a> y probar dos especificaciones distintas que serían válidas bajo <span class="math inline">\(H_0 : \rho = 1\)</span>, ambas considerando un componente Drift:</p>
 <ol style="list-style-type: decimal">
 <li><p>Modelo A: con intercepto y tendencia:
@@ -762,15 +944,15 @@ Y_t = \alpha + \rho Y_{t-1} + U_t
   \end{equation*}\]</span>
 Buscamos probar si <span class="math inline">\(H_0 : \rho = 1\)</span> contra <span class="math inline">\(H_a : | \rho | &lt; 1\)</span>, por lo que es una prueba de una cola. Otra forma de decirlo es: probamos si el proceso tiene raíz unitaria contra si el proceso es estacionario alrededor de una constante.</p></li>
 </ol>
-<p><strong>Ejemplo</strong>. El Cuadro <a href="cap-noestacionarios.html#tab:tab-PP-summary">4.3</a> muestra los resultados de la prueba PP con 5 rezagos para <span class="math inline">\(LTC_t\)</span> y <span class="math inline">\(\Delta LTC_t\)</span>. Rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(Z_\tau\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
-<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
+<p><strong>Ejemplo</strong>. El Cuadro <a href="cap-noestacionarios.html#tab:tab-PP-summary">4.4</a> muestra los resultados de la prueba PP con 5 rezagos para <span class="math inline">\(LTC_t\)</span> y <span class="math inline">\(\Delta LTC_t\)</span>. Rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(Z_\tau\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
+<div class="sourceCode" id="cb78"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Phillips-Perron — Niveles</span></span>
-<span><span class="va">pp_nA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"trend"</span>,    use.lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">pp_nB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"constant"</span>, use.lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">pp_nA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"trend"</span>,    use.lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">pp_nB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"constant"</span>, use.lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co">## Phillips-Perron — Diferencias</span></span>
-<span><span class="va">pp_dA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"trend"</span>,    use.lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">pp_dB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"constant"</span>, use.lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">pp_dA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"trend"</span>,    use.lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">pp_dB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.pp.html">ur.pp</a></span><span class="op">(</span><span class="va">DLDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"Z-tau"</span>, model <span class="op">=</span> <span class="st">"constant"</span>, use.lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">urpp_fila</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">lbl</span>, <span class="va">obj</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">cv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html">as.numeric</a></span><span class="op">(</span><span class="va">obj</span><span class="op">@</span><span class="va">cval</span><span class="op">)</span></span>
@@ -787,14 +969,15 @@ Buscamos probar si <span class="math inline">\(H_0 : \rho = 1\)</span> contra <s
 <span>        <span class="fu">urpp_fila</span><span class="op">(</span><span class="st">"$\\Delta LTC_t$ — A (tendencia)"</span>,  <span class="va">pp_dA</span><span class="op">)</span>,</span>
 <span>        <span class="fu">urpp_fila</span><span class="op">(</span><span class="st">"$\\Delta LTC_t$ — B (intercepto)"</span>, <span class="va">pp_dB</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  col.names <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"Modelo"</span>, <span class="st">"Estadístico $Z_\\tau$"</span>, <span class="va">cv_cols</span><span class="op">)</span>,</span>
-<span>  caption   <span class="op">=</span> <span class="st">"Resumen: prueba Phillips-Perron (PP, 5 rezagos) para $LTC_t$."</span>,</span>
+<span>  caption   <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html">paste0</a></span><span class="op">(</span><span class="st">"Resumen: prueba Phillips-Perron (PP, "</span>, <span class="va">p_lags</span>,</span>
+<span>                     <span class="st">" rezagos) para $LTC_t$."</span><span class="op">)</span>,</span>
 <span>  align     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html">c</a></span><span class="op">(</span><span class="st">"l"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span>, <span class="st">"r"</span><span class="op">)</span>,</span>
 <span>  booktabs  <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  escape    <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:tab-PP-summary">Cuadro 4.3: </span>Resumen: prueba Phillips-Perron (PP, 5 rezagos) para <span class="math inline">\(LTC_t\)</span>.
+<span id="tab:tab-PP-summary">Cuadro 4.4: </span>Resumen: prueba Phillips-Perron (PP, 5 rezagos) para <span class="math inline">\(LTC_t\)</span>.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -819,16 +1002,16 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--2.5039
+-2.1862
 </td>
 <td style="text-align:right;">
--3.9941
+-3.9907
 </td>
 <td style="text-align:right;">
--3.4272
+-3.4256
 </td>
 <td style="text-align:right;">
--3.1366
+-3.1356
 </td>
 </tr>
 <tr>
@@ -836,16 +1019,16 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--1.2297
+-1.3951
 </td>
 <td style="text-align:right;">
--3.4552
+-3.4528
 </td>
 <td style="text-align:right;">
--2.8719
+-2.8708
 </td>
 <td style="text-align:right;">
--2.5723
+-2.5717
 </td>
 </tr>
 <tr>
@@ -853,16 +1036,16 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--12.3906
+-13.5126
 </td>
 <td style="text-align:right;">
--3.9942
+-3.9908
 </td>
 <td style="text-align:right;">
--3.4273
+-3.4256
 </td>
 <td style="text-align:right;">
--3.1366
+-3.1357
 </td>
 </tr>
 <tr>
@@ -870,20 +1053,30 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--12.4037
+-13.5185
 </td>
 <td style="text-align:right;">
--3.4553
+-3.4528
 </td>
 <td style="text-align:right;">
--2.8720
+-2.8709
 </td>
 <td style="text-align:right;">
--2.5723
+-2.5717
 </td>
 </tr>
 </tbody>
 </table></div>
+<p>Nuevamente, los estadísticos en niveles
+(-2.186 en el modelo con tendencia y
+-1.395 en el modelo con constante) no
+permiten rechazar la raíz unitaria, mientras que en primeras diferencias
+la rechazan con holgura
+(-13.519 en el modelo con constante). El
+valor agregado de la prueba PP es que llega a la misma conclusión sin
+imponer una estructura paramétrica al término de error: la corrección por
+autocorrelación y heterocedasticidad se hace de forma no paramétrica al
+estimar la varianza de largo plazo con una ventana de 5 rezagos.</p>
 </div>
 <div id="kwiatkowski---phillips---schmidt---shin-kpss" class="section level3" number="4.3.4">
 <h3>
@@ -894,13 +1087,13 @@ CV 10%
     Y_t = \delta t + \xi_t + U_t
 \end{equation}\]</span></p>
 <p>Donde <span class="math inline">\(U_t\)</span> es un proceso estacionario y <span class="math inline">\(\xi_t\)</span> es una caminata aleatoria descrita por la forma: <span class="math inline">\(\xi_t = \xi_{t-1} + \varepsilon_t\)</span>, donde <span class="math inline">\(\varepsilon_t\)</span> es un ruido blanco normalmente distribuido con media cero y varianza <span class="math inline">\(\sigma^2_\varepsilon\)</span>.</p>
-<p>Así, bajo la hipótesis nula <span class="math inline">\(H_0 : \sigma^2_\varepsilon = 0\)</span>, <span class="math inline">\(\xi_t\)</span> se vuelve una constante y el proceso es estacionario alrededor de una tendencia determinística (o de una constante, según la especificación). Dado el planteamiento de la prueba, los valores críticos al 95% son:</p>
+<p>Así, bajo la hipótesis nula <span class="math inline">\(H_0 : \sigma^2_\varepsilon = 0\)</span>, <span class="math inline">\(\xi_t\)</span> se vuelve una constante y el proceso es estacionario alrededor de una tendencia determinística (o de una constante, según la especificación). Nótese que, a diferencia de las pruebas anteriores, aquí la región de rechazo está en la cola derecha: valores grandes del estadístico indican que la varianza del componente de caminata aleatoria es distinta de cero. Dado el planteamiento de la prueba, los valores críticos al 5% de significancia son:</p>
 <ol style="list-style-type: decimal">
 <li><p><strong>Modelo A</strong>: 0.146, para un modelo con tendencia (estadístico <span class="math inline">\(\tau\)</span>).</p></li>
 <li><p><strong>Modelo B</strong>: 0.463, para un modelo con constante (estadístico <span class="math inline">\(\mu\)</span>).</p></li>
 </ol>
-<p><strong>Ejemplo</strong>. Finalmente, el Cuadro <a href="cap-noestacionarios.html#tab:tab-KPSS-summary">4.4</a> muestra los resultados de la prueba KPSS para <span class="math inline">\(LTC_t\)</span> y <span class="math inline">\(\Delta LTC_t\)</span>. En este caso se acepta <span class="math inline">\(H_0\)</span> (estacionariedad) cuando el estadístico es <strong>menor</strong> que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
-<div class="sourceCode" id="cb81"><pre class="downlit sourceCode r">
+<p><strong>Ejemplo</strong>. Finalmente, el Cuadro <a href="cap-noestacionarios.html#tab:tab-KPSS-summary">4.5</a> muestra los resultados de la prueba KPSS para <span class="math inline">\(LTC_t\)</span> y <span class="math inline">\(\Delta LTC_t\)</span>. En este caso <strong>no se rechaza</strong> <span class="math inline">\(H_0\)</span> (estacionariedad) cuando el estadístico es menor que el valor crítico.</p>
+<div class="sourceCode" id="cb79"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## KPSS — Niveles</span></span>
 <span><span class="va">kpss_nA</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.kpss.html">ur.kpss</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"tau"</span><span class="op">)</span></span>
 <span><span class="va">kpss_nB</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.kpss.html">ur.kpss</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, type <span class="op">=</span> <span class="st">"mu"</span><span class="op">)</span></span>
@@ -932,7 +1125,7 @@ CV 10%
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:tab-KPSS-summary">Cuadro 4.4: </span>Resumen: prueba KPSS para <span class="math inline">\(LTC_t\)</span> (rechazar <span class="math inline">\(H_0\)</span> si estadístico <span class="math inline">\(&gt;\)</span> CV).
+<span id="tab:tab-KPSS-summary">Cuadro 4.5: </span>Resumen: prueba KPSS para <span class="math inline">\(LTC_t\)</span> (rechazar <span class="math inline">\(H_0\)</span> si estadístico <span class="math inline">\(&gt;\)</span> CV).
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -957,7 +1150,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (<span class="math inline">\(\tau\)</span>, tendencia)
 </td>
 <td style="text-align:right;">
-0.3433
+0.3655
 </td>
 <td style="text-align:right;">
 0.216
@@ -974,7 +1167,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (<span class="math inline">\(\mu\)</span>, intercepto)
 </td>
 <td style="text-align:right;">
-4.4290
+4.9038
 </td>
 <td style="text-align:right;">
 0.739
@@ -991,7 +1184,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (<span class="math inline">\(\tau\)</span>, tendencia)
 </td>
 <td style="text-align:right;">
-0.0701
+0.0595
 </td>
 <td style="text-align:right;">
 0.216
@@ -1008,7 +1201,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (<span class="math inline">\(\mu\)</span>, intercepto)
 </td>
 <td style="text-align:right;">
-0.0801
+0.0940
 </td>
 <td style="text-align:right;">
 0.739
@@ -1022,13 +1215,25 @@ CV 10%
 </tr>
 </tbody>
 </table></div>
+<p>La lectura de este cuadro es la imagen espejo de las anteriores. En
+niveles, el estadístico del modelo con constante es
+4.904, muy por encima del valor
+crítico de 0.463 al 5%, por lo que se <strong>rechaza</strong> la estacionariedad;
+en el modelo con tendencia el estadístico es
+0.365 y también supera su valor
+crítico de 0.146. En primeras diferencias, en cambio, los estadísticos
+(0.059 y
+0.094) quedan muy por debajo de los
+valores críticos y no se rechaza la estacionariedad. Las cuatro pruebas
+–DF, ADF, PP y KPSS– apuntan entonces en la misma dirección:
+<span class="math inline">\(LTC_t \sim I(1)\)</span>.</p>
 </div>
 <div id="zivot---andrews-za" class="section level3" number="4.3.5">
 <h3>
 <span class="header-section-number">4.3.5</span> Zivot - Andrews (ZA)<a class="anchor" aria-label="anchor" href="#zivot---andrews-za"><i class="fas fa-link"></i></a>
 </h3>
 <p>Una limitación de las pruebas DF, ADF, PP y KPSS es que asumen que los parámetros del proceso son constantes a lo largo de toda la muestra. Sin embargo, muchas series económicas presentan <strong>quiebres estructurales</strong> —cambios abruptos en la media o en la tendencia— asociados a eventos como crisis financieras, cambios de política económica o pandemias. En presencia de un quiebre estructural no considerado, las pruebas anteriores tienen un sesgo hacia no rechazar la hipótesis nula de raíz unitaria, incluso cuando la serie es estacionaria.</p>
-<p>La prueba de <span class="citation">Zivot and Andrews (<a href="bibliograf%C3%ADa.html#ref-zivotandrews1992">1992</a>)</span> extiende la prueba ADF para el caso en que existe un quiebre estructural en una fecha desconocida <span class="math inline">\(\tau^*\)</span>. La prueba evalúa tres modelos:</p>
+<p>La prueba de Zivot y Andrews <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-zivotandrews1992">1992</a>)</span> extiende la prueba ADF para el caso en que existe un quiebre estructural en una fecha desconocida <span class="math inline">\(\tau^*\)</span>. La prueba evalúa tres modelos:</p>
 <ul>
 <li>
 <strong>Modelo A</strong>: quiebre en el nivel (intercepto).</li>
@@ -1038,14 +1243,43 @@ CV 10%
 <strong>Modelo C</strong>: quiebre en el nivel y en la tendencia (modelo más general).</li>
 </ul>
 <p>En cada caso, la hipótesis nula es que la serie tiene una raíz unitaria sin quiebre estructural, contra la alternativa de que es estacionaria con un quiebre en la fecha <span class="math inline">\(\tau^*\)</span>. La fecha del quiebre se determina endógenamente como aquella que minimiza el estadístico <span class="math inline">\(t\)</span> de la prueba.</p>
-<p>El estadístico de la prueba sigue una distribución no estándar cuyos valores críticos al 1%, 5% y 10% son, respectivamente, <span class="math inline">\(-5.34\)</span>, <span class="math inline">\(-4.80\)</span> y <span class="math inline">\(-4.58\)</span> para el Modelo C.</p>
-<p><strong>Ejemplo</strong>. La siguiente Tabla y el código en R muestran la aplicación de la prueba ZA a la serie <span class="math inline">\(LTC_t\)</span>. Rechazamos la hipótesis nula si el estadístico es menor (en valor absoluto más grande) que el valor crítico correspondiente.</p>
-<div class="sourceCode" id="cb82"><pre class="downlit sourceCode r">
+<p>El estadístico de la prueba sigue una distribución no estándar y, a diferencia de las pruebas anteriores, sus valores críticos <strong>difieren según el modelo</strong> que se estime, porque la búsqueda del quiebre se realiza sobre un parámetro distinto en cada caso. Los valores reportados por Zivot y Andrews <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-zivotandrews1992">1992</a>)</span> al 1%, 5% y 10% son:</p>
+<div class="inline-table"><table class="table table-sm">
+<thead><tr class="header">
+<th align="left"><strong>Modelo</strong></th>
+<th align="right"><strong>1%</strong></th>
+<th align="right"><strong>5%</strong></th>
+<th align="right"><strong>10%</strong></th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">A (quiebre en el nivel)</td>
+<td align="right"><span class="math inline">\(-5.34\)</span></td>
+<td align="right"><span class="math inline">\(-4.80\)</span></td>
+<td align="right"><span class="math inline">\(-4.58\)</span></td>
+</tr>
+<tr class="even">
+<td align="left">B (quiebre en la tendencia)</td>
+<td align="right"><span class="math inline">\(-4.93\)</span></td>
+<td align="right"><span class="math inline">\(-4.42\)</span></td>
+<td align="right"><span class="math inline">\(-4.11\)</span></td>
+</tr>
+<tr class="odd">
+<td align="left">C (quiebre en nivel y tendencia)</td>
+<td align="right"><span class="math inline">\(-5.57\)</span></td>
+<td align="right"><span class="math inline">\(-5.08\)</span></td>
+<td align="right"><span class="math inline">\(-4.82\)</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>Nótese que los valores críticos son considerablemente más exigentes (más negativos) que los de la prueba ADF: al permitir que la fecha del quiebre se elija endógenamente –minimizando el estadístico <span class="math inline">\(t\)</span>– se está tomando el caso más favorable al rechazo entre todas las fechas posibles, y la distribución nula debe corregir por esa búsqueda.</p>
+<p><strong>Ejemplo</strong>. El Cuadro <a href="cap-noestacionarios.html#tab:tab-ZA-summary">4.6</a> muestra la aplicación de la prueba ZA a la serie <span class="math inline">\(LTC_t\)</span> con los tres modelos. Rechazamos la hipótesis nula si el estadístico es menor que (es decir, más negativo que) el valor crítico correspondiente.</p>
+<div class="sourceCode" id="cb80"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co">## Zivot - Andrews: los tres modelos</span></span>
 <span></span>
-<span><span class="va">za_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.za.html">ur.za</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"intercept"</span>, lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">za_B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.za.html">ur.za</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"trend"</span>,     lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
-<span><span class="va">za_C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.za.html">ur.za</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"both"</span>,      lag <span class="op">=</span> <span class="fl">5</span><span class="op">)</span></span>
+<span><span class="va">za_A</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.za.html">ur.za</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"intercept"</span>, lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">za_B</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.za.html">ur.za</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"trend"</span>,     lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
+<span><span class="va">za_C</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/urca/man/ur.za.html">ur.za</a></span><span class="op">(</span><span class="va">LDatos</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span>, model <span class="op">=</span> <span class="st">"both"</span>,      lag <span class="op">=</span> <span class="va">p_lags</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Convierte índice de quiebre a cadena "AAAA-MM"</span></span>
 <span><span class="va">bp_fecha</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span>, <span class="va">bp</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1076,7 +1310,7 @@ CV 10%
 <span><span class="op">)</span></span></code></pre></div>
 <div class="inline-table"><table class="table table-sm">
 <caption>
-<span id="tab:tab-ZA-summary">Cuadro 4.5: </span>Resumen de resultados de la prueba Zivot-Andrews (ZA) para <span class="math inline">\(LTC_t\)</span>.
+<span id="tab:tab-ZA-summary">Cuadro 4.6: </span>Resumen de resultados de la prueba Zivot-Andrews (ZA) para <span class="math inline">\(LTC_t\)</span>.
 </caption>
 <thead><tr>
 <th style="text-align:left;">
@@ -1104,7 +1338,7 @@ Quiebre est.
 A (intercepto)
 </td>
 <td style="text-align:right;">
--4.1412
+-3.6032
 </td>
 <td style="text-align:right;">
 -5.34
@@ -1116,7 +1350,7 @@ A (intercepto)
 -4.58
 </td>
 <td style="text-align:right;">
-2014-11
+2022-07
 </td>
 </tr>
 <tr>
@@ -1124,7 +1358,7 @@ A (intercepto)
 B (tendencia)
 </td>
 <td style="text-align:right;">
--3.0552
+-3.5780
 </td>
 <td style="text-align:right;">
 -4.93
@@ -1136,7 +1370,7 @@ B (tendencia)
 -4.11
 </td>
 <td style="text-align:right;">
-2022-02
+2020-03
 </td>
 </tr>
 <tr>
@@ -1144,7 +1378,7 @@ B (tendencia)
 C (ambos)
 </td>
 <td style="text-align:right;">
--3.9598
+-4.5648
 </td>
 <td style="text-align:right;">
 -5.57
@@ -1161,6 +1395,20 @@ C (ambos)
 </tr>
 </tbody>
 </table></div>
+<p>En los tres modelos el estadístico queda por arriba (en valor algebraico)
+del valor crítico al 5%, por lo que <strong>no se rechaza</strong> la hipótesis nula
+de raíz unitaria ni siquiera permitiendo un quiebre estructural
+endógeno. El resultado es informativo en dos sentidos. Primero, descarta
+que la no estacionariedad detectada por las pruebas anteriores sea un
+artefacto de un cambio estructural no modelado. Segundo, las fechas de
+quiebre estimadas –que la prueba selecciona minimizando el estadístico
+<span class="math inline">\(t\)</span>– corresponden a episodios reconocibles de la historia cambiaria
+reciente de México, aun cuando el quiebre no baste para revertir la
+conclusión sobre la raíz unitaria. Conviene recordar que la prueba ZA
+tiene como hipótesis nula una raíz unitaria <strong>sin</strong> quiebre, de modo que
+un rechazo debe interpretarse con cuidado: puede deberse a la
+estacionariedad de la serie o a la presencia de un quiebre bajo la propia
+hipótesis nula.</p>
 </div>
 </div>
 <div id="resumen-y-guía-de-decisión" class="section level2" number="4.4">
@@ -1230,6 +1478,12 @@ C (ambos)
 <li><p><strong>Ante resultados contradictorios o series con posibles quiebres estructurales</strong>: aplicar la prueba de Zivot-Andrews para descartar que el resultado de no rechazar la raíz unitaria se deba a la presencia de un quiebre no modelado.</p></li>
 <li><p><strong>En todos los casos</strong>: reportar los tres modelos (A, B y C) y los valores críticos al 1%, 5% y 10% para transparencia y replicabilidad.</p></li>
 </ol>
+<p>Tres advertencias finales son indispensables para el trabajo aplicado:</p>
+<ul>
+<li><p><strong>Evitar la sobrediferenciación.</strong> Diferenciar una serie que ya es estacionaria –o que es estacionaria alrededor de una tendencia determinística– introduce un componente de medias móviles no invertible con raíz unitaria en el polinomio <span class="math inline">\(\beta(L)\)</span> (véase el Ejercicio 2 de este capítulo), infla la varianza de la serie y deteriora los pronósticos. La decisión de diferenciar debe apoyarse en las pruebas y no aplicarse por rutina.</p></li>
+<li><p><strong>Determinar el orden de integración de manera secuencial.</strong> Si se sospecha que una serie puede ser <span class="math inline">\(I(2)\)</span>, el procedimiento correcto no es aplicar la prueba en niveles, sino comenzar por la diferencia de mayor orden: se prueba primero si <span class="math inline">\(\Delta Y_t\)</span> tiene raíz unitaria y, sólo si se rechaza, se prueba <span class="math inline">\(Y_t\)</span>. Este orden –conocido como el procedimiento de Dickey y Pantula <span class="citation">(<a href="bibliograf%C3%ADa.html#ref-dickeypantula1987">1987</a>)</span>– evita concluir erróneamente que una serie es <span class="math inline">\(I(1)\)</span> cuando en realidad tiene dos raíces unitarias.</p></li>
+<li><p><strong>Recordar la baja potencia de estas pruebas.</strong> Las pruebas de raíz unitaria tienen dificultades para distinguir un proceso con <span class="math inline">\(\rho = 1\)</span> de uno con <span class="math inline">\(\rho = 0.95\)</span> en muestras de tamaño habitual en macroeconomía; por eso conviene combinar pruebas con hipótesis nulas opuestas (ADF/PP frente a KPSS), acompañar los resultados con el análisis gráfico y con el conocimiento económico de la serie, y reportar la sensibilidad de las conclusiones a la especificación elegida. El Ejercicio 4 de este capítulo cuantifica esta pérdida de potencia mediante un experimento de Monte Carlo.</p></li>
+</ul>
 </div>
 <div id="ejercicios-2" class="section level2" number="4.5">
 <h2>
@@ -1292,7 +1546,7 @@ C (ambos)
 </div>
   <div class="chapter-nav">
 <div class="prev"><a href="cap-estacionarios.html"><span class="header-section-number">3</span> Procesos Estacionarios y Modelos Univariados</a></div>
-<div class="next"><a href="cap-var.html"><span class="header-section-number">5</span> Causalidad de Granger, Modelos Multivariados de Vectores Autorregresivos y de Cointegración, Modelos ARDL y Filtro Multivariado</a></div>
+<div class="next"><a href="cap-var.html"><span class="header-section-number">5</span> Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman</a></div>
 </div></main><div class="col-md-3 col-lg-2 d-none d-md-block sidebar sidebar-chapter">
     <nav id="toc" data-toggle="toc" aria-label="On this page"><h2>On this page</h2>
       <ul class="nav navbar-nav">
@@ -1326,7 +1580,7 @@ C (ambos)
 <footer class="bg-primary text-light mt-5"><div class="container"><div class="row">
 
   <div class="col-12 col-md-6 mt-3">
-    <p>"<strong>Análisis de Series de Tiempo</strong>" was written by Benjamín Oliva Vázquez, Jaime Vázquez Alamilla, Omar Alfaro Rivera, Marcos Emiliano Pérez Caullieres, Luis Gerardo Ruíz González. It was last built on julio de 2026.</p>
+    <p>"<strong>Análisis de Series de Tiempo</strong>: Teoría y aplicaciones en R con datos de la economía mexicana" was written by Benjamín Oliva Vázquez, Jaime Vázquez Alamilla, Omar Alfaro Rivera, Marcos Emiliano Pérez Caullieres, Luis Gerardo Ruíz González. It was last built on julio de 2026.</p>
   </div>
 
   <div class="col-12 col-md-6 mt-3">

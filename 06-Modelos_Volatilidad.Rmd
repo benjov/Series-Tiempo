@@ -2,6 +2,8 @@
 
 ## Motivación
 
+La exposición de los modelos univariados de este capítulo --los hechos estilizados que los motivan, la especificación ARCH y GARCH y sus extensiones asimétricas-- sigue a Brooks [-@brooks2019, cap. 9]; la parte multivariada sigue a Lütkepohl [-@lutkepohl2005, cap. 16].
+
 En este capítulo discutiremos los modelos de Heterocedasticidad Condicional Autorregresiva (ARCH, por sus siglas en inglés) y los modelos de Heterocedasticidad Condicional Autorregresiva Generalizados (GARCH, por sus siglas en inglés), los cuales tienen la característica de modelar situaciones como las que ilustra la Figura \@ref(fig:fig102). Es decir: 
 
 1) Existen zonas donde la variación de los datos es mayor y zonas donde la variación es más estable--a estas situaciones se les conoce como de variabilidad por clúster--, y 
@@ -32,7 +34,7 @@ library(Rcpp)
 
 ```
 
-Para el análisis de temas financieros existe una librería de mucha utilidad llamada __quantmod__. En primer lugar esta librería permite acceder a datos financieros de un modo muy simple, es posible descargar series financieras desde _yahoo_, la _FRED (Federal Reserve Economic Data)_, _google_, etc. Por otro lado, también es una librería que permite realizar gráficos altamente estéticos con unas cuantas líneas de código. Usaremos datos de la cotización del bitcoin (ticker: "BTC-USD") descargados de Yahoo Finance, con corte al 7 de julio de 2026; la serie está almacenada en la carpeta `BD/` del repositorio para garantizar la reproducibilidad de los resultados que se discuten en el texto.
+Para el análisis de temas financieros existe un paquete de mucha utilidad llamado __quantmod__. En primer lugar, este paquete permite acceder a datos financieros de un modo muy simple: es posible descargar series financieras desde _Yahoo Finance_, la _FRED (Federal Reserve Economic Data)_, entre otras fuentes. Por otro lado, también permite realizar gráficos de uso común en finanzas con unas cuantas líneas de código. Usaremos datos de la cotización del bitcoin (ticker: "BTC-USD") descargados de Yahoo Finance, con corte al 7 de julio de 2026; la serie está almacenada en la carpeta `BD/` del repositorio para garantizar la reproducibilidad de los resultados que se discuten en el texto. Con el mismo procedimiento y la misma fecha de corte se congeló la serie del Ethereum (`BD/ETH_USD.RData`), que utilizaremos en el ejemplo multivariado del final del capítulo.
 
 ```{r Data_ARCH, warning=FALSE, message=FALSE}
 
@@ -76,43 +78,92 @@ logret <- ts(diff(log(BTC$`BTC-USD.Adjusted`))[-1])
 plot(logret)
 
 ```
-### Value at Risk (VaR)
+### Valor en Riesgo (VaR)
 
-Utilicemos como ejemplo el Valor en Riesgo. Este es básicamente un cálculo que nos permite estimar el monto que una acción o portafolio podría perder dada una probabilidad $(1-\alpha)$. Supongamos un $\alpha = 0.05$, de esta forma, la Figura \@ref(fig:fig103) ilustra la región de la distribución que consideraríamos como el VaR.
+Utilicemos como ejemplo el Valor en Riesgo (VaR, *Value at Risk*). Se trata del cuantil $\alpha$ de la distribución de rendimientos: la pérdida que no se excede con probabilidad $1 - \alpha$. Supongamos un $\alpha = 0.05$; de esta forma, la Figura \@ref(fig:fig103) ilustra la región de la distribución que consideraríamos como el VaR.
 
 ```{r VaR, message=FALSE, warning=FALSE}
 
 alpha <- 0.05
 
-VaR <- quantile( logret, alpha )
+# VaR histórico (no condicional): cuantil alpha de los rendimientos
+VaR <- quantile(logret, alpha)
 
-round( VaR, 4 )*100
+# Déficit esperado (Expected Shortfall): pérdida promedio condicional
+# a que se rebase el VaR
+ES <- mean(logret[logret < VaR])
+
+knitr::kable(
+  data.frame(Medida = c("VaR (5\\%)", "Déficit esperado (5\\%)"),
+             Valor  = round(100*c(as.numeric(VaR), ES), 4)),
+  col.names = c("Medida", "Rendimiento diario (\\%)"),
+  caption   = "Valor en Riesgo y déficit esperado históricos al 5\\% para los rendimientos diarios del Bitcoin.",
+  align     = c("l", "r"),
+  booktabs  = TRUE,
+  escape    = FALSE
+)
 
 ```
 
-```{r fig103, fig.cap = "Histograma de rendimientos del Bitcoin", fig.align='center', message=FALSE, warning=FALSE}
+Es decir, en el 5\% de los días con peor desempeño el Bitcoin perdió al
+menos `r abs(round(100*as.numeric(VaR), 2))`\% de su valor, y la pérdida
+promedio en esos días --el déficit esperado o *expected shortfall*-- fue
+de `r abs(round(100*ES, 2))`\%. La distinción es relevante en la
+administración de riesgos: el VaR indica el umbral de pérdida, mientras
+que el déficit esperado informa sobre la magnitud de las pérdidas cuando
+ese umbral se rebasa.
 
-qplot(logret , geom = 'histogram') + 
-  geom_histogram(fill = 'lightblue' , bins = 30) +
-  geom_histogram( aes(logret[logret < quantile(logret , 0.05)]) , 
-                  fill = 'red' , bins = 30) +
-  labs(x = 'Daily Returns')
+```{r fig103, fig.cap = "Histograma de los rendimientos diarios del Bitcoin. En rojo, el 5\\% de los días con las mayores pérdidas: la frontera de esa región es el Valor en Riesgo", fig.align='center', message=FALSE, warning=FALSE}
+
+df_ret <- data.frame(logret = as.numeric(logret))
+
+ggplot(df_ret, aes(x = logret)) +
+  geom_histogram(fill = 'lightblue', color = 'white', bins = 30) +
+  geom_histogram(data = subset(df_ret, logret < as.numeric(VaR)),
+                 fill = 'red', color = 'white', bins = 30) +
+  geom_vline(xintercept = as.numeric(VaR), linetype = 'dashed') +
+  labs(x = 'Rendimiento diario (diferencias logarítmicas)',
+       y = 'Frecuencia')
 
 ```
 
 Ahora bien, una de las preguntas que nos podemos hacer es si los rendimientos del Bitcoin se aproximan a una distribución normal. Para ello, la Figura \@ref(fig:fig104) ilustra esta comparación, de la cual podemos observar que una prueba de normalidad rechaza esa hipótesis--el estadístico Jarque-Bera indica que la serie de rendimientos no tiene una distribución normal--.
 
-```{r fig104, fig.cap = "Densidad de rendimientos del Bitcoin Vs. una distribución normal", fig.align='center', message=FALSE, warning=FALSE}
+```{r fig104, fig.cap = "Densidad estimada de los rendimientos del Bitcoin frente a una distribución normal con la misma media y varianza", fig.align='center', message=FALSE, warning=FALSE}
 
+set.seed(1234)
+
+# Distribución normal de referencia: misma media y desviación estándar
 normal_dist <- rnorm(100000, mean(logret), sd(logret))
+
+# VaR al 5% que implicaría el supuesto de normalidad
 VaR_n <- quantile(normal_dist, 0.05)
-ES_n <- mean(normal_dist[normal_dist<VaR])
-  
-ggplot()+
-  geom_density(aes(logret, geom ='density', col = 'returns'))+
-  geom_density(aes(normal_dist, col = 'normal'))
+
+ggplot() +
+  geom_density(aes(x = as.numeric(logret), colour = 'Rendimientos observados'),
+               linewidth = 0.8) +
+  geom_density(aes(x = normal_dist, colour = 'Normal de referencia'),
+               linewidth = 0.8) +
+  scale_colour_manual(values = c('Rendimientos observados' = 'darkred',
+                                 'Normal de referencia'    = 'darkblue')) +
+  labs(x = 'Rendimiento diario', y = 'Densidad') +
+  theme(legend.position = 'bottom', legend.title = element_blank())
 
 ```
+
+La comparación es reveladora: la densidad de los rendimientos observados
+es más apuntada en el centro y tiene colas más gruesas que la normal. La
+consecuencia práctica se aprecia al comparar cuantiles. Al 5\%, el VaR
+que implica el supuesto de normalidad
+(`r abs(round(100*as.numeric(VaR_n), 2))`\%) es incluso algo más severo
+que el histórico (`r abs(round(100*as.numeric(VaR), 2))`\%), porque en la
+zona central la normal tiene más masa que la distribución empírica. Pero
+al adentrarnos en la cola la situación se invierte: al 1\% el cuantil
+histórico es `r abs(round(100*as.numeric(quantile(logret, 0.01)), 2))`\%
+frente a `r abs(round(100*as.numeric(quantile(normal_dist, 0.01)), 2))`\%
+bajo normalidad. Es decir, el supuesto de normalidad subestima
+justamente el riesgo de los eventos extremos, que es el que más importa
+en la administración de riesgos.
 
 
 ```{r DescStatARCH, warning=FALSE}
@@ -293,33 +344,58 @@ plot(logret_random, type = 'l')
 
 ```
 
-Ahora busquemos una prueba formal. El primer enfoque para comprobar si debemos aceptar o rechazar la hipótesis de que necesitamos estimar un ARCH(q) es realizar una prueba de efectos ARCH. De acuerdo con esta, nuestros datos de Bitcoin muestran que se rechaza la hipótesis de no efectos ARCH. Esta prueba resulta del siguiente código de R:
+Ahora busquemos una prueba formal. La prueba de efectos ARCH de Engle [-@engle1982] es una prueba de multiplicadores de Lagrange: se estima la media condicional de la serie, se recuperan los residuales $\hat{U}_t$ y se regresan sus cuadrados sobre sus propios rezagos,
+$$\hat{U}^2_t = \gamma_0 + \gamma_1 \hat{U}^2_{t-1} + \ldots + \gamma_q \hat{U}^2_{t-q} + \nu_t,$$
+para contrastar la hipótesis nula $H_0 : \gamma_1 = \ldots = \gamma_q = 0$ (ausencia de efectos ARCH) mediante la estadística $T \cdot R^2$, que se distribuye $\chi^2_{(q)}$. El Cuadro \@ref(tab:ArchTest) reporta el resultado de esa regresión auxiliar y de la prueba para los rendimientos del Bitcoin:
 
 ```{r ArchTest}
-logret_mean = dynlm(logret~1)
+# Media condicional (una constante, por simplicidad) y residuales al cuadrado
+logret_mean <- dynlm(logret ~ 1)
 
-summary(logret_mean)
+ehatsq <- ts(resid(logret_mean)^2)
 
-ehatsq = ts(resid(logret_mean)^2)
+# Regresión auxiliar de la prueba de efectos ARCH
+ARCH_m <- dynlm(ehatsq ~ L(ehatsq))
 
-ARCH_m = dynlm(ehatsq~L(ehatsq))
+# Prueba formal de efectos ARCH (Engle, 1982)
+arch_lm <- ArchTest(logret, lags = 1, demean = TRUE)
 
-summary(ARCH_m)
-
-
-acf(ARCH_m$residuals)
-acf(abs(ARCH_m$residuals))
-
-ArchTest(logret, lags = 1, demean = TRUE)
+knitr::kable(
+  data.frame(
+    Concepto = c("Coeficiente de $\\hat{U}^2_{t-1}$",
+                 "Estadístico $t$ del coeficiente",
+                 "$R^2$ de la regresión auxiliar",
+                 "Estadístico ARCH-LM ($T \\cdot R^2$)",
+                 "Grados de libertad",
+                 "Valor $p$"),
+    Valor = c(round(coef(summary(ARCH_m))[2, 1], 4),
+              round(coef(summary(ARCH_m))[2, 3], 4),
+              round(summary(ARCH_m)$r.squared, 4),
+              round(as.numeric(arch_lm$statistic), 4),
+              as.numeric(arch_lm$parameter),
+              signif(arch_lm$p.value, 4))),
+  col.names = c("Concepto", "Valor"),
+  caption   = "Prueba de efectos ARCH sobre los rendimientos del Bitcoin: regresión auxiliar y estadística ARCH-LM con un rezago.",
+  align     = c("l", "r"),
+  booktabs  = TRUE,
+  escape    = FALSE
+)
 ```
+
+El coeficiente del residual al cuadrado rezagado es positivo y
+significativo, y la estadística ARCH-LM rechaza contundentemente la
+hipótesis nula de ausencia de efectos ARCH. Se justifica, por lo tanto,
+modelar explícitamente la varianza condicional.
 
 La prueba puede repetirse para diferentes especificaciones de ARCH, sin embargo, para efectos ilustrativos usaremos un ARCH(1). Estimemos un ARCH(1), considerando la siguiente especificación:
 
 \begin{eqnarray*}
-    Y_t & = & \mu+\sqrt{h_t}\varepsilon_t \\
-    h_t & = & \omega+\alpha_1 \varepsilon_{t-1}^2 \\
+    Y_t & = & \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t \\
+    h_t & = & \omega + \alpha_1 U_{t-1}^2 \\
     \varepsilon_t & \sim & iid(0,1)
 \end{eqnarray*}
+
+Donde, para no multiplicar la notación, escribimos $h_t \equiv \sigma^2_{t|t-1}$ y $U_t = \sqrt{h_t}\,\varepsilon_t$ es la innovación de la ecuación de la media: nótese que lo que entra en la ecuación de la varianza es el cuadrado de esa innovación, $U^2_{t-1}$, y no el del choque estandarizado $\varepsilon_{t-1}$, cuya varianza es uno por construcción.
 
 Considerando que la media es una AR(2), los resultados de esta estimación se muestran en el Cuadro \@ref(tab:arima-summary). En la estimación empleamos una distribución $t$ de Student estandarizada para las innovaciones (argumento `distribution.model = "std"` de `rugarch`), en línea con las colas pesadas de los rendimientos que documentamos al inicio del capítulo.
 
@@ -348,14 +424,16 @@ knitr::kable(
 )
 ```
 
-### Ejemplo GARCH(0,1)
+### Ejemplo GARCH(1,0)
 
-Estimemos un GARCH(0,1) usando la siguiente especificación:
+Estimemos ahora el caso complementario: un modelo en el que la varianza condicional depende únicamente de su propio rezago y no de los errores al cuadrado. Con la convención $GARCH(p, q)$ de la ecuación \@ref(eq:GARCHEffect) --donde $p$ es el número de rezagos de $\sigma^2_t$ y $q$ el de rezagos de $U^2_t$-- se trata de un $GARCH(1, 0)$:
 \begin{eqnarray*}
-Y_t & = & \mu+\sqrt{h_t}\varepsilon_t \\
-    h_t & = & \omega+\beta_1 \sigma^2_{t-1} \\
+Y_t & = & \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t \\
+    h_t & = & \omega + \beta_1 h_{t-1} \\
     \varepsilon_t & \sim & iid(0,1)
 \end{eqnarray*}
+
+Conviene advertir aquí una fuente frecuente de confusión: el argumento `garchOrder` de `ugarchspec()` recibe los órdenes en el orden inverso al de nuestra notación, es decir, `garchOrder = c(q, p)`. Por eso el $GARCH(1,0)$ se especifica con `garchOrder = c(0, 1)`.
 
 Considerando que la media es una AR(2), los resultados de esta estimación se muestran en el Cuadro \@ref(tab:estimaciones).
 
@@ -374,7 +452,7 @@ df_garch01$Signif <- ifelse(df_garch01[, 4] < 0.001, "***",
 knitr::kable(
   df_garch01,
   col.names = c("Estimado", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$", "Signif."),
-  caption   = "Estimación del modelo GARCH(0,1) con media AR(2).",
+  caption   = "Estimación del modelo GARCH(1,0) con media AR(2).",
   align     = c("r", "r", "r", "r", "c"),
   digits    = 4,
   booktabs  = TRUE,
@@ -386,9 +464,9 @@ knitr::kable(
 
 ¿Cómo seleccionamos el orden adecuado para un GARCH(p,q)? Una respuesta la ofrecen los criterios de información, partiendo de la especificación general:
 
-$Y_t = \mu+\sqrt{h_t}\varepsilon_t$
+$Y_t = \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t$
 
-$h_t = \omega+\sum_{i=1}^p\beta_i h_{t-i}+\sum_{j=1}^q\alpha_j\varepsilon^2_{t-j}$
+$h_t = \omega + \sum_{i=1}^p \beta_i h_{t-i} + \sum_{j=1}^q \alpha_j U^2_{t-j}$
 
 $\varepsilon_t \sim iid(0,1)$
 
@@ -398,7 +476,7 @@ $\varepsilon_t \sim iid(0,1)$
 ic <- infocriteria(fit.garch.n)
 knitr::kable(
   data.frame(Criterio = rownames(ic), Valor = round(as.numeric(ic), 6)),
-  caption  = "Criterios de información del modelo GARCH(0,1).",
+  caption  = "Criterios de información del modelo GARCH(1,0).",
   align    = c("l", "r"),
   booktabs = TRUE
 )
@@ -461,7 +539,7 @@ Antes de pasar al código, conviene precisar qué pronostica un GARCH. Para un G
 
 Es decir, el pronóstico de la varianza **revierte geométricamente** hacia la varianza no condicional $\bar{\sigma}^2$ a una velocidad gobernada por la persistencia $\alpha_1 + \beta_1$: cuanto más cercana a 1 sea la suma, más lentamente se disipa un episodio de alta volatilidad. La misma lógica se extiende al GARCH(p, q) con persistencia $\sum_i \alpha_i + \sum_j \beta_j$.
 
-Para realizar pronósticos con la estimación de un GARCH, utilizando la librería _rugarch_, es necesario utilizar la función __ugarchforecast()__. Emplearemos el modelo GARCH(3,1) con media AR(2) que resultó óptimo en la sección anterior (objeto `model.fit`):
+Para realizar pronósticos con la estimación de un GARCH, utilizando el paquete _rugarch_, es necesario utilizar la función __ugarchforecast()__. Emplearemos el modelo GARCH(3,1) con media AR(2) que resultó óptimo en la sección anterior (objeto `model.fit`):
 
 ```{r}
 spec = getspec(model.fit)
@@ -627,6 +705,43 @@ Donde cada una de las $\mathbf{G}_m$ es una matriz de coeficientes. Para ilustra
     \end{bmatrix}
 \end{eqnarray*}
 
+### Especificaciones restringidas de uso frecuente
+
+La formulación $Vech$ anterior es la más general, pero también la menos
+práctica: con $K$ series y un modelo de orden $(1,1)$ se deben estimar
+del orden de $K^4/2$ parámetros --para $K = 5$, más de trescientos--,
+además de que hay que garantizar que la matriz $\Sigma_{t|t-1}$ resulte
+definida positiva en cada periodo. Por ello, en el trabajo aplicado se
+utilizan versiones restringidas. Las tres familias más comunes son:
+
+- **VECH diagonal y BEKK.** La versión diagonal impone que las matrices
+$\Gamma_j$ y $\mathbf{G}_m$ sean diagonales, de modo que cada varianza y
+cada covarianza dependen únicamente de su propio pasado --el caso
+ilustrado arriba--. La parametrización BEKK de Engle y Kroner
+[-@englekroner1995] escribe en cambio
+$\Sigma_t = \mathbf{C}'\mathbf{C} + \mathbf{A}' \mathbf{U}_{t-1} \mathbf{U}_{t-1}' \mathbf{A} + \mathbf{B}' \Sigma_{t-1} \mathbf{B}$,
+forma cuadrática que garantiza por construcción que $\Sigma_t$ sea
+definida positiva.
+
+- **Correlación condicional constante (CCC).** Bollerslev
+[-@bollerslev1990] propone estimar un GARCH univariado para cada serie y
+suponer que la matriz de correlaciones $\mathbf{R}$ es constante, de modo
+que $\Sigma_t = \mathbf{D}_t \mathbf{R} \mathbf{D}_t$, donde
+$\mathbf{D}_t$ es la matriz diagonal de desviaciones estándar
+condicionales. El número de parámetros se reduce drásticamente, a costa
+de un supuesto fuerte: las correlaciones no cambian en el tiempo.
+
+- **Correlación condicional dinámica (DCC).** Engle [-@engle2002] relaja
+ese supuesto permitiendo que la matriz de correlaciones evolucione,
+$\Sigma_t = \mathbf{D}_t \mathbf{R}_t \mathbf{D}_t$, con $\mathbf{R}_t$
+gobernada por una recursión tipo GARCH sobre los residuales
+estandarizados. Es hoy la especificación más utilizada en finanzas,
+porque combina parsimonia con la posibilidad de estudiar el contagio
+entre mercados. En R se estima con las funciones `dccspec()` y
+`dccfit()` del paquete `rmgarch`, que se apoyan en las estimaciones
+univariadas de `rugarch`. Es la especificación que aplicaremos en el
+ejemplo de la siguiente sección.
+
 ## Pruebas para detectar efectos ARCH
 
 La prueba que mostraremos es conocida como una ARCH-LM, la cual está basada en una regresión de los residuales estimados de un modelo VAR(p) o cualquier otra estimación que deseemos probar, con el objeto de determinar si existen efectos ARCH --esta prueba se puede simplificar para el caso univariado--.
@@ -651,11 +766,120 @@ La estadística de prueba será determinada por:
 
 Donde la matriz $\hat{\Sigma}_{ARCH}$ se calcula de acuerdo con la ecuación \@ref(eq:ARCH-LM) y la matriz $\hat{\Sigma}_{0}$ sin considerar una estructura dada para los errores.
 
+## Ejemplo: correlación dinámica entre Bitcoin y Ethereum
+
+Apliquemos el modelo DCC a un sistema bivariado. A la serie del Bitcoin
+que hemos usado en todo el capítulo le agregamos la del Ethereum
+(*ticker* `ETH-USD`), congelada con la misma fecha de corte en
+`BD/ETH_USD.RData`. La pregunta de interés es de manejo de riesgo: ¿qué
+tan estable es la correlación entre ambos criptoactivos? Si fuera
+constante, una cartera que los combine tendría un beneficio de
+diversificación predecible; si se dispara justo en los episodios de
+turbulencia, la diversificación falla precisamente cuando más se
+necesita.
+
+```{r Data-MGARCH, warning=FALSE, message=FALSE}
+load("BD/BTC_USD.RData")
+load("BD/ETH_USD.RData")
+
+# Rendimientos diarios de ambos activos, sobre las fechas en común
+ret2 <- na.omit(merge(diff(log(BTC$`BTC-USD.Adjusted`)),
+                      diff(log(ETH$`ETH-USD.Adjusted`)),
+                      join = "inner"))
+colnames(ret2) <- c("BTC", "ETH")
+```
+
+La muestra conjunta tiene `r nrow(ret2)` observaciones, de
+`r format(start(ret2), "%d/%m/%Y")` a `r format(end(ret2), "%d/%m/%Y")`
+--el Ethereum empieza a cotizar después que el Bitcoin, de modo que el
+periodo común es más corto--, y su correlación no condicional es de
+`r round(cor(ret2)[1, 2], 3)`.
+
+Antes de estimar conviene verificar que el sistema en efecto presenta
+efectos ARCH **multivariados**, con la prueba que planteamos en la
+sección anterior. La función `MarchTest()` del paquete `MTS` reporta
+varias versiones del contraste:
+
+```{r MarchTest-MGARCH, warning=FALSE, message=FALSE}
+prueba_march <- MTS::MarchTest(as.matrix(ret2), lag = 5)
+```
+
+Las cuatro versiones rechazan la hipótesis nula de ausencia de efectos
+ARCH con valores $p$ nulos, de modo que modelar la matriz de varianzas y
+covarianzas condicional está plenamente justificado. Especificamos
+entonces un DCC(1,1) con márgenes $GARCH(1,1)$ y distribución $t$ de
+Student --coherentes con las colas pesadas que documentamos al inicio del
+capítulo-- y una $t$ multivariada para el sistema:
+
+```{r DCC-fit, warning=FALSE, message=FALSE}
+esp_uni <- ugarchspec(variance.model = list(model = "sGARCH",
+                                            garchOrder = c(1, 1)),
+                      mean.model     = list(armaOrder = c(0, 0)),
+                      distribution.model = "std")
+
+esp_dcc <- dccspec(uspec = multispec(replicate(2, esp_uni)),
+                   dccOrder = c(1, 1), distribution = "mvt")
+
+dcc_fit <- dccfit(esp_dcc, data = ret2)
+
+par_dcc <- dcc_fit@mfit$matcoef[c("[Joint]dcca1", "[Joint]dccb1",
+                                  "[Joint]mshape"), ]
+rownames(par_dcc) <- c("$\\alpha$ (DCC)", "$\\beta$ (DCC)",
+                       "Grados de libertad")
+
+knitr::kable(
+  par_dcc,
+  col.names = c("Estimado", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Parámetros de la ecuación de correlación dinámica del modelo DCC-GARCH(1,1) para los rendimientos de Bitcoin y Ethereum.",
+  align     = c("r", "r", "r", "r"),
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
+```
+
+Los dos parámetros de la ecuación de correlación del Cuadro
+\@ref(tab:DCC-fit) son significativos, lo que descarta de entrada la
+hipótesis de correlación constante: si
+$\alpha = \beta = 0$, el DCC colapsa al modelo CCC de Bollerslev
+[-@bollerslev1990]. Su suma,
+`r round(sum(dcc_fit@mfit$matcoef[c("[Joint]dcca1","[Joint]dccb1"), 1]), 4)`,
+se interpreta igual que la persistencia de un GARCH univariado: la
+correlación se mueve, pero lo hace con mucha inercia, de modo que los
+desplazamientos son duraderos. Los grados de libertad estimados de la $t$
+multivariada
+(`r round(dcc_fit@mfit$matcoef["[Joint]mshape", 1], 1)`) confirman además
+que la distribución conjunta tiene colas mucho más pesadas que la normal.
+
+```{r fig-dcc, fig.cap = "Correlación condicional entre los rendimientos diarios de Bitcoin y Ethereum estimada con un modelo DCC-GARCH(1,1). La línea punteada es la correlación no condicional de toda la muestra", fig.align='center', warning=FALSE, message=FALSE}
+
+rho_t <- xts(rcor(dcc_fit)[1, 2, ], order.by = index(ret2))
+
+plot(zoo(rho_t), col = "darkblue", lwd = 1,
+     xlab = "Tiempo", ylab = "Correlación condicional",
+     main = "Correlación dinámica entre Bitcoin y Ethereum")
+abline(h = cor(ret2)[1, 2], lty = 2, col = "darkred")
+```
+
+La Figura \@ref(fig:fig-dcc) muestra por qué el supuesto de correlación
+constante habría sido inadecuado. En los primeros meses de la muestra la
+correlación es baja e inestable --llega a caer a
+`r round(min(rho_t), 3)` en `r format(index(rho_t)[which.min(rho_t)], "%d/%m/%Y")`,
+cuando el Ethereum era un activo aún incipiente--, y después se
+estabiliza en niveles altos. El punto relevante para la administración de
+riesgos es lo que ocurre en los episodios de estrés: durante el desplome
+de marzo de 2020 la correlación promedió
+`r round(mean(rho_t["2020-03"]), 3)`, es decir, los dos activos cayeron
+prácticamente al unísono. Es el fenómeno que en la literatura financiera
+se conoce como **contagio**, y la razón por la que una cartera
+diversificada entre criptoactivos ofrece mucha menos protección de lo que
+sugeriría su correlación promedio.
+
 ## Resumen del capítulo
 
 En este capítulo introdujimos los modelos de heterocedasticidad condicional, diseñados para capturar la variabilidad agrupada (*volatility clustering*) que caracteriza a las series financieras de alta frecuencia.
 
-**Motivación.** Las series de rendimientos financieros presentan dos hechos estilizados que los modelos ARMA estándar no capturan: (i) períodos de alta volatilidad seguidos de alta volatilidad y períodos de baja volatilidad seguidos de baja volatilidad, y (ii) colas pesadas en la distribución de los rendimientos. La prueba ARCH-LM (Engle, 1982) contrasta formalmente si los residuales al cuadrado presentan autocorrelación, lo que indica efectos ARCH.
+**Motivación.** Las series de rendimientos financieros presentan dos hechos estilizados que los modelos ARMA estándar no capturan: (i) períodos de alta volatilidad seguidos de alta volatilidad y períodos de baja volatilidad seguidos de baja volatilidad, y (ii) colas pesadas en la distribución de los rendimientos. La prueba ARCH-LM de Engle [-@engle1982] contrasta formalmente si los residuales al cuadrado presentan autocorrelación, lo que indica efectos ARCH.
 
 **Modelos ARCH y GARCH univariados.** El modelo ARCH($q$) de Engle [-@engle1982] especifica la varianza condicional como función de los cuadrados de los errores pasados:
 $$h_t = \omega + \alpha_1 U_{t-1}^2 + \ldots + \alpha_q U_{t-q}^2$$
@@ -667,7 +891,7 @@ La condición de estacionariedad débil requiere $\sum_{i} \alpha_i + \sum_{j} \
 
 **Valor en Riesgo (VaR).** El VaR al nivel $\alpha$ se obtiene como el cuantil $\alpha$ de la distribución de rendimientos. Los modelos GARCH mejoran la estimación dinámica del VaR al actualizar la varianza condicional periodo a periodo.
 
-**Modelos ARCH y GARCH multivariados (M-GARCH).** En sistemas de $K$ variables, el M-GARCH extiende el modelo univariado apilando las varianzas y covarianzas condicionales mediante el operador $Vech(\cdot)$. La proliferación de parámetros obliga a trabajar con versiones restringidas (matrices diagonales). La prueba M-ARCH-LM generaliza la prueba univariada y sigue una distribución $\chi^2$ bajo la hipótesis nula de no efectos ARCH.
+**Modelos ARCH y GARCH multivariados (M-GARCH).** En sistemas de $K$ variables, el M-GARCH extiende el modelo univariado apilando las varianzas y covarianzas condicionales mediante el operador $Vech(\cdot)$. La proliferación de parámetros obliga a trabajar con versiones restringidas: VECH diagonal, BEKK, correlación condicional constante (CCC) y correlación condicional dinámica (DCC). La prueba M-ARCH-LM generaliza la prueba univariada y sigue una distribución $\chi^2$ bajo la hipótesis nula de no efectos ARCH. El ejemplo del par Bitcoin-Ethereum ilustra el resultado que motiva todo el enfoque: la correlación entre dos activos no es constante y tiende a elevarse en los episodios de estrés, justo cuando la diversificación debería proteger.
 
 El capítulo siguiente extiende el análisis a datos en panel, permitiendo explotar tanto la dimensión temporal como la transversal de los datos.
 
@@ -713,3 +937,10 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     a. Genere un pronóstico de la varianza condicional a 30 días con `ugarchforecast()` y grafique la volatilidad pronosticada ($\hat{\sigma}_{t+h}$). ¿Se observa la reversión a la media derivada en el Ejercicio 2?
     b. Calcule el VaR al 5% para cada día del horizonte de pronóstico utilizando la varianza condicional pronosticada y la distribución estimada del modelo.
     c. Compare el VaR dinámico del inciso anterior con el VaR incondicional calculado como el cuantil histórico del 5% de los rendimientos. ¿Qué ventaja ofrece el enfoque GARCH para la administración de riesgos?
+
+7. **(Computacional)** Extienda el ejemplo multivariado del capítulo, que estimó un DCC-GARCH(1,1) para el par Bitcoin-Ethereum.
+
+    a. Estime, sobre los mismos datos, un modelo de correlación condicional **constante** (CCC): basta con fijar `dccOrder = c(0, 0)` o, equivalentemente, comparar contra la correlación no condicional. Contraste ambos modelos con los criterios de información de `infocriteria()` y verifique que la evidencia favorece al DCC.
+    b. Grafique, junto con la correlación condicional, las dos volatilidades condicionales marginales (`sigma(dcc_fit)`). ¿Los episodios de correlación alta coinciden con los de volatilidad alta?
+    c. Calcule la varianza condicional de una cartera con pesos iguales, $\sigma^2_{p,t} = 0.25(\sigma^2_{1,t} + \sigma^2_{2,t} + 2\sigma_{12,t})$, y compárela con la que se obtendría suponiendo correlación constante. ¿En qué periodos el supuesto de correlación constante subestima el riesgo de la cartera?
+    d. Repita el ejercicio con un par de activos de naturaleza distinta --por ejemplo, un criptoactivo y un índice accionario como el S&P 500 (`^GSPC`)-- y compare el nivel y la estabilidad de la correlación con los del par Bitcoin-Ethereum.

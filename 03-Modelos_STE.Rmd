@@ -8,6 +8,13 @@ editor_options:
 
 ## Definición de ergodicidad y estacionariedad
 
+Las definiciones de ergodicidad y estacionariedad de esta sección, la
+función de autocorrelación de la siguiente y las pruebas de
+autocorrelación y normalidad que las acompañan siguen la exposición de
+Kirchgässner, Wolters y Hassler [-@kirchgassner2013, secs. 1.4 y 1.5].
+El tratamiento de los procesos $AR$, $MA$ y $ARMA$ que se desarrolla más
+adelante sigue principalmente a Enders [-@enders2015, cap. 2].
+
 A partir de esta sección introduciremos mayor formalidad matemática al
 análisis de las series de tiempo. Por ello cambiaremos un poco la
 notación y ocuparemos a $X_t$ en lugar de $Z_t$ como objeto de nuestro
@@ -17,14 +24,18 @@ de tiempo en los términos que a continuación discutimos. Asimismo,
 iniciaremos por establecer una serie de definiciones.
 
 De esta forma, definiremos a una *serie de tiempo* como un vector de
-variables aleatorias de dimensión $T$, dado como: \begin{equation}
+variables aleatorias de dimensión $T$, dado como:
+
+\begin{equation}
     X_1, X_2, X_3, \ldots ,X_T
     (\#eq:Serie0)
 \end{equation}
 
 Cada una de las $X_t$ ($t = 1, 2, \ldots, T$) consideradas como una
 variable aleatoria. Así, también podemos denotar a la serie de tiempo
-como: \begin{equation}
+como:
+
+\begin{equation}
     \{ X_t \}^T_{t = 1}
     (\#eq:Serie)
 \end{equation}
@@ -32,7 +43,9 @@ como: \begin{equation}
 Es decir, definiremos a *una serie de tiempo como una realización de un
 proceso estocástico* --o un Proceso Generador de Datos (PGD).
 Consideremos una muestra de los múltiples posibles resultados de
-muestras de tamaño $T$, la colección dada por: \begin{equation}
+muestras de tamaño $T$, la colección dada por:
+
+\begin{equation}
     \{X^{(1)}_1, X^{(1)}_2, \ldots, X^{(1)}_T\}
     (\#eq:Serie1)
 \end{equation}
@@ -46,7 +59,9 @@ de las tantas realizaciones o secuencias del proceso estocástico
 original.
 
 Tan solo por poner un ejemplo, podríamos observar las siguientes
-realizaciones del mismo PGD: \begin{eqnarray*}
+realizaciones del mismo PGD:
+
+\begin{eqnarray*}
     & \{X^{(2)}_1, X^{(2)}_2, \ldots, X^{(2)}_T\} & \\
     & \{X^{(3)}_1, X^{(3)}_2, \ldots, X^{(3)}_T\} & \\
     & \{X^{(4)}_1, X^{(4)}_2, \ldots, X^{(4)}_T\} & \\
@@ -68,7 +83,9 @@ una serie de tiempo como la secuencia mostrada en la ecuación
     (\#eq:Serie2)
 \end{equation}
 
-O simplemente: \begin{equation}
+O simplemente:
+
+\begin{equation}
     X_1, X_2, \ldots, X_T
     (\#eq:Serie3)
 \end{equation}
@@ -76,13 +93,17 @@ O simplemente: \begin{equation}
 El proceso estocástico de dimensión $T$ puede ser completamente descrito
 por su función de distribución multivariada de dimensión $T$. No
 obstante, esto no resulta práctico para el análisis que desarrollaremos
-más adelante. Por ello, en estas notas --como se hace en casi todos los
+más adelante. Por ello, en este libro --como se hace en casi todos los
 textos-- sólo nos enfocaremos en sus primer y segundo momentos. Es
-decir, en su media o valor esperado: \begin{equation*}
+decir, en su media o valor esperado:
+
+\begin{equation*}
     \mathbb{E}[X_t]
 \end{equation*}
 
-Para $t = 1, 2, \ldots, T$; o: \begin{equation*}
+Para $t = 1, 2, \ldots, T$; o:
+
+\begin{equation*}
 \left[
     \begin{array}{c}
     \mathbb{E}[X_1] \\
@@ -93,7 +114,9 @@ Para $t = 1, 2, \ldots, T$; o: \begin{equation*}
 \right]
 \end{equation*}
 
-o, \begin{equation*}
+o,
+
+\begin{equation*}
 \left[
     \begin{array}{c}
     \mathbb{E}[X_1], \mathbb{E}[X_2], \ldots, \mathbb{E}[X_T]
@@ -101,7 +124,9 @@ o, \begin{equation*}
 \right]
 \end{equation*}
 
-Y en su varianza: \begin{equation*}
+Y en su varianza:
+
+\begin{equation*}
     Var[X_t] = \mathbb{E}[(X_t - \mathbb{E}[X_t])^2]
 \end{equation*}
 
@@ -111,7 +136,9 @@ Para $t = 1, 2, \ldots, T$, y de sus $T(T-1)/2$ covarianzas:
 \end{equation*}
 
 Para $t < s$. Por lo tanto, en la forma matricial podemos escribir lo
-siguiente: \begin{equation*}
+siguiente:
+
+\begin{equation*}
 \left[
     \begin{array}{c c c c}
     Var[X_1] & Cov[X_1,X_2] & \cdots & Cov[X_1,X_T] \\
@@ -126,25 +153,34 @@ siguiente: \begin{equation*}
 \begin{equation}
 = \left[
     \begin{array}{c c c c}
-    \sigma_1^2 & \rho_{12} & \cdots & \rho_{1T} \\
-    \rho_{21} & \sigma_2^2 & \cdots & \rho_{2T} \\
+    \sigma_1^2 & \sigma_{12} & \cdots & \sigma_{1T} \\
+    \sigma_{21} & \sigma_2^2 & \cdots & \sigma_{2T} \\
     \vdots & \vdots & \ddots & \vdots \\
-    \rho_{T1} & \rho_{T2} & \cdots & \sigma_T^2 \\
+    \sigma_{T1} & \sigma_{T2} & \cdots & \sigma_T^2 \\
     \end{array}
 \right]
     (\#eq:MATCOV)
 \end{equation}
 ```
-Donde es claro que en la matriz de la ecuación \@ref(eq:MATCOV) existen
-$T(T-1)/2$ covarianzas distintas, ya que se cumple que
+Donde $\sigma^2_t = Var[X_t]$ y $\sigma_{ts} = Cov[X_t, X_s]$. Es claro
+que en la matriz de la ecuación \@ref(eq:MATCOV) existen $T(T-1)/2$
+covarianzas distintas, ya que se cumple que
 $Cov[X_t,X_s] = Cov[X_s,X_t]$, para $t \neq s$.
 
-A menudo, esas covarianzas son denominadas como autocovarianzas puesto
-que ellas son covarianzas entre variables aleatorias pertenecientes al
-mismo proceso estocástico pero en un momento $t$ diferente. Si el
-proceso estocástico tiene una distribución normal multivariada, su
-función de distribución estará totalmente descrita por sus momentos de
-primer y segundo orden.
+El prefijo *auto* en el nombre de estas covarianzas señala una diferencia
+importante respecto del caso transversal: aquí no se está midiendo la
+covariación entre dos variables distintas, sino la de una misma variable
+consigo misma en dos fechas separadas. Es esa estructura de dependencia
+interna --y no la relación con otras variables-- la que el análisis de
+series de tiempo busca describir y aprovechar.
+
+Restringirse a los dos primeros momentos supone, desde luego, una
+pérdida de información. La excepción es el caso normal multivariado: si
+la distribución conjunta del proceso es normal, la media y la matriz de
+la ecuación \@ref(eq:MATCOV) la determinan por completo, y entonces
+trabajar con dos momentos no cuesta nada. Fuera de ese caso, el análisis
+que sigue debe entenderse como una caracterización parcial del proceso,
+suficiente para los fines de modelación y pronóstico que nos ocupan.
 
 Ahora introduciremos el concepto de ergodicidad, el cual indica que los
 momentos muestrales --calculados con base en una serie de tiempo con un
@@ -155,21 +191,29 @@ varianza.
 
 Este concepto sólo es cierto si asumimos que, por ejemplo, el valor
 esperado y la varianza son como se dice a continuación para todo
-$t = 1, 2, \ldots, T$: \begin{eqnarray}
-    \mathbb{E}[X_t] = \mu_t = \mu \\
+$t = 1, 2, \ldots, T$:
+
+\begin{eqnarray}
+    \mathbb{E}[X_t] = \mu_t = \mu
     (\#eq:ESPERANZA)
-\end{eqnarray} \begin{eqnarray}
+\end{eqnarray}
+
+\begin{eqnarray}
     Var[X_t] = \sigma^2_X
     (\#eq:VARIANZA)
 \end{eqnarray}
 
 Más formalmente, se dice que el PGD o el proceso estocástico es ergódico
-en la media si: \begin{equation}
+en la media si:
+
+\begin{equation}
     \displaystyle\lim_{T \to \infty}{\mathbb{E} \left[ \left( \frac{1}{T} \sum^{T}_{t = 1} (X_t - \mu) \right) ^2 \right]} = 0
     (\#eq:LIM1)
 \end{equation}
 
-y ergódico en la varianza si: \begin{equation}
+y ergódico en la varianza si:
+
+\begin{equation}
     \displaystyle\lim_{T \to \infty}{\mathbb{E} \left[ \left( \frac{1}{T} \sum^{T}_{t = 1} (X_t - \mu) ^2 - \sigma^2_X \right) ^2 \right]} = 0
     (\#eq:LIM2)
 \end{equation}
@@ -241,14 +285,18 @@ aleatorias tienen una media de cero, una varianza $\sigma^2$ y no existe
 correlación entre ellas.
 
 Ahora, supongamos que definimos un nuevo proceso estocástico $\{X_t\}$
-como: \begin{equation}
+como:
+
+\begin{equation}
     X_t = \left\{ \begin{array}{l} U_0  \mbox{ para } t = 0 \\ X_{t-1} + U_t \mbox{ para } t = 1, 2, 3, \ldots \end{array}\right.
     (\#eq:em1)
 \end{equation}
 
 Donde $\{ U_t \}$ es un proceso puramente aleatorio. Este proceso
 estocástico, conocido como caminata aleatoria sin deriva (*drift*),
-puede ser reescrito como: \begin{equation}
+puede ser reescrito como:
+
+\begin{equation}
     X_t = \sum^t_{j = 0} U_j
     (\#eq:em2)
 \end{equation}
@@ -270,16 +318,20 @@ Este planteamiento cumple con las propiedades enunciadas ya que:
 3.  $Cov[U_t,U_s] = \mathbb{E}[(U_t - 0)(U_s - 0)] = \mathbb{E}[U_t \cdot U_s] = 0$,
     $\forall t \neq s$.
 
-Retomando a nuestro proceso $X_t$, diremos que el caso de $X_0 = 0$,
-para $t = 0$. Si verificamos cuáles son sus primeros y segundos momentos
-de $\{X_t\}$, tenemos: \begin{equation}
+Retomando a nuestro proceso $X_t$, supondremos que $X_0 = 0$ en
+$t = 0$. Si verificamos cuáles son sus primeros y segundos momentos
+de $\{X_t\}$, tenemos:
+
+\begin{equation}
     \mathbb{E}[X_t] = \mathbb{E}\left[ \sum^t_{j=1} U_j \right] = \sum^t_{j=1} \mathbb{E}[U_j] = 0
     (\#eq:em3)
 \end{equation}
 
-En cuanto a la varianza: \begin{eqnarray}
+En cuanto a la varianza:
+
+\begin{eqnarray}
     Var[X_t] & = & Var \left[ \sum^t_{j=1} U_j \right] \nonumber \\
-    & = & \sum^t_{j=1} Var[U_j] + 2 * \sum_{j \neq k} Cov[U_j,U_k] \nonumber \\
+    & = & \sum^t_{j=1} Var[U_j] + 2 \sum_{j < k} Cov[U_j,U_k] \nonumber \\
     & = & \sum^t_{j=1} 1 \nonumber \\
     & = & t
     (\#eq:em4)
@@ -288,7 +340,9 @@ En cuanto a la varianza: \begin{eqnarray}
 Lo anterior, dado que hemos supuesto que en la caminata aleatoria todas
 las variables aleatorias son independientes, es decir,
 $Cov[U_t,U_s] = E[U_t \cdot U_s] = 0$. Por su parte, la covarianza del
-proceso estocástico se puede ver como: \begin{eqnarray*}
+proceso estocástico se puede ver como:
+
+\begin{eqnarray*}
     Cov[X_t,X_s] & = & \mathbb{E} \left[ \left( \sum^t_{j=1} U_j - 0 \right) \left( \sum^s_{i=1} U_i - 0 \right) \right] \\
     & = & \mathbb{E}[(U_1 + U_2 + \ldots + U_t)(U_1 + U_2 + \ldots + U_s)] \\
     & = & \sum^t_{j=1} \sum^s_{i=1} \mathbb{E}[U_j U_i] \\
@@ -310,10 +364,10 @@ Es fácil ver que muchas de las posibilidades de realización de este
 proceso estocástico (series de tiempo) pueden tomar cualquiera de las
 rutas consideradas en la Figura \@ref(fig:fig31).
 
-```{r fig31, warning=FALSE, fig.cap="Ejemplo de 10 trayectorias de la caminata aleatoria, cuando sólo son posibles cambios de +1 y -1", fig.align='center'}
+```{r fig31, warning=FALSE, fig.cap="Diez trayectorias simuladas de una caminata aleatoria en la que sólo son posibles cambios de $+1$ y $-1$. Las líneas rojas punteadas son las bandas $\\pm 2 \\sqrt{t}$, es decir, $\\pm 2$ desviaciones estándar del proceso: ilustran cómo la dispersión crece con el tiempo", fig.align='center'}
 
 set.seed(1234)
-# Utilizaremos una función guardada en un archivo a parte
+# Utilizaremos una función guardada en un archivo aparte
 # Llamamos a la función:
 source("Caminata.R")
 
@@ -322,27 +376,24 @@ Opciones <- c(-1, 1)
 #
 Soporte <- 10000
 
-# Vamos a réplicar el proceso con estos parámetros
-Rango <- 200
-#
+# Número de trayectorias (realizaciones) del mismo proceso estocástico
 Caminos <- 10
 
-#
+# Cada llamada a Caminata() devuelve una lista con el vector de tiempo y la
+# suma acumulada de los choques; guardamos cada realización en una columna.
+Trayectorias <- sapply(seq_len(Caminos),
+                       function(i) Caminata(Opciones, Soporte)[[2]])
 
-for(i in 1:Caminos){
-  TT <- data.matrix(data.frame(Caminata(Opciones, Soporte)[1]))
-  #
-  G_t <- data.matrix(data.frame(Caminata(Opciones, Soporte)[2]))
-  #
-  plot(TT, G_t, col = "blue", type = "l", ylab = "Ganancias", 
-       xlab = "Tiempo", ylim = c(-Rango,Rango))
-  #
-  par(new = TRUE)
-  #
-  i <- i +1
-}
-#
-par(new = FALSE)
+Tiempo <- seq_len(Soporte)
+
+matplot(Tiempo, Trayectorias, type = "l", lty = 1,
+        col = rainbow(Caminos, v = 0.8),
+        xlab = "Tiempo", ylab = "Ganancias acumuladas")
+abline(h = 0, lty = 2, col = "gray40")
+
+# Bandas de +/- 2 desviaciones estándar: Var[X_t] = t
+lines(Tiempo,  2*sqrt(Tiempo), lty = 2, lwd = 2, col = "red")
+lines(Tiempo, -2*sqrt(Tiempo), lty = 2, lwd = 2, col = "red")
 
 ```
 
@@ -356,7 +407,9 @@ término que es independiente de las unidades de medida aplicadas, y se
 conoce como la *función de autocorrelación*.
 
 Para procesos estacionarios, dicha función de autocorrelación está dada
-por: \begin{equation}
+por:
+
+\begin{equation}
     \rho(\tau) = \frac{\mathbb{E}[(X_t - \mu)(X_{t+\tau} - \mu)]}{\mathbb{E}[(X_t - \mu)^2]} = \frac{\gamma(\tau)}{\gamma(0)}
     (\#eq:em5)
 \end{equation}
@@ -394,7 +447,9 @@ $\tau = \ldots, -3, -2, -1$.
 Partiendo de los supuestos de ergodicidad en relación con la media,
 varianza y covarianzas de un proceso estacionario, podemos estimar
 dichos parámetros con las siguientes formulaciones o propuestas de
-estimadores puntuales: \begin{equation}
+estimadores puntuales:
+
+\begin{equation}
     \hat{\mu} = \frac{1}{T} \sum^T_{t=1} X_t
     (\#eq:em6)
 \end{equation}
@@ -411,7 +466,7 @@ estimadores puntuales: \begin{equation}
     (\#eq:em8)
 \end{equation}
 ```
-No hacemos la demostración en estas notas --sería deseable que el alumno
+No hacemos la demostración en este libro --sería deseable que el alumno
 revisara la siguiente afirmación--, pero estos últimos son estimadores
 consistentes de $\mu$, $\gamma(0)$ y $\gamma(\tau)$. Por su parte, un
 estimador consistente de la función de autocorrelación estará dado por:
@@ -421,17 +476,36 @@ estimador consistente de la función de autocorrelación estará dado por:
 \end{equation}
 
 El estimador de la ecuación \@ref(eq:eqautocorr) es asintóticamente
-insesgado. Por ejemplo, para el caso de un proceso de ruido blanco, su
-varianza puede ser aproximada por el valor dado $1/T$. Ésta tiene,
-asintóticamente, una distribución normal. Dado esto, el intervalo de
-confianza al $95\%$ será el dado por $\pm 2/\sqrt{T}$, en el cual se
-encuentra la mayoría de los coeficientes de autocorrelación estimados.
+insesgado, y su comportamiento en muestras grandes es lo que permite
+usarlo para contrastar hipótesis. Conviene detenerse en el caso de
+referencia: si la serie fuera ruido blanco, todas las autocorrelaciones
+poblacionales serían cero y $\hat{\rho}(\tau)$ se distribuiría
+aproximadamente como una normal de media cero y varianza $1/T$. De ahí
+se obtiene la regla práctica que usaremos al leer cualquier
+correlograma: bajo la hipótesis de ruido blanco, alrededor del 95\% de
+los coeficientes estimados debería caer dentro de la banda
+$\pm 2/\sqrt{T}$.
 
-Ahora discutamos algunos ejemplos o aplicaciones. Cuando se realiza la
-evaluación de la estimación de un modelo de series de tiempo es
-importante saber si los residuales del modelo realmente tienen
-propiedades de un proceso puramente aleatorio, en particular, si ellos
-no están correlacionados entre sí. Así, la hipótesis a probar será:
+Dos advertencias sobre esa banda, que en la práctica se pasan por alto
+con frecuencia. La primera es que se construye **bajo la hipótesis nula**
+de ausencia de autocorrelación; si la serie realmente está
+autocorrelacionada, la varianza de $\hat{\rho}(\tau)$ es mayor y la banda
+subestima la incertidumbre. La segunda es que se trata de un intervalo
+*puntual*, coeficiente por coeficiente: al inspeccionar simultáneamente
+veinte o cuarenta rezagos, es esperable que algunos crucen la banda por
+azar. Ése es precisamente el motivo por el que se recurre a las pruebas
+conjuntas que veremos enseguida, en vez de decidir a partir de la
+inspección visual del correlograma.
+
+El uso más frecuente de estas herramientas no es describir la serie
+original, sino **diagnosticar un modelo ya estimado**. La lógica es la
+siguiente: si un modelo capturó toda la dinámica sistemática de la
+serie, lo que queda en sus residuales no debería tener estructura
+alguna; cualquier autocorrelación remanente es señal de que quedó
+información sin modelar. Como acabamos de ver que examinar los
+coeficientes uno por uno tiene el inconveniente de las comparaciones
+múltiples, lo que se contrasta es la hipótesis conjunta de que los
+primeros $m$ coeficientes son simultáneamente nulos:
 \begin{equation}
     H_0 : \rho(\tau) = 0 \mbox{, para todo } \tau = 1, 2, \ldots, m \mbox{ y } m < T
     (\#eq:eqautocorr1)
@@ -441,7 +515,9 @@ Esta expresión se puede interpretar como una prueba respecto de si la
 correlación entre la información de periodos atrás es cero con la
 información contemporánea. Para hacer una prueba global de la hipótesis
 de si un número $m$ de coeficientes de autocovarianzas son cero, Box y
-Pierce [-@boxpierce1970] desarrollaron la siguiente estadística: \begin{equation}
+Pierce [-@boxpierce1970] desarrollaron la siguiente estadística:
+
+\begin{equation}
     Q^* = T \sum_{j = 1}^{m} \hat{\rho} (j)^2
     (\#eq:eqautocorr2)
 \end{equation}
@@ -452,7 +528,9 @@ que representa al número de parámetros estimados.
 
 La distribución de esta estadística sólo se sostiene asintóticamente.
 Por ello, Ljung y Box [-@ljungbox1978] propusieron la siguiente
-modificación de la estadística para muestras pequeñas: \begin{equation}
+modificación de la estadística para muestras pequeñas:
+
+\begin{equation}
     Q = T(T + 2) \sum_{j = 1}^{m} \frac{\hat{\rho} (j)^2}{T - j}
     (\#eq:eqautocorr3)
 \end{equation}
@@ -482,7 +560,9 @@ residuales se estiman en función de las variables explicativas del
 modelo original y en los residuales mismos pero rezagados hasta el
 término $m$ (regresión auxiliar). La prueba resulta en una estadística
 con una distribución $\chi^2$ con $m$ grados de libertad la cual está
-dada por la expresión: \begin{equation}
+dada por la expresión:
+
+\begin{equation}
     LM = T \times R^2
     (\#eq:eqautocorr4)
 \end{equation}
@@ -495,16 +575,24 @@ la econometría tradicional, para probar autocorrelación de los
 residuales, las estadísticas $Q$, $Q^*$ y $LM$ tienen las siguientes
 ventajas:
 
-1.  Permiten corroborar la existencia de autocorrelación para cualquier
-    orden, y no solo para un primer orden (es decir, para cualquier
-    valor de $\tau = 1, 2, 3, \ldots$);
+1.  Su alcance no se limita al primer rezago. La Durbin - Watson está
+    construida específicamente contra una alternativa $AR(1)$, de modo
+    que puede no detectar patrones que aparecen en rezagos más largos
+    --típicamente los estacionales, como el rezago 12 en datos
+    mensuales--, mientras que $Q$, $Q^*$ y $LM$ examinan de una vez el
+    bloque completo de los primeros $m$ rezagos;
 
-2.  Los resultados se mantienen aún y cuando exista una probable
-    variable endógena en forma rezagada, y
+2.  Siguen siendo válidas cuando entre los regresores hay rezagos de la
+    variable dependiente, que es la situación normal en series de
+    tiempo. En ese caso la Durbin - Watson está sesgada hacia el valor 2
+    --es decir, hacia no detectar autocorrelación-- y deja de ser
+    utilizable, y
 
-3.  No depende del orden o la forma en que se acomoden las
-    observaciones, algo que es muy probable que ocurra en la econometría
-    tradicional.
+3.  No tienen una región de indecisión: la prueba Durbin - Watson se
+    contrasta contra dos valores críticos ($d_L$ y $d_U$) que delimitan
+    una zona en la que la prueba no permite concluir, mientras que las
+    estadísticas $Q$, $Q^*$ y $LM$ se comparan contra un único valor
+    crítico de la distribución $\chi^2$.
 
 El hecho de que los residuales no estén autocorrelacionados no implica
 que estos sean independientes y normalmente distribuidos: la ausencia de
@@ -515,12 +603,16 @@ A menudo se asume que estos residuales están distribuidos normalmente,
 ya que la mayoría de las pruebas estadísticas tienen este supuesto
 detrás. No obstante, ello también depende de los otros momentos de la
 distribución, específicamente del tercer y cuarto momento. Los cuales se
-expresan como: \begin{equation*}
+expresan como:
+
+\begin{equation*}
     \mathbb{E}[(X_t - \mathbb{E}[X_t])^i] \mbox{, } i = 3, 4
 \end{equation*}
 
 El tercer momento es necesario para determinar el sesgo, el cual está
-dado como: \begin{equation}
+dado como:
+
+\begin{equation}
     \hat{S} = \frac{1}{T} \frac{\sum_{t = 1}^{T} (X_t - \hat{\mu})^3}{\sqrt{\hat{\gamma}(0)^3}}
     (\#eq:eqautocorr6)
 \end{equation}
@@ -529,7 +621,9 @@ Para distribuciones simétricas (como en el caso de la distribución
 normal) el valor teórico para el sesgo es cero.
 
 La curtosis, la cual está dada en función del cuarto momento, se puede
-expresar como: \begin{equation}
+expresar como:
+
+\begin{equation}
     \hat{K} = \frac{1}{T} \frac{\sum_{t = 1}^{T} (X_t - \hat{\mu})^4}{\hat{\gamma}(0)^2}
     (\#eq:eqautocorr7)
 \end{equation}
@@ -553,12 +647,54 @@ observaciones están distribuidas de forma normal se rechaza si el valor
 de la estadística de prueba es más grande que los correspondientes
 valores críticos en tablas.
 
+```{r datos-transporte, echo=TRUE, message=FALSE, warning=FALSE}
+
+library(ggplot2)
+library(dplyr)
+library(readxl)
+
+Datos <- read_excel("BD/Base_Transporte.xlsx", 
+                    sheet = "Datos", col_names = TRUE)
+
+## Rótulos del periodo muestral, calculados de los datos para que el texto,
+## los cuadros y los títulos de las figuras no queden desfasados cuando se
+## actualice la base.
+meses_es  <- c("enero", "febrero", "marzo", "abril", "mayo", "junio",
+               "julio", "agosto", "septiembre", "octubre", "noviembre",
+               "diciembre")
+meses_abr <- c("Ene", "Feb", "Mar", "Abr", "May", "Jun",
+               "Jul", "Ago", "Sep", "Oct", "Nov", "Dic")
+
+T_trans   <- nrow(Datos)
+fin_trans <- as.Date(max(Datos$Periodo))
+fin_mes   <- as.integer(format(fin_trans, "%m"))
+fin_anio  <- as.integer(format(fin_trans, "%Y"))
+
+fin_txt   <- paste(meses_es[fin_mes], "de", fin_anio)
+per_txt   <- paste0("Ene-2000 a ", meses_abr[fin_mes], "-", fin_anio)
+
+## Horizonte y arranque del pronóstico de la última sección del capítulo: se
+## toman del archivo de variables dicotómicas futuras, que debe empezar el mes
+## siguiente al último dato observado.
+Predict_Datos <- read_excel("BD/Predict_Base_Transporte_ARIMA.xlsx",
+                            sheet = "Datos", col_names = TRUE)
+
+h_f   <- nrow(Predict_Datos)
+ini_f <- as.Date(min(Predict_Datos$Periodo))
+ini_f <- c(as.integer(format(ini_f, "%Y")), as.integer(format(ini_f, "%m")))
+
+# Verificación: el archivo de dummies futuras debe empezar justo después del
+# último dato observado.
+stopifnot(all(ini_f == c(fin_anio + (fin_mes == 12), fin_mes %% 12 + 1)))
+
+```
+
 **Ejemplo**. Veamos un ejemplo para ilustrar el uso de la función de
 autocorrelación. Tomemos como variable al número de pasajeros
 transportados por el sistema de transporte del metro de la
 CDMX.[^03-modelos_ste-1] Los datos empleados fueron tomados del INEGI y
-son una serie de tiempo en el período que va de enero de 2000 a junio de
-2025, es decir, 306 observaciones. Como se puede apreciar en la Figura
+son una serie de tiempo en el período que va de enero de 2000 a
+`r fin_txt`, es decir, `r T_trans` observaciones. Como se puede apreciar en la Figura
 \@ref(fig:fig32), el número de pasajeros por mes ha oscilado
 significativamente a lo largo del tiempo. Incluso podemos observar un
 cambio estructural de la serie entre 2011 y 2012. Asimismo, podemos
@@ -568,14 +704,8 @@ relevante es la caída asociada a la pandemia de COVID-19 de 2020.
 [^03-modelos_ste-1]: Los datos y el algoritmo están disponibles en el
     repositorio de GitHub del proyecto.
 
-```{r fig32, fig.cap = "Evolución del número de pasajeros en el Metro de la CDMX, enero 2000 a junio 2025", fig.align='center'}
 
-library(ggplot2)
-library(dplyr)
-library(readxl)
-
-Datos <- read_excel("BD/Base_Transporte.xlsx", 
-                    sheet = "Datos", col_names = TRUE)
+```{r fig32, fig.cap = paste0("Evolución del número de pasajeros en el Metro de la CDMX, enero de 2000 a ", fin_txt), fig.align='center'}
 
 ggplot(data = Datos, aes(x = Periodo, y = Pax_Metro)) + 
   geom_line(linewidth = 0.5, color = "darkblue") +
@@ -589,7 +719,7 @@ ggplot(data = Datos, aes(x = Periodo, y = Pax_Metro)) +
   theme(plot.margin = unit(c(1,1,1,1), "cm")) +
   labs(
     title = "Pasajeros Transportados en el Metro de la CDMX",
-    subtitle = "(Ene-2000 a Jun-2025)",
+    subtitle = paste0("(", per_txt, ")"),
     caption = "Fuente: Elaboración propia con información del INEGI, \nhttps://www.inegi.org.mx/app/indicadores/?tm=0&t=1090"
   )
 #
@@ -631,13 +761,13 @@ tabla_foo <- data.frame(
   Valor = round(c(mu_pax, g_pax, r_pax, Q_pax), 4))
 
 knitr::kable(tabla_foo,
-      caption = "Estadísticas descriptivas del número de pasajeros en el Metro de la CDMX, enero de 2000 a junio de 2025",
+      caption = paste0("Estadísticas descriptivas del número de pasajeros en el Metro de la CDMX, enero de 2000 a ", fin_txt),
       col.names = c("Estadística", "Valor"),
       escape = FALSE, align = c("c", "c"))
 
 ```
 
-```{r fig33, fig.cap = "Función de Autocorrelación: 150 rezagos del número de pasajeros en el Metro de la CDMX, enero de 2000 a junio de 2025", fig.align='center'}
+```{r fig33, fig.cap = paste0("Función de Autocorrelación: 150 rezagos del número de pasajeros en el Metro de la CDMX, enero de 2000 a ", fin_txt), fig.align='center'}
 
 Pax_Metro <- ts(Datos$Pax_Metro,
                 start = 2000,
@@ -667,10 +797,15 @@ realizar pronósticos.
 
 ## Procesos Autorregresivos (AR)
 
-Los procesos autorregresivos tienen su origen en el trabajo de Cochrane y
-Orcutt de 1949, mediante el cual analizaron los residuales de una
-regresión clásica como un proceso autorregresivo. Puede consultarse el
-apéndice para la discusión del modelo de regresión clásica.
+Los procesos autorregresivos tienen su origen en los trabajos de Yule
+[-@yule1927] y Slutsky, quienes mostraron que series aparentemente
+cíclicas pueden generarse acumulando choques puramente aleatorios. Su
+incorporación al análisis de regresión se debe a Cochrane y Orcutt
+[-@cochraneorcutt1949], quienes modelaron los residuales de una
+regresión clásica como un proceso autorregresivo con el fin de corregir
+la autocorrelación. En este libro asumimos conocido el modelo de
+regresión clásica (véase la sección de prerrequisitos de la
+Introducción).
 
 ### AR(1)
 
@@ -679,7 +814,9 @@ $AR(1)$, el cual podemos definir como una Ecuación Lineal en Diferencia
 de Primer Orden Estocástica. Diremos que una Ecuación Lineal en
 Diferencia de Primer Orden es estocástica si en su representación
 analítica considera un componente estocástico como en la ecuación
-\@ref(eq:EDOEst) descrita a continuación: \begin{equation}
+\@ref(eq:EDOEst) descrita a continuación:
+
+\begin{equation}
     X_t = a_0 + a_1 X_{t-1} + U_t
     (\#eq:EDOEst)
 \end{equation}
@@ -692,17 +829,23 @@ variable--, $X_0$ es el valor inicial del proceso $X_t$. No obstante, en
 ocasiones vamos a asumir que la covarianza será cero (0), por lo que en
 esos casos tendremos un proceso puramente aleatorio. Considerando la
 ecuación \@ref(eq:EDOEst) y un proceso de sustitución sucesivo podemos
-establecer lo siguiente, empezando con $X_1$: \begin{eqnarray*}
+establecer lo siguiente, empezando con $X_1$:
+
+\begin{eqnarray*}
     X_{1} & = & a_0 + a_1 X_{0} + U_{1}
 \end{eqnarray*}
 
-Para $X_2$: \begin{eqnarray*}
+Para $X_2$:
+
+\begin{eqnarray*}
     X_{2} & = & a_0 + a_1 X_{1} + U_{2} \\
     & = & a_0 + a_1 (a_0 + a_1 X_{0} + U_{1}) + U_{2} \\
     & = & a_0 + a_1 a_0 + a_1^2 X_{0} + a_1 U_{1} + U_{2}
 \end{eqnarray*}
 
-Para $X_3$: \begin{eqnarray*}
+Para $X_3$:
+
+\begin{eqnarray*}
     X_{3} & = & a_0 + a_1 X_{2} + U_{3} \\
     & = & a_0 + a_1 (a_0 + a_1 a_0 + a_1^2 X_{0} + a_1 U_{1} + U_{2}) + U_{3} \\
     & = & a_0 + a_1 a_0 + a_1^2 a_0 + a_1^3 X_{0} + a_1^2 U_{1} + a_1 U_{2} + U_{3}
@@ -744,13 +887,17 @@ Observemos que la ecuación \@ref(eq:EDOSLP) se puede reescribir si
 consideramos la formulación que en la literatura se denomina como la
 descomposición de Wold, en la cual se define que es posible asumir que
 $\psi_j = a_1^j$ y se considera el caso en el cual $|a_1| < 1$.
-De esta forma tendremos, por ejemplo, que: \begin{equation*}
+De esta forma tendremos, por ejemplo, que:
+
+\begin{equation*}
     \sum^{\infty}_{j = 0} \psi^2_j = \sum^{\infty}_{j = 0} a_1^{2j} = \frac{1}{1 - a_1^2} 
 \end{equation*}
 
 Alternativamente y de forma similar a las ecuaciones en diferencia
 estudiadas previamente, podemos escribir el proceso $AR(1)$ mediante el
-uso del operador rezago como: \begin{eqnarray}
+uso del operador rezago como:
+
+\begin{eqnarray}
     X_t & = & a_0 + a_1 L X_t + U_t \nonumber \\
     X_t - a_1 L X_t & = & a_0 + U_t \nonumber \\
     (1 - a_1 L) X_t & = & a_0 + U_t \nonumber \\
@@ -759,12 +906,16 @@ uso del operador rezago como: \begin{eqnarray}
 \end{eqnarray}
 
 En esta última ecuación retomamos el siguiente término para reescribirlo
-como: \begin{equation}
+como:
+
+\begin{equation}
     \frac{1}{1 - a_1 L} = 1 + a_1 L + a_1^2 L^2 + a_1^3 L^3 + \ldots 
 \end{equation}
 
 Tomando este resultado para sustituirlo en la ecuación \@ref(eq:AR01),
-obtenemos la siguiente expresión: \begin{eqnarray}
+obtenemos la siguiente expresión:
+
+\begin{eqnarray}
     X_t & = & (1 + a_1 L + a_1^2 L^2 + a_1^3 L^3 + \ldots) a_0 + (1 + a_1 L + a_1^2 L^2 + a_1^3 L^3 + \ldots) U_t \nonumber \\
     & = & (1 + a_1 + a_1^2 + a_1^3 + \ldots) a_0 + U_t + a_1 U_{t-1} + a_1^2 U_{t-2} + a_1^3 U_{t-3} + \ldots \nonumber \\
     & = & \frac{a_0}{1 - a_1} + \sum^{\infty}_{j = 0} a_1^j U_{t-j}
@@ -805,7 +956,9 @@ momento o valor esperado de la serie de tiempo será el siguiente:
 \end{eqnarray}
 
 Respecto de la varianza podemos escribir la siguiente expresión a partir
-de la ecuación \@ref(eq:AR1Sol): \begin{eqnarray}
+de la ecuación \@ref(eq:AR1Sol):
+
+\begin{eqnarray}
     Var[X_t] & = & \mathbb{E}[(X_t - \mu)^2] \nonumber \\
     & = & \mathbb{E} \left[ \left( \frac{a_0}{1 - a_1} + \sum^{\infty}_{j = 0} a_1^j U_{t-j} - \frac{a_0}{1 - a_1} \right)^2 \right] \nonumber \\
     & = & \mathbb{E}[(U_{t} + a_1 U_{t-1} + a_1^2 U_{t-2} + a_1^3 U_{t-3} + \ldots)^2] \nonumber \\
@@ -824,7 +977,9 @@ pueden verse como $\mathbb{E}[U_t U_s] = \sigma^2$, para $t = s$, y
 $\mathbb{E}[U_t U_s] = 0$, para cualquier otro caso, respectivamente.
 
 Dicho lo anterior, partiendo de la ecuación \@ref(eq:AR1Sol) la
-covarianza de la serie estará dada por: \begin{eqnarray}
+covarianza de la serie estará dada por:
+
+\begin{eqnarray}
     Cov(X_t, X_{t-\tau}) & = & \mathbb{E}[(X_t - \mu)(X_{t-\tau} - \mu)] \nonumber \\
     & = & \mathbb{E} \left[ \left( \frac{a_0}{1 - a_1} + \sum^{\infty}_{j = 0} a_1^j U_{t-j} - \frac{a_0}{1 - a_1} \right) \right. \nonumber \\
     &   & \left. \times \left( \frac{a_0}{1 - a_1} + \sum^{\infty}_{j = 0} a_1^j U_{t-\tau-j} - \frac{a_0}{1 - a_1} \right) \right] \nonumber \\
@@ -835,7 +990,9 @@ covarianza de la serie estará dada por: \begin{eqnarray}
 
 Nótese que con estos resultados en las ecuaciones \@ref(eq:AR1Var) y
 \@ref(eq:AR1Cov) podemos construir la función de autocorrelación teórica
-como sigue: \begin{eqnarray}
+como sigue:
+
+\begin{eqnarray}
     \rho(\tau) & = & \frac{\gamma(\tau)}{\gamma(0)} \nonumber \\
     & = & a_1^\tau
 \end{eqnarray}
@@ -863,58 +1020,56 @@ aleatorios de una función normal con media $0$ y desviación estándar
 $4$. Los detalles del proceso simulado se muestran en las siguientes
 gráficas.
 
-La Figura \@ref(fig:fig41) ilustra el comportamiento que se debería
-observar en una serie considerando el procedimiento iterativo de
-construcción. Por su parte, la Figura \@ref(fig:fig42) ilustra el
-proceso o trayectoria de la solución de la serie de tiempo. Finalmente,
-las Figuras \@ref(fig:fig43) y \@ref(fig:fig44) muestran el correlograma
-calculado considerando una función de autocorrelación aplicada al
-proceso real y una función de autocorrelación aplicada al proceso
-teórico, respectivamente.
+La Figura \@ref(fig:fig41) ilustra la trayectoria que resulta de
+construir la serie de forma iterativa a partir de la ecuación
+\@ref(eq:EDOEst). Por su parte, la Figura \@ref(fig:fig42) contrasta esa
+misma realización con los momentos teóricos que derivamos arriba: la
+media $\mu = a_0/(1 - a_1)$ de la ecuación \@ref(eq:AR1m1) y las bandas
+de $\pm 2$ desviaciones estándar no condicionales,
+$\pm 2 \sqrt{\gamma(0)}$, con $\gamma(0)$ dada por la ecuación
+\@ref(eq:AR1Var). Finalmente, las Figuras \@ref(fig:fig43) y
+\@ref(fig:fig44) comparan la función de autocorrelación estimada sobre
+la serie simulada con la función de autocorrelación teórica
+$\rho(\tau) = a_1^{\tau}$.
 
-```{r fig41, fig.cap = "Comportamiento del Proceso Real ('Estimado')", fig.align='center', message=FALSE, warning=FALSE}
+```{r fig41, fig.cap = "Trayectoria simulada de un proceso $AR(1)$ con $a_0 = 5$ y $a_1 = 0.9$", fig.align='center', message=FALSE, warning=FALSE}
 
 library(ggplot2)
 library(dplyr)
 library(latex2exp)
 
-a0 <- 5; a1 <- 0.9; X_0 <- (a0/(1 - a1)); T <- 1000
+a0 <- 5; a1 <- 0.9; sigma <- 4; X_0 <- (a0/(1 - a1)); T <- 1000
 
 X_t <- data.frame(Tiempo = c(0:T))
 
 
 set.seed(12345)
 
-# Agregamos un término estocástico al data frame
+# Agregamos el término estocástico (ruido blanco) al data frame
 
-X_t$U_t <- rnorm(T+1, mean = 0, sd = 4)
+X_t$U_t <- rnorm(T + 1, mean = 0, sd = sigma)
 
-# Agregamos columnas con NA's para un proceso teorico y uno real
-X_t$X_t <- NA
+# Columna para la serie simulada; inicia en el valor inicial X_0
 X_t$XR_t <- NA
-
-# La serie teórica inicia en un valor inicial X_0
-X_t$X_t[1] <- X_0
-
-# La serie real inicia en un valor inicial X_0
 X_t$XR_t[1] <- X_0
 
-# Agregamos una columna para la función de Autocorrelación teórica:
-X_t$rho <-NA
+# Columna para la función de autocorrelación teórica: rho(tau) = a1^tau
+X_t$rho <- NA
 
 for (i in 2:(T + 1)) {
-  # Real:
+  # Recursión del AR(1):
   X_t$XR_t[i] = a0 + a1*X_t$XR_t[i-1] + X_t$U_t[i-1]
-  
-  # Teórico:
-  X_t$X_t[i] = X_t$X_t[i-1] + (a1^(i-1))*X_t$U_t[i-1]
-  
-  # Autocorrelación:
+
+  # Autocorrelación teórica del rezago (i-1):
   X_t$rho[i-1] = a1^(i-1)
 }
 
+# Momentos teóricos del proceso (ecuaciones de la media y la varianza)
+mu_teo    <- a0/(1 - a1)
+sd_teo    <- sqrt(sigma^2/(1 - a1^2))
+
 ggplot(data = X_t, aes(x = Tiempo, y = XR_t)) + 
-  geom_line(size = 0.5, color = "darkred") +
+  geom_line(linewidth = 0.5, color = "darkred") +
   #theme_bw() + 
   xlab("Tiempo") + 
   ylab(TeX("$X_t$")) + 
@@ -924,7 +1079,7 @@ ggplot(data = X_t, aes(x = Tiempo, y = XR_t)) +
   theme(plot.caption = element_text(size = 10, hjust = 0)) +
   theme(plot.margin = unit(c(1,1,1,1), "cm")) +
   labs(
-    title = "Comportamiento del Proceso Real ('Estimado')",
+    title = "Trayectoria simulada de un AR(1) con a0 = 5 y a1 = 0.9",
     subtitle = "Con un error con Distribución Normal (media = 0, desviación estándar = 4)",
     caption = "Fuente: Elaboración propia."
   )
@@ -932,11 +1087,15 @@ ggplot(data = X_t, aes(x = Tiempo, y = XR_t)) +
 
 ```
 
-```{r fig42, fig.cap = "Comportamiento del Proceso Teórico", fig.align='center', message=FALSE, warning=FALSE}
+```{r fig42, fig.cap = "Serie simulada frente a sus momentos teóricos: media $\\mu = a_0/(1-a_1)$ (línea azul) y bandas de $\\pm 2$ desviaciones estándar no condicionales (líneas punteadas)", fig.align='center', message=FALSE, warning=FALSE}
 
-ggplot(data = X_t, aes(x = Tiempo, y = X_t)) + 
-  geom_line(size = 0.5, color = "darkblue") +
-  #theme_bw() + 
+ggplot(data = X_t, aes(x = Tiempo, y = XR_t)) + 
+  geom_line(linewidth = 0.4, color = "gray50") +
+  geom_hline(yintercept = mu_teo, color = "darkblue", linewidth = 0.8) +
+  geom_hline(yintercept = mu_teo + 2*sd_teo, color = "darkblue",
+             linetype = "dashed") +
+  geom_hline(yintercept = mu_teo - 2*sd_teo, color = "darkblue",
+             linetype = "dashed") +
   xlab("Tiempo") + 
   ylab(TeX("$X_t$")) + 
   theme(plot.title = element_text(size = 11, face = "bold", 
@@ -945,24 +1104,25 @@ ggplot(data = X_t, aes(x = Tiempo, y = X_t)) +
   theme(plot.caption = element_text(size = 10, hjust = 0)) +
   theme(plot.margin = unit(c(1,1,1,1), "cm")) +
   labs(
-    title = "Comportamiento del Proceso Teórico",
-    subtitle = "Con un error con Distribución Normal (media = 0, desviación estándar = 4)",
+    title = "Serie simulada y momentos teóricos del AR(1)",
+    subtitle = paste0("Media teórica = ", round(mu_teo, 2),
+                      "; desviación estándar teórica = ", round(sd_teo, 2)),
     caption = "Fuente: Elaboración propia."
   )
 
 
 ```
 
-```{r fig43, fig.cap = "Función de Autocorrelación Real", fig.align='center', message=FALSE, warning=FALSE}
+```{r fig43, fig.cap = "Función de autocorrelación estimada sobre la serie simulada", fig.align='center', message=FALSE, warning=FALSE}
 
 acf(X_t$XR_t, lag.max = 30, col = "blue", 
     ylab = "Autocorrelación",
     xlab="Rezagos", 
-    main="Función de Autocorrelación Real")
+    main="Función de Autocorrelación estimada")
 
 ```
 
-```{r fig44, fig.cap = "Función de Autocorrelación Teórica", fig.align='center', message=FALSE, warning=FALSE}
+```{r fig44, fig.cap = "Función de autocorrelación teórica del $AR(1)$: $\\rho(\\tau) = a_1^{\\tau}$", fig.align='center', message=FALSE, warning=FALSE}
 
 barplot(X_t$rho[1:30], names.arg = c(1:30), col = "blue", 
         border="blue", density = c(10,20), 
@@ -972,30 +1132,49 @@ barplot(X_t$rho[1:30], names.arg = c(1:30), col = "blue",
 
 ```
 
-Recordemos que una trayectoria de equilibrio o solución de un $AR(1)$ es
-como se muestra en la ecuación \@ref(eq:AR1Sol). Así, nuestra serie
-simulada cumple con la característica de que los errores son más
-relevantes cuando la serie es corta. Por el contrario, los errores son
-menos relevantes, cuando la serie es muy larga. La Figura
-\@ref(fig:fig45) ilustra esta observación de la trayectoria de
-equilibrio.
+Recordemos que la solución de un $AR(1)$ es la de la ecuación
+\@ref(eq:AR1Sol): el nivel de la serie es un promedio ponderado de los
+choques pasados con pesos $a_1^j$ que decaen geométricamente. En
+consecuencia, el valor del parámetro $a_1$ determina qué tan persistente
+es el efecto de un choque: mientras más cercano a uno, más lentamente se
+disipa. La Figura \@ref(fig:fig45) ilustra esta idea comparando dos
+procesos $AR(1)$ construidos **con los mismos choques** $U_t$ y la misma
+media teórica, pero con $a_1 = 0.9$ y $a_1 = 0.5$: el primero se aleja de
+su media durante episodios prolongados, mientras que el segundo regresa
+a ella con rapidez.
 
-```{r fig45, fig.cap = "Comportamiento de los Procesos Real y Teórico", fig.align='center', message=FALSE, warning=FALSE}
+```{r fig45, fig.cap = "Persistencia de los choques en un $AR(1)$: dos procesos construidos con los mismos choques y la misma media teórica ($\\mu = 50$), uno con $a_1 = 0.9$ y otro con $a_1 = 0.5$", fig.align='center', message=FALSE, warning=FALSE}
+
+# Segundo proceso: mismo ruido blanco y misma media teórica (mu = 50),
+# pero con menor persistencia (a1 = 0.5 implica a0 = 25)
+a1_b <- 0.5
+a0_b <- mu_teo*(1 - a1_b)
+
+X_t$XB_t <- NA
+X_t$XB_t[1] <- mu_teo
+
+for (i in 2:(T + 1)) {
+  X_t$XB_t[i] = a0_b + a1_b*X_t$XB_t[i-1] + X_t$U_t[i-1]
+}
 
 ggplot(data = X_t, aes(x = Tiempo)) +
-  geom_line(aes(y = XR_t), size = 0.5, color = "darkred") +
-  geom_line(aes(y = X_t), size = 0.5, color = "darkblue") +
-  #theme_bw() + 
+  geom_line(aes(y = XR_t, color = "a1 = 0.9"), linewidth = 0.5) +
+  geom_line(aes(y = XB_t, color = "a1 = 0.5"), linewidth = 0.5) +
+  geom_hline(yintercept = mu_teo, linetype = "dashed",
+             color = "gray30") +
+  scale_color_manual(values = c("a1 = 0.9" = "darkred",
+                                "a1 = 0.5" = "darkblue")) +
   xlab("Tiempo") + 
   ylab(TeX("$X_t$")) + 
+  theme(legend.position = "bottom", legend.title = element_blank()) +
   theme(plot.title = element_text(size = 11, face = "bold", 
                                   hjust = 0)) + 
   theme(plot.subtitle = element_text(size = 10, hjust = 0)) + 
   theme(plot.caption = element_text(size = 10, hjust = 0)) +
   theme(plot.margin = unit(c(1,1,1,1), "cm")) +
   labs(
-    title = "Comportamiento de los Procesos Real y Teórico",
-    subtitle = "Con un error con Distribución Normal (media = 0, desviación estándar = 4)",
+    title = "Efecto de la persistencia en un AR(1)",
+    subtitle = "Mismos choques y misma media teórica; sólo cambia a1",
     caption = "Fuente: Elaboración propia."
   )
 
@@ -1017,7 +1196,9 @@ y con un comportamiento parecido a un proceso estacionario.
 
 Así, para cada una de las series que analicemos en diferencias
 logarítmicas respecto del momento $k$ las expresaremos bajo la siguiente
-transformación: \begin{equation*}
+transformación:
+
+\begin{equation*}
     DLX_t = log(X_t) - log(X_{t-k})
 \end{equation*}
 
@@ -1060,7 +1241,7 @@ Pax_LMetro <- ts(log(Datos$Pax_Metro), start = c(2000, 1),
 
 # Diferencias mensuales:
 Pax_DLMetro <- ts( log(Datos$Pax_Metro) - 
-                   lag( log(Datos$Pax_Metro), 1 ),
+                   dplyr::lag( log(Datos$Pax_Metro), 1 ),
                  start = c(2000, 1), freq = 12)
 
 #
@@ -1127,7 +1308,9 @@ aplicación discutiremos más adelante.
 
 Una vez analizado el caso de $AR(1)$ analizaremos el caso del $AR(2)$.
 La ecuación generalizada del proceso autorregresivo de orden 2 (denotado
-como $AR(2)$) puede ser escrita como: \begin{equation}
+como $AR(2)$) puede ser escrita como:
+
+\begin{equation}
     X_t = a_0 + a_1 X_{t-1} + a_2 X_{t-2} + U_t
     (\#eq:AR2Eq)
 \end{equation}
@@ -1136,7 +1319,9 @@ Donde $U_t$ denota un proceso puramente aleatorio con media cero ($0$),
 varianza constante ($\sigma^2$) y autocovarianza cero
 ($Cov(U_t, U_s) = 0$, con $t \neq s$), y un parámetro $a_2 \neq 0$. Así,
 utilizando el operador rezago podemos reescribir la ecuación
-\@ref(eq:AR2Eq) como: \begin{eqnarray*}     
+\@ref(eq:AR2Eq) como:
+
+\begin{eqnarray*}
     X_t - a_1 X_{t-1} - a_2 X_{t-2} & = & a_0 + U_t \\
     (1 - a_1 L^1 - a_2 L^2) X_t & = & a_0 + U_t
 \end{eqnarray*}
@@ -1144,13 +1329,17 @@ utilizando el operador rezago podemos reescribir la ecuación
 Donde, vamos a denotar a $\alpha (L) = (1 - a_1 L^1 - a_2 L^2)$, y lo
 denotaremos como un polinomio que depende del operador rezago y que es
 distinto de cero. De esta forma podemos reescribir la ecuación
-\@ref(eq:AR2Eq) como: \begin{equation}
+\@ref(eq:AR2Eq) como:
+
+\begin{equation}
     \alpha(L) X_t = a_0 + U_t
 \end{equation}
 
 Ahora, supongamos que existe el inverso multiplicativo del polinomio
 $\alpha(L)$, el cual será denotado como: $\alpha^{-1}(L)$ y cumple con
-que: \begin{equation}
+que:
+
+\begin{equation}
     \alpha^{-1}(L) \alpha(L) = 1    
 \end{equation}
 
@@ -1161,18 +1350,24 @@ Así, podemos escribir la solución a la ecuación \@ref(eq:AR2Eq) como:
 
 Si utilizamos el hecho que $\alpha^{-1}(L)$ se puede descomponer a
 través del procedimiento de Wold en un polinomio de forma similar al
-caso de $AR(1)$, tenemos que: \begin{equation}
+caso de $AR(1)$, tenemos que:
+
+\begin{equation}
     \alpha^{-1}(L) = \psi_0 + \psi_1 L + \psi_2 L^2 + \ldots
 \end{equation}
 
 Por lo tanto, el inverso multiplicativo $\alpha^{-1}(L)$ se puede ver
-como: \begin{equation}
+como:
+
+\begin{equation}
     1 = (1 - a_1 L^1 - a_2 L^2) (\psi_0 + \psi_1 L + \psi_2 L^2 + \ldots)
     (\#eq:InvAlpha)
 \end{equation}
 
 Desarrollando la ecuación \@ref(eq:InvAlpha) tenemos la siguiente
-expresión: \begin{eqnarray*}
+expresión:
+
+\begin{eqnarray*}
   1 & = & \psi_0 + \psi_1 L + \psi_2 L^2 + \psi_3 L^3 + \ldots \\
   &  &  - a_1 \psi_0 L - a_1 \psi_1 L^2 - a_1 \psi_2 L^3 - \ldots \\
   &  &  - a_2 \psi_0 L^2 - a_2 \psi_1 L^3 - \ldots
@@ -1212,7 +1407,7 @@ parámetros $a_0$, $a_1$ y $a_2$. En particular, $\psi_0 = 1$ y
 $\psi_1 = a_1$, como describimos anteriormente. Al igual que en el caso
 del $AR(1)$, en la ecuación \@ref(eq:AR2EqSol) las condiciones de
 estabilidad estarán dadas por las soluciones del siguiente polinomio
-característico:^[Note que las raíces son equivalentes al inverso de las del polinomio dado por $\lambda^2 a_2 - \lambda a_1 - 1 = 0$.]
+característico:^[Note que estas raíces son los recíprocos de las del polinomio en el operador rezago $1 - a_1 x - a_2 x^2 = 0$, que reordenado es $a_2 x^2 + a_1 x - 1 = 0$ --el mismo polinomio característico del Capítulo \@ref(cap-eqdiff)--.]
 \begin{equation}
     \lambda^2 - \lambda a_1 - a_2 = 0
 \end{equation}
@@ -1223,7 +1418,9 @@ Estas son las condiciones de estabilidad para el proceso $AR(2)$.
 
 Finalmente, al igual que en un $AR(1)$, a continuación determinamos los
 momentos de una serie que sigue un proceso $AR(2)$. Iniciamos con la
-determinación de la media de la serie: \begin{equation}
+determinación de la media de la serie:
+
+\begin{equation}
     \mathbb{E}[X_t] = \mu = \frac{a_0}{1 - a_1 - a_2}
 \end{equation}
 
@@ -1232,7 +1429,9 @@ $i = 0, 1, 2, \ldots$. Para determinar la varianza utilizaremos las
 siguientes relaciones basadas en el uso del valor esperado, varianza y
 covarianza de la serie. Adicionalmente, para simplificar el trabajo
 asumamos que $a_0 = 0$, lo cual implica que $\mu = 0$. Dicho lo
-anterior, partamos de: \begin{eqnarray*}
+anterior, partamos de:
+
+\begin{eqnarray*}
     \mathbb{E}[X_t X_{t - \tau}] & = & \mathbb{E}[(a_1 X_{t-1} + a_2 X_{t-2} + U_t) X_{t - \tau}]\\
     & = & a_1 \mathbb{E}[X_{t - 1} X_{t - \tau}] + a_2 \mathbb{E}[X_{t - 2} X_{t - \tau}] + \mathbb{E}[U_{t} X_{t - \tau}]
 \end{eqnarray*}
@@ -1241,7 +1440,9 @@ Donde $\tau = 0, 1, 2, 3, \ldots$ y $\mathbb{E}[U_{t} X_{t - \tau}] = 0$
 para todo
 $\tau \neq 0$.^[Es fácil demostrar esta afirmación, sólo requiere desarrollar la expresión y utilizar el hecho de que $U_t$ es un proceso puramente aleatorio, por lo que la covarianza es cero (0).]
 Dicho esto, podemos derivar el valor del valor esperado para diferentes
-valores de $\tau$: \begin{eqnarray*}
+valores de $\tau$:
+
+\begin{eqnarray*}
     \tau = 0 & : & \gamma(0) = a_1 \gamma(1) + a_2 \gamma(2) + \sigma^2 \\
     \tau = 1 & : & \gamma(1) = a_1 \gamma(0) + a_2 \gamma(1) \\
     \tau = 2 & : & \gamma(2) = a_1 \gamma(1) + a_2 \gamma(0) \\
@@ -1250,7 +1451,9 @@ valores de $\tau$: \begin{eqnarray*}
 
 Donde debe ser claro que
 $\mathbb{E}[(X_{t} - \mu)(X_{t - \tau} - \mu)] = \mathbb{E}[X_{t} X_{t - \tau}] = \gamma(\tau)$.
-Así, en general cuando $\tau \neq 0$: \begin{equation}    
+Así, en general cuando $\tau \neq 0$:
+
+\begin{equation}
     \gamma(\tau) = a_1 \gamma(\tau - 1) + a_2 \gamma(\tau - 2)
 \end{equation}
 
@@ -1273,7 +1476,9 @@ obtenemos que la varianza y las covarianzas estarán determinadas por:
 Recordemos que las funciones de autocorrelación se obtienen de la
 división de cada una de las funciones de covarianza ($\gamma(\tau)$) por
 la varianza ($\gamma(0)$). Así, podemos construir la siguiente
-expresión: \begin{equation}
+expresión:
+
+\begin{equation}
     \rho(\tau) - a_1 \rho(\tau - 1) - a_2 \rho(\tau - 2) = 0
 \end{equation}
 
@@ -1327,7 +1532,7 @@ LPax_Nal <- ts(log(Datos$Pax_Nal),
 
 # Diferencias mensuales:
 DLPax_Nal <- ts(log(Datos$Pax_Nal) - 
-                lag(log(Datos$Pax_Nal), 1),
+                dplyr::lag(log(Datos$Pax_Nal), 1),
                 start = c(2000, 1), freq = 12)
 
 #
@@ -1367,7 +1572,10 @@ arima_kable(AR_DLPax_Nal, "AR(2) para la variable $DLPaxNal_t$")
 Para ambos casos se reportan los errores estándar y el criterio de
 Akaike (AIC). Finalmente, en la Figura \@ref(fig:fig48) mostramos las
 raíces del polinomio característico para verificar la convergencia de
-las soluciones.
+las soluciones. Las funciones `arroots()`, `maroots()` y
+`plot.armaroots()` que usamos para graficarlas están tomadas del código
+publicado por Rob J. Hyndman en su blog *Hyndsight*, que es también la
+base de la función `plot.Arima()` del paquete `forecast`.^[Disponible en <https://robjhyndman.com/hyndsight/arma-roots/>. Los archivos `arroots.R`, `maroots.R` y `plot.armaroots.R` del repositorio conservan esa atribución en su encabezado.]
 
 ```{r fig48, fig.cap = "Inverso de las Raíces del polinomio característico", fig.align='center'}
 
@@ -1397,18 +1605,24 @@ descrito por la siguiente ecuación en diferencia estocástica:
 Donde $a_p \neq 0$, y $U_t$ es un proceso puramente aleatorio con media
 cero (0), varianza constante ($\sigma^2$) y covarianza cero (0). Usando
 el operador rezago, $L^k$, para $k = 0, 1, 2, \ldots, p$, obtenemos la
-siguiente expresión de la ecuación \@ref(eq:ARpEq): \begin{equation}
+siguiente expresión de la ecuación \@ref(eq:ARpEq):
+
+\begin{equation}
     (1 - a_1 L - a_2 L^2 - a_3 L^3 - \ldots - a_p L^p) X_t = a_0 + U_t
 \end{equation}
 
-Definamos el polinomio $\alpha(L)$ como: \begin{equation}
+Definamos el polinomio $\alpha(L)$ como:
+
+\begin{equation}
     \alpha(L) = 1 - a_1 L - a_2 L^2 - a_3 L^3 - \ldots - a_p L^p
     (\#eq:PolA)
 \end{equation}
 
 De forma similar que en los procesos $AR(1)$ y $AR(2)$, las condiciones
 de estabilidad del proceso $AR(p)$ estarán dadas por la solución de la
-ecuación característica: \begin{equation}
+ecuación característica:
+
+\begin{equation}
     \lambda^p - a_1 \lambda^{p-1} - a_2 \lambda^{p-2} - a_3 \lambda^{p-3} - \ldots - a_p = 0
 \end{equation}
 
@@ -1425,14 +1639,18 @@ Donde, por construcción de $\alpha(L) \alpha^{-1}(L) = 1$ implica que
 $\psi_0 = 1$. De forma similar a los procesos AR(1) y AR(2), es posible
 determinar el valor de los coeficientes $\psi_j$ en términos de los
 coeficientes $a_i$. Así, la solución del proceso $AR(p)$ estará dada
-por: \begin{equation}
+por:
+
+\begin{equation}
     X_t = \frac{a_0}{1 - a_1  - a_2 - a_3  - \ldots - a_p} + \sum^{\infty}_{j = 0} \psi_j U_{t-j}
     (\#eq:ARpEqSol)
 \end{equation}
 
 Considerando la solución de la ecuación \@ref(eq:ARpEq) expresada en la
 ecuación \@ref(eq:ARpEqSol) podemos determinar los momentos del proceso
-y que estarán dados por una media como: \begin{equation}
+y que estarán dados por una media como:
+
+\begin{equation}
     \mathbb{E}[X_t] = \mu = \frac{a_0}{1 - a_1  - a_2 - a_3  - \ldots - a_p}
 \end{equation}
 
@@ -1441,13 +1659,17 @@ determinar la varianza del proceso, sin pérdida de generalidad, podemos
 definir una ecuación: $\gamma(\tau) = \mathbb{E}[X_{t - \tau} X_t]$, la
 cual (omitiendo la constante, ya que la correlación de una constante con
 cualquier variable aleatoria que depende del tiempo es cero (0)) puede
-ser escrita como: \begin{equation}
+ser escrita como:
+
+\begin{equation}
     \gamma(\tau) = \mathbb{E}[(X_{t - \tau}) \cdot (a_1 X_{t-1} + a_2 X_{t-2} + a_3 X_{t-3} + \ldots + a_p X_{t-p} + U_t)]
 \end{equation}
 
 Donde $\tau = 0, 1, 2, \ldots, p$ y $a_0 = 0$, lo que implica que
 $\mu = 0$. De lo anterior obtenemos el siguiente conjunto de ecuaciones
-mediante sustituciones de los valores de $\tau$: \begin{eqnarray}
+mediante sustituciones de los valores de $\tau$:
+
+\begin{eqnarray}
     \gamma(0) & = & a_1 \gamma(1) + a_2 \gamma(2) + \ldots + a_p \gamma(p) + \sigma^2 \nonumber \\
     \gamma(1) & = & a_1 \gamma(0) + a_2 \gamma(1) + \ldots + a_p \gamma(p-1) \nonumber \\
     \vdots \nonumber \\
@@ -1455,13 +1677,17 @@ mediante sustituciones de los valores de $\tau$: \begin{eqnarray}
 \end{eqnarray}
 
 De esta forma, es fácil observar que la ecuación general para $p > 0$
-estará dada por: \begin{equation}
+estará dada por:
+
+\begin{equation}
     \gamma(\tau) - a_1 \gamma(\tau - 1) - a_2 \gamma(\tau - 2) - \ldots - a_p \gamma(\tau - p) = 0
     (\#eq:Gammap)
 \end{equation}
 
 Dividiendo la ecuación \@ref(eq:Gammap) por $\gamma(0)$, se obtiene la
-siguiente ecuación: \begin{equation}
+siguiente ecuación:
+
+\begin{equation}
     \rho(\tau) - a_1 \rho(\tau - 1) - a_2 \rho(\tau - 2) - \ldots - a_p \rho(\tau - p) = 0
 \end{equation}
 
@@ -1474,7 +1700,9 @@ Así, podemos escribir el siguiente sistema de ecuaciones:
 \end{eqnarray}
 
 Lo anterior se puede expresar como un conjunto de vectores y matrices de
-la siguiente forma: \begin{equation}
+la siguiente forma:
+
+\begin{equation}
     \left[ 
     \begin{array}{c}
         \rho(1) \\
@@ -1506,11 +1734,15 @@ la siguiente forma: \begin{equation}
 
 De lo anterior podemos escribir la siguiente ecuación que es una forma
 alternativa para expresar los valores de los coeficientes $a_i$ de la
-solución del proceso $AR(p)$: \begin{equation}
+solución del proceso $AR(p)$:
+
+\begin{equation}
     \boldsymbol{\rho} = \mathbf{R} \mathbf{a}
 \end{equation}
 
-Es decir, podemos obtener la siguiente expresión: \begin{equation}
+Es decir, podemos obtener la siguiente expresión:
+
+\begin{equation}
     \mathbf{a} = \mathbf{R}^{-1} \boldsymbol{\rho}
 \end{equation}
 
@@ -1551,7 +1783,7 @@ LPax_Int <- ts(log(Datos$Pax_Int),
                freq = 12)
 
 # Diferencias mensuales:
-DLPax_Int <- ts(log(Datos$Pax_Int) - lag(log(Datos$Pax_Int), 1),
+DLPax_Int <- ts(log(Datos$Pax_Int) - dplyr::lag(log(Datos$Pax_Int), 1),
                 start = c(2000, 1), 
                 freq = 12)
 
@@ -1616,12 +1848,16 @@ par(mfrow=c(1,1))
 Una vez planteado el proceso generalizado de $AR(p)$, iniciamos el
 planteamiento de los procesos de medias móviles, denotados como $MA(q)$.
 Iniciemos con el planteamiento del proceso $MA(1)$, que se puede
-escribir como una ecuación como la siguiente: \begin{equation}
+escribir como una ecuación como la siguiente:
+
+\begin{equation}
     X_t = \mu + U_t - b_1 U_{t-1}
     (\#eq:MA1Eq)
 \end{equation}
 
-O como: \begin{equation}
+O como:
+
+\begin{equation}
     X_t - \mu = (1 - b_1 L) U_{t}
 \end{equation}
 
@@ -1638,7 +1874,9 @@ un proceso $MA(1)$. En el caso de la media, observamos que será:
     & = & \mu
 \end{eqnarray}
 
-Por su parte, la varianza estará dada por: \begin{eqnarray}
+Por su parte, la varianza estará dada por:
+
+\begin{eqnarray}
     Var[X_t] & = & \mathbb{E}[(X_t - \mu)^2] \nonumber \\
     & = & \mathbb{E}[(U_t - b_1 U_{t-1})^2] \nonumber \\
     & = & \mathbb{E}[U_t^2 - 2 b_1 U_t U_{t-1} + b_1^2 U_{t - 1}^2] \nonumber \\
@@ -1650,7 +1888,7 @@ Por su parte, la varianza estará dada por: \begin{eqnarray}
 De esta forma, la varianza del proceso es constante en cualquier periodo
 $t$. Para determinar la covarianza utilizaremos la siguiente ecuación:
 \begin{eqnarray}
-    \mathbb{E}[(x_t - \mu)(x_{t + \tau} - \mu)] & = & \mathbb{E}[(U_t - b_1 U_{t-1})(U_{t + \tau} - b_1 U_{t + \tau - 1})] \nonumber \\
+    \mathbb{E}[(X_t - \mu)(X_{t + \tau} - \mu)] & = & \mathbb{E}[(U_t - b_1 U_{t-1})(U_{t + \tau} - b_1 U_{t + \tau - 1})] \nonumber \\
     & = & \mathbb{E}[U_t U_{t + \tau} - b_1 U_t U_{t + \tau - 1} - b_1 U_{t - 1} U_{t + \tau} \nonumber \\
     &   & + b_1^2 U_{t - 1} U_{t + \tau - 1}] \nonumber \\
     & = & \mathbb{E}[U_t U_{t + \tau}] - b_1 \mathbb{E}[U_t U_{t + \tau - 1}] \nonumber \\
@@ -1661,22 +1899,28 @@ $t$. Para determinar la covarianza utilizaremos la siguiente ecuación:
 Si hacemos sustituciones de diferentes valores de $\tau$ en la ecuación
 \@ref(eq:MA1Cov) notaremos que la covarianza será distinta de cero
 únicamente para el caso de $\tau = 1, -1$. En ambos casos tendremos como
-resultado: \begin{eqnarray}
-    \mathbb{E}[(x_t - \mu)(x_{t + 1} - \mu)] & = & \mathbb{E}[(x_t - \mu)(x_{t - 1} - \mu)] \nonumber \\
+resultado:
+
+\begin{eqnarray}
+    \mathbb{E}[(X_t - \mu)(X_{t + 1} - \mu)] & = & \mathbb{E}[(X_t - \mu)(X_{t - 1} - \mu)] \nonumber \\
     & = & - b_1 \mathbb{E}[U_t U_{t}] \nonumber \\
     & = & - b_1 \mathbb{E}[U_{t - 1} U_{t - 1}] \nonumber \\ 
     & = & - b_1 \sigma^2 = \gamma(1)
 \end{eqnarray}
 
 De esta forma tendremos que las funciones de autocorrelación estarán
-dadas por los siguientes casos: \begin{eqnarray}
+dadas por los siguientes casos:
+
+\begin{eqnarray}
     \rho(0) & = & 1 \nonumber \\
     \rho(1) & = & \frac{- b_1}{1 + b_1^2} \nonumber \\
     \rho(\tau) & = & 0 \text{ para todo } \tau > 1 \nonumber 
 \end{eqnarray}
 
 Ahora regresando a la ecuación \@ref(eq:MA1Eq), su solución la podemos
-expresar como: \begin{eqnarray}
+expresar como:
+
+\begin{eqnarray}
     U_ t & = & - \frac{\mu}{1 - b_1} + \frac{1}{1 - b_1 L} X_t \nonumber \\
     & = & - \frac{\mu}{1 - b_1} + X_t + b_1 X_{t-1} + b_1^2 X_{t-2} + \ldots \nonumber
 \end{eqnarray}
@@ -1694,13 +1938,17 @@ ejemplo en concreto.
 ### MA(q)
 
 En general, el proceso de medias móviles de orden $q$, $MA(q)$, puede
-ser escrito como: \begin{equation}
+ser escrito como:
+
+\begin{equation}
     X_t = \mu + U_t - b_1 U_{t-1} - b_2 U_{t-2} - \ldots - b_q U_{t-q}
     (\#eq:MAqEQ)
 \end{equation}
 
 Podemos reescribir la ecuación \@ref(eq:MAqEQ) utilizando el operador
-rezago. Así, tendremos el proceso de $MA(q)$ como: \begin{eqnarray}
+rezago. Así, tendremos el proceso de $MA(q)$ como:
+
+\begin{eqnarray}
     X_t - \mu & = & (1 - b_1 L - b_2 L^2 - \ldots - b_q L^q) U_{t} \nonumber \\
     X_t - \mu & = & \beta(L) U_t
     (\#eq:MAqRed)
@@ -1713,7 +1961,9 @@ $\beta(L) = 1 - b_1 L - b_2 L^2 - \ldots - b_q L^q$ es un polinomio del
 operador rezago $L$. La ecuación \@ref(eq:MAqRed) puede ser interpretada
 como un polinomio de rezagos de orden $q$ aplicado a la serie $U_t$.
 
-Ahora determinemos los momentos de un proceso $MA(q)$: \begin{eqnarray}
+Ahora determinemos los momentos de un proceso $MA(q)$:
+
+\begin{eqnarray}
     \mathbb{E}[X_t] & = & \mathbb{E}[\mu + U_t - b_1 U_{t-1} - b_2 U_{t-2} - \ldots - b_q U_{t-q}] \nonumber \\
     & = & \mu + \mathbb{E}[U_t] - b_1 \mathbb{E}[U_{t-1}] - b_2 \mathbb{E}[U_{t-2}] - \ldots - b_q \mathbb{E}[U_{t-q}] \nonumber \\
     & = & \mu
@@ -1733,7 +1983,9 @@ En el caso de la varianza tenemos que se puede expresar como:
 
 En el caso de las covarianzas podemos utilizar una idea similar al caso
 del $AR(p)$, construir una expresión general para cualquier rezago
-$\tau$: \begin{eqnarray}
+$\tau$:
+
+\begin{eqnarray}
     Cov[X_t, X_{t + \tau}] & = & \mathbb{E}[(X_t - \mu)(X_{t + \tau} - \mu)] \nonumber \\
     & = & \mathbb{E}[(U_t - b_1 U_{t-1} - b_2 U_{t-2} - \ldots - b_q U_{t-q}) \nonumber \\
     &   & (U_{t + \tau} - b_1 U_{t + \tau -1} - b_2 U_{t + \tau -2} - \ldots - b_q U_{t + \tau - q})] \nonumber
@@ -1757,20 +2009,24 @@ significativa.
 
 Regresando al problema original que es el de determinar una solución
 para la ecuación \@ref(eq:MAqEQ), tenemos que dicha solución estará dada
-por un $AR(\infty)$ en términos de $U_t$: \begin{eqnarray}
+por un $AR(\infty)$ en términos de $U_t$:
+
+\begin{eqnarray}
     U_t & = & - \frac{\mu}{1 - b_1 - b_2 - \ldots - b_q} + \beta(L)^{-1} X_t \nonumber \\
     & = & - \frac{\mu}{1 - b_1 - b_2 - \ldots - b_q} + \sum_{j = 0}^{\infty} c_j X_{t-j} 
     (\#eq:MAqEQSol)
 \end{eqnarray}
 
-Donde se cumple que:
-$1 = (1 - b_1 L^1 - b_2 L^2 - \ldots - b_q L^q)(1 - c_1 L - c_2 L^2 - \ldots)$
-y los coeficientes $c_j$ se pueden determinar por un método de
-coeficientes indeterminados y en términos de los valores $b_i$. De igual
+Donde $c_0 = 1$ y se cumple que:
+$1 = (1 - b_1 L^1 - b_2 L^2 - \ldots - b_q L^q)(c_0 + c_1 L + c_2 L^2 + \ldots)$,
+de modo que los coeficientes $c_j$ se pueden determinar por el método de
+coeficientes indeterminados en términos de los valores $b_i$. De igual
 forma que en el caso de la ecuación \@ref(eq:ARpEq), en la ecuación
 \@ref(eq:MAqEQSol) se deben cumplir condiciones de estabilidad asociadas
-con las raíces del polinomio característico dado por: \begin{equation}
-    1 - b_1 x - b_2 x^2 - \ldots b_q x^q = 0
+con las raíces del polinomio característico dado por:
+
+\begin{equation}
+    1 - b_1 x - b_2 x^2 - \ldots - b_q x^q = 0
 \end{equation}
 
 El cual debe cumplir que todas sus raíces se ubiquen fuera del círculo
@@ -1805,7 +2061,7 @@ Los resultados se muestran en el Cuadro \@ref(tab:MA04).
 library(readxl)
 Datos_MA <- read_excel("BD/Base_Transporte_ARIMA.xlsx",
                        sheet = "Datos", col_names = TRUE)
-DLPax_Metro_MA <- ts(log(Datos_MA$Pax_Metro) - lag(log(Datos_MA$Pax_Metro), 1),
+DLPax_Metro_MA <- ts(log(Datos_MA$Pax_Metro) - dplyr::lag(log(Datos_MA$Pax_Metro), 1),
                      start = c(2000, 1), freq = 12)
 D_Sep2017_MA <- ts(Datos_MA$D_Sep2017, start = c(2000, 1), freq = 12)
 t_idx <- time(DLPax_Metro_MA)
@@ -1817,69 +2073,29 @@ MA_DLPax_Metro <- arima(DLPax_Metro_MA, order = c(0, 0, 4),
 arima_kable(MA_DLPax_Metro, "MA(4) para la variable $DLPaxMetro_t$")
 ```
 
-Entre paréntesis se reportan los errores estándar y el criterio de
-Akaike (AIC). Finalmente, podemos determinar si la solución será
-convergente; para ello en la Figura \@ref(fig:fig411) mostramos las
-raíces asociadas a cada uno de los polinomios. De la inspección visual,
-podemos concluir que ambas propuestas de MA(4) representan una solución
-convergente y estable.
+El cuadro reporta, además del coeficiente estimado, su error estándar,
+la estadística $t$ y el criterio de Akaike (AIC). De los cuatro
+coeficientes de medias móviles, sólo el primero resulta significativo al
+1\% y el tercero al 10\%, lo que sugiere que un orden menor podría ser
+suficiente --más adelante formalizamos esta decisión con los criterios
+de información--. En cambio, las dos variables dicotómicas son
+altamente significativas y tienen signos opuestos y magnitudes
+similares, tal como corresponde a la caída de septiembre de 2017 y al
+rebote de octubre del mismo año. Finalmente, podemos determinar si la
+solución es
+invertible; para ello, en la Figura \@ref(fig:fig411) mostramos los
+inversos de las raíces del polinomio de medias móviles. De la inspección
+visual --todas las raíces inversas se ubican dentro del círculo
+unitario-- podemos concluir que el MA(4) estimado es invertible.
 
-```{r fig411, fig.cap = "Inverso de las Raíces del polinomio característico", fig.align='center'}
-
-library(ggplot2)
-library(dplyr)
-library(readxl)
-library(stats)
-
-Datos <- read_excel("BD/Base_Transporte_ARIMA.xlsx", 
-                    sheet = "Datos", col_names = TRUE)
+```{r fig411, fig.cap = "Inverso de las raíces del polinomio de medias móviles del $MA(4)$ estimado para $DLPaxMetro_t$", fig.align='center', fig.height=4.5, fig.width=4.5}
 
 source("maroots.R")
 
 source("plot.armaroots.R")
 
-Pax_Metro <- ts(Datos$Pax_Metro, 
-                start = c(2000, 1), 
-                freq = 12)
-
-LPax_Metro <- ts(log(Datos$Pax_Metro), 
-                 start = c(2000, 1), 
-                 freq = 12)
-
-DLPax_Metro <- ts(log(Datos$Pax_Metro) - 
-                  lag(log(Datos$Pax_Metro), 1),
-                  start = c(2000, 1), 
-                  freq = 12)
-
-D_Sep2017 <- ts(Datos$D_Sep2017, 
-                start = c(2000, 1), 
-                freq = 12)
-
-D_Abr2020 <- ts(Datos$D_Abr2020, 
-                start = c(2000, 1), 
-                freq = 12)
-
-D_May2020	<- ts(Datos$D_May2020, 
-                start = c(2000, 1), 
-                freq = 12)
-
-MA_LPax_Metro <- arima(LPax_Metro, order = c(0, 0, 4), 
-                       method = "ML")
-
-MA_LPax_Metro_2 <- arima(LPax_Metro, order = c(0, 0, 4),
-                       xreg = cbind(D_Abr2020, D_Sep2017, 
-                                    D_May2020),
-                       method = "ML")
-
-par(mfrow=c(1,2))
-
-plot.armaroots(maroots(MA_LPax_Metro), 
-               main="Inverse MA roots of \nMA(4): LN Pax Metro")
-
-plot.armaroots(maroots(MA_LPax_Metro_2), 
-               main="Inverse MA roots of \nMA(4): LN Pax Metro con Dummy")
-
-par(mfrow=c(1,1))
+plot.armaroots(maroots(MA_DLPax_Metro),
+               main = "Inverso de las raíces MA del \nMA(4): Diff LN Pax Metro")
 
 ```
 
@@ -1903,13 +2119,17 @@ diferencias sin logaritmos).
 ### ARMA(1, 1)
 
 Dicho lo anterior, vamos a empezar con el análisis de un $ARMA(1, 1)$.
-Un proceso $ARMA(1, 1)$ puede verse como: \begin{equation}
+Un proceso $ARMA(1, 1)$ puede verse como:
+
+\begin{equation}
     X_t = \delta + a_1 X_{t - 1} + U_t - b_1 U_{t - 1}
     (\#eq:ARMA11Eq)
 \end{equation}
 
 Aplicando el operador rezago podemos rescribir la ecuación
-\@ref(eq:ARMA11Eq) como: \begin{equation}
+\@ref(eq:ARMA11Eq) como:
+
+\begin{equation}
     (1 - a_1 L) X_t = \delta + (1 - b_1 L) U_t
 \end{equation}
 
@@ -1918,7 +2138,9 @@ $AR(p)$ y $MA(q)$, y $X_t$ puede ser una serie en niveles o en
 diferencias (ambas, en términos logarítmicos).
 
 Así, el modelo $ARMA(p, q)$ también tiene una representación de Wold
-que estará dada por las siguientes expresiones: \begin{equation}
+que estará dada por las siguientes expresiones:
+
+\begin{equation}
     X_t = \frac{\delta}{1 - a_1} + \frac{1 - b_1 L}{1 - a_1 L} U_t
     (\#eq:ARMA11Prev)
 \end{equation}
@@ -1927,19 +2149,25 @@ Donde $a_1 \neq b_1$, puesto que en caso contrario $X_t$ sería un
 proceso puramente aleatorio con una media
 $\mu = \frac{\delta}{1 - a_1}$. Así, podemos reescribir la
 descomposición de Wold a partir del componente de la ecuación
-\@ref(eq:ARMA11Prev): \begin{equation}
+\@ref(eq:ARMA11Prev):
+
+\begin{equation}
     \frac{1 - b_1 L}{1 - a_1 L} = \psi_0 + \psi_1 L + \psi_2 L^2 + \psi_3 L^3 + \ldots 
     (\#eq:ARMA11EqWold)
 \end{equation}
 
-Esta ecuación es equivalente a la expresión: \begin{eqnarray}
+Esta ecuación es equivalente a la expresión:
+
+\begin{eqnarray}
     (1 - b_1 L) & = & (1 - a_1 L)(\psi_0 + \psi_1 L + \psi_2 L^2 + \psi_3 L^3 + \ldots) \nonumber \\
     & = & \psi_0 + \psi_1 L + \psi_2 L^2 + \psi_3 L^3 + \ldots \nonumber \\
     &   & - a_1 \psi_0 L - a_1 \psi_1 L^2 - a_1 \psi_2 L^3 - a_1 \psi_3 L^4 - \ldots \nonumber
 \end{eqnarray}
 
 De esta forma podemos establecer el siguiente sistema de coeficientes
-indeterminados: \begin{eqnarray*}
+indeterminados:
+
+\begin{eqnarray*}
     L^0 & : & \Rightarrow \psi_0 = 1 \\
     L^1 & : & \psi_1 - a_1 \psi_0 = - b_1 \Rightarrow \psi_1 = a_1 - b_1 \\
     L^2 & : & \psi_2 - a_1 \psi_1 = 0 \Rightarrow \psi_2 = a_1(a_1 - b_1) \\
@@ -1949,7 +2177,9 @@ indeterminados: \begin{eqnarray*}
 \end{eqnarray*}
 
 Así, la solución a la ecuación \@ref(eq:ARMA11Eq) estará dada por la
-siguiente generalización: \begin{equation}
+siguiente generalización:
+
+\begin{equation}
     X_t = \frac{\delta}{1 - a_1} + U_t + (a_1 - b_1) U_{t - 1} + a_1(a_1 - b_1) U_{t - 2} + a_1^2(a_1 - b_1) U_{t - 3} + \ldots
     (\#eq:ARMA11Sol)
 \end{equation}
@@ -1962,7 +2192,9 @@ comportamiento $ARMA(1, 1)$ es equivalente a una serie modelada bajo un
 $MA(\infty)$.
 
 Al igual que en los demás modelos, ahora determinaremos los momentos del
-proceso $ARMA(1, 1)$. La media estará dada por: \begin{eqnarray}
+proceso $ARMA(1, 1)$. La media estará dada por:
+
+\begin{eqnarray}
     \mathbb{E}[X_t] & = & \mathbb{E}[\delta + a_1 X_{t-1} + U_t - b_1 U_{t-1}] \nonumber \\
     & = & \delta + a_1 \mathbb{E}[X_{t-1}] \nonumber \\
     & = & \frac{\delta}{1 - a_1} \nonumber \\
@@ -1975,14 +2207,18 @@ Es decir, la media de un $ARMA(1, 1)$ es idéntica a la de un $AR(1)$.
 Para determinar la varianza tomaremos una estrategia similar a los casos
 de $AR(p)$ y $MA(q)$. Por lo que para todo $\tau \geq 0$, y suponiendo
 por simplicidad que $\delta = 0$ (lo que implica que $\mu = 0$)
-tendremos: \begin{eqnarray}
+tendremos:
+
+\begin{eqnarray}
     \mathbb{E}[X_{t-\tau} X_t] & = & \mathbb{E}[(X_{t-\tau}) \cdot (a_1 X_{t-1} + U_t - b_1 U_{t-1})] \nonumber \\
     & = & a_1 \mathbb{E}[X_{t-\tau} X_{t-1}] + \mathbb{E}[X_{t-\tau} U_t] - b_1 \mathbb{E}[X_{t-\tau} U_{t-1}]
     (\#eq:ARMA11Cov)
 \end{eqnarray}
 
 De la ecuación \@ref(eq:ARMA11Cov) podemos determinar una expresión para
-el caso de $\tau = 0$: \begin{eqnarray}
+el caso de $\tau = 0$:
+
+\begin{eqnarray}
     \mathbb{E}[X_{t} X_t] & = & \gamma(0) \nonumber \\
     & = & a_1 \gamma(1) + \mathbb{E}[U_t X_t] - b_1 \mathbb{E}[X_t U_{t-1}] \nonumber \\
     & = & a_1 \gamma(1) + \sigma^2 - b_1 \mathbb{E}[U_{t-1} (a_1 X_{t-1} + U_t - b_1 U_{t-1})] \nonumber \\
@@ -1990,30 +2226,42 @@ el caso de $\tau = 0$: \begin{eqnarray}
     & = & a_1 \gamma(1) + (1 - b_1 (a_1 - b_1)) \sigma^2
 \end{eqnarray}
 
-Para el caso en que $\tau = 1$: \begin{eqnarray}
+Para el caso en que $\tau = 1$:
+
+\begin{eqnarray}
     \mathbb{E}[X_{t-1} X_t] & = & \gamma(1) \nonumber \\
     & = & a_1 \gamma(0) + \mathbb{E}[X_{t-1} U_t] - b_1 \mathbb{E}[X_{t-1} U_{t-1}] \nonumber \\
     & = & a_1 \gamma(0) - b_1 \sigma^2
 \end{eqnarray}
 
 Estas últimas expresiones podemos resolverlas como sistema para
-determinar los siguientes valores: \begin{eqnarray}
+determinar los siguientes valores:
+
+\begin{eqnarray}
     \gamma(0) & = & \frac{1 + b_1^2 - 2 a_1 b_1}{1 - a_1^2} \sigma^2 \\
     \gamma(1) & = & \frac{(a_1 - b_1)(1 - a_1 b_1)}{1 - a_1^2} \sigma^2
 \end{eqnarray}
 
 En general, para cualquier valor $\tau \geq 2$ tenemos que la
-autocovarianza y la función de autocorrelación serán: \begin{eqnarray}
+autocovarianza y la función de autocorrelación serán:
+
+\begin{eqnarray}
     \gamma(\tau) = a_1 \gamma(\tau - 1) \\
     \rho(\tau) = a_1 \rho(\tau - 1)
 \end{eqnarray}
 
-Por ejemplo, para el caso de $\tau = 1$ tendríamos: \begin{equation}
+Por ejemplo, para el caso de $\tau = 1$ tendríamos:
+
+\begin{equation}
     \rho(1) = \frac{(a_1 - b_1)(1 - a_1 b_1)}{1 + b_1^2 - 2 a_1 b_1}
 \end{equation}
 
-De esta forma, la función de autocorrelación oscilará en razón de los
-valores que tome $a_1$ y $b_1$.
+De esta forma, la función de autocorrelación de un $ARMA(1, 1)$ arranca
+en un valor $\rho(1)$ que depende de $a_1$ y $b_1$ y, a partir de ahí,
+decae geométricamente a razón de $a_1$ --si $a_1 < 0$, el decaimiento es
+oscilante--. Este patrón es justamente el que dificulta distinguir un
+$ARMA(1,1)$ de un $AR(1)$ mediante la sola inspección del
+correlograma.
 
 ### ARMA(p, q)
 
@@ -2030,7 +2278,9 @@ modelada en niveles o en diferencias (ya sea en logaritmos o sin
 transformación logarítmica).
 
 Mediante el uso del operador rezago se puede escribir la ecuación
-\@ref(eq:ARMApqEq) como: \begin{equation}
+\@ref(eq:ARMApqEq) como:
+
+\begin{equation}
     (1 - a_1 L - a_2 L^2 - \ldots - a_p L^p) X_t = \delta + (1 - b_1 L - b_2 L^2 - \ldots - b_q L^q) U_t 
     (\#eq:ARMApqEqLag)
 \end{equation}
@@ -2038,13 +2288,17 @@ Mediante el uso del operador rezago se puede escribir la ecuación
 En la ecuación \@ref(eq:ARMApqEqLag) definamos dos polinomios:
 $\alpha(L) = (1 - a_1 L - a_2 L^2 - \ldots - a_p L^p)$ y
 $\beta(L) = (1 - b_1 L - b_2 L^2 - \ldots - b_q L^q)$. Así, podemos
-reescribir la ecuación \@ref(eq:ARMApqEqLag) como: \begin{equation}
+reescribir la ecuación \@ref(eq:ARMApqEqLag) como:
+
+\begin{equation}
     \alpha(L) X_t = \delta + \beta(L) U_t 
 \end{equation}
 
 Asumiendo que existe el polinomio inverso tal que:
 $\alpha(L)^{-1}\alpha(L) = 1$. La solución entonces puede ser escrita
-como: \begin{eqnarray}
+como:
+
+\begin{eqnarray}
     X_t & = & \alpha(L)^{-1} \delta + \alpha(L)^{-1} \beta(L) U_t \nonumber \\
     & = & \frac{\delta}{1 - a_1 - a_2 - \ldots - a_p} + \frac{\beta(L)}{\alpha(L)} U_t \nonumber \\
     & = & \frac{\delta}{1 - a_1 - a_2 - \ldots - a_p} + U_t + \psi_1 L U_t + \psi_2 L^2 U_t + \ldots
@@ -2060,14 +2314,18 @@ a 1 --equivalentemente, que las raíces de los polinomios en $L$ se
 ubiquen fuera del círculo unitario--.
 
 Adicionalmente, la fracción en la ecuación \@ref(eq:ARMApqWold) se puede
-descomponer como en la forma de Wold: \begin{equation}
+descomponer como en la forma de Wold:
+
+\begin{equation}
     \frac{\beta(L)}{\alpha(L)} = 1 + \psi_1 L + \psi_2 L^2 + \ldots
 \end{equation}
 
 Bajo los supuestos de estacionariedad del componente $U_t$, los valores
 de la media y varianza de un proceso $ARMA(p, q)$ serán como describimos
 ahora. Para el caso de la media, podemos partir de la ecuación
-\@ref(eq:ARMApqWold) para generar: \begin{eqnarray}
+\@ref(eq:ARMApqWold) para generar:
+
+\begin{eqnarray}
     \mathbb{E}[X_t] & = & \mathbb{E}\left[ \frac{\delta}{1 - a_1 - a_2 - \ldots - a_p} + U_t + \psi_1 U_{t-1} + \psi_2 U_{t-2} + \ldots \right] \nonumber \\
     & = & \frac{\delta}{1 - a_1 - a_2 - \ldots - a_p} \nonumber \\
     & = & \mu
@@ -2119,8 +2377,8 @@ ARMA_DLPax_Nal <- arima(DLPax_Nal, order = c(1, 0, 1),
 arima_kable(ARMA_DLPax_Nal, "ARMA(1, 1) para la variable $DLPaxNal_t$")
 ```
 
-Donde entre paréntesis se reportan los errores estándar. Adicionalmente,
-reportamos el estadístico de Akaike (AIC). Finalmente, podemos
+El cuadro reporta el coeficiente estimado, su error estándar y la
+estadística $t$ de cada parámetro, además del criterio de Akaike (AIC). Finalmente, podemos
 determinar si las soluciones serán convergentes, para ello en la Figura
 \@ref(fig:fig412) mostramos las raíces asociadas a cada uno de los
 polinomios. De la inspección visual, podemos concluir que tenemos una
@@ -2171,7 +2429,9 @@ $\tau$) sobre $X_t$ de forma individual.
 La idea es construir una métrica de la correlación que existe entre las
 diferentes variables aleatorias, si para tal efecto se ha controlado el
 efecto del resto de la información. Así, podemos definir la ecuación que
-puede responder a este planteamiento como: \begin{equation}
+puede responder a este planteamiento como:
+
+\begin{equation}
     X_t = \phi_{k1} X_{t-1} + \phi_{k2} X_{t-2} + \ldots + \phi_{kk} X_{t-k} + U_t
     (\#eq:PACFEq)
 \end{equation}
@@ -2277,7 +2537,7 @@ incluyen variables exógenas-- existen diversas formas de estimar los
 parámetros $a_i$ y $b_i$: i) por máxima verosimilitud y ii) por mínimos
 cuadrados ordinarios. El primer caso requiere que conozcamos la
 distribución del proceso aleatorio $U_t$. El segundo, por el contrario,
-no requiere el mismo supuesto. No obstante, en estas notas utilizaremos
+no requiere el mismo supuesto. No obstante, en este libro utilizaremos
 el método de máxima verosimilitud.
 
 Otra duda que debe quedar hasta el momento es ¿cómo determinar el orden
@@ -2307,16 +2567,26 @@ Los criterios de información más comunes son los siguientes:
     \end{equation}
 
 Donde $\hat{U}_t^{(p)}$ son los residuales estimados mediante un proceso
-ARIMA y $m$ es el número de parámetros estimados: $m = p + q + 0 + 1$
-(ya que asumimos que $d = 0$). Una propiedad que no se debe perder de
+ARIMA y $m$ es el número de parámetros estimados: $m = p + q + 1$ (los $p$
+coeficientes autorregresivos, los $q$ de medias móviles y el término
+constante; asumimos $d = 0$). Una propiedad que no se debe perder de
 vista es que los criterios de información cumplen la siguiente relación:
 \begin{equation}
     orden(SC) \leq orden(HQ) \leq orden(AIC)
 \end{equation}
 
-Por esta razón, en estas notas solo utilizaremos el criterio de Akaike
-para determinar el orden óptimo del proceso ARMA, ya que ello garantiza
-el orden más grande posible.
+Es decir, el criterio de Schwarz selecciona órdenes menores o iguales
+que los del criterio de Hannan-Quinn y éste, a su vez, menores o iguales
+que los del criterio de Akaike (el criterio SC también se conoce como
+BIC, por *Bayesian Information Criterion*). En este libro utilizaremos
+principalmente el criterio de Akaike, ya que en el trabajo aplicado con
+fines de pronóstico suele ser más costoso subparametrizar la dinámica
+--dejar autocorrelación en los residuales-- que estimar algunos
+parámetros de más. Conviene advertir, no obstante, que el criterio de
+Schwarz es consistente en la selección del orden verdadero cuando éste
+es finito, mientras que el de Akaike tiende a sobreestimarlo; por ello,
+la práctica recomendable es reportar ambos y verificar que el modelo
+elegido supere las pruebas de diagnóstico de los residuales.
 
 **Ejemplo**. Ahora veamos un ejemplo de estimación del número de rezagos
 óptimo de un $ARMA(p, q)$. Retomemos la serie en diferencias
@@ -2335,9 +2605,9 @@ caso, dado lo discutido, sólo utilizaremos el criterio de Akaike.
 Al respecto, en el siguiente cuadro reportamos el criterio de Akaike que
 resulta de aplicar dicho criterio a los residuales resultantes de cada
 combinación de procesos $ARMA(p, q)$. La forma de escoger será aquel
-modelo que reporta el criterio de Akaike menor. En la cuarta columna de
-la tabla se señala el valor del criterio de información que resulta ser
-el mínimo de todos los posibles.
+modelo que reporta el criterio de Akaike menor. En la última columna del
+cuadro se marca con un asterisco el modelo cuyo criterio de información
+resulta ser el mínimo de todos los posibles.
 
 ```{r CIARMA, warning=FALSE, message=FALSE}
 xreg_base <- cbind(D_Ene_Nal, D_Feb_Nal, D_Jul_Nal, D_Dic_Nal)
@@ -2375,9 +2645,11 @@ enero, febrero, julio y diciembre. Más adelante mostramos los
 resultados del modelo.
 
 No obstante, una inspección de los residuales del modelo nos permite
-sospechar que requiere de incluir un par de dummies más. Ambas,
-asociadas con la caída del transporte aéreo en 2009, principalmente
-asociadas con la crisis mundial de ese año. La Figura \@ref(fig:fig415)
+sospechar que se requiere incluir un par de variables dicotómicas más,
+ambas asociadas con la caída del transporte aéreo de mayo y junio de
+2009: en esos meses coincidieron la epidemia de influenza A(H1N1) en
+México --que llevó a la suspensión de actividades y a restricciones de
+viaje-- y la crisis financiera mundial. La Figura \@ref(fig:fig415)
 muestra los residuales mencionados.
 
 ```{r fig415, fig.cap = paste0("Residuales del ARMA(", opt_p, ", ", opt_q, ") de una serie $DLPaxNal_t$"), fig.align='center'}
@@ -2452,18 +2724,79 @@ plot(residuals(mod2), col = "darkblue",
 Para pronosticar el valor de la serie es necesario determinar cuál es el
 valor esperado de la serie en un momento $t + \tau$ condicional en que
 ésta se comporta como un $AR(p)$, un $MA(q)$ o un $ARMA(p, q)$ y a que
-los valores antes de $t$ están dados. Por lo que el pronóstico de la
-serie estará dado por una expresión: \begin{eqnarray}
-    \mathbb{E}_t[X_{t+\tau}] = \delta + a_1 \mathbb{E}_t[X_{t+\tau-1}] + a_2 \mathbb{E}_t[X_{t+\tau-2}] + \ldots + a_p \mathbb{E}_t[X_{t+\tau-p}]
+los valores hasta $t$ están dados. Denotemos con $\mathbb{E}_t[\cdot]$ a
+la esperanza condicional en la información disponible en $t$, es decir,
+$\mathbb{E}_t[\cdot] = \mathbb{E}[\cdot \, | \, X_t, X_{t-1}, \ldots]$.
+Aplicando este operador a la ecuación \@ref(eq:ARMApqEq) obtenemos la
+regla recursiva de pronóstico:
+
+\begin{eqnarray}
+    \mathbb{E}_t[X_{t+\tau}] & = & \delta + a_1 \mathbb{E}_t[X_{t+\tau-1}] + a_2 \mathbb{E}_t[X_{t+\tau-2}] + \ldots + a_p \mathbb{E}_t[X_{t+\tau-p}] \nonumber \\
+    &  & - b_1 \mathbb{E}_t[U_{t+\tau-1}] - b_2 \mathbb{E}_t[U_{t+\tau-2}] - \ldots - b_q \mathbb{E}_t[U_{t+\tau-q}]
     (\#eq:ARMApqFor)
 \end{eqnarray}
 
-Lo anterior para todo $\tau = 0, 1, 2, \ldots$ y considerando que los
-componentes MA(q) en la ecuación \@ref(eq:ARMApqFor) son cero dado que
-para todo valor $t + \tau$ es cierto que $\mathbb{E}_t[U_{t+\tau}] = 0$.
+Donde, para aplicar la recursión con $\tau = 1, 2, \ldots$, se usan las
+dos reglas siguientes:
+
+1. $\mathbb{E}_t[X_{t+j}] = X_{t+j}$ si $j \leq 0$ (el valor ya se
+observó) y $\mathbb{E}_t[X_{t+j}]$ es el pronóstico calculado en el paso
+previo si $j > 0$.
+
+2. $\mathbb{E}_t[U_{t+j}] = \hat{U}_{t+j}$ si $j \leq 0$ (el residual ya
+es conocido) y $\mathbb{E}_t[U_{t+j}] = 0$ si $j > 0$.
+
+Nótese que los términos de medias móviles **no** desaparecen del
+pronóstico de manera automática: sólo se anulan los errores futuros. En
+consecuencia, los componentes $MA(q)$ dejan de contribuir al pronóstico
+únicamente a partir del horizonte $\tau > q$, mientras que para
+$\tau \leq q$ los residuales ya observados siguen apareciendo en la
+ecuación \@ref(eq:ARMApqFor).
+
+De lo anterior se derivan dos resultados importantes. Primero, el
+pronóstico así construido es óptimo en el sentido de que minimiza el
+error cuadrático medio de predicción, ya que la esperanza condicional es
+la mejor aproximación en ese sentido. Segundo, usando la representación
+de Wold de la ecuación \@ref(eq:ARMApqWold), el error de pronóstico a
+$\tau$ periodos es una suma de los choques ocurridos entre $t+1$ y
+$t+\tau$:
+
+\begin{equation}
+    e_t(\tau) = X_{t+\tau} - \mathbb{E}_t[X_{t+\tau}] = U_{t+\tau} + \psi_1 U_{t+\tau-1} + \ldots + \psi_{\tau-1} U_{t+1}
+    (\#eq:ErrorPron)
+\end{equation}
+
+Por lo que su varianza es:
+
+\begin{equation}
+    Var[e_t(\tau)] = \sigma^2 \left( 1 + \psi_1^2 + \psi_2^2 + \ldots + \psi_{\tau-1}^2 \right)
+    (\#eq:VarPron)
+\end{equation}
+
+La ecuación \@ref(eq:VarPron) es creciente en $\tau$: la incertidumbre
+del pronóstico se acumula con el horizonte. Además, en un proceso
+estacionario la suma converge a $\gamma(0)$, de modo que para horizontes
+largos el intervalo de predicción se estabiliza en torno a la media
+$\mu$ con una amplitud dada por la desviación estándar no condicional de
+la serie --a diferencia de un proceso con raíz unitaria, en el que la
+varianza del error crece sin límite (véase el Capítulo
+\@ref(cap-noestacionarios))--. Suponiendo normalidad de los errores, el
+intervalo de predicción al 95\% se construye como:
+
+\begin{equation}
+    \mathbb{E}_t[X_{t+\tau}] \pm 1.96 \sqrt{Var[e_t(\tau)]}
+\end{equation}
+
+En la práctica, $\sigma^2$ y los $\psi_j$ se sustituyen por sus
+estimaciones, por lo que el intervalo resultante subestima ligeramente
+la incertidumbre total: no incorpora el error de estimación de los
+parámetros ni la incertidumbre asociada a la elección del modelo. La
+función `predict()` de R devuelve tanto el pronóstico puntual (`$pred`)
+como los errores estándar de la ecuación \@ref(eq:VarPron) (`$se`), con
+los que se construyen estos intervalos.
 
 Continuando con el ejemplo, en la Figura \@ref(fig:fig417) mostramos el
-resultado del pronóstico de la serie a 24 meses. Para este ejercicio
+resultado del pronóstico de la serie a `r h_f` meses. Para este ejercicio
 estimamos un $ARMA(6, 6)$ sobre la serie en diferencias logarítmicas
 que, además de las dummies estacionales, incorpora variables dummy para
 los meses atípicos de la pandemia de COVID-19 (marzo, abril, junio y
@@ -2489,7 +2822,7 @@ LPax_Nal <- ts(log(Datos$Pax_Nal),
                start = c(2000, 1), 
                freq = 12)
 
-DLPax_Nal <- ts(log(Datos$Pax_Nal) - lag(log(Datos$Pax_Nal), 1),
+DLPax_Nal <- ts(log(Datos$Pax_Nal) - dplyr::lag(log(Datos$Pax_Nal), 1),
                 start = c(2000, 1), 
                 freq = 12)
 
@@ -2540,42 +2873,42 @@ Predict_Datos <- read_excel("BD/Predict_Base_Transporte_ARIMA.xlsx",
                             sheet = "Datos", col_names = TRUE)
 
 D_Mar2020_f	<- ts(Predict_Datos$D_Mar2020, 
-                start = c(2025, 7), 
+                start = ini_f, 
                 freq = 12)
 
 D_Abr2020_f	<- ts(Predict_Datos$D_Abr2020, 
-                start = c(2025, 7), 
+                start = ini_f, 
                 freq = 12)
 
 D_Jun2020_f	<- ts(Predict_Datos$D_Jun2020, 
-                start = c(2025, 7), 
+                start = ini_f, 
                 freq = 12)
 
 D_Jul2020_f <- ts(Predict_Datos$D_Jul2020, 
-                start = c(2025, 7), 
+                start = ini_f, 
                 freq = 12)
 
 D_Mar2021_f <- ts(Predict_Datos$D_Mar2021, 
-                start = c(2025, 7), 
+                start = ini_f, 
                 freq = 12)
 
 D_Ene_f <- ts(Predict_Datos$D_Ene, 
-            start = c(2025, 7), 
+            start = ini_f, 
             freq = 12)
 
 D_Feb_f <- ts(Predict_Datos$D_Feb, 
-            start = c(2025, 7), 
+            start = ini_f, 
             freq = 12)
 
 D_Jul_f <- ts(Predict_Datos$D_Jul, 
-           start = c(2025, 7), 
+           start = ini_f, 
             freq = 12)
 
 D_Dic_f <- ts(Predict_Datos$D_Dic, 
-            start = c(2025, 7), 
+            start = ini_f, 
             freq = 12)
 
-DLPax_Nal_f <- predict(ARMA_Ex_DLPax_Nal_2, n.ahead = 24, 
+DLPax_Nal_f <- predict(ARMA_Ex_DLPax_Nal_2, n.ahead = h_f, 
                       newxreg = cbind(D_Ene_f, D_Feb_f, D_Jul_f, 
                                       D_Dic_f, D_Mar2020_f, 
                                       D_Abr2020_f, D_Jun2020_f, 
@@ -2586,17 +2919,26 @@ Pronostico_Arima <- read_excel("BD/Pronostico_Arima.xlsx",
 
 Pronostico_Arima$Pax_Nal_f <- Pronostico_Arima$Pax_Nal
 
-for(i in 1:24){
-  Pronostico_Arima$Pax_Nal_f[306 + i] <- 
-    Pronostico_Arima$Pax_Nal_f[306 + i - 1]*(1 + DLPax_Nal_f$pred[i])
+# Último dato observado: el archivo trae NA en los 24 meses a pronosticar,
+# por lo que el índice se calcula (y no se fija a mano) para que el código
+# siga siendo válido cuando se actualice la base.
+n_obs <- sum(!is.na(Pronostico_Arima$Pax_Nal))
+
+# El pronóstico está en diferencias logarítmicas, de modo que el nivel se
+# reconstruye con el factor exp(DL) --exacto-- y no con (1 + DL), que es
+# sólo la aproximación de primer orden.
+for(i in 1:h_f){
+  Pronostico_Arima$Pax_Nal_f[n_obs + i] <-
+    Pronostico_Arima$Pax_Nal_f[n_obs + i - 1]*exp(DLPax_Nal_f$pred[i])
 }
 
 options(scipen = 999) # NO notacion cientifica
 
 ggplot(data = Pronostico_Arima, aes(x = Periodo)) +
-  geom_line(aes(y = Pax_Nal_f, color = "Pax_Nal_f")) +
-  geom_line(aes(y = Pax_Nal, color = "Pax_Nal")) +
-  scale_color_brewer(type = "qual", palette = 2) +
+  geom_line(aes(y = Pax_Nal_f, color = "Pronóstico (24 meses)")) +
+  geom_line(aes(y = Pax_Nal, color = "Observado")) +
+  scale_color_manual(values = c("Observado" = "darkblue",
+                                "Pronóstico (24 meses)" = "darkred")) +
   #theme_bw() + 
   theme(legend.position = "bottom") +
   theme(legend.title = element_blank()) +
@@ -2610,7 +2952,7 @@ ggplot(data = Pronostico_Arima, aes(x = Periodo)) +
   theme(plot.margin = unit(c(1,1,1,1), "cm")) +
   labs(
     title = "Pasajeros en vuelos nacionales (Salidas)",
-    subtitle = "(Ene-2000 a Jun-2025 y pronóstico a 24 meses)",
+    subtitle = paste0("(", per_txt, " y pronóstico a ", h_f, " meses)"),
     caption = "Fuente: Elaboración propia"
   )
 
@@ -2624,7 +2966,7 @@ ggplot(data = Pronostico_Arima, aes(x = Periodo)) +
 Existen múltiples enfoques para la desestacionalización de series.
 Algunos modelos, por ejemplo, pueden estar basados en modelos ARIMA como
 un conjunto de dummies. No obstante, el caso particular que
-discutiremos en estas notas estará basado en un modelo ARIMA de la
+discutiremos en este libro estará basado en un modelo ARIMA de la
 serie. Este enfoque está basado en el modelo X11 de la oficina del censo
 de Estados Unidos (Census Bureau) el cual es conocido como el modelo
 X13-ARIMA-SEATS.^[La información y material respecto del modelo está disponible en la dirección <https://www.census.gov/srd/www/x13as/>.]
@@ -2678,8 +3020,6 @@ library(dplyr)
 library(readxl)
 library(stats)
 library(seasonal)
-library(seasonalview)
-library(shiny)
 
 Datos <- read_excel("BD/Base_VAR.xlsx", sheet = "Datos", col_names = TRUE)
 
@@ -2691,15 +3031,7 @@ Seas_INPC <- seas(INPC)
 
 INPC_Ad <- final(Seas_INPC)
 
-#names(Seas_INPC)
-
-#summary(Seas_INPC)
-
 plot(Seas_INPC)
-
-# Forma Facil:
-
-#view(Seas_INPC)
 
 TC <- ts(Datos$TC, 
          start = c(2000, 1),
@@ -2737,7 +3069,10 @@ Datos_Ad <- data.frame(cbind(INPC_Ad, TC_Ad, CETE28_Ad, IGAE_Ad, IPI_Ad))
 
 Datos_Ad <- cbind(Datos, Datos_Ad)
 
-save(Datos_Ad, file = "BD/Datos_Ad0.RData")
+# Se guarda con el nombre que consumen los capítulos 4 y 5, de modo que al
+# actualizar BD/Base_VAR.xlsx la desestacionalización se propague sola y no
+# queden dos versiones de la misma base.
+save(Datos_Ad, file = "BD/Datos_Ad.RData")
 
 ```
 
@@ -2787,20 +3122,34 @@ en promedio son cero, en el largo plazo.
 Estas consideraciones que hemos mencionado señalan que el procedimiento
 de Hodrick y Prescott [-@hodrickprescott1997] implica resolver el siguiente problema de
 minimización para determinar cada uno de los componentes en que $X_t$ se
-puede descomponer: \begin{equation}
+puede descomponer:
+
+\begin{equation}
     \min_{\{ g_t \}^T_{t = -1} } \left[ \sum^T_{t = 1} c^2_t + \lambda \sum^T_{t = 1} [ \Delta g_t - \Delta g_{t-1}]^2 \right]
 \end{equation}
 
 Donde $\Delta g_t = g_t - g_{t-1}$ y
 $\Delta g_{t-1} = g_{t-1} - g_{t-2}$; $c_t = X_t - g_t$, y el parámetro
 $\lambda$ es un número positivo que penaliza la variabilidad en el
-crecimiento de las series. De acuerdo con el trabajo de Hodrick y
-Prescott [-@hodrickprescott1997] la constante $\lambda$ debe tomar valores específicos de
-acuerdo con la periodicidad de las series. Así, $\lambda$ será:
+crecimiento de las series. El valor de $\lambda$ debe fijarse de acuerdo con la periodicidad de las
+series. Los valores de uso más extendido en el trabajo aplicado son:
 
 - 100 si la serie es de datos anuales
 - 1,600 si la serie es de datos trimestrales
 - 14,400 si la serie es de datos mensuales
+
+Conviene precisar que el único valor propuesto por Hodrick y Prescott
+[-@hodrickprescott1997] fue $\lambda = 1{,}600$ para datos trimestrales
+de la economía estadounidense; los valores para datos anuales y
+mensuales son convenciones que se obtienen al escalar $\lambda$ con el
+cuadrado del cambio de frecuencia. Ravn y Uhlig [-@ravnuhlig2002]
+mostraron que el ajuste correcto es con la **cuarta** potencia del
+cambio de frecuencia, lo que implica $\lambda \approx 6.25$ para datos
+anuales y $\lambda = 129{,}600$ para datos mensuales. En este libro
+usamos $\lambda = 14{,}400$ por ser el valor que reportan por defecto
+los paquetes estadísticos más usados, pero el lector debe tener presente
+que la elección de $\lambda$ no es inocua: un valor mayor produce una
+tendencia más suave y, por lo tanto, un ciclo de mayor amplitud.
 
 En resumen, podemos decir que el filtro de Hodrick y Prescott [-@hodrickprescott1997] es
 un algoritmo que minimiza las distancias o variaciones de la trayectoria
@@ -2822,7 +3171,7 @@ library(stats)
 library(mFilter)
 library(plm)
 
-load("BD/Datos_Ad0.RData")
+load("BD/Datos_Ad.RData")
 
 INPC <- ts(Datos_Ad$INPC_Ad, start = c(2000, 1), freq = 12)
 
@@ -2844,9 +3193,18 @@ plot(TC_hpf)
 
 #### Filtro Hodrick-Prescott planteado por St-Amant y van Norden
 
-Existe una técnica adicional que soluciona un problema de
-distribuciones de colas pesadas: la planteada por St-Amant y van
-Norden [-@stamantvannorden1997]. Analicemos ese caso. El método tradicional de HP consiste en
+Existe una técnica adicional que atiende una limitación conocida del
+filtro HP: el llamado **problema de fin de muestra** o *end-point
+problem* (a veces referido como el problema de las "colas" de la
+muestra). Al ser un filtro de dos colas, la estimación de la tendencia
+en las primeras y últimas observaciones utiliza menos información que en
+el centro de la muestra, por lo que es la parte de la tendencia --y por
+lo tanto de la brecha-- que más se revisa cuando llegan datos nuevos.
+Justamente el final de la muestra es el que interesa para la política
+económica. La propuesta de St-Amant y van Norden
+[-@stamantvannorden1997] consiste en anclar el crecimiento de la
+tendencia al final de la muestra a una tasa de crecimiento de largo
+plazo. Analicemos ese caso. El método tradicional de HP consiste en
 elegir la serie $\{ \tau_t \}_{t=-1}^T$ que minimiza:
 
 ```{=tex}
@@ -2863,17 +3221,23 @@ cero (0). De esta manera, la forma matricial del filtro HP es:
   (Y - G)'(Y - G) + \lambda G' K' K G
 \end{equation}
 
-La derivada de los anteriores: \begin{equation}
+La derivada de los anteriores:
+
+\begin{equation}
   -2 Y + 2 G + \lambda 2 K' K G = 0
 \end{equation}
 
-Despejando: \begin{equation}
+Despejando:
+
+\begin{equation}
   G_{hp} = [I_T + \lambda K' K]^{-1} Y
 \end{equation}
 
 Donde $G$ es el vector de tendencia, $Y$ es el vector de la serie de
 datos, $\lambda$ es la constante tradicional, y $K$ es de dimensión
-$T \times T$ y está dada por la expresión: \begin{equation}
+$T \times T$ y está dada por la expresión:
+
+\begin{equation}
   K =
   \begin{pmatrix}
   1 & 0 & 0 & 0 & \ldots & 0 \\
@@ -2901,8 +3265,11 @@ Así:
 \end{equation}
 ```
 El método modificado de HP consiste en elegir la serie
-$\{ \tau_t \}_{t=1}^T$ que minimiza: \begin{equation}
-  \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=2}^{T-1} [(\tau_{t+1} - \tau_t) - (\tau_t     - \tau_{t-1})]^2 + \lambda_{ss} \sum_{t=T-j}^{T} [\Delta \tau_t - u_{ss}]
+$\{ \tau_t \}_{t=1}^T$ que minimiza:
+
+\begin{equation}
+  \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=2}^{T-1} [(\tau_{t+1} - \tau_t) - (\tau_t     - \tau_{t-1})]^2 + \lambda_{ss} \sum_{t=T-j}^{T} [\Delta \tau_t - u_{ss}]^2
+  (\#eq:HPSAVN)
 \end{equation}
 
 Donde $\lambda$ es un parámetro fijo (determinado ex-ante), $\tau_t$ es
@@ -2925,34 +3292,44 @@ filtro HP convencional para estimar la siguiente función:
   F(\lambda) = \frac{\sum_{t=2}^{T-1} ((\tau_{t+1} - \tau_t) - (\tau_t -                 \tau_{t-1}))^2}{\sum_{t=1}^T (y_t - \tau_t)^2}
 \end{equation}
 
-Entonces el valor de $\lambda_{ss}$ será aquel que: \begin{equation}
+Entonces el valor de $\lambda_{ss}$ será aquel que:
+
+\begin{equation}
   F(\lambda_{ss}) = \frac{\sum_{t=2}^{T-1} ((\tau_{t+1} - \tau_t) - (\tau_t - \tau_{t-1}))^2}{\sum_{t=1}^T (y_t - \tau_t)^2} = F(\lambda)
 \end{equation}
 
 Nota: Antón Sarabia [-@anton2010] estimó $\lambda_{ss} = 1096$ para
 datos trimestrales del PIB de México.
 
-La forma matricial del filtro HP-SAVN es: \begin{equation}
-  (Y - G)'(Y - G) + \lambda G' K' K G + \lambda_{ss} (L^j G + \overline{u}_{ss} M^j)
-\end{equation}
-
-Donde $L^j = (0, 0, \ldots, 0, -1, 0, \ldots, 0, 1)$, en el cual el
-valor $-1$ es en la posición $T-j-1$-ésima, y $M^j$ es un vector que
-toma valores de cero hasta antes de $T-j$ y de 1 después.
-
-La derivada de los anteriores: \begin{equation}
-  -2 Y + 2 G + \lambda 2 K' K G + \lambda_{ss} L'^j = 0
-\end{equation}
-
-Despejando: \begin{equation}
-  G_{SAVN} = \frac{1}{2} [I_T + \lambda K' K]^{-1} (2 Y - \lambda_{ss} L'^j)
-\end{equation}
-
-```{=tex}
+Para escribir el problema \@ref(eq:HPSAVN) en forma matricial, definamos
+la matriz $D_j$ de dimensión $(j+1) \times T$ que extrae las primeras
+diferencias de la tendencia de los últimos $j+1$ periodos, es decir,
+$D_j G = (\Delta \tau_{T-j}, \Delta \tau_{T-j+1}, \ldots, \Delta \tau_T)'$,
+y sea $\boldsymbol{\iota}$ un vector de unos de dimensión $(j+1)$. Con
+esta notación, la función objetivo del filtro HP-SAVN es:
 \begin{equation}
-  G_{SAVN} = [I_T + \lambda K' K]^{-1} Y - \frac{1}{2} [I_T + \lambda K' K]^{-1} \lambda_{ss} L'^j
+  (Y - G)'(Y - G) + \lambda G' K' K G + \lambda_{ss} (D_j G - u_{ss} \boldsymbol{\iota})'(D_j G - u_{ss} \boldsymbol{\iota})
 \end{equation}
-```
+
+La condición de primer orden respecto de $G$ es:
+
+\begin{equation}
+  -2 Y + 2 G + 2 \lambda K' K G + 2 \lambda_{ss} D_j' (D_j G - u_{ss} \boldsymbol{\iota}) = 0
+\end{equation}
+
+Despejando obtenemos la tendencia del filtro modificado:
+\begin{equation}
+  G_{SAVN} = \left[ I_T + \lambda K' K + \lambda_{ss} D_j' D_j \right]^{-1} \left( Y + \lambda_{ss} u_{ss} D_j' \boldsymbol{\iota} \right)
+  (\#eq:GSAVN)
+\end{equation}
+
+La ecuación \@ref(eq:GSAVN) deja ver con claridad el papel de cada
+componente: cuando $\lambda_{ss} = 0$ se recupera exactamente el filtro
+HP tradicional, $G_{hp} = [I_T + \lambda K' K]^{-1} Y$; y a medida que
+$\lambda_{ss}$ crece, la tendencia de los últimos $j+1$ periodos se
+fuerza a crecer a la tasa $u_{ss}$, lo que estabiliza la estimación del
+final de la muestra.
+
 Donde $G$ es el vector de tendencia, $Y$ es el vector de la serie de
 datos, $\lambda$ es la constante tradicional, y $K$ es de dimensión
 $T \times T$ y está dada por la expresión:
@@ -2969,7 +3346,9 @@ $T \times T$ y está dada por la expresión:
 \end{equation}
 ```
 Dicho lo anterior, podemos modificar $F(\lambda)$ para el filtro HP
-convencional como en forma matricial: \begin{equation}
+convencional como en forma matricial:
+
+\begin{equation}
   F(\lambda) = \frac{G' K' K G}{(Y - G)'(Y - G)}
 \end{equation}
 
@@ -2995,14 +3374,18 @@ normalidad.
 
 **Modelos AR, MA y ARMA.** Los procesos autorregresivos $AR(p)$ modelan
 $X_t$ en función de sus propios rezagos; son estacionarios si todas las
-raíces del polinomio característico caen dentro del círculo unitario.
-Los procesos de medias móviles $MA(q)$ expresan $X_t$ como combinación
-lineal de errores pasados; son siempre estacionarios e invertibles si
-sus raíces caen dentro del círculo unitario. El modelo $ARMA(p,q)$
+raíces $\lambda_i$ del polinomio característico
+$\lambda^p - a_1 \lambda^{p-1} - \ldots - a_p = 0$ caen dentro del
+círculo unitario o, equivalentemente, si las raíces del polinomio en el
+operador rezago $\alpha(L) = 0$ caen fuera de él. Los procesos de medias
+móviles $MA(q)$ expresan $X_t$ como combinación lineal de errores
+pasados; son siempre estacionarios y son invertibles bajo la condición
+análoga sobre el polinomio $\beta(L)$. El modelo $ARMA(p,q)$
 combina ambos componentes y, bajo diferenciación $d$ veces, da lugar al
 $ARIMA(p,d,q)$.
 
-**Selección de modelos.** Los criterios AIC y BIC equilibran el ajuste
+**Selección de modelos.** Los criterios AIC y SC --este último también
+llamado BIC-- equilibran el ajuste
 del modelo con el principio de parsimonia. El patrón de la ACF y la PACF
 —corte abrupto vs. decaimiento gradual— orienta la selección inicial del
 orden $(p,q)$.
@@ -3016,8 +3399,9 @@ amplía con $h$ porque la incertidumbre se acumula.
 la tendencia de largo plazo ($\tau_t$) del ciclo de corto plazo; la
 elección del parámetro $\lambda$ depende de la frecuencia de los datos
 ($\lambda = 1600$ para datos trimestrales, $\lambda = 14400$ para datos
-mensuales). La variante St-Amant y van Norden corrige el problema de
-pérdida de información en los extremos de la muestra.
+mensuales). La variante St-Amant y van Norden atenúa el problema de fin de muestra
+al anclar el crecimiento de la tendencia en las últimas observaciones a
+una tasa de largo plazo.
 
 El siguiente capítulo extiende este marco a series no estacionarias y
 presenta las pruebas de raíz unitaria que determinan si es necesario
@@ -3054,7 +3438,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     b. Verifique que los patrones muestrales coinciden con los patrones teóricos resumidos en el Cuadro \@ref(tab:AcAcp).
     c. Repita el ejercicio con $T = 100$ y comente cómo afecta el tamaño de muestra a la claridad de los patrones.
 
-5. **(Computacional)** El archivo `BD/Base_Transporte.xlsx` incluye la serie mensual de pasajeros transportados en vuelos nacionales (columna `Pax_Nal`), enero de 2000 a junio de 2025. Replique para esta serie la metodología aplicada al Metro de la CDMX en este capítulo:
+5. **(Computacional)** El archivo `BD/Base_Transporte.xlsx` incluye la serie mensual de pasajeros transportados en vuelos nacionales (columna `Pax_Nal`), de enero de 2000 al último mes disponible. Replique para esta serie la metodología aplicada al Metro de la CDMX en este capítulo:
 
     a. Grafique la serie en niveles y en logaritmos. ¿Considera necesaria la transformación logarítmica?
     b. Calcule la diferencia logarítmica mensual y grafique su ACF y PACF. ¿Qué órdenes $p$ y $q$ sugieren los correlogramas?

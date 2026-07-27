@@ -4,7 +4,7 @@ editor_options:
     wrap: 72
 ---
 
-# Introducción al Análisis de Series de Tiempo y Elementos de Ecuaciones en Diferencia {#cap-eqdiff}
+# Series de Tiempo y Ecuaciones en Diferencia {#cap-eqdiff}
 
 ## La naturaleza de los datos de Series de Tiempo
 
@@ -35,30 +35,53 @@ ciclos estacionales, momentos de crisis económicas, etc.--.
 
 ## Ejemplos y aplicaciones de las Series de Tiempo
 
-Un primer ejemplo que puede ilustrar la presencia de los dos tipos de
-enfoques antes mencionados es la Figura \@ref(fig:fig1). En esta figura
-se muestra la evolución del Indicador Global de la Actividad Económica
-(IGAE) en su versión global o del total de la economía y en su versión
-únicamente para las actividades primarias entre enero de 2002 y mayo de
-2025.
-
-```{r fig1, fig.cap="Indicador Global de Actividad Económica (IGAE) Global y para las Actividades Primarias (2008=100), Ene.2002 - May.2025",  echo=TRUE, fig.align='center'}
+```{r datos-cap2, echo=TRUE, message=FALSE, warning=FALSE}
 library(readxl)
 
 Base_1 <- read_excel("BD/Base_1_TimeSeries.xlsx")
-IGAE_2013 <- ts(Base_1$IGAE_2013, start = 2002, freq = 12)
-IGAE_PRIM_2013 <- ts(Base_1$IGAE_PRIM_2013, start = 2002, freq = 12) 
+
+IGAE_2018 <- ts(Base_1$IGAE_2018, start = 2002, freq = 12)
+IGAE_PRIM_2018 <- ts(Base_1$IGAE_PRIM_2018, start = 2002, freq = 12)
 ICC <- ts(Base_1$ICC, start = 2002, freq = 12)
 ICC_LAG <- ts(Base_1$ICC_LAG, start = 2002, freq = 12)
 IPC_BMV <- ts(Base_1$IPC_BMV, start = 2002, freq = 12)
 TDC <- ts(Base_1$TDC, start = 2002, freq = 12)
 
-plot(IGAE_2013, type = "l", lwd = 1, col = "red", ylab = "Índice", 
-     xlab = "Tiempo", ylim = c(60,160)) 
+## Rótulos del periodo muestral, calculados de los datos para que el texto y
+## los títulos de las figuras no dependan de la fecha de corte de la base.
+meses_es  <- c("enero", "febrero", "marzo", "abril", "mayo", "junio",
+               "julio", "agosto", "septiembre", "octubre", "noviembre",
+               "diciembre")
+meses_abr <- c("Ene", "Feb", "Mar", "Abr", "May", "Jun",
+               "Jul", "Ago", "Sep", "Oct", "Nov", "Dic")
+
+fin_cap2      <- end(IGAE_2018)
+fin_cap2_txt  <- paste(meses_es[fin_cap2[2]], "de", fin_cap2[1])
+per_cap2      <- paste0("Ene.2002-", meses_abr[fin_cap2[2]], ".", fin_cap2[1])
+
+```
+
+Un primer ejemplo que puede ilustrar la presencia de los dos tipos de
+enfoques antes mencionados es la Figura \@ref(fig:fig1). En esta figura
+se muestra la evolución del Indicador Global de la Actividad Económica
+(IGAE) en su versión global o del total de la economía y en su versión
+únicamente para las actividades primarias entre enero de 2002 y
+`r fin_cap2_txt`.
+
+
+```{r fig1, fig.cap=paste0("Indicador Global de la Actividad Económica (IGAE) total y de las Actividades Primarias (2018 = 100), ", per_cap2),  echo=TRUE, fig.align='center'}
+
+# Las dos series se superponen con par(new = TRUE), así que deben compartir
+# la misma escala vertical; se calcula de los datos para que ninguna quede
+# recortada al actualizar la base.
+lim_igae <- range(IGAE_2018, IGAE_PRIM_2018, na.rm = TRUE)
+
+plot(IGAE_2018, type = "l", lwd = 1, col = "red", ylab = "Índice", 
+     xlab = "Tiempo", ylim = lim_igae) 
 par(new = T) 
-# Indicador Global de la Actividad Económica, Act. Prim., base 2008
-plot(IGAE_PRIM_2013, type = "l", lwd = 1, col = "blue", 
-     ylab = "Índice", xlab = "Tiempo", ylim = c(60,160))
+# Indicador Global de la Actividad Económica, Act. Prim., base 2018
+plot(IGAE_PRIM_2018, type = "l", lwd = 1, col = "blue", 
+     ylab = "Índice", xlab = "Tiempo", ylim = lim_igae)
 # Leyenda
 legend("topleft", c("IGAE","IGAE Act. Prim."), cex = 0.8, 
        lty = 1:1, col = c("red", "blue"))
@@ -91,17 +114,19 @@ de sus versiones: i) el Índice global y ii) el Índice de confianza de
 los consumidores cuando estos consideran la situación actual de la
 economía en relación con el año anterior.
 
-```{r fig2, fig.cap = "Índice de Confianza del Consumidor (ICC): General y resultado de ¿Cómo considera usted la situación económica del país hoy en día comparada con la de hace 12 meses? (puntos), Ene.2002-May.2025",  echo=TRUE, fig.align='center'}
+```{r fig2, fig.cap = paste0("Índice de Confianza del Consumidor (ICC): General y resultado de ¿Cómo considera usted la situación económica del país hoy en día comparada con la de hace 12 meses? (puntos), ", per_cap2),  echo=TRUE, fig.align='center'}
+
+lim_icc <- range(ICC, ICC_LAG, na.rm = TRUE)
 
 plot(ICC, type = "l", lwd = 1, col = "red", ylab = "Índice", 
-     xlab = "Tiempo", ylim = c(29, 50))
+     xlab = "Tiempo", ylim = lim_icc)
 # Comando que indica a R que sin borrar la grafica anterior, 
 # grafique la siguiente.
 par(new = T) 
 # Índice ¿Cómo considera usted la situación económica del país
-# hoy en día comparada con la de hace 12 meses?, base enero 2003
+# hoy en día comparada con la de hace 12 meses? (en puntos)
 plot(ICC_LAG, type = "l", lwd = 1, col = "blue", ylab = "Índice", 
-     xlab = "Tiempo", ylim = c(29,50))
+     xlab = "Tiempo", ylim = lim_icc)
 # Leyenda
 legend("bottomleft", c("ICC","ICC lag"), cex = 0.8, lty = 1:1, 
        col = c("red", "blue"))
@@ -129,7 +154,7 @@ acciones comercializadas, en conjunto. En el mundo de las finanzas se ha
 interpretado que el IPC refleja el rendimiento del capital promedio
 invertido en las empresas que cotizan en la BMV.
 
-```{r fig3,fig.cap = "Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (panel izquierdo) y Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, pesos por dólar (panel derecho), Ene.2002-May.2025",  echo=TRUE, fig.align='center'}
+```{r fig3,fig.cap = paste0("Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores (panel izquierdo) y Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, pesos por dólar (panel derecho), ", per_cap2),  echo=TRUE, fig.align='center'}
 par(mfrow=c(1,2))
 
 # Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores
@@ -152,21 +177,23 @@ no son comparables. Para hacerlos comparables en la Figura
 \@ref(fig:fig4) se presentan en versión índice con una base en el primer
 mes de la muestra.
 
-```{r fig4, fig.cap = "Índice del índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores e Índice del Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera (ambos, enero de 2002 = 100), pesos por dólar, Ene.2002-May.2025 ",  echo=TRUE, fig.align='center'}
+```{r fig4, fig.cap = paste0("Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores e Índice del Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera (ambos, enero de 2002 = 100), ", per_cap2),  echo=TRUE, fig.align='center'}
 
 IPC_BMV_I <- 100*IPC_BMV/IPC_BMV[1]
 TDC_I <- 100*TDC/TDC[1]
 # Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana 
 # de Valores
+lim_idx <- range(IPC_BMV_I, TDC_I, na.rm = TRUE)
+
 plot(IPC_BMV_I, type = "l", lwd = 1, col = "red", ylab = "Índice", 
-     xlab = "Tiempo", ylim = c(80,740))
+     xlab = "Tiempo", ylim = lim_idx)
 # Comando que indica a R que sin borrar la grafica anterior, 
 # grafique la siguiente.
 par(new = T)
 # Índice del Tipo de Cambio para Solventar Obligaciones en 
 # Moneda Extranjera
 plot(TDC_I, type = "l", lwd = 1, col = "blue", ylab = "Índice", 
-     xlab = "Tiempo", ylim = c(80,740))
+     xlab = "Tiempo", ylim = lim_idx)
 # Leyenda
 legend("topleft", c("Índice del IPC","Índice del TDC"), cex = 0.8, 
        lty = 1:1, col = c("red", "blue"))
@@ -187,11 +214,11 @@ datos de alta frecuencia y de comportamiento no regular. En la Figura
 \@ref(fig:fig5) se muestran las diferencias logarítmicas de las series
 de IGAE de la actividad total, el IPC y el TDC.
 
-```{r fig5, fig.cap = "Tasas de crecimiento mensuales (diferencias logarítmicas) del Indicador Global de la Actividad Económica, el Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores y el Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, Ene.2002-May.2025",  echo=TRUE, fig.align='center'}
+```{r fig5, fig.cap = paste0("Tasas de crecimiento mensuales (diferencias logarítmicas) del Indicador Global de la Actividad Económica, el Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores y el Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera, ", per_cap2),  echo=TRUE, fig.align='center'}
 
 par(mfrow=c(3,1))
-# Indicador Global de la Actividad Económica, base 2008
-plot(diff(log(IGAE_2013), lag = 1), type = "l", lwd = 1,
+# Indicador Global de la Actividad Económica, base 2018
+plot(diff(log(IGAE_2018), lag = 1), type = "l", lwd = 1,
      col = "darkred", ylab = "Var. %", xlab = "Tiempo",
      main = "Indicador Global de la Actividad Económica")
 # Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores
@@ -260,49 +287,65 @@ estable o estacionario --concepto que abordaremos más adelante--.
 
 ## Ecuaciones en Diferencia para procesos deterministas
 
-En las secciones previas se hizo una introducción al concepto de series
-de tiempo. En esta sección se pretende desarrollar la construcción de
-los procesos generadores de datos de las series de tiempo. En un sentido
-más formal, se expondrá que las series de tiempo se pueden considerar
-como una secuencia de variables aleatorias.
+El tratamiento de las ecuaciones en diferencia que se desarrolla en esta
+sección y en las siguientes sigue a Guerrero [-@guerrero2003]; para la
+clasificación de los casos según las raíces del polinomio característico
+puede consultarse también Enders [-@enders2015, cap. 1], y para el
+manejo del operador de rezagos, Kirchgässner, Wolters y Hassler
+[-@kirchgassner2013, sec. 1.3].
 
-Para tales efectos, se desarrollará una introducción al concepto de
-ecuaciones en diferencia. Así, las preguntas que se pretende responder
-son:
+Hasta aquí hemos descrito series de tiempo observadas. Para modelarlas
+necesitamos un lenguaje que describa cómo se encadena el valor de una
+variable con sus propios valores previos, y ese lenguaje es el de las
+ecuaciones en diferencia. Antes de introducir el componente aleatorio
+--que es lo que convertirá una ecuación en diferencia en un proceso
+estocástico-- conviene resolver el caso determinista, donde toda la
+trayectoria queda fijada por los parámetros y por las condiciones
+iniciales. Dos preguntas organizan el resto del capítulo:
 
-1.  ¿Cuál es la solución de la ecuación en diferencia que se estudia?
+1.  Dada una ecuación en diferencia, ¿cuál es la trayectoria de $Z_t$
+    que la satisface?
 
-2.  ¿Cuáles son las condiciones para que un proceso estocástico,
-    representado mediante una ecuación en diferencia, llegue a alcanzar
-    un punto de equilibrio en el largo plazo?
+2.  ¿Bajo qué condiciones sobre los parámetros esa trayectoria converge
+    a un valor de largo plazo, en lugar de oscilar sin amortiguarse o
+    crecer sin límite?
 
-El término de *ecuación en diferencia* sirve para denominar un proceso
-similar o equivalente dentro de las ecuaciones diferenciales, dentro del
-cual se consideran a un conjunto de variables que están en función del
-tiempo. Así, si consideramos al tiempo como una variable continua, es
-decir, consideramos una variable $Z(t)$, podemos expresar las siguientes
-expresiones para la ecuación diferencial: \begin{equation}
+La respuesta a la segunda pregunta es la que más nos interesa, porque
+--como veremos al final del capítulo-- es exactamente la condición de
+estacionariedad de los modelos $AR(p)$ que ocuparán los capítulos
+siguientes.
+
+Una ecuación en diferencia es el análogo, en tiempo discreto, de una
+ecuación diferencial. Si el tiempo se tratara como una variable
+continua, la dinámica de una variable $Z(t)$ se describiría mediante sus
+derivadas sucesivas:
+
+\begin{equation}
     \frac{dZ(t)}{dt}; \frac{d^2Z(t)}{dt^2}; \ldots; \frac{d^kZ(t)}{dt^k}
         (\#eq:eqDiff)
 \end{equation}
 
-Por otro lado, suponiendo el caso del tiempo en forma discreta, es
-decir, con $t = \ldots, -2, -1, 0, 1, 2, \ldots$, el comportamiento de
-la serie de variables dada por $Z_t$ se puede expresar como:
+Como los datos económicos se observan en fechas discretas --meses,
+trimestres, años--, el papel de la derivada lo cumplen las diferencias
+sucesivas. Con $t = \ldots, -2, -1, 0, 1, 2, \ldots$, la dinámica de
+$Z_t$ se describe entonces mediante:
 \begin{equation}
     \Delta Z_t; \Delta^2 Z_t; \ldots; \Delta^k Z_t
     (\#eq:Diff1)
 \end{equation}
 
-Observemos que una forma técnicamente más correcta es escribir las
-expresiones anteriores como: \begin{equation}
+Estrictamente, el paralelo con la derivada exigiría dividir cada
+diferencia entre el incremento del tiempo, esto es:
+
+\begin{equation}
     \frac{\Delta Z_t}{\Delta t}; \frac{\Delta^2 Z_t}{\Delta t^2}; \ldots; \frac{\Delta^k Z_t}{\Delta t^k}
     (\#eq:Diff2)
 \end{equation}
 
-No obstante, no pasa desapercibido que $\Delta t = 1$, por lo que
-resultan equivalentes ambos conjuntos de expresiones \@ref(eq:Diff1) y
-\@ref(eq:Diff2).
+Pero al medir el tiempo en unidades de un periodo se tiene
+$\Delta t = 1$, de modo que los denominadores desaparecen y las
+expresiones \@ref(eq:Diff1) y \@ref(eq:Diff2) coinciden. En lo que sigue
+usaremos siempre la primera forma.
 
 ### Ecuaciones en Diferencia Lineales de Primer Orden
 
@@ -310,7 +353,9 @@ El primer caso que se suele estudiar en relación con las Ecuaciones en
 Diferencia es el de las Ecuaciones en Diferencia Lineales de Primer
 Orden. Al respecto, al igual que en el caso continuo, las variaciones de
 la variable $Z_t$ se pueden expresar como se ilustra en el siguiente
-ejemplo. Consideremos la siguiente ecuación: \begin{equation}
+ejemplo. Consideremos la siguiente ecuación:
+
+\begin{equation}
     Z_t = a_0 + a_1 Z_{t-1}
     (\#eq:EDPO)
 \end{equation}
@@ -328,7 +373,9 @@ se puede rezagar una variable dada—entendiendo como rezago a tomar el
 valor de $Z$ en el período $t-1$--. En general, podemos decir que el
 operador tiene dos propiedades, la primera es que es lineal --en el
 sentido de que abre sumas y saca escalares-- como se muestra en la
-siguiente expresión para el caso de un (1) rezago: \begin{equation}
+siguiente expresión para el caso de un (1) rezago:
+
+\begin{equation}
     L(\alpha Z_{t} + \beta) = \alpha Z_{t-1} + \beta
     (\#eq:E1Lag)
 \end{equation}
@@ -350,7 +397,9 @@ rezagos la propiedad de linealidad del operador rezago será:
 \end{equation}
 
 Dicho lo anterior, podemos escribir la solución general de
-\@ref(eq:EDPO2) como: \begin{eqnarray}
+\@ref(eq:EDPO2) como:
+
+\begin{eqnarray}
     Z_t - a_1 L Z_t & = & a_0 \nonumber \\
     (1 - a_1 L)Z_t & = & a_0 \nonumber \\
     Z_t & = & a_0 \frac{1}{1 - a_1 L} + s a^t_1 \nonumber \\
@@ -359,27 +408,34 @@ Dicho lo anterior, podemos escribir la solución general de
 \end{eqnarray}
 
 Donde $a_1 \neq 1$ y $t = \ldots, -2, -1, 0, 1, 2, \ldots$. Nótese que
-la aplicación del operador rezago $L$ a la constante $a_1$ dará como
+la aplicación del operador rezago $L$ a la constante $a_0$ dará como
 resultado el valor de la misma constante, ya que ésta no depende del
-momento $t$ en el cual observemos a la variable $Z_t$. En la ecuación
+momento $t$ en el cual observemos a la variable $Z_t$; por ello
+$(1 - a_1 L)^{-1} a_0 = a_0 (1 + a_1 + a^2_1 + \ldots) = a_0/(1 - a_1)$. En la ecuación
 \@ref(eq:PROC01) se adiciona un término $s a^t_1$ que permite ubicar la
 trayectoria inicial de la solución de la ecuación. El componente no
 significa un cambio respecto de la ecuación \@ref(eq:EDPO2) original, ya
-que si buscáramos reconstruir esta ecuación tendríamos: \begin{eqnarray}
+que si buscáramos reconstruir esta ecuación tendríamos:
+
+\begin{eqnarray}
     (1 - a_1 L) s a^t_1 & = & s a^t_1 - a_1 s L a^{t}_1 \nonumber \\
     & = & s a^t_1 - a_1 s a^{t - 1}_1 \nonumber \\
     & = & s a^t_1 - s a^t_1 \nonumber \\
     & = & 0 \nonumber
 \end{eqnarray}
 
-La ecuación \@ref(eq:PROC01) se suele interpretar como la solución de
-largo plazo. Ahora demostraremos por qué es cierta la ecuación y
-discutiremos algunas condiciones que se deben observar en esta solución
-para que sea una solución convergente. No obstante, primero discutiremos
-un método indirecto e incompleto para demostrar el resultado. Dicho
-método es conocido como el método iterativo. Plantearemos las siguientes
-ecuaciones particulares donde suponemos la existencia del valor inicial
-$Z_0$ del proceso: \begin{equation*}
+Conviene detenerse en el estatus de la ecuación \@ref(eq:PROC01): por
+ahora es una solución *propuesta*, no demostrada. Verificarla exige dos
+cosas distintas, que atenderemos en orden. La primera es comprobar que
+efectivamente resuelve la ecuación en diferencia; la segunda, establecer
+bajo qué condiciones la trayectoria que describe converge.
+
+Empecemos por un procedimiento elemental que, sin ser una demostración
+completa, hace transparente de dónde sale la solución: ir sustituyendo
+hacia adelante desde un valor inicial $Z_0$ conocido y observar el patrón
+que se forma.
+
+\begin{equation*}
     Z_1 = a_0 + a_1 Z_0
 \end{equation*}
 
@@ -399,21 +455,31 @@ Z_3 & = & a_0 + a_1 Z_2 \\
     & = & a_0 (1 + a_1 + a^2_1) + a^3_1 Z_0
 \end{eqnarray*}
 ```
-De lo anterior se puede inferir que el método iterativo convergerá hacia
-una expresión como la siguiente en el momento $t$: \begin{eqnarray}
+El patrón es claro: en cada paso, el coeficiente $a_1$ se acumula como
+potencia sobre el valor inicial, mientras que la constante $a_0$ va
+generando una suma geométrica de esas mismas potencias. Repitiendo la
+sustitución hasta el periodo $t$ se obtiene:
+
+\begin{eqnarray}
 Z_t & = & a_0 + a_1 Z_{t-1} \nonumber \\
     & = & a_0 (1 + a_1 + a^2_1 + \ldots + a^{t-1}_1) + a^t_1 Z_0 \nonumber \\
     & = & a_0 \sum^{t-1}_{i = 0}{a^i_1} + a^t_1 Z_0
     (\#eq:SUM)
 \end{eqnarray}
 
-Donde, es necesario que en la ecuación \@ref(eq:SUM) se cumpla que
-$\lvert{a_1}\lvert < 1$ para que la suma sea convergente --más adelante
-detallaremos esta afirmación--. A este tipo de ecuaciones se les puede
-denominar como lineales. Esto en razón de que ningún término de la
-variable $Z$ aparece elevado a ninguna potencia distinta a 1. También,
-son de primer orden, ya que el rezago de la variable $Z$ es sólo de un
-período.
+La expresión \@ref(eq:SUM) separa con nitidez los dos ingredientes de la
+trayectoria: un término $a_1^t Z_0$ que arrastra la condición inicial y
+una suma geométrica que acumula el efecto de la constante. Ambos
+dependen de potencias de $a_1$, y de ahí que la condición
+$\lvert a_1 \rvert < 1$ --que detallaremos más adelante-- gobierne por sí
+sola la convergencia: si se cumple, el peso del valor inicial se
+desvanece y la suma converge; si no, ninguno de los dos términos se
+estabiliza.
+
+Vale la pena fijar la terminología que usaremos. La ecuación
+\@ref(eq:EDPO) es **lineal** porque $Z$ aparece siempre elevada a la
+primera potencia, y es de **primer orden** porque sólo interviene un
+rezago de la variable.
 
 En adelante trabajaremos con ecuaciones en las que la variable $Z$ se
 encuentra rezagada en cualquiera de los siguientes casos:
@@ -427,12 +493,16 @@ diferencia lineales y de cualquier orden $p \in \mathbb{N}$.
 
 Retomemos la ecuación \@ref(eq:SUM) y consideremos la parte de la suma
 de los términos $a^i_1$, a la cual buscaremos dar una expresión más
-compacta. Definamos: \begin{equation}
+compacta. Definamos:
+
+\begin{equation}
     S_{t-1} = \sum^{t-1}_{i = 0}{a^i_1}
     (\#eq:St1)
 \end{equation}
 
-Multipliquemos ahora $S_{t-1}$ por $a_1$: \begin{eqnarray}
+Multipliquemos ahora $S_{t-1}$ por $a_1$:
+
+\begin{eqnarray}
 a_1 S_{t-1} & = & a_1 \sum^{t-1}_{i = 0}{a^i_1} \nonumber \\
       & = & a_1 (1 + a_1 + a^2_1 + \ldots + a^{t-1}_1) \nonumber \\
       & = & a_1 + a^2_1 + a^3_1 + \ldots + a^{t}_1
@@ -440,19 +510,25 @@ a_1 S_{t-1} & = & a_1 \sum^{t-1}_{i = 0}{a^i_1} \nonumber \\
 \end{eqnarray}
 
 Restando la ecuación \@ref(eq:St) de la ecuación \@ref(eq:St1), la
-mayoría de los términos se cancelan entre sí: \begin{eqnarray}
+mayoría de los términos se cancelan entre sí:
+
+\begin{eqnarray}
     S_{t-1} - a_1 S_{t-1} & = & (1 + a_1 + a^2_1 + \ldots + a^{t-1}_1) - (a_1 + a^2_1 + a^3_1 + \ldots + a^{t}_1) \nonumber \\
     (1 - a_1) S_{t-1} & = & 1 - a^{t}_1 \nonumber
 \end{eqnarray}
 
-Así, podemos concluir que: \begin{equation}
+Así, podemos concluir que:
+
+\begin{equation}
     S_{t-1} = \frac{1 - a^{t}_1}{1 - a_1}
     (\#eq:SUM2)
 \end{equation}
 
 Conjuntando este último resultado de la ecuación \@ref(eq:SUM2) con la
 ecuación \@ref(eq:SUM) tenemos la siguiente solución por el método de
-iteración: \begin{equation}
+iteración:
+
+\begin{equation}
     Z_t = a_0 \left( \frac{1 - a^{t}_1}{1 - a_1} \right) + a^t_1 Z_0
     (\#eq:SOLITER)
 \end{equation}
@@ -465,7 +541,9 @@ o divergencia estará determinada por el parámetro $a_1$. No debe pasar
 desapercibido que cuando $t \rightarrow \infty$ o cuando la muestra es
 muy grande (lo que es equivalente), podemos decir que la solución solo
 puede converger a la siguiente expresión cuando se considera que
-$|a_1| < 1$: \begin{equation}
+$|a_1| < 1$:
+
+\begin{equation}
     Z_t = a_0 \left( \frac{1}{1 - a_1} \right)
     (\#eq:trayec)
 \end{equation}
@@ -474,7 +552,9 @@ Retomemos ahora el caso general descrito en la ecuación \@ref(eq:PROC01)
 y determinemos una solución general en la cual $a_1 \neq 1$ y
 $t = \ldots, -2, -1, 0, 1, 2, \ldots$. Para ello, observemos que el
 siguiente componente en la ecuación mencionada se puede interpretar como
-la suma infinita de términos descritos como: \begin{eqnarray}
+la suma infinita de términos descritos como:
+
+\begin{eqnarray}
     \frac{1}{1 - a_1} & = & 1 + a_1 + a_1^2 + \ldots + a_1^t + \ldots \nonumber \\
     & = & \sum_{i = 0}^{\infty} a_1^{i}
     (\#eq:SUMINF)
@@ -490,13 +570,17 @@ de la constante conociendo el valor inicial del proceso como sigue:
 (\#eq:Z0)
 \end{equation}
 
-De la ecuación \@ref(eq:Z0) tenemos que: \begin{equation}
+De la ecuación \@ref(eq:Z0) tenemos que:
+
+\begin{equation}
     s = Z_0 - a_0 \frac{1}{1 - a_1}
 (\#eq:eqs)
 \end{equation}
 
 Así, juntando la ecuación \@ref(eq:PROC01) y la ecuación \@ref(eq:eqs)
-tenemos la expresión: \begin{equation}
+tenemos la expresión:
+
+\begin{equation}
     Z_t = a_0 \frac{1 - a^t_1}{1 - a_1} + a^t_1 Z_0
 (\#eq:SOLGEN)
 \end{equation}
@@ -517,7 +601,9 @@ por una ecuación en diferencia lineal de primer orden dada por:
 \end{equation}
 
 Siguiendo la expresión mostrada en la ecuación \@ref(eq:SOLGEN),
-obtenemos la expresión: \begin{equation}
+obtenemos la expresión:
+
+\begin{equation}
     Z_t = 2 \left( \frac{1 - 0.9^{t}}{1 - 0.9} \right) + 0.9^t Z_0
 (\#eq:ex2)
 \end{equation}
@@ -527,13 +613,17 @@ debe converger al valor de 20, cuando $t$ es muy grande o tiende a
 infinito.
 
 **Ejemplo**. De forma similar, tomemos otro ejemplo en el cual asumimos
-la siguiente expresión: \begin{equation}
+la siguiente expresión:
+
+\begin{equation}
     Z_t = 2 - 0.5 Z_{t-1}
 (\#eq:ex3)
 \end{equation}
 
 Siguiendo la expresión mostrada en la ecuación \@ref(eq:SOLGEN),
-obtenemos: \begin{equation}
+obtenemos:
+
+\begin{equation}
     Z_t = 2 \left( \frac{1 - (-0.5)^{t}}{1 + 0.5} \right) + (-0.5)^t Z_0
 (\#eq:ex4)
 \end{equation}
@@ -603,7 +693,9 @@ Como un segundo caso a estudiar se ubica el caso de las Ecuaciones en
 Diferencia Lineales de Segundo Orden y, en su caso, de orden superior.
 Primero, sea una ecuación como la siguiente, la cual es lineal y de
 segundo orden, ya que tiene asociado un término de $Z_t$ rezagado dos
-períodos: \begin{equation}
+períodos:
+
+\begin{equation}
     Z_t = a_0 + a_1 Z_{t-1} + a_2 Z_{t-2}
     (\#eq:EDSO)
 \end{equation}
@@ -619,7 +711,9 @@ Reordenando la ecuación \@ref(eq:EDSO) podemos escribir:
 
 Así, la solución general propuesta para la ecuación \@ref(eq:EDSOSOL) es
 la siguiente, la cual es una forma análoga a una Ecuación Lineal en
-Diferencia de Primer Orden: \begin{equation}
+Diferencia de Primer Orden:
+
+\begin{equation}
     Z_t = \frac{a_0}{1 - a_1 - a_2} + s_1 g^t_1 + s_2 g^t_2
     (\#eq:SOLGEN2)
 \end{equation}
@@ -628,7 +722,9 @@ En donde $s_1$ y $s_2$ son constantes que se determinan mediante dos
 condiciones iniciales --por lo que para resolver este tipo de ecuaciones
 requerimos conocer dos condiciones iniciales--. Los valores de $g_1$ y
 $g_2$ están relacionados con los coeficientes $a_1$ y $a_2$, de esta
-forma: \begin{equation}
+forma:
+
+\begin{equation}
   a_1  =  g_1 + g_2
   (\#eq:a1)
 \end{equation}
@@ -641,7 +737,9 @@ forma: \begin{equation}
 ```
 Lo anterior surge del siguiente procedimiento y recordando que siempre
 es posible descomponer una ecuación cuadrática en expresiones como las
-siguientes: \begin{eqnarray}
+siguientes:
+
+\begin{eqnarray}
     (1 - a_1 L - a_2 L^2) & = & (1 - g_1 L)(1 - g_2 L) \nonumber \\
     & = & 1 - g_1 L - g_2 L + g_1 g_2 L^2 \nonumber \\
     & = & 1 - (g_1 + g_2) L + g_1 g_2 L^2
@@ -650,7 +748,9 @@ siguientes: \begin{eqnarray}
 
 Donde se observa la equivalencia mostrada en las ecuaciones \@ref(eq:a1)
 y \@ref(eq:a2). Así, considerando la ecuación \@ref(eq:SOLGEN2) tenemos
-que: \begin{eqnarray}
+que:
+
+\begin{eqnarray}
     (1 - a_1 L - a_2 L^2) Z_t & = & (1 - g_1 L)(1 - g_2 L) Z_t \nonumber \\
     & = & a_0 + (1 - g_1 L)(1 - g_2 L) s_1 g^t_1 \nonumber \\
     &  & + (1 - g_1 L)(1 - g_2 L) s_2 g^t_2
@@ -664,7 +764,9 @@ una solución general, se requiere que se cumpla lo siguiente:
     (\#eq:eqcaracteristica2)
 \end{equation}
 
-O, escrito de otra forma: \begin{equation}
+O, escrito de otra forma:
+
+\begin{equation}
     (1 - g_1 L) s_1 g^t_1 = (1 - g_2 L) s_2 g^t_2 = 0
     (\#eq:eqcaracteristica3)
 \end{equation}
@@ -672,20 +774,26 @@ O, escrito de otra forma: \begin{equation}
 Ahora determinemos cuáles son los valores $g_1$ y $g_2$ dados los
 valores $a_1$ y $a_2$ que nos permitan determinar si el proceso será
 convergente. Para ello debemos resolver la siguiente ecuación que se
-deriva de la ecuación \@ref(eq:eqcaracteristica): \begin{equation}
+deriva de la ecuación \@ref(eq:eqcaracteristica):
+
+\begin{equation}
     1 - a_1 x - a_2 x^2 = (1 - g_1 x)(1 - g_2 x) = 0
     (\#eq:eqcaracteristica4)
 \end{equation}
 
 Donde, claramente existen dos raíces: $x_1 = g^{-1}_1$ y
 $x_2 = g^{-1}_2$. Así, la solución estará dada por las raíces de la
-ecuación característica: \begin{eqnarray}
+ecuación característica:
+
+\begin{eqnarray}
     1 - a_1 x - a_2 x^2 = 0 \nonumber \\
     a_2 x^2 + a_1 x - 1 = 0
     (\#eq:POL2)
 \end{eqnarray}
 
-Cuya solución es: \begin{equation}
+Cuya solución es:
+
+\begin{equation}
     x = \frac{- a_1 \pm \sqrt{a^2_1 + 4 a_2}}{2 a_2}
     (\#eq:eqcaracteristica5)
 \end{equation}
@@ -716,29 +824,39 @@ De esta forma, la solución de la ecuación estará dada por:
 \end{equation}
 
 **Caso II**. Si $a_1^2 + 4a_2 < 0$ en la ecuación \@ref(eq:POL2),
-entonces las raíces serán números complejos conjugados, es decir:
+entonces las raíces del polinomio característico serán números
+complejos conjugados. Escribamos dichas raíces como:
 \begin{equation}
-g_i^{-1}=a \pm ib
+x_1 = g^{-1}_1 = u - iv, \quad x_2 = g^{-1}_2 = u + iv
 (\#eq:Conver1)
 \end{equation}
 
-```{=tex}
-\begin{eqnarray}
-    g_i  =  u \pm iv 
-    (\#eq:Conver2)
-\end{eqnarray}
-```
-Dichas raíces las podemos escribir en coordenadas polares como:
+Donde $u = - a_1 / (2 a_2)$ y $v = \sqrt{-(a^2_1 + 4 a_2)} / (2 |a_2|)$
+son números reales. Nótese que en este caso la asignación de la etiqueta
+1 o 2 a cada raíz es arbitraria; la elegimos así por conveniencia
+notacional. Los valores $g_1$ y $g_2$ --que son los que aparecen en la
+solución \@ref(eq:SOLGEN2)-- son los recíprocos de las raíces
+anteriores y también son conjugados entre sí, por lo que en coordenadas
+polares los podemos escribir como:
 \begin{eqnarray}
     g_1 = r e^{i \theta} = r (cos(\theta) + i sen(\theta))
     (\#eq:Conver3)
-\end{eqnarray} \begin{eqnarray}
+\end{eqnarray}
+
+\begin{eqnarray}
     g_2  =  r e^{-i \theta} = r (cos(\theta) - i sen(\theta))
     (\#eq:Conver4)
-\end{eqnarray} Donde: $r = \sqrt{u^2 + v^2}$, a esta expresión también
-se le conoce como módulo. Alternativamente, podemos escribir que
-$r = \sqrt{g_1 g_2}$. La única condición es que $r < 1$ para que el
-proceso descrito en la ecuación \@ref(eq:SOLGEN2) sea convergente.
+\end{eqnarray}
+
+Donde $r = |g_1| = |g_2|$ es el **módulo** de las raíces
+$g_i$ y $\theta$ es su argumento. Como $|x_i| = \sqrt{u^2 + v^2}$ y
+$g_i = x^{-1}_i$, el módulo se obtiene como
+$r = 1 / \sqrt{u^2 + v^2}$. Alternativamente, usando la ecuación
+\@ref(eq:a2) podemos escribir
+$r = \sqrt{g_1 g_2} = \sqrt{-a_2}$ --expresión muy útil en la práctica,
+pues permite verificar la convergencia sin calcular las raíces--. La
+única condición es que $r < 1$ (equivalentemente, $a_2 > -1$) para que
+el proceso descrito en la ecuación \@ref(eq:SOLGEN2) sea convergente.
 
 Al igual que en el **Caso I**, el punto de equilibrio de la ecuación se
 debería ubicar alrededor de la ecuación \@ref(eq:Conver), siempre que
@@ -749,44 +867,59 @@ caso contrario es divergente puesto que representa trayectorias
 senoidales (oscilatorias) que sólo pueden converger si a medida que pasa
 el tiempo las ondas son menos amplias.
 
-Analicemos la solución: \begin{equation*}
+Analicemos la solución:
+
+\begin{equation*}
     Z_t = \frac{a_0}{1 - a_1 - a_2} + s_1 g_1^t + s_2 g_2^t
 \end{equation*}
 
 Donde $s_1$ y $s_2$ las determinamos usando las condiciones iniciales al
-solucionar: \begin{eqnarray*}
+solucionar:
+
+\begin{eqnarray*}
     Z_0 & = & \frac{a_0}{1 - a_1 - a_2} + s_1 g_1^0 + s_2 g_2^0 \\
     Z_1 & = & \frac{a_0}{1 - a_1 - a_2} + s_1 g_1^1 + s_2 g_2^1
 \end{eqnarray*}
 
 Donde, una vez encontradas las $g_1$ y $g_2$, las incógnitas son $s_1$ y
 $s_2$. Para determinar $g_1$ y $g_2$ realizamos el siguiente
-procedimiento. Partimos de la ecuación: \begin{equation*}
+procedimiento. Partimos de la ecuación:
+
+\begin{equation*}
     1 - a_1 x - a_2 x^2 = 0
 \end{equation*}
 
-Al factorizar notamos que: \begin{equation*}
+Al factorizar notamos que:
+
+\begin{equation*}
     (1 - g_1 x)(1 - g_2 x) = 0
 \end{equation*}
 
-De lo anterior debe quedar claro que: \begin{eqnarray*}
+De lo anterior debe quedar claro que:
+
+\begin{eqnarray*}
     x_1 & = & g_1^{-1} \\
     x_2 & = & g_2^{-1}
 \end{eqnarray*}
 
-Donde $g_1$ y $g_2$ se determinan: \begin{equation*}
+Donde $g_1$ y $g_2$ se determinan:
+
+\begin{equation*}
     x = \frac{-a_1 \pm \sqrt{a_1^2 + 4a_2}}{2 a_2}
 \end{equation*}
 
-Asumiendo que se obtienen números complejos: \begin{eqnarray*}
-    x_1 & = & g_1^{-1} = u + iv  \\
-    x_2 & = & g_2^{-1} = u - iv 
+Asumiendo que se obtienen números complejos, y siguiendo la convención
+de la ecuación \@ref(eq:Conver1):
+
+\begin{eqnarray*}
+    x_1 & = & g_1^{-1} = u - iv  \\
+    x_2 & = & g_2^{-1} = u + iv
 \end{eqnarray*}
 
 Las cuales se pueden reescribir en coordenadas polares:
 \begin{eqnarray*}
-    g_1^{-1} & = & s e^{i \theta} = s [cos(\theta) + i sen(\theta)] \\
-    g_2^{-1} & = & s e^{-i \theta} = s [cos(\theta) - i sen(\theta)] \\
+    g_1^{-1} & = & s e^{-i \theta} = s [cos(\theta) - i sen(\theta)] \\
+    g_2^{-1} & = & s e^{i \theta} = s [cos(\theta) + i sen(\theta)] \\
     s & = & \sqrt{u^2 + v^2} = \sqrt{g_1^{-1} \cdot g_2^{-1}} \\
     cos(\theta) & = & \frac{u}{s} \\
     sen(\theta) & = & \frac{v}{s}
@@ -794,36 +927,49 @@ Las cuales se pueden reescribir en coordenadas polares:
 
 Recuerde que: $r = s^{-1} = \sqrt{g_1 \cdot g_2}$, de esta forma:
 \begin{eqnarray*}
-    g_1 & = & r[cos(\theta) - isen(\theta)] \\
-    g_2 & = & r[cos(\theta) + isen(\theta)]
+    g_1 & = & r[cos(\theta) + isen(\theta)] \\
+    g_2 & = & r[cos(\theta) - isen(\theta)]
 \end{eqnarray*}
 
-Retomemos nuestra solución original: \begin{eqnarray*}
+Retomemos nuestra solución original:
+
+\begin{eqnarray*}
     Z_t & = & \frac{a_0}{1 - a_1 - a_2} + s_1 g_1^t + s_2 g_2^t \\
-    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t[cos(\theta) - isen(\theta)]^t + s_2 r^t[cos(\theta) + isen(\theta)]^t \\
-    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t\left(e^{-i \theta}\right)^t + s_2 r^t\left(e^{i \theta}\right)^t \\
-    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t\left(e^{-i t \theta}\right) + s_2 r^t\left(e^{i t \theta}\right) \\
-    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t[cos(\theta t) - isen(\theta t)] + s_2 r^t[cos(\theta t) + isen(\theta t)] \\
-    & = & \frac{a_0}{1 - a_1 - a_2} + r^t[(s_1 + s_2)cos(\theta t) + i(s_2 - s_1)sen(\theta t)] \\
+    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t[cos(\theta) + isen(\theta)]^t + s_2 r^t[cos(\theta) - isen(\theta)]^t \\
+    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t\left(e^{i \theta}\right)^t + s_2 r^t\left(e^{-i \theta}\right)^t \\
+    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t\left(e^{i t \theta}\right) + s_2 r^t\left(e^{-i t \theta}\right) \\
+    & = & \frac{a_0}{1 - a_1 - a_2} + s_1 r^t[cos(\theta t) + isen(\theta t)] + s_2 r^t[cos(\theta t) - isen(\theta t)] \\
+    & = & \frac{a_0}{1 - a_1 - a_2} + r^t[(s_1 + s_2)cos(\theta t) + i(s_1 - s_2)sen(\theta t)] \\
     & = & \frac{a_0}{1 - a_1 - a_2} + r^t[A cos(\theta t) + B sen(\theta t)]
 \end{eqnarray*}
 
-Donde $A = s_1 + s_2$ y $B = i(s_2 - s_1)$ son constantes, y la
+Donde $A = s_1 + s_2$ y $B = i(s_1 - s_2)$ son constantes, y la
 convergencia está definida por $r$: si $r > 1$ el proceso diverge, y
 converge si $r < 1$. Nótese que para que $Z_t$ sea real, $s_1$ y $s_2$
 deben ser conjugados complejos, es decir, $s_2 = \bar{s}_1$. Si
-escribimos $s_1 = p - iq$ con $p, q \in \mathbb{R}$, entonces
-$A = s_1 + s_2 = 2p$ y $B = i(s_2 - s_1) = i(2iq) = -2q$, ambos reales,
-lo que garantiza que $Z_t \in \mathbb{R}$. Finalmente, el ángulo $\theta$ se recupera de las relaciones
-anteriores: \begin{equation*}
+escribimos $s_1 = p + iq$ con $p, q \in \mathbb{R}$, entonces
+$A = s_1 + s_2 = 2p$ y $B = i(s_1 - s_2) = i(2iq) = -2q$, ambos reales,
+lo que garantiza que $Z_t \in \mathbb{R}$. La trayectoria resultante es
+entonces una oscilación de periodo $2\pi/\theta$ cuya amplitud
+evoluciona como $r^t$: se amortigua si $r < 1$ y explota si $r > 1$.
+Finalmente, el ángulo $\theta$ se recupera de las relaciones
+anteriores:
+
+\begin{equation*}
     \theta = cos^{-1}\left( \frac{u}{s} \right) = sen^{-1}\left( \frac{v}{s} \right)
 \end{equation*}
 
 **Caso III**. Ahora revisemos el caso en el que $a_1^2 + 4a_2 = 0$, de
-esta forma las raíces serán idénticas: \begin{equation}
-    g = g_1^{-1} = g_2^{-1} = \frac{-a_1}{2 a_2}
+esta forma las dos raíces del polinomio característico serán idénticas:
+$x_1 = x_2 = -a_1 / (2 a_2)$. En consecuencia, también coinciden sus
+recíprocos, que son los valores que aparecen en la solución:
+\begin{equation}
+    g = g_1 = g_2 = \frac{1}{x_1} = \frac{- 2 a_2}{a_1} = \frac{a_1}{2}
     (\#eq:Conver6)
 \end{equation}
+
+Donde la última igualdad se obtiene al sustituir $a_2 = - a^2_1/4$, que
+es precisamente la condición $a_1^2 + 4a_2 = 0$.
 
 Así, el punto de equilibrio será dado por la solución descrita como:
 \begin{eqnarray}
@@ -840,18 +986,24 @@ parte homogénea, aplicamos el operador $(1 - gL)^2$ directamente:
     & = & (1 - gL)\bigl[t g^t - (t-1)g^t\bigr] \\
     & = & (1 - gL)\, g^t \\
     & = & g^t - g \cdot g^{t-1} \; = \; 0
-\end{eqnarray*} Por lo tanto, $t g^t$ satisface la ecuación homogénea y
+\end{eqnarray*}
+
+Por lo tanto, $t g^t$ satisface la ecuación homogénea y
 constituye una solución linealmente independiente de $g^t$, lo que
 justifica la forma de la solución general en el caso de raíces
 repetidas.
 
 La expansión en serie de la solución particular $\frac{a_0}{(1-gL)^2}$
-es resultado del siguiente procedimiento. Sea: \begin{eqnarray}
+es resultado del siguiente procedimiento. Sea:
+
+\begin{eqnarray}
     f(g) & = & \frac{1}{(1 - g)} = \sum_{j = 0}^{\infty} g^j \nonumber
 \end{eqnarray}
 
 Por lo que si hacemos la primera derivada de la expresión anterior
-tenemos que: \begin{eqnarray}
+tenemos que:
+
+\begin{eqnarray}
     f'(g) & = & \frac{1}{(1 - g)^2} \nonumber \\
     & = & \sum_{j = 0}^{\infty} j g^{j-1} \nonumber \\
     & = & 0 + g^0 + 2 g^1 + 3 g^2 + \ldots \nonumber \\
@@ -873,7 +1025,9 @@ obtendríamos la solución dada por las ecuaciones equivalentes a:
 \end{eqnarray}
 
 De donde las raíces del polinomio característico $x_1 = g_1^{-1}$ y
-$x_2 = g_2^{-1}$ se obtienen de la expresión dada por: \begin{eqnarray}
+$x_2 = g_2^{-1}$ se obtienen de la expresión dada por:
+
+\begin{eqnarray}
     x & = &\frac{-0.9 \pm \sqrt{0.81 + (4)(-0.2)}}{(2)(-0.2)} \nonumber \\
     & = & \frac{-0.9 \pm 0.1}{-0.4} \nonumber
 \end{eqnarray}
@@ -882,7 +1036,9 @@ Dado que el componente $a^2_1 + 4 a_2$ es positivo, obtendremos dos
 raíces reales. Las raíces estarán dadas por $x_1 = 2.5$ y $x_2 = 2.0$,
 de lo cual podemos determinar que $g_1 = 0.4$ y $g_2 = 0.5$. De esta
 forma tenemos que $|g_1| < 1$ y $|g_2| < 1$, así la ecuación converge a
-la expresión dada por las siguientes expresiones: \begin{eqnarray}
+la expresión dada por las siguientes expresiones:
+
+\begin{eqnarray}
     Z_t & = & \frac{3}{1 - 0.9 L + 0.2 L^2} + s_1 (0.4)^t + s_2 (0.5)^t \nonumber \\
     & = & \frac{3}{1 - 0.9 + 0.2} + s_1 (0.4)^t + s_2 (0.5)^t \nonumber \\
     & = & \frac{3}{(1 - 0.4)(1 - 0.5)} + s_1 (0.4)^t + s_2 (0.5)^t \nonumber
@@ -897,7 +1053,9 @@ Al final, la ecuación que describe la solución general será:
 Para determinar los valores de $s_1$ y $s_2$ necesitamos obtener dos
 valores iniciales de la ecuación. Para lo cual iniciaremos con $t = 0$
 y, luego, obtenemos el valor de $t = 1$, y consideremos el valor de
-$Z_0 = 0$ y $Z_1 = 50$: \begin{eqnarray*}
+$Z_0 = 0$ y $Z_1 = 50$:
+
+\begin{eqnarray*}
     Z_0 & = & 10 + s_1(0.4)^0  + s_2(0.5)^0 \\
     0 & = & 10 + s_1 + s_2 \\
     Z_1 & = & 10 + s_1(0.4)^1  + s_2(0.5)^1 \\
@@ -905,7 +1063,9 @@ $Z_0 = 0$ y $Z_1 = 50$: \begin{eqnarray*}
 \end{eqnarray*}
 
 Por lo que la solución es: $s_1 = -450$ y $s_2 = 440$, de donde podemos
-expresar la ecuación como: \begin{equation}
+expresar la ecuación como:
+
+\begin{equation}
     Z_t = 10 - 450(0.4)^t + 440(0.5)^t
 (\#eq:Ejem01)
 \end{equation}
@@ -950,13 +1110,17 @@ ggplot(data = tabla_2, aes(x = t, y=Zt)) +
 
 Finalmente, discutiremos la solución para las Ecuaciones Lineales en
 Diferencia de Orden $p$, donde $p \geq 2$. En general, una ecuación de
-este tipo se puede escribir como: \begin{equation}
+este tipo se puede escribir como:
+
+\begin{equation}
     Z_t = a_0 + a_1 Z_{t-1} + a_2 Z_{t-2} + \ldots + a_p Z_{t-p}
     (\#eq:EDOP)
 \end{equation}
 
 Donde $t = \ldots, -2, -1, 0, 1, 2, \ldots$ y $a_p \neq 0$. La ecuación
-\@ref(eq:EDOP) se puede escribir como: \begin{eqnarray}
+\@ref(eq:EDOP) se puede escribir como:
+
+\begin{eqnarray}
     Z_t - a_1 Z_{t-1} - a_2 Z_{t-2} - \ldots - a_p Z_{t-p} & = & a_0 \nonumber \\
     Z_t - a_1 L Z_t - a_2 L^2 Z_t - \ldots - a_p L^p Z_t & = & a_0 \nonumber \\
     (1 - a_1 L - a_2 L^2 - \ldots - a_p L^p) Z_t & = & a_0
@@ -964,17 +1128,21 @@ Donde $t = \ldots, -2, -1, 0, 1, 2, \ldots$ y $a_p \neq 0$. La ecuación
 \end{eqnarray}
 
 Por el Teorema Fundamental del Álgebra^[El Teorema Fundamental del Álgebra establece que todo polinomio de grado $p \geq 1$ con coeficientes en $\mathbb{C}$ tiene exactamente $p$ raíces en $\mathbb{C}$, contadas con multiplicidad. En particular, garantiza que el polinomio $1 - a_1 L - a_2 L^2 - \ldots - a_p L^p$ puede factorizarse en exactamente $p$ factores lineales de la forma $(1 - g_i L)$.] es posible escribir la ecuación
-\@ref(eq:EDOP2) como: \begin{eqnarray}
+\@ref(eq:EDOP2) como:
+
+\begin{eqnarray}
     (1 - g_1 L)(1 - g_2 L) \ldots (1 - g_p L) Z_t & = & a_0
     (\#eq:EDOP3)
 \end{eqnarray}
 
 Utilizando la ecuación \@ref(eq:EDOP2) y la ecuación \@ref(eq:EDOP3)
 tenemos que la solución general de una ecuación como la descrita en
-\@ref(eq:EDOP) se puede escribir como: \begin{equation}
-    Z_t  =  \frac{a_0}{1 - a_1 - a_2 - \ldots - a_p} + s_1 g^t_1 + s_2 g^t_2 + \ldots + s_p g^t_p \\
+\@ref(eq:EDOP) se puede escribir como:
+
+\begin{equation}
+    Z_t  =  \frac{a_0}{1 - a_1 - a_2 - \ldots - a_p} + s_1 g^t_1 + s_2 g^t_2 + \ldots + s_p g^t_p
     (\#eq:EDOPGEN)
-\end{equation}\
+\end{equation}
 \begin{eqnarray}
     Z_t & = & \frac{a_0}{(1 - g_1)(1 - g_2) \ldots (1 - g_p)} + s_1 g^t_1 + s_2 g^t_2 + \ldots + s_p g^t_p
     (\#eq:EDOPGEN2)
@@ -1013,24 +1181,32 @@ solución general en la ecuación \@ref(eq:EDOPGEN2) se escribe como:
     (\#eq:EDOPGEN3)
 \end{eqnarray}
 
-Definamos: \begin{equation}
+Definamos:
+
+\begin{equation}
     f(g) = \frac{1}{1 - g} = \sum_{j = 0}^{\infty} g^j
     (\#eq:EDOPGEN4)
 \end{equation}
 
 Si retomamos el método descrito párrafos arriba tenemos las siguientes
-expresiones. Cuando $m = 2$: \begin{equation}
+expresiones. Cuando $m = 2$:
+
+\begin{equation}
     f'(g) = \frac{1}{(1 - g)^2} = \sum_{j = 0}^{\infty} j g^{j-1} = \sum_{j = 0}^{\infty} (1 + j) g^j \nonumber
 \end{equation}
 
 En el otro extremo, cuando $m = p$, la derivada de orden $p-1$ es
-$f^{(p-1)}(g) = (p-1)! \, / \, (1-g)^p$, por lo que: \begin{equation}
+$f^{(p-1)}(g) = (p-1)! \, / \, (1-g)^p$, por lo que:
+
+\begin{equation}
     \frac{1}{(1 - g)^p} = \frac{f^{(p-1)}(g)}{(p-1)!} = \sum_{j = 0}^{\infty} \frac{(p-1+j)(p-2+j) \ldots (2+j)(1+j)}{(p-1)!} g^j
     (\#eq:EDOPGEN5)
 \end{equation}
 
 Así, en el extremo cuando $m = p$ la solución general podría estar dada
-por: \begin{eqnarray}
+por:
+
+\begin{eqnarray}
     Z_t & = & a_0 \sum_{j = 0}^{\infty} \frac{(p-1+j)(p-2+j) \ldots (2+j)(1+j)}{(p-1)!} g^j \nonumber \\
     & & + g^t \sum_{i = 1}^p s_i t^{i-1}
     (\#eq:EDOPGEN6)
@@ -1050,7 +1226,9 @@ polinomio característico de forma directa ya que $x^{-1}_1 = g_1$,
 $x^{-1}_2 = g_2$, ..., $x^{-1}_p = g_p$. La condición exacta de
 convergencia del proceso descrito en la ecuación \@ref(eq:EDOP) es que
 todas las raíces $g_i$ tengan módulo estrictamente menor que uno, como
-se expresa en la ecuación \@ref(eq:COND3): \begin{eqnarray}
+se expresa en la ecuación \@ref(eq:COND3):
+
+\begin{eqnarray}
     |g_i| < 1
     (\#eq:COND3)
 \end{eqnarray}
@@ -1060,10 +1238,14 @@ su valor absoluto; cuando es compleja, $g_i = u \pm iv$, el módulo es
 $\sqrt{u^2 + v^2}$--. En la práctica, resulta útil disponer de
 condiciones expresadas directamente en términos de los coeficientes. Dos
 condiciones **necesarias** (aunque no suficientes) para la convergencia
-son las ecuaciones \@ref(eq:COND1) y \@ref(eq:COND2): \begin{equation}
+son las ecuaciones \@ref(eq:COND1) y \@ref(eq:COND2):
+
+\begin{equation}
     |a_p| < 1
     (\#eq:COND1)
-\end{equation} \begin{equation}
+\end{equation}
+
+\begin{equation}
     a_1 + a_2 + \ldots + a_p < 1
     (\#eq:COND2)
 \end{equation}
@@ -1081,19 +1263,27 @@ círculo unitario como el de la Figura \@ref(fig:fig24): si todas las
 raíces $g_i$ se ubican dentro de éste, podemos decir que el proceso es
 convergente en el largo plazo.
 
-```{r fig24,fig.cap="Círculo unitario en el que se cumple que $|g_i|<1$", echo=TRUE, fig.height=4.5, fig.width=4, message=FALSE, warning=FALSE, fig.align='center'}
-# Crear datos para el círculo
-theta <- seq(0, 2*pi, length.out=100)
-x <- cos(theta)
-y <- sin(theta)
-circle_data <- data.frame(x, y)
+```{r fig24,fig.cap="Círculo unitario y condición de convergencia $|g_i| < 1$. Las raíces $g_1 = 0.4$ y $g_2 = 0.5$ (azules) son las del ejemplo de segundo orden desarrollado en esta sección y se ubican dentro del círculo, por lo que el proceso converge; una raíz como $g_3 = 1.2$ (roja) queda fuera del círculo y daría lugar a un proceso divergente", echo=TRUE, fig.height=4.5, fig.width=4.5, message=FALSE, warning=FALSE, fig.align='center'}
+# Crear datos para el círculo unitario
+theta <- seq(0, 2*pi, length.out = 200)
+circle_data <- data.frame(x = cos(theta), y = sin(theta))
 
-# Dibujar el círculo
-ggplot(circle_data, aes(x=x, y=y)) +
-  geom_polygon(fill=NA, color="black") +
-  coord_fixed(ratio=1) +
-  xlim(-1.5, 1.5) +
-  ylim(-1.5, 1.5)
+# Raíces de ejemplo: dos convergentes (reales) y una divergente
+raices <- data.frame(x     = c(0.4, 0.5, 1.2),
+                     y     = c(0, 0, 0),
+                     Tipo  = c("Convergente", "Convergente", "Divergente"))
+
+ggplot(circle_data, aes(x = x, y = y)) +
+  geom_path(color = "black") +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_vline(xintercept = 0, linetype = "dashed", color = "grey60") +
+  geom_point(data = raices, aes(color = Tipo), size = 2.5) +
+  scale_color_manual(values = c("Convergente" = "blue4",
+                                "Divergente"  = "red3")) +
+  coord_fixed(ratio = 1) +
+  xlim(-1.5, 1.5) + ylim(-1.5, 1.5) +
+  labs(x = "Parte real", y = "Parte imaginaria") +
+  theme(legend.position = "bottom", legend.title = element_blank())
 ```
 
 ## Operador de rezago L
@@ -1121,12 +1311,16 @@ los valores de la serie es retardado o regresado un período. Es decir:
 ```
 De esta forma, si aplicamos el operador rezago $L$ a la nueva serie de
 tiempo dada por $Z_{t-1}$ podemos obtener $Z_{t-2}$. Haciendo uso de la
-ecuación \@ref(eq:Lag1) podemos obtener: \begin{equation}
+ecuación \@ref(eq:Lag1) podemos obtener:
+
+\begin{equation}
     L Z_{t-1} = L(L Z_t) = L^2 Z_t = Z_{t-2}
     (\#eq:Lag2)
 \end{equation}
 
-Mediante una generalización podemos obtener: \begin{equation}
+Mediante una generalización podemos obtener:
+
+\begin{equation}
     L^k Z_t = Z_{t-k}
     (\#eq:Lag3)
 \end{equation}
@@ -1148,13 +1342,17 @@ serie. Como primera propiedad tomemos a la siguiente propiedad:
     (\#eq:Lag4)
 \end{equation}
 
-De lo anterior, podemos inferir el siguiente resultado: \begin{equation}
+De lo anterior, podemos inferir el siguiente resultado:
+
+\begin{equation}
     \Delta Z_{t} = Z_{t} - Z_{t-1} = (1 - L) Z_{t} 
     (\#eq:Lag5)
 \end{equation}
 
 En el caso de la diferencia de orden cuatro o cuarta diferencia se puede
-expresar como: \begin{equation}
+expresar como:
+
+\begin{equation}
     \Delta_{4} Z_{t} = Z_{t} - Z_{t-4} = (1 - L^4) Z_{t}
 (\#eq:Diff4)
 \end{equation}
@@ -1182,7 +1380,9 @@ medias móviles, digamos de $4$ periodos, podemos escribirla como:
 \end{equation}
 
 Una generalización del anterior caso puede ser escrita como un polinomio
-de orden $p$ con el operador rezago $L$ dado como: \begin{eqnarray}
+de orden $p$ con el operador rezago $L$ dado como:
+
+\begin{eqnarray}
     \alpha(L) Z_{t} & = & (1 - \alpha_1 L - \alpha_2 L^2 - \ldots - \alpha_p L^p) Z_{t} \nonumber \\
     & = & Z_{t} - \alpha_1 Z_{t-1} - \alpha_2 Z_{t-2} - \ldots - \alpha_p Z_{t-p}
 (\#eq:Ecp1)
@@ -1196,14 +1396,18 @@ ponderación distinta para cada uno de los elementos rezagados.
 
 Existe la posibilidad de operar más de un polinomio a la vez. Para
 múltiples polinomios (digamos, los polinomios $\alpha(L)$ y $\beta(L)$)
-podemos escribir el siguiente resultado: \begin{equation}
+podemos escribir el siguiente resultado:
+
+\begin{equation}
     \alpha(L) \beta(L) = \beta(L) \alpha(L)
     (\#eq:Diff7)
 \end{equation}
 
 Tales polinomios del operador rezago también son llamados *filtros
 lineales*. A manera de ejemplo, tomemos el siguiente caso de diferencias
-para una serie de $Z_t$: \begin{equation}
+para una serie de $Z_t$:
+
+\begin{equation}
     \Delta Z_{t} = (1 - L) Z_{t} = Z_{t} - Z_{t-1} 
     (\#eq:Diff8)
 \end{equation}
@@ -1238,7 +1442,9 @@ probabilística.
 
 La extensión natural de una ecuación en diferencia determinista de orden
 $p$ a un proceso estocástico consiste en agregar un término de error
-$U_t$: \begin{equation}
+$U_t$:
+
+\begin{equation}
     Z_t = a_0 + a_1 Z_{t-1} + a_2 Z_{t-2} + \ldots + a_p Z_{t-p} + U_t
     (\#eq:AR-p)
 \end{equation}
@@ -1251,12 +1457,16 @@ de los modelos de series de tiempo que se estudiarán en los capítulos
 siguientes.
 
 Usando el operador de rezagos $L$, la ecuación \@ref(eq:AR-p) se puede
-escribir de forma compacta como: \begin{equation}
+escribir de forma compacta como:
+
+\begin{equation}
     (1 - a_1 L - a_2 L^2 - \ldots - a_p L^p) Z_t = a_0 + U_t
 \end{equation}
 
 O bien, definiendo el polinomio
-$\alpha(L) = 1 - a_1 L - a_2 L^2 - \ldots - a_p L^p$: \begin{equation}
+$\alpha(L) = 1 - a_1 L - a_2 L^2 - \ldots - a_p L^p$:
+
+\begin{equation}
     \alpha(L) Z_t = a_0 + U_t
 \end{equation}
 
@@ -1314,6 +1524,6 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
 
 6. **(Computacional)** Utilice el archivo `BD/Base_1_TimeSeries.xlsx` empleado en este capítulo.
 
-    a. Grafique el IGAE (columna `IGAE_2013`) y el IPC de la Bolsa Mexicana de Valores (columna `IPC_BMV`) en niveles.
+    a. Grafique el IGAE (columna `IGAE_2018`) y el IPC de la Bolsa Mexicana de Valores (columna `IPC_BMV`) en niveles.
     b. Para cada serie, calcule y grafique la variación porcentual anual, es decir, la diferencia logarítmica respecto al mismo mes del año anterior: $\Delta_{12} ln(X_t) = ln(X_t) - ln(X_{t-12})$.
     c. Compare las gráficas en niveles con las de variaciones anuales: ¿cuál de las dos transformaciones parece fluctuar alrededor de una media constante? ¿Qué componente (tendencia o estacionalidad) elimina la diferencia anual? Este contraste anticipa la discusión de estacionariedad del Capítulo \@ref(cap-estacionarios).

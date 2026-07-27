@@ -1,5 +1,6 @@
 ---
 title: "Análisis de Series de Tiempo"
+subtitle: "Teoría y aplicaciones en R con datos de la economía mexicana"
 author:
   - "Benjamín Oliva Vázquez"
   - "Jaime Vázquez Alamilla"
@@ -15,12 +16,26 @@ biblio-style: apalike
 link-citations: yes
 nocite: '@*'
 github-repo: https://github.com/benjov/Series-Tiempo
-description: "Notas de clase del curso Análisis de Series de Tiempo de la Facultad de Economía de la UNAM y de Econometría II del Tecnológico de Monterrey. Cubre modelos univariados (ARIMA), pruebas de raíz unitaria, VAR, cointegración, modelos ARCH/GARCH, datos panel y modelos no lineales, con implementación en R. Comentarios: benjov@ciencias.unam.mx"
+description: "Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx"
 ---
 
 ```{r include=FALSE}
-# automatically create a bib database for R packages
-knitr::write_bib( c( .packages(), 'bookdown', 'knitr', 'rmarkdown' ), 'packages.bib' )
+# Base de datos bibliográfica de los paquetes de R utilizados en el libro.
+# Se enumeran de forma explícita porque write_bib() sólo puede documentar los
+# paquetes ya cargados, y en este punto del documento aún no se ha cargado
+# ninguno de los que se usan en los capítulos: sin la lista, los autores de
+# los paquetes quedaban sin crédito.
+paquetes_libro <- c(
+  'base', 'bookdown', 'knitr', 'rmarkdown',
+  'readxl', 'ggplot2', 'dplyr', 'tidyr', 'kableExtra', 'latex2exp',
+  'forecast', 'seasonal', 'mFilter', 'urca', 'vars', 'svars', 'ARDL',
+  'lmtest', 'strucchange', 'sandwich', 'zoo', 'xts', 'dynlm',
+  'quantmod', 'moments', 'FinTS', 'rugarch', 'rmgarch', 'MTS',
+  'plm', 'panelvar', 'tsDyn', 'astsa'
+)
+
+knitr::write_bib(paquetes_libro[paquetes_libro %in% rownames(installed.packages())],
+                 'packages.bib')
 
 # Ancho máximo de las salidas impresas de R (evita desbordes en el PDF)
 options(width = 70)
@@ -35,21 +50,47 @@ library(readxl)
 # Portada del sitio web: estos elementos duplican la portada propia del PDF
 # (\maketitle), por lo que solo se emiten en la salida HTML.
 if (knitr::is_html_output()) cat(
+  "### Teoría y aplicaciones en R con datos de la economía mexicana {-}",
+  "",
   "**Facultad de Ciencias, Universidad Nacional Autónoma de México**\\",
   "**Facultad de Economía, Universidad Nacional Autónoma de México**\\",
   "**Departamento de Economía, Tecnológico de Monterrey, Campus Santa Fe**",
   "",
   "Benjamín Oliva Vázquez · Jaime Vázquez Alamilla · Omar Alfaro Rivera · Marcos Emiliano Pérez Caullieres · Luis Gerardo Ruíz González",
   "",
-  "*Versión: Julio 2026*",
+  paste0("*Versión: ",
+         c("enero","febrero","marzo","abril","mayo","junio","julio",
+           "agosto","septiembre","octubre","noviembre",
+           "diciembre")[as.integer(format(Sys.Date(), "%m"))],
+         " de ", format(Sys.Date(), "%Y"), "*"),
   sep = "\n")
 ```
 
-![](Portada.jpg){ width="400" height="300" style="display: block; margin: 0 auto" }
+```{r portada-figura, echo=FALSE, message=FALSE, warning=FALSE, fig.align='center', fig.width=7.5, fig.height=4, out.width='85%'}
+# La imagen de portada es la misma serie con la que abre el Capítulo 2 (el
+# IGAE total y el de actividades primarias). Se genera aquí con los datos
+# vigentes, en lugar de incluir una imagen fija, para que no se desactualice
+# cuando se renueve la base.
+if (knitr::is_html_output()) {
+  Base_portada <- readxl::read_excel("BD/Base_1_TimeSeries.xlsx")
+  igae  <- ts(Base_portada$IGAE_2018,      start = 2002, freq = 12)
+  igaep <- ts(Base_portada$IGAE_PRIM_2018, start = 2002, freq = 12)
+  lim   <- range(igae, igaep, na.rm = TRUE)
+
+  plot(igae, type = "l", lwd = 1, col = "red", ylab = "Índice",
+       xlab = "Tiempo", ylim = lim)
+  par(new = TRUE)
+  plot(igaep, type = "l", lwd = 1, col = "blue", ylab = "Índice",
+       xlab = "Tiempo", ylim = lim)
+  legend("topleft", c("IGAE", "IGAE Act. Prim."), cex = 0.8,
+         lty = 1, col = c("red", "blue"))
+  par(new = FALSE)
+}
+```
 
 ## Presentación {-}
 
-Estas notas corresponden al curso de **Análisis de Series de Tiempo** de la Facultad de Economía de la Universidad Nacional Autónoma de México (UNAM) y al curso de **Econometría II** del Tecnológico de Monterrey, Campus Santa Fe. Están orientadas a estudiantes de licenciatura con conocimientos previos de econometría y probabilidad, y tienen como objetivo ofrecer una introducción rigurosa pero accesible a los principales modelos de series de tiempo, tanto desde la perspectiva teórica y de matemática formal como computacional.
+Este libro corresponde al curso de **Análisis de Series de Tiempo** de la Facultad de Economía de la Universidad Nacional Autónoma de México (UNAM) y al curso de **Econometría II** del Tecnológico de Monterrey, Campus Santa Fe. Está orientado a estudiantes de licenciatura con conocimientos previos de econometría y probabilidad, y tiene como objetivo ofrecer una introducción rigurosa pero accesible a los principales modelos de series de tiempo, tanto desde la perspectiva teórica y de matemática formal como computacional.
 
 El material cubre los siguientes temas:
 
@@ -63,6 +104,12 @@ El material cubre los siguientes temas:
 Todos los ejemplos se implementan en **R** utilizando paquetes especializados (`forecast`, `urca`, `vars`, `rugarch`, `plm`, entre otros). El código está disponible en el repositorio de GitHub junto con las bases de datos empleadas.
 
 Este es un trabajo en proceso de mejora continua. Para comentarios o correcciones escribir a: benjov@ciencias.unam.mx o omarxalpha@gmail.com.
+
+## Sobre esta edición {-}
+
+El material de este libro se ha desarrollado de forma abierta desde 2024. El sitio web, el repositorio de GitHub con el código y las bases de datos, y esta edición en PDF son **un mismo proyecto de los mismos autores**: el sitio es la versión en línea del libro y se actualiza con cada compilación, de modo que las coincidencias entre ambos son esperables y no constituyen una publicación separada.
+
+Los datos utilizados en los ejemplos provienen del INEGI, del Banco de México y de la Reserva Federal de St. Louis (FRED), y se citan en el punto en que se emplean. Las bases de datos de ejemplo incluidas en paquetes de R se acreditan a su fuente original. El código de las funciones auxiliares de terceros conserva la atribución correspondiente en el propio archivo. Todas las figuras del libro son de elaboración propia y se generan con el código que se muestra en cada capítulo.
 
 | Recurso | Enlace |
 |:--------|:-------|

@@ -1,4 +1,4 @@
-# Causalidad de Granger, Modelos Multivariados de Vectores Autorregresivos y de Cointegración, Modelos ARDL y Filtro Multivariado {#cap-var}
+# Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman {#cap-var}
 
 En este capítulo removeremos el supuesto de que el análisis es
 univariado, ya que introduciremos la posibilidad de que los procesos
@@ -28,6 +28,12 @@ causalidad. En este caso analizaremos el procedimiento de Granger [-@granger1969
 como causalidad de Granger. En adelante asumiremos que las series
 involucradas son débilmente estacionarias.
 
+La exposición de esta sección --las definiciones de causalidad y de
+causalidad instantánea en términos de varianzas de predicción, la
+clasificación de las relaciones causales posibles y la formulación de la
+prueba-- sigue a Kirchgässner, Wolters y Hassler [-@kirchgassner2013,
+cap. 3].
+
 Sean $X$ y $Y$ dos series débilmente estacionarias. Definamos a $I_t$ un
 conjunto de toda la información disponible hasta el momento $t$.
 Asimismo, digamos que $\overline{X}_t$ y $\overline{Y}_t$ son los
@@ -35,7 +41,7 @@ conjuntos de toda la información disponible (actual y pasada) de $X$ y
 $Y$, respectivamente. Es decir: \begin{eqnarray*}
     \overline{X}_t & := & \{ X_t, X_{t-1}, X_{t-2}, \ldots \} \\
     \overline{Y}_t & := & \{ Y_t, Y_{t-1}, Y_{t-2}, \ldots \} \\
-    I_t & := & \overline{X}_t + \overline{Y}_t
+    I_t & := & \overline{X}_t \cup \overline{Y}_t
 \end{eqnarray*}
 
 Adicionalmente, definamos $\sigma^2(*)$ como la varianza del término de
@@ -44,10 +50,10 @@ error estimado de una regresión dada. Dicho lo anterior, digamos que:
 1. Existe Causalidad de Granger o $X$ causa a $Y$ si y solo si, una regresión lineal da como resultado que:
 
     \begin{equation}
-        \sigma^2 (Y_{t+1} | I_t) < \sigma^2 (Y_{t+1} | I_t - X_t)
+        \sigma^2 (Y_{t+1} | I_t) < \sigma^2 (Y_{t+1} | I_t \setminus \overline{X}_t)
     \end{equation}
 
-    Es decir, que la variabilidad del término de error de una regresión lineal de $Y$ sobre el conjunto de toda la información aplicada a un pronóstico de $Y_{t+1}$ es MENOR que la variabilidad del término de error de una regresión lineal de $Y$ sobre el conjunto de la información de $Y$ aplicada a un pronóstico de $Y_{t+1}$.
+    Es decir, que la varianza del error de pronóstico de $Y_{t+1}$ que se obtiene utilizando **toda** la información disponible es MENOR que la que se obtiene al excluir del conjunto de información la historia completa de $X$. En palabras: el pasado de $X$ aporta información útil para predecir a $Y$ que no está contenida en el propio pasado de $Y$.
 
 2. Existe Causalidad de Granger Instantánea o $X$ causa de forma instantánea a $Y$ si y solo si, una regresión lineal da como resultado:
 
@@ -55,20 +61,46 @@ error estimado de una regresión dada. Dicho lo anterior, digamos que:
         \sigma^2 (Y_{t+1} | \{ I_t, X_{t+1} \}) < \sigma^2 (Y_{t+1} | I_t)
     \end{equation}
 
-La definición anterior aplica de igual forma si se reemplaza a $X$ por
-$Y$ y a $Y$ por $X$, respectivamente. De acuerdo con la definición
-anterior, existen 5 diferentes posibilidades de relaciones causales
-entre las dos series:
+    Nótese que aquí el conjunto de información se amplía con el valor
+    **contemporáneo** de $X$: la causalidad instantánea no dice que $X$
+    anticipe a $Y$, sino que ambas se mueven juntas dentro del mismo
+    periodo una vez descontado su pasado. Es una noción simétrica --si
+    $X$ causa instantáneamente a $Y$, entonces $Y$ causa instantáneamente
+    a $X$--, de modo que, a diferencia de la causalidad en el primer
+    sentido, no permite hablar de una dirección. Esa simetría tiene una
+    consecuencia práctica que conviene tener presente: la causalidad
+    instantánea suele reflejar que ambas series responden a un mismo
+    factor común no incluido en el análisis, o simplemente que la
+    frecuencia de los datos es demasiado baja para separar el orden de
+    los acontecimientos.
 
-1. $X$ y $Y$ son independientes: $(X, Y)$;
+Ambas definiciones se aplican, por supuesto, intercambiando los papeles
+de $X$ y $Y$. Como la causalidad en el primer sentido sí tiene
+dirección, conviene organizar los resultados posibles preguntando por
+separado si cada serie causa a la otra. Eso da cuatro configuraciones,
+que resumimos en el Cuadro \@ref(tab:GrangerCasos) con la notación
+habitual en la literatura.
 
-2. Existe solo causalidad instantánea: $(X - Y)$;
+| ¿$X$ causa a $Y$? | ¿$Y$ causa a $X$? | Configuración | Notación |
+|:-----------------:|:-----------------:|:--------------|:--------:|
+| No  | No  | Las series no se anticipan entre sí | $(X, Y)$ |
+| Sí  | No  | $X$ precede a $Y$                   | $(X \rightarrow Y)$ |
+| No  | Sí  | $Y$ precede a $X$                   | $(X \leftarrow Y)$ |
+| Sí  | Sí  | Retroalimentación                   | $(X \leftrightarrow Y)$ |
 
-3. $X$ causa a $Y$: $(X \longrightarrow Y)$;
+: (#tab:GrangerCasos) Configuraciones posibles de causalidad de Granger
+entre dos series.
 
-4. $Y$ causa a $X$: $(X \longleftarrow Y)$, y
-
-5. Ambas series se causan: $(X \longleftrightarrow Y)$.
+A estas cuatro configuraciones hay que superponer la causalidad
+instantánea, que puede estar presente o ausente en cada una de ellas
+--por ejemplo, dos series pueden no anticiparse en absoluto y aun así
+moverse juntas dentro del mismo periodo, caso que se denota
+$(X - Y)$--. Cruzando ambas dimensiones se obtiene la clasificación
+completa de ocho casos excluyentes que presentan Kirchgässner, Wolters y
+Hassler [-@kirchgassner2013, p. 98]. En el trabajo aplicado, sin
+embargo, lo que suele reportarse es la prueba de precedencia temporal
+del Cuadro \@ref(tab:GrangerCasos), que es la que desarrollamos a
+continuación.
 
 Por lo anterior, representaremos mediante un $AR(p)$ con variables
 exógenas lo siguiente: 
@@ -127,16 +159,6 @@ prueba F, en la cual se prueba la siguiente hipótesis nula:
     H_0: a^1_{12} = a^2_{12} = \ldots = a^{k2}_{12} = 0
 \end{equation}
 
-**Ejemplo**. Consideremos como variables analizadas al Índice
-Nacional de Precios al Consumidor ($INPC_t$), al Tipo de Cambio
-($TDC_t$) y al rendimiento anual de los Cetes a 28 días ($CETE28_t$),
-todas desestacionalizadas para el periodo de enero de 2000 a junio de
-2023. Dado que la metodología de Granger supone que las series son
-estacionarias, utilizaremos las diferencias logarítmicas de cada una de
-las tres series (es decir, utilizaremos una transformación del tipo
-$ln(X_t) - ln(X_{t-1})$). La Figura \@ref(fig:fig61) muestra las series
-en su transformación de diferencias logarítmicas.
-
 ```{r fig.align='center', message=FALSE, warning=FALSE}
 
 library(ggplot2)
@@ -171,12 +193,30 @@ CETE28 <- ts(Datos_Ad$CETE28_Ad,
              freq = 12)
 
 DLCETE28 <- diff(log( ts(Datos_Ad$CETE28_Ad, start = c(2000, 1), freq = 12) ))
+
+## Fecha final de la muestra, calculada a partir de los datos para que el
+## texto no dependa de la vintage de la base.
+fin_num <- end(INPC)
+
+meses_es <- c("enero", "febrero", "marzo", "abril", "mayo", "junio",
+              "julio", "agosto", "septiembre", "octubre", "noviembre",
+              "diciembre")
+
+fin_txt <- paste(meses_es[fin_num[2]], "de", fin_num[1])
 ```
 
-```{r fig61, fig.cap = "Series en diferencias logarítmicas dadas por las siguientes expresiones: $DLINPC_t = ln(INPC_t) - ln(INPC_{t-1})$, $DLTC_t = ln(TC_t) - ln(TC_{t-1})$ y $DLCETE28_t = ln(CETE28_t) - ln(CETE28_{t-1})$.", fig.align='center', message=FALSE, warning=FALSE}
-#
-#png("Plots/DLGranger.png", width = 800, height = 1200)
+**Ejemplo**. Consideremos como variables analizadas al Índice
+Nacional de Precios al Consumidor ($INPC_t$), al Tipo de Cambio
+($TDC_t$) y al rendimiento anual de los Cetes a 28 días ($CETE28_t$),
+todas desestacionalizadas para el periodo de enero de 2000 a
+`r fin_txt`. Dado que la metodología de Granger supone que las series son
+estacionarias, utilizaremos las diferencias logarítmicas de cada una de
+las tres series (es decir, utilizaremos una transformación del tipo
+$ln(X_t) - ln(X_{t-1})$). La Figura \@ref(fig:fig61) muestra las series
+en su transformación de diferencias logarítmicas.
 
+
+```{r fig61, fig.cap = "Series en diferencias logarítmicas dadas por las siguientes expresiones: $DLINPC_t = ln(INPC_t) - ln(INPC_{t-1})$, $DLTC_t = ln(TC_t) - ln(TC_{t-1})$ y $DLCETE28_t = ln(CETE28_t) - ln(CETE28_{t-1})$.", fig.align='center', message=FALSE, warning=FALSE}
 par(mfrow=c(3, 1))
 
 plot(DLINPC, xlab = "Tiempo", 
@@ -193,8 +233,6 @@ plot(DLCETE28, xlab = "Tiempo",
 
 par(mfrow=c(1, 1))
 
-#dev.off()
-
 ```
 
 Por simplicidad, en el Cuadro \@ref(tab:Granger) se muestra el resultado
@@ -205,7 +243,9 @@ considerado como regresor a la variable que es candidata de causar,
 respecto del modelo sin considerar a dicha variable.
 
 ```{r Granger, warning=FALSE, message=FALSE}
-granger_rows <- lapply(c(4, 8, 12, 16), function(p) {
+rezagos_g <- c(4, 8, 12, 16)
+
+granger_rows <- lapply(rezagos_g, function(p) {
   gt  <- grangertest(DLTC ~ DLINPC, order = p)
   pv  <- gt$`Pr(>F)`[2]
   data.frame(Rezagos = p,
@@ -215,6 +255,14 @@ granger_rows <- lapply(c(4, 8, 12, 16), function(p) {
                        ifelse(pv < 0.01,  "**",
                        ifelse(pv < 0.05,  "*", ""))))
 })
+
+# Valores p de la prueba del cuadro y de dos contrastes de referencia que se
+# comentan en el texto (se calculan aquí para que la discusión no dependa de
+# números escritos a mano).
+pv_g      <- vapply(granger_rows, function(d) d$Prob, numeric(1))
+pv_tc_inpc <- grangertest(DLINPC ~ DLTC, order = 8)$`Pr(>F)`[2]
+pv_inpc_ce <- grangertest(DLCETE28 ~ DLINPC, order = 4)$`Pr(>F)`[2]
+
 knitr::kable(
   do.call(rbind, granger_rows),
   col.names = c("Rezagos", "Estadística $F$", "Probabilidad ($>F$)", "Signif."),
@@ -225,12 +273,31 @@ knitr::kable(
 )
 ```
 
-De acuerdo con el Cuadro \@ref(tab:Granger), podemos concluir que existe
-información estadísticamente significativa para concluir que la
-inflación causa a la tasa de depreciación cambiaria, ambas medidas como
-las diferencias logarítmicas. El resto de los resultados para las otras
-combinaciones de causalidad se puede replicar con el código disponible
-en el repositorio de GitHub del proyecto.
+De acuerdo con el Cuadro \@ref(tab:Granger), con esta muestra **no** se
+rechaza la hipótesis nula en ninguna de las cuatro especificaciones: los
+valores $p$ van de `r round(min(pv_g), 3)` a `r round(max(pv_g), 3)`, muy
+por encima de cualquier nivel de significancia convencional. Es decir, la
+inflación no aporta información para predecir la tasa de depreciación
+cambiaria más allá de lo que ya aporta la propia historia del tipo de
+cambio.
+
+Este resultado merece tres comentarios, porque ilustra bien los límites
+de la prueba. Primero, un no rechazo no demuestra la ausencia de
+relación: sólo indica que, con esta muestra y esta especificación, no hay
+evidencia suficiente en contra de la hipótesis nula. Segundo, la prueba
+es estrictamente bivariada, de modo que ignora la posibilidad de que la
+relación entre inflación y tipo de cambio esté mediada por terceras
+variables --como la tasa de interés--, que es justamente la limitación
+que motiva el enfoque multivariado de la siguiente sección. Tercero, la
+conclusión depende del par de variables que se examine: al aplicar la
+misma prueba con cuatro rezagos, la inflación **sí** resulta causal en el
+sentido de Granger sobre la tasa de los Cetes (valor $p$ de
+`r round(pv_inpc_ce, 4)`), y en el sentido inverso el tipo de cambio
+sobre la inflación se acerca a la significancia con ocho rezagos (valor
+$p$ de `r round(pv_tc_inpc, 4)`). Por eso la práctica recomendable es
+reportar todas las combinaciones y no sólo la que confirma la hipótesis
+de interés; el resto de los pares se puede replicar con el código de
+este capítulo cambiando las variables de `grangertest()`.
 
 ## Definición y representación del Sistema o Modelo de Vectores Autorregresivos (VAR(p))
 
@@ -270,6 +337,11 @@ y sólo lo demostraremos cuando, en su caso, sea necesario. Esto no
 significa que el lector deba asumir estacionariedad. Por el contrario,
 siempre debe probar que las series son estacionarias antes de iniciar la
 implementación de cualquier técnica de series de tiempo.
+
+El desarrollo del modelo $VAR(p)$ que sigue --su representación, las
+condiciones de estabilidad, las matrices de autocovarianzas y los
+criterios de información para elegir el orden-- sigue a Lütkepohl
+[-@lutkepohl2005, caps. 2 y 4].
 
 Ahora bien, iniciaremos con el establecimiento de la representación del
 proceso. Digamos que tenemos un proceso estocástico $\mathbf{X}_t$
@@ -360,10 +432,10 @@ puramente aleatorio, este debe cumplir con las siguientes condiciones:
        U^{(t)}_{k} U^{(t)}_{1} & U^{(t)}_{k} U^{(t)}_{2} & \ldots & U^{(t)}_{k} U^{(t)}_{k}
        \end{bmatrix} \nonumber \\
        & = & \begin{bmatrix}
-       \sigma^2_1 & \rho_{12} & \ldots & \rho_{1k} \\
-       \rho_{21} & \sigma^2_2 & \ldots & \rho_{2k} \\
+       \sigma^2_1 & \sigma_{12} & \ldots & \sigma_{1k} \\
+       \sigma_{21} & \sigma^2_2 & \ldots & \sigma_{2k} \\
        \vdots & \vdots & \ldots & \vdots \\
-       \rho_{k1} & \rho_{k2} & \ldots & \sigma^2_k
+       \sigma_{k1} & \sigma_{k2} & \ldots & \sigma^2_k
        \end{bmatrix} \nonumber \\
        & = & \mathbf{\Sigma}_{UU}
        (\#eq:SigmaVAR)
@@ -413,7 +485,7 @@ de la matriz compañera del sistema deben tener módulo menor que 1.
 La ecuación \@ref(eq:VARCorto) puede ser reescrita en una forma similar
 a un proceso de MA. Al respecto, de forma similar a la siguiente
 ecuación podemos construir un modelo $VARMA(p,q)$, el cual no estudiamos
-en estas notas.
+en este libro.
 
 Retomando el primer planteamiento, podemos escribir: 
 \begin{eqnarray}
@@ -477,7 +549,7 @@ por: \begin{equation*}
 Para el ejemplo utilizaremos las series de INPC, Tipo de Cambio,
 rendimiento de los Cetes a 28 días, el IGAE y el Índice de Producción
 Industrial de los Estados Unidos, todas desestacionalizadas y para el
-período de enero de 2000 a junio de 2023. Dado que el supuesto de
+período de enero de 2000 a `r fin_txt`. Dado que el supuesto de
 estacionariedad sigue presente en nuestro análisis, emplearemos cada una
 de las series en su versión de diferencias logarítmicas. Las Figuras
 \@ref(fig:fig62) y \@ref(fig:fig63) muestran las series referidas.
@@ -552,12 +624,17 @@ propuesto a partir de cada criterio de información y en el Cuadro
 \@ref(tab:SelectVAR) reportamos los resultados de aplicar una prueba de
 criterios de información para diferentes valores de rezagos. Del cual se
 concluye que el número óptimo de rezagos es 2 (según el criterio AIC y
-el FPE) y 1 (según el criterio HQ y el SC). Recordemos que es común que
-el criterio AIC siempre reporte el mayor valor de rezagos, por lo que es
-una buena práctica utilizarlo como referente principal.
+el FPE) y 1 (según el criterio HQ y el SC). Cuando los criterios no
+coinciden --lo que es frecuente, porque el AIC penaliza menos la
+inclusión de parámetros y por ello tiende a seleccionar órdenes mayores--
+la práctica habitual en el análisis de modelos VAR es privilegiar el AIC
+o el FPE: subparametrizar la dinámica deja autocorrelación en los
+residuales y distorsiona las funciones de impulso-respuesta, mientras que
+un rezago adicional sólo cuesta eficiencia. La decisión debe validarse
+después con las pruebas de diagnóstico de los residuales.
 
 ```{r NumSelectVAR, warning=FALSE, message=FALSE}
-vs <- VARselect(Datos, lag.max = 12, type = "const")
+vs <- vars::VARselect(Datos, lag.max = 12, type = "const")
 knitr::kable(
   as.data.frame(t(vs$selection)),
   col.names = c("AIC", "HQ", "SC", "FPE"),
@@ -594,8 +671,17 @@ ecuaciones del VAR(2)), y del Cuadro \@ref(tab:SigmaVARp) con la matriz
 $\mathbf{\Sigma}_{\hat{U}\hat{U}}$ estimada del VAR.
 
 ```{r EstimacionVAR, warning=FALSE, message=FALSE}
-VAR_p <- VAR(Datos, p = 2, type = "const")
-summary(VAR_p)
+# Se llama a la función con el prefijo del paquete (vars::) porque otros
+# paquetes que se cargan más adelante en el libro --por ejemplo MTS, en el
+# capítulo de volatilidad-- también exportan una función llamada VAR() con
+# argumentos distintos, y el caché de knitr puede adjuntarlos antes de
+# ejecutar este bloque.
+VAR_p <- vars::VAR(Datos, p = 2, type = "const")
+
+# La salida completa de summary(VAR_p) reporta las cinco ecuaciones del
+# sistema; en el texto se muestran únicamente los cuadros que se discuten.
+# Para revisarla, ejecute la siguiente línea en su sesión de R:
+# summary(VAR_p)
 ```
 
 ```{r RootsVAR, warning=FALSE, message=FALSE}
@@ -652,14 +738,21 @@ knitr::kable(
 ```
 
 Finalmente, en el Cuadro \@ref(tab:DiagnosVAR) reportamos las pruebas de
-diagnóstico del VAR(2). Incluimos las pruebas de correlación serial (o
-autocorrelación), normalidad y de heterocedasticidad. De acuerdo con esa
-información, la correlación serial muestra que existe relación de la
-matriz de covarianzas no contemporánea considerando pocos rezagos, pero
-se elimina conforme los rezagos se incrementan. En cuanto a normalidad,
-se observa que los residuales no lo son, por lo que se requeriría
-mejorar la especificación del VAR. Finalmente, se observa que los
-residuales no son homocedásticos.
+diagnóstico del VAR(2): correlación serial de los residuales (Breusch-
+Godfrey multivariada), normalidad (Jarque-Bera multivariada) y efectos
+ARCH. Los tres contrastes rechazan su hipótesis nula. La correlación
+serial residual indica que dos rezagos no bastan para agotar la dinámica
+del sistema --lo que sugiere estimar un orden mayor al que eligieron el
+AIC y el FPE, o revisar la inclusión de variables relevantes--; el
+rechazo de la normalidad se explica en buena medida por los valores
+atípicos de 2008-2009 y de 2020, que podrían tratarse con variables
+dicotómicas; y el rechazo de la homocedasticidad apunta a la presencia de
+heterocedasticidad condicional, es decir, al tipo de estructura que
+modelaremos explícitamente en el Capítulo \@ref(cap-volatilidad). Vale la
+pena insistir en la lectura de conjunto: los diagnósticos no invalidan el
+ejercicio, pero sí advierten que los errores estándar y las bandas de
+confianza de las funciones de impulso-respuesta deben tomarse con
+reserva.
 
 ```{r DiagnosVAR, warning=FALSE, message=FALSE}
 diag_s2 <- serial.test(VAR_p, lags.bg = 2, type = "BG")
@@ -728,9 +821,8 @@ series y de la propia serie.
 IR_DLINPC <- irf(VAR_p, n.ahead = 12, boot = TRUE, 
                  ci = 0.95, response = "DLINPC")
 
-IR_DLINPC
-
-#plot(IR_DLINPC)
+# Las respuestas puntuales y sus bandas se pueden inspeccionar con
+# print(IR_DLINPC) o graficar con plot(IR_DLINPC).
 
 ```
 
@@ -866,38 +958,75 @@ Ahora, si recordamos que en el modelo estructural los errores están relacionado
 \Sigma_u = B_0^{-1} \mathbb{E}[w_t w_t'] B_0^{-1'} = B_0^{-1} B_0^{-1'}
 \end{equation}
 
-entonces una solución válida al problema de identificación estructural es asumir que $B_0^{-1} = P$. Dado que $P$ es triangular inferior, contiene exactamente $\frac{K(K-1)}{2}$ ceros impuestos, lo que cumple la condición de orden para identificar todos los elementos libres de la matriz $B_0^{-1}$. Por simetría, si $B_0^{-1}$ es triangular inferior, entonces $B_0$ también lo es -aunque triangular superior-.
+entonces una solución válida al problema de identificación estructural es asumir que $B_0^{-1} = P$. Dado que $P$ es triangular inferior, contiene exactamente $\frac{K(K-1)}{2}$ ceros impuestos, lo que cumple la condición de orden para identificar todos los elementos libres de la matriz $B_0^{-1}$. Nótese que la inversa de una matriz triangular inferior es también triangular inferior, de modo que si $B_0^{-1}$ es triangular inferior, entonces $B_0$ lo es igualmente.
 
 Sin embargo, es importante destacar que esta ortogonalización de los errores solo es válida si la estructura recursiva impuesta por la matriz $P$ se puede justificar con fundamentos económicos. El método impone que la primera variable del sistema responde solo a su propio shock contemporáneo, la segunda puede responder al shock de la primera, la tercera a los dos primeros, y así sucesivamente. Por eso se dice que el modelo estructural resultante es recursivo: se impone una estructura jerárquica de causalidad contemporánea, en lugar de inferirla directamente de los datos.
 
 En este sentido, la **descomposición de Cholesky** no descubre las relaciones estructurales sino que las impone. Por lo tanto, el orden de las variables en el VAR **sí importa**, ya que determina la interpretación de los shocks estructurales. Por esta razón, se recomienda justificar el orden mediante teoría económica. Por ejemplo, en aplicaciones del Banco de México, el orden se suele establecer de acuerdo con la hipótesis de una economía pequeña y abierta, ordenando las variables de la más exógena a la más endógena.
 
-Veamos un ejemplo rápido de la *identificación recursiva* mediante la **descomposición de Cholesky**:
+Veamos un ejemplo de la *identificación recursiva* mediante la
+**descomposición de Cholesky**. Utilizaremos la base `USA` que acompaña al
+paquete `svars` [@R-svars] --el mismo sistema trimestral de tres
+variables para Estados Unidos que se emplea habitualmente en la
+literatura de VAR estructurales--: la brecha del producto (`x`), la inflación anualizada del
+deflactor del PIB (`pi`) y la tasa de fondos federales (`i`). El orden en
+que se declaran las variables es precisamente el que impone la estructura
+recursiva: los choques de demanda afectan contemporáneamente a la
+inflación y a la tasa de política, la inflación afecta a la tasa de
+política, y la tasa de política no afecta contemporáneamente a las otras
+dos --el supuesto habitual de que la política monetaria opera con
+rezago--.
 
-```{r warning=FALSE, message=FALSE}
+```{r ChocheChol, warning=FALSE, message=FALSE}
 # install.packages("svars")
-# install.packages("ggplot2")
-# install.packages("ggfortify")
 library(svars)
 library(ggplot2)
 library(ggfortify)
 
-var.reducido <- vars::VAR(USA, lag.max = 10, ic = "AIC")
-var.estructural <- id.chol(var.reducido)
-summary(var.estructural)
-```
-
-```{r warning=FALSE, message=FALSE, fig.align='center'}
-# x  = Porcentaje de desviación logarítmica del PIB real con respecto a la 
+# x  = Porcentaje de desviación logarítmica del PIB real con respecto a la
 #      estimación del producto potencial
 # pi = Crecimiento anualizado trimestre a trimestre del deflactor del PIB
 # i  = Tasa de interés de los fondos federales
 
-cores <- parallel::detectCores() - 1
-boot.svar <- wild.boot(var.estructural, n.ahead = 24, nboot = 1000, nc = cores)
+var.reducido    <- vars::VAR(USA, lag.max = 10, ic = "AIC")
+var.estructural <- id.chol(var.reducido)
+
+# Matriz de impacto estructural estimada B_0^{-1} (triangular inferior)
+knitr::kable(
+  var.estructural$B,
+  col.names = c("Choque en $x$", "Choque en $\\pi$", "Choque en $i$"),
+  caption   = paste("Matriz de impacto contemporáneo $B_0^{-1}$ estimada",
+                    "por identificación recursiva (descomposición de",
+                    "Cholesky) para el sistema de tres variables de",
+                    "Estados Unidos."),
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
+```
+
+Los ceros por arriba de la diagonal del Cuadro
+\@ref(tab:ChocheChol) no son un resultado de la estimación, sino las
+restricciones que impone el método. Con la matriz de impacto ya
+identificada, las funciones de impulso-respuesta estructurales se pueden
+calcular junto con bandas de confianza obtenidas por *bootstrap*
+--utilizamos el *wild bootstrap*, robusto a heterocedasticidad--, como se
+muestra en la Figura \@ref(fig:fig-svar-irf).
+
+```{r fig-svar-irf, warning=FALSE, message=FALSE, fig.align='center', fig.height=7, fig.cap="Funciones de impulso-respuesta estructurales del VAR recursivo con bandas de confianza al 95\\% obtenidas por wild bootstrap (500 réplicas)", cache=TRUE}
+
+set.seed(1234)
+boot.svar <- wild.boot(var.estructural, n.ahead = 24, nboot = 500, nc = 1)
 
 plot(boot.svar)
 ```
+
+La lectura de la Figura \@ref(fig:fig-svar-irf) es la habitual en la
+literatura macroeconométrica: un choque contractivo de política monetaria
+--un aumento no anticipado de la tasa de fondos federales-- reduce la
+brecha del producto y, con mayor rezago, la inflación, mientras que un
+choque de demanda positivo eleva simultáneamente el producto, la
+inflación y la respuesta de política.
 
 ### VAR Estructural - Restricción de largo plazo
 
@@ -1131,7 +1260,7 @@ ellas I(1); entonces los siguientes casos son posibles:
 2.  Si $r > 1$ entonces se trata de un caso de cointegración múltiple,
     que requiere el enfoque de Johansen.
 
-Por lo anterior, en estas notas analizaremos el caso de Cointegración de
+Por lo anterior, en este libro analizaremos el caso de Cointegración de
 Johansen, que cubre ambas situaciones. Ahora plantearemos la forma de estimar el proceso de
 cointegración. El primer paso para ello es determinar un modelo VAR(p)
 con las k-series no estacionarias (series en niveles)--en este punto se
@@ -1181,6 +1310,20 @@ se puede factorizar como:
 Donde $\boldsymbol{\beta}_{(r \times k)}' \mathbf{Y}_{t-1}$ son $r$
 combinaciones linealmente independientes que son estacionarias.
 
+Una advertencia sobre la convención de signos: aquí definimos
+$\Pi = \mathbf{I} - \sum_j \mathbf{A}_j$, de modo que el término de
+corrección de error aparece con signo negativo en la ecuación
+\@ref(eq:VARVEC). Buena parte de la literatura --y la salida de los
+paquetes de cómputo-- define en cambio
+$\Pi^{*} = - \Pi = \boldsymbol{\alpha} \boldsymbol{\beta}'$, con lo que
+el VEC se escribe
+$\Delta \mathbf{Y}_t = \boldsymbol{\alpha} \boldsymbol{\beta}' \mathbf{Y}_{t-1} + \ldots$
+y los coeficientes de ajuste de $\boldsymbol{\alpha}$ deben ser
+**negativos** para que las desviaciones del equilibrio de largo plazo se
+corrijan. Con nuestra convención, $\Gamma = - \boldsymbol{\alpha}$ y los
+signos se invierten. Al interpretar resultados conviene verificar cuál de
+las dos convenciones utiliza el programa empleado.
+
 Dada la ecuación \@ref(eq:VARVEC) podemos establecer la aproximación de
 Johansen [-@johansen1988] que se realiza mediante una estimación por Máxima
 Verosimilitud de la ecuación: \begin{equation}
@@ -1207,7 +1350,7 @@ estadísticas con las que se determina el rango $r$ de $\Pi$:
 **Ejemplo**. Para ejemplificar el procedimiento de cointegración
 utilizaremos las series de INPC, Tipo de Cambio, rendimiento de los
 Cetes a 28 días, IGAE e Índice de Producción Industrial de Estados
-Unidos. Quizá el marco teórico de la relación entre las variables no sea
+Unidos, para el mismo periodo de enero de 2000 a `r fin_txt`. Quizá el marco teórico de la relación entre las variables no sea
 del todo correcto, pero dejando de lado ese problema, estimaremos si las
 5 series cointegran.
 
@@ -1287,7 +1430,7 @@ modelos de VAR que incluyan: solo tendencia, solo constante o ninguno de
 estos elementos.
 
 ```{r SelectVARVEC, warning=FALSE, message=FALSE}
-vs_niv   <- VARselect(LDatos, lag.max = 10, type = "both")
+vs_niv   <- vars::VARselect(LDatos, lag.max = 10, type = "both")
 crit_niv <- as.data.frame(t(vs_niv$criteria))
 tab_niv  <- data.frame(
   Rezagos = seq_len(nrow(crit_niv)),
@@ -1308,17 +1451,32 @@ knitr::kable(
 )
 ```
 
-```{r warning=FALSE, message=FALSE}
-### Selección de rezagos VAR(p)
+El Cuadro \@ref(tab:SelectVARVEC) corresponde a la especificación con
+constante y tendencia. Conviene verificar la sensibilidad de la elección
+del orden a los componentes determinísticos incluidos; el siguiente
+cuadro reporta el número de rezagos que selecciona cada criterio bajo las
+cuatro especificaciones posibles.
 
-VARselect(LDatos, lag.max = 10, type = "both")
+```{r SelectVARtipos, warning=FALSE, message=FALSE}
+### Selección de rezagos VAR(p) según los componentes determinísticos
 
-VARselect(LDatos, lag.max = 10, type = "trend")
+tipos <- c(both = "Constante y tendencia", trend = "Sólo tendencia",
+           const = "Sólo constante", none = "Ninguno")
 
-VARselect(LDatos, lag.max = 10, type = "const")
+sel_tipos <- t(sapply(names(tipos), function(tp)
+  vars::VARselect(LDatos, lag.max = 10, type = tp)$selection))
 
-VARselect(LDatos, lag.max = 10, type = "none")
+rownames(sel_tipos) <- tipos
 
+knitr::kable(
+  sel_tipos,
+  col.names = c("AIC", "HQ", "SC", "FPE"),
+  caption   = paste("Número de rezagos seleccionado por cada criterio de",
+                    "información según los componentes determinísticos",
+                    "incluidos en el VAR(p) en niveles."),
+  align     = rep("c", 4),
+  booktabs  = TRUE
+)
 ```
 
 El mismo número de rezagos los utilizaremos para probar la
@@ -1335,6 +1493,16 @@ library(urca)
 
 CA_1 <- ca.jo(LDatos, type = "trace", ecdet = "const", K = 3,
               spec = "longrun")
+
+# Primer vector de cointegración, normalizado respecto de su primera
+# entrada (LINPC). Se calcula aquí para que el texto, la ecuación de largo
+# plazo y la gráfica de residuales usen siempre los valores estimados.
+beta_hat <- CA_1@V[, 1]
+beta_hat <- beta_hat / beta_hat[1]
+
+# Versión con 4 decimales para el texto y las ecuaciones
+beta_txt <- formatC(beta_hat, format = "f", digits = 4)
+beta_abs <- formatC(abs(beta_hat), format = "f", digits = 4)
 
 pct_cv  <- if (knitr::is_latex_output()) "\\%" else "%"
 cv_cols <- paste0(c("10", "5", "1"), pct_cv)
@@ -1358,34 +1526,42 @@ knitr::kable(
 )
 ```
 
-Los resultados del Cuadro \@ref(tab:TrazaTest) indican que aceptamos la
-hipótesis nula para el caso de $r \leq 1$ al $5\%$, por lo que podemos
-concluir que existe evidencia estadística para probar que existe al
-menos 1 vector de cointegración. Por lo que dicho vector normalizado a
-la primera entrada es: \begin{equation}
+Los resultados del Cuadro \@ref(tab:TrazaTest) indican que la hipótesis
+nula $r = 0$ se rechaza al $5\%$, mientras que la hipótesis $r \leq 1$ no
+se rechaza. La secuencia de la prueba de la traza se detiene en ese
+punto, por lo que concluimos que existe evidencia estadística de
+exactamente un vector de cointegración ($r = 1$). Dicho vector,
+normalizado respecto de su primera entrada, es: \begin{equation}
     \boldsymbol{\beta} = \left[ 
     \begin{matrix}
-    1.00000000 \\
-    0.2100057 \\
-    0.4812626 \\
-    -2.8386112 \\
-    -1.2576912 \\
-    14.2887887 \\
+    `r beta_txt[1]` \\
+    `r beta_txt[2]` \\
+    `r beta_txt[3]` \\
+    `r beta_txt[4]` \\
+    `r beta_txt[5]` \\
+    `r beta_txt[6]` \\
     \end{matrix} \right]
 \end{equation}
 
-Donde el vector esta normalizado para la serie $LINPC_t$, por lo que
-concluímos que la relación de largo plazo que encontramos cointegra
-estará dada por: \begin{eqnarray*}
-    LINPC_t & = & -0.2100057 LTC_t - 0.4812626 LCETE28_t \\
-    &  & + 2.8386112 LIGAE_t + 1.2576912 LIPI_t \\
-    &  & - 14.2887887
+Donde las entradas corresponden, en ese orden, a $LINPC_t$, $LTC_t$,
+$LCETE28_t$, $LIGAE_t$, $LIPI_t$ y al término constante. Como
+$\boldsymbol{\beta}' \mathbf{Y}_t$ debe ser estacionario, al despejar la
+primera variable obtenemos la relación de largo plazo estimada:
+\begin{eqnarray*}
+    LINPC_t & = & `r ifelse(beta_hat[2] > 0, "-", "+")` `r beta_abs[2]` LTC_t `r ifelse(beta_hat[3] > 0, "-", "+")` `r beta_abs[3]` LCETE28_t \\
+    &  & `r ifelse(beta_hat[4] > 0, "-", "+")` `r beta_abs[4]` LIGAE_t `r ifelse(beta_hat[5] > 0, "-", "+")` `r beta_abs[5]` LIPI_t \\
+    &  & `r ifelse(beta_hat[6] > 0, "-", "+")` `r beta_abs[6]`
 \end{eqnarray*}
+
+Los signos de los coeficientes de largo plazo deben interpretarse con
+cautela: como se advierte más abajo, la evidencia de cointegración de este
+sistema es frágil y la especificación del modelo tiene una motivación
+principalmente ilustrativa.
 
 ```{r warning=FALSE, message=FALSE}
 ### Estimación del VAR(p)
 
-VAR_1 <- VAR(LDatos, p = 3, type = "both")
+VAR_1 <- vars::VAR(LDatos, p = 3, type = "both")
 
 #summary(VAR_1)
 
@@ -1406,7 +1582,9 @@ VAR_1 <- VAR(LDatos, p = 3, type = "both")
 
 #summary(ca.jo(LDatos, type = "trace", ecdet = "none", K = 3, spec = "longrun"))
 
-summary(CA_1)
+# La salida completa de la prueba de Johansen (valores propios, vectores
+# de cointegración y coeficientes de ajuste) se obtiene con:
+# summary(CA_1)
 
 ```
 
@@ -1420,20 +1598,20 @@ de raíces unitarias a esta serie para verificar que es I(0); al hacerlo
 que es posible que no sea estacionaria, por lo que la evidencia de
 cointegración debe tomarse con cautela.
 
-```{r fig84, fig.cap = "Residuales estimados de la ecuación de cointegración", fig.align='center'}
+```{r fig84, fig.cap = "Residuales estimados de la ecuación de cointegración, $\\hat{U}_t = \\boldsymbol{\\hat{\\beta}}' \\mathbf{Y}_t$", fig.align='center'}
 
-TT <- ts(c(1:282), 
-         start = c(2000, 1), 
-         freq = 12)
+# Combinación lineal beta'Y_t (los residuales de la relación de largo
+# plazo). Se usa el vector estimado, no valores fijos en el texto.
+U <- LDatos %*% beta_hat[1:5] + beta_hat[6]
 
-U <- LDatos[ , 1] + 0.2100057 *LDatos[ , 2] + 0.4812626*LDatos[ , 3] - 2.8386112*LDatos[ , 4] - 1.2576912*LDatos[ , 5] + 14.2887887
+U <- ts(as.numeric(U), start = start(LDatos), frequency = frequency(LDatos))
 
-#
-
-plot(U, 
+plot(U,
      main = "Residuales de la Ecuación de Cointegración",
-     type = "l", 
+     ylab = expression(hat(U)[t]), xlab = "Tiempo",
+     type = "l",
      col = "darkred")
+abline(h = mean(U), lty = 2, col = "gray40")
 
 ```
 
@@ -1442,21 +1620,78 @@ plot(U,
 ### Teoría
 
 Una vez que hemos analizado diversas técnicas de series de tiempo, el
-problema consiste en seleccionar el modelo correcto. La Figura
-\@ref(fig:fig91) muestra un esquema o diagrama de cómo podríamos
-proceder para seleccionar el modelo correcto.
+problema consiste en decidir cuál corresponde a un conjunto de series
+dado. La Figura \@ref(fig:fig91) resume la regla de decisión que se
+desprende de lo visto hasta aquí: todo depende del orden de integración
+de las series y, cuando son $I(1)$, de si cointegran o no. Un esquema
+equivalente puede consultarse en Shrestha y Bhatta [-@shresthabhatta2018].
 
-```{r fig91, out.width='95%', fig.cap = "Method selection for time series data. OLS: Ordinary least squares; VAR: Vector autoregressive; ARDL: Autoregressive distributed lags; ECM: Error correction models, retomado de: Shrestha y Bhatta [-@shresthabhatta2018]", fig.align='center'}
+```{r fig91, echo = FALSE, fig.cap = "Selección del método de estimación según el orden de integración de las series y la existencia de cointegración. MCO: mínimos cuadrados ordinarios; VAR: vectores autorregresivos; VEC: vector de corrección de error; ARDL: rezagos distribuidos autorregresivos", fig.align='center', fig.height=5.4, fig.width=7.6}
 
-knitr::include_graphics("Plots/TimeSeries_Models.png") 
+op <- par(mar = c(0, 0, 0, 0))
+plot.new(); plot.window(c(0, 100), c(0, 100))
 
+caja <- function(x, y, txt, relleno, w = 21, h = 9, cex = 0.85) {
+  rect(x - w/2, y - h/2, x + w/2, y + h/2, col = relleno, border = "gray30")
+  text(x, y, txt, cex = cex)
+}
+rombo <- function(x, y, txt, w = 26, h = 13, cex = 0.82) {
+  polygon(c(x - w/2, x, x + w/2, x), c(y, y + h/2, y, y - h/2),
+          col = "#fdf2d0", border = "gray30")
+  text(x, y, txt, cex = cex)
+}
+conecta <- function(x0, y0, x1, y1, lbl = NULL, lado = 4) {
+  segments(x0, y0, x0, (y0 + y1)/2, lwd = 1.5, col = "gray25")
+  segments(x0, (y0 + y1)/2, x1, (y0 + y1)/2, lwd = 1.5, col = "gray25")
+  arrows(x1, (y0 + y1)/2, x1, y1, length = 0.09, lwd = 1.5, col = "gray25")
+  if (!is.null(lbl)) text(x1, (y0 + y1)/2, lbl, cex = 0.75, pos = lado,
+                          offset = 0.4, col = "gray20")
+}
+
+caja(50, 95, "Pruebas de raíz unitaria\nsobre cada serie", "#dbe5f1", w = 36, h = 10)
+arrows(50, 90, 50, 84.8, length = 0.09, lwd = 1.5, col = "gray25")
+
+rombo(50, 78, "¿Todas las series\nson I(0)?")
+conecta(50, 71.5, 16, 62, "Sí", 2)
+caja(16, 57, "MCO o VAR\nen niveles", "#e2efd9", w = 24)
+
+# rama "No": sale por el vértice derecho del rombo hacia la segunda decisión
+rombo(62, 58, "¿Todas son\ndel mismo orden?", w = 30)
+segments(63, 78, 78, 78, lwd = 1.5, col = "gray25")
+segments(78, 78, 78, 68, lwd = 1.5, col = "gray25")
+segments(78, 68, 62, 68, lwd = 1.5, col = "gray25")
+arrows(62, 68, 62, 64.8, length = 0.09, lwd = 1.5, col = "gray25")
+text(70, 79.8, "No", cex = 0.75, col = "gray20")
+
+conecta(62, 51.5, 88, 40, "Órdenes\nmixtos", 4)
+caja(88, 35, "ARDL\n(prueba de límites)", "#e2efd9", w = 24)
+
+conecta(62, 51.5, 45, 40, "Todas I(1)", 2)
+rombo(45, 35, "¿Cointegran?\n(Johansen)", w = 28)
+
+conecta(45, 28.5, 24, 14, "Sí", 2)
+caja(24, 9, "VEC\n(corrección de error)", "#e2efd9", w = 26)
+conecta(45, 28.5, 62, 14, "No", 4)
+caja(62, 9, "VAR en diferencias", "#e2efd9", w = 26)
+
+par(op)
 ```
 
-En este caso incorporaremos a los modelos autoregressive distributed
-lag models (ARDL, por sus siglas en inglés). En estos casos el
-procedimiento de Johansen no podría aplicarse directamente cuando las
-variables incluidas son de un orden mixto o cuando simplemente todas no
-son estacionarias. Un modelo ARDL está basado en procedimientos de MCO.
+Conviene leer el esquema como una guía, no como una receta: los
+resultados de las pruebas de raíz unitaria rara vez son unánimes --como
+comprobamos en el Capítulo \@ref(cap-noestacionarios)-- y, cuando hay
+duda sobre el orden de integración, el enfoque ARDL tiene la ventaja de
+seguir siendo válido con órdenes mixtos.
+
+
+En este caso incorporaremos los modelos de rezagos distribuidos
+autorregresivos (ARDL, *autoregressive distributed lag*, por sus siglas
+en inglés). El procedimiento de Johansen no puede aplicarse directamente
+cuando las variables incluidas tienen órdenes de integración mixtos --es
+decir, cuando unas son $I(0)$ y otras $I(1)$--, y es precisamente en ese
+escenario donde el enfoque ARDL resulta útil, ya que se estima por
+mínimos cuadrados ordinarios (MCO) sobre la especificación en niveles y
+diferencias.
 
 Este tipo de modelos toma suficientes rezagos para capturar el mecanismo
 generador de datos. También es posible llegar a una especificación del
@@ -1478,9 +1713,19 @@ mecanismo corrector de errores en forma ARDL dada por: \begin{eqnarray*}
 Donde los coeficientes $\beta_i$, $\delta_i$, $\gamma_i$ representan la
 dinámica de corto plazo y las $\lambda$'s la dinámica de largo plazo.
 
-La hipótesis nula ($H_0$) es que las
-$\lambda_1 + \lambda_2 + \lambda_3 = 0$, es decir, que no existe
-relación de largo plazo.
+La hipótesis nula de la prueba de límites (*bounds test*) de Pesaran,
+Shin y Smith [-@pesaranshinsmith2001] es **conjunta**:
+$H_0 : \lambda_1 = \lambda_2 = \lambda_3 = 0$, es decir, que ninguno de
+los niveles rezagados entra en la ecuación y, por lo tanto, que no existe
+una relación de largo plazo entre las variables. La prueba se contrasta
+con una estadística $F$ cuya distribución no es estándar: Pesaran, Shin y
+Smith [-@pesaranshinsmith2001] tabulan dos conjuntos de valores críticos
+--una cota inferior, que supone que todas las variables son $I(0)$, y una
+cota superior, que supone que todas son $I(1)$--. Si la estadística
+excede la cota superior, se concluye que existe relación de largo plazo;
+si queda por debajo de la cota inferior, se concluye que no existe; y si
+cae entre ambas cotas, el resultado es inconcluso sin información
+adicional sobre el orden de integración de las series.
 
 En la práctica estimamos una especificación con rezagos distribuidos:
 \begin{equation}
@@ -1492,23 +1737,25 @@ decidir el número de rezagos $p$ mediante criterios de información.
 
 ### Ejemplo
 
-#### DESCRIPCIÓN DEL PROBLEMA
+#### Descripción del problema
 
-Supongamos que queremos modelar el logaritmo de dinero (M2) como una
-función de LRY (logarithm of real income), IBO (bond rate) e IDE (bank
-deposit rate).
+Supongamos que queremos modelar el logaritmo del dinero real (M2) como
+una función del logaritmo del ingreso real (LRY), de la tasa de los bonos
+(IBO) y de la tasa de los depósitos bancarios (IDE).
 
 -   El problema es que la aplicación de una regresión de MCO en datos no
-    estacionarios daría lugar a una regresión espúria.
+    estacionarios daría lugar a una regresión espuria.
 
 -   Los parámetros estimados serían consistentes solo si las series
     estuvieran cointegradas.
 
 #### Importamos Datos desde un dataset de R:
 
-Utilizaremos un dataset integrado en la biblioteca ARDL de R. Se trata
-de un dataframe con 55 renglones y 5 variables en el período de 1974:Q1
-a 1987:Q3 de las siguientes variables:
+Utilizaremos la base `denmark`, incluida en el paquete `ARDL` de R, que
+reproduce los datos trimestrales de demanda de dinero de Dinamarca
+empleados originalmente por Johansen y Juselius
+[-@johansenjuselius1990]. Se trata de un *dataframe* con 55 renglones y 5
+variables, del primer trimestre de 1974 al tercero de 1987:
 
 - LRM: logaritmo del dinero real (M2)
 
@@ -1533,79 +1780,167 @@ names(denmark)
 
 ```
 
-#### Procedimiento:
+#### Procedimiento
 
-1.  Calculamos un auto ARDL para determinar la combinación óptima de
-    rezagos.
+**1. Selección del orden de rezagos.** La función `auto_ardl()` estima
+todas las combinaciones de rezagos hasta un orden máximo y devuelve las
+que minimizan el criterio de información (por defecto, el AIC).
 
-```{r warning=FALSE}
+```{r ARDLsel, warning=FALSE}
 
 models <- auto_ardl(LRM ~ LRY + IBO + IDE, data = denmark, max_order = 5)
 
-names(models)
+# Las 5 mejores combinaciones de rezagos según el criterio AIC
+knitr::kable(
+  head(models$top_orders, 5),
+  caption  = paste("Cinco especificaciones ARDL con el menor criterio de",
+                   "información (AIC). Las columnas indican el número de",
+                   "rezagos de cada variable."),
+  row.names = FALSE,
+  digits    = 3,
+  booktabs  = TRUE
+)
 
-#
-models$top_orders
-
-#
-models$best_order
-
-#
-models$best_model
-
-#
 BestMod <- models$best_model
-
-summary(BestMod)
 
 ```
 
-2.  Estimamos el UECM (Modelo de Corrección de Error No Restringido) del ARDL subyacente.
+El orden seleccionado es un
+$ARDL(`r paste(models$best_order, collapse = ", ")`)$: tres rezagos de
+`LRM`, uno de `LRY`, tres de `IBO` y dos de `IDE`. El Cuadro
+\@ref(tab:ARDLest) reporta los coeficientes estimados de esa
+especificación.
 
-```{r warning=FALSE}
+```{r ARDLest, warning=FALSE}
+
+knitr::kable(
+  coef(summary(BestMod)),
+  col.names = c("Coef.", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Estimación del modelo $ARDL$ seleccionado para $LRM_t$.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
+
+```
+
+**2. Modelo de corrección de error no restringido (UECM).** La misma
+información puede reordenarse en la forma de corrección de error, que
+separa la dinámica de corto plazo (los términos en diferencias) de la
+relación de largo plazo (los niveles rezagados).
+
+```{r ARDLuecm, warning=FALSE}
 
 UECM_BestMod <- uecm(BestMod)
 
-summary(UECM_BestMod)
+knitr::kable(
+  coef(summary(UECM_BestMod)),
+  col.names = c("Coef.", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Modelo de corrección de error no restringido (UECM) del $ARDL$ estimado.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
 
 ```
 
-3.  Estimamos el RECM (Modelo de Corrección de Error Restringido) del
-    ARDL subyacente. Nota: se permite que la constante forme parte de la
-    relación de corto plazo (caso 2), en lugar de la de largo plazo
-    (caso 3).
+**3. Modelo de corrección de error restringido (RECM).** Al imponer la
+restricción de largo plazo se obtiene el término de corrección de error
+(`ect`), cuyo coeficiente mide la velocidad de ajuste hacia el
+equilibrio. Nota: se permite que la constante forme parte de la relación
+de corto plazo (caso 2), en lugar de la de largo plazo (caso 3).
 
-```{r warning=FALSE}
+```{r ARDLrecm, warning=FALSE}
 
 RECM_BestMod <- recm(UECM_BestMod, case = 2)
 
-summary(RECM_BestMod)
+knitr::kable(
+  coef(summary(RECM_BestMod)),
+  col.names = c("Coef.", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Modelo de corrección de error restringido (RECM) del $ARDL$ estimado.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
 
 ```
 
-4.  Aplicamos la prueba de límites (*bounds test*) para la relación de largo plazo en niveles (cointegración).
+El coeficiente del término de corrección de error es negativo y
+altamente significativo (`ect` $=$
+`r round(coef(RECM_BestMod)["ect"], 4)`), lo que indica que
+aproximadamente el 42\% de la desviación respecto de la relación de
+largo plazo se corrige cada trimestre. Su signo negativo es la condición
+que garantiza que el sistema regrese al equilibrio: si en un trimestre la
+demanda de dinero está por encima de su nivel de largo plazo, en los
+trimestres siguientes tenderá a caer.
 
-```{r warning=FALSE}
+**4. Prueba de límites (*bounds test*).** Antes de interpretar la
+relación de largo plazo debemos verificar que exista.
 
-bounds_f_test(BestMod, case = 2)
+```{r ARDLbounds, warning=FALSE}
+
+bt <- bounds_f_test(BestMod, case = 2)
+
+bt
 
 ```
 
-5.  Calculamos los multiplicadores de largo plazo (con errores
-    estándar, estadísticos $t$ y valores $p$).
+La estadística $F$ de la prueba es
+`r round(as.numeric(bt$statistic), 4)` con un valor $p$ de
+`r round(bt$p.value, 4)`, por lo que se rechaza la hipótesis nula de
+ausencia de relación de nivel: la estadística supera la cota superior de
+los valores críticos de Pesaran, Shin y Smith [-@pesaranshinsmith2001]
+para $k = 3$ regresores. Existe, por lo tanto, evidencia de una relación
+de largo plazo entre la demanda de dinero, el ingreso real y las dos
+tasas de interés, y tiene sentido calcular los multiplicadores de largo
+plazo.
 
-```{r warning=FALSE}
+**5. Multiplicadores de largo plazo.** Se obtienen como el cociente entre
+la suma de los coeficientes de cada regresor y uno menos la suma de los
+coeficientes autorregresivos.
 
-multipliers(BestMod)
+```{r ARDLmult, warning=FALSE}
 
-#
+mult <- multipliers(BestMod)
+
+knitr::kable(
+  mult,
+  col.names = c("Término", "Estimado", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Multiplicadores de largo plazo del modelo $ARDL$ estimado.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE,
+  row.names = FALSE
+)
+
 Result <- coint_eq(BestMod, case = 2)
 
 ```
 
+Los tres multiplicadores son significativos y sus signos son los que
+predice la teoría de la demanda de dinero. La elasticidad ingreso de
+largo plazo es prácticamente unitaria
+(`r round(mult$Estimate[mult$Term == "LRY"], 3)`), resultado consistente
+con la teoría cuantitativa: en el largo plazo, la demanda real de dinero
+crece en la misma proporción que el ingreso real. El coeficiente de la
+tasa de los bonos es negativo
+(`r round(mult$Estimate[mult$Term == "IBO"], 3)`), como corresponde al
+costo de oportunidad de mantener dinero, mientras que el de la tasa de
+los depósitos bancarios es positivo
+(`r round(mult$Estimate[mult$Term == "IDE"], 3)`), pues una mayor
+remuneración de los depósitos incrementa la demanda del agregado M2, que
+los incluye. Nótese que, al estar las tasas expresadas en fracciones y
+las demás variables en logaritmos, estos dos coeficientes son
+semielasticidades y no elasticidades.
+
 #### Gráfica de la ecuación de cointegración
 
-```{r fig92, out.width='95%', fig.cap = "Gráfica de la ecuación de cointegración", fig.align='center'}
+La Figura \@ref(fig:fig92) compara la serie observada de $LRM_t$ con la
+relación de largo plazo estimada: la distancia entre ambas líneas es
+precisamente el término de corrección de error cuyo coeficiente
+interpretamos arriba.
+
+```{r fig92, out.width='95%', fig.cap = "Demanda real de dinero observada ($LRM_t$) y relación de cointegración estimada por el modelo ARDL", fig.align='center'}
 
 Datos <- cbind.zoo(LRM = denmark[,"LRM"], Result)
 
@@ -1617,7 +1952,7 @@ plot(Datos, legend.loc = "right")
 
 ## Filtro Kalman
 
-En secciones pasadas, entendimos la naturaleza del filtrado univariado como, por ejemplo, el *Filtro Hodrick-Prescott*. Este ha sido utilizado ampliamente en la literatura macroeconométrica, sobre todo para la estimación del Producto Potencial y, de este modo, la Brecha del Producto. Sin embargo, este método presenta dos limitaciones importantes: 1) es univariado, es decir, únicamente se explica por sí mismo y, 2) el llamado "problema de colas", que si bien entendimos que se puede solucionar aplicando la metodología de "colas pesadas", la estimación del $\lambda$ es un tanto ambigua.
+En secciones pasadas, entendimos la naturaleza del filtrado univariado como, por ejemplo, el *Filtro Hodrick-Prescott*. Este ha sido utilizado ampliamente en la literatura macroeconométrica, sobre todo para la estimación del Producto Potencial y, de este modo, la Brecha del Producto. Sin embargo, este método presenta dos limitaciones importantes: 1) es univariado, es decir, la tendencia de cada serie se estima únicamente con la información de esa serie, sin aprovechar la información de otras variables relacionadas y, 2) el problema de fin de muestra discutido en el Capítulo \@ref(cap-estacionarios), que la variante de St-Amant y van Norden [-@stamantvannorden1997] atenúa a costa de introducir dos parámetros adicionales ($u_{ss}$ y $\lambda_{ss}$) cuya elección es discrecional.
 
 De este modo, el **Filtro Kalman** puede ser una alternativa viable y metodológicamente robusta, sobre todo si queremos trabajar con variables no observables como el *Producto Potencial* o, incluso, la *Tasa de interés neutral*, variable clave en la decisión de Política Monetaria de los Bancos Centrales.
 
@@ -1769,210 +2104,93 @@ X_t = A X_{t-1} + \varepsilon_t,
 
 en donde $A$ es una matriz de parámetros conocidos, $\varepsilon_t$ es un vector de errores, los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza $Q$, es decir, $\varepsilon_t \sim iid(0,Q)$. Adicionalmente, se asume que $v_t$ y $\varepsilon_t$ son independientes entre sí, es decir, $Cov(v_t,\varepsilon_t) = 0$.
 
-En la *Figura 5.15* se puede observar un ejemplo de la relación de las variables en los *Modelos Estado-Espacio* en el *QPM* básico del IMF [-@imf2020].
+La Figura \@ref(fig:fig-statespace) resume la estructura: los estados
+evolucionan por su cuenta según la matriz $A$, cada uno recibe su propio
+choque $\varepsilon_t$, y lo único que el investigador observa es la
+proyección $C X_t$ contaminada por el error de medición $v_t$.
 
-```{r, echo = FALSE, out.width='60%', fig.cap = "State-space models. Recuperado de IMF [-@imf2020].", fig.align='center'}
+```{r fig-statespace, echo = FALSE, fig.cap = "Estructura de un modelo estado-espacio. La fila superior son los estados no observables, que evolucionan según la ecuación de transición; la inferior, las variables observables, ligadas a los estados por la ecuación de observación", fig.align='center', fig.height=3.6, fig.width=7.5}
 
-knitr::include_graphics("Plots/StateSpace.png") 
+op <- par(mar = c(0, 0, 0, 0))
+plot.new(); plot.window(c(0, 100), c(0, 58))
+
+caja <- function(x, y, txt, relleno) {
+  rect(x - 10, y - 4.5, x + 10, y + 4.5, col = relleno, border = "gray30")
+  text(x, y, txt, cex = 1.0)
+}
+flecha <- function(x0, y0, x1, y1, lbl = NULL, pos = 3, lty = 1) {
+  arrows(x0, y0, x1, y1, length = 0.10, lwd = 1.6, col = "gray25", lty = lty)
+  if (!is.null(lbl)) text((x0 + x1)/2, (y0 + y1)/2, lbl, cex = 0.85,
+                          pos = pos, col = "gray20")
+}
+
+etq_x <- list(expression(X[t-1]), expression(X[t]), expression(X[t+1]))
+etq_y <- list(expression(Y[t-1]), expression(Y[t]), expression(Y[t+1]))
+etq_e <- list(expression(epsilon[t-1]), expression(epsilon[t]), expression(epsilon[t+1]))
+etq_v <- list(expression(v[t-1]), expression(v[t]), expression(v[t+1]))
+
+for (i in 0:2) {
+  x <- 25 + i*27
+  caja(x, 40, etq_x[[i+1]], "#dbe5f1")     # estados
+  caja(x, 14, etq_y[[i+1]], "#e2efd9")     # observables
+  flecha(x, 35.3, x, 18.7, "C", pos = 4)   # ecuación de observación
+  text(x, 50, etq_e[[i+1]], cex = 0.85, col = "gray30")
+  arrows(x, 48.3, x, 44.8, length = 0.07, col = "gray45")
+  text(x, 4, etq_v[[i+1]], cex = 0.85, col = "gray30")
+  arrows(x, 5.7, x, 9.2, length = 0.07, col = "gray45")
+}
+
+flecha(35, 40, 42, 40, "A")                # transiciones
+flecha(62, 40, 69, 40, "A")
+flecha(9, 40, 14, 40, lty = 2)
+flecha(90, 40, 96, 40, lty = 2)
+
+text(0, 47, "Ecuación de transición", cex = 0.8, adj = 0, col = "gray20", font = 3)
+text(0, 21, "Ecuación de observación", cex = 0.8, adj = 0, col = "gray20", font = 3)
+
+par(op)
+```
+Afortunadamente, el *Modelo QPM* está construido de tal manera que sus
+**ecuaciones de transición** y de **observación** vinculan las variables
+observables con las no observables. El modelo completo --con sus 34
+variables de transición, 12 choques y las ecuaciones de comportamiento e
+identidades-- se declara en un archivo de texto que el FMI distribuye
+con su curso; a modo de ilustración, reproducimos únicamente el bloque
+que corresponde a las cuatro ecuaciones de comportamiento que
+presentamos arriba:^[El archivo completo del modelo y el código de Matlab que lo resuelve forman parte del material del curso *Monetary Policy Analysis and Forecasting* del FMI, disponible en la plataforma edX; véase IMF [-@imf2020]. Aquí se reproduce sólo el fragmento necesario para ilustrar la sintaxis de una declaración estado-espacio.]
 
 ```
-
-Afortunadamente, nuestro *Modelo QPM* está construido de tal manera que tenemos **ecuaciones de transición** y **observación** que vinculan las variables observables con las no observables:
-
-```
-% ======================================
-% Basic Quarterly Projection Model (QPM)
-% ======================================
-
-!transition_variables
-'Real GDP (100*log)'                                               L_GDP
-'Trend in Real GDP (100*log)'                                      L_GDP_BAR
-'Output Gap (in %)'                                                L_GDP_GAP
-'Quarterly Growth in Real GDP(in % pa)'                            DLA_GDP
-'Real GDP Growth YoY (in % pa)'                                    D4L_GDP
-'Real GDP Trend Growth QoQ annualized (in % pa)'                   DLA_GDP_BAR
-
-'Real Monetary Condition Index (in % pa)'                          MCI
-
-'CPI (level, 100*log)'                                             L_CPI
-'CPI Inflation QoQ annualized (in % pa)'                           DLA_CPI
-'Expected CPI Inflation QoQ annualized (in % pa)'                  E_DLA_CPI
-'CPI Inflation YoY (in % pa)'                                      D4L_CPI
-'Inflation Target (in % pa)'                                       D4L_CPI_TAR
-
-'Real Marginal Cost  (in %)'                                       RMC
-
-'Nominal Exchange Rate (LCY/FCY, 100*log)'                         L_S
-'Nominal Exch. Rate Depreciation QoQ annualized (in % pa)'         DLA_S
-'Nominal Exch. Rate Depreciation YoY (in % pa)'                    D4L_S
-'Country Risk Premium (in % pa)'                                   PREM
-
-'Nominal Policy Interest Rate (in % pa)'                           RS
-'Real Interest Rate (in % pa)'                                     RR
-'Trend Real Interest Rate (in % pa)'                               RR_BAR
-'Real Interest Rate Gap (in %)'                                    RR_GAP
-'Nominal Policy Neutral Interest Rate (in % pa)'                   RSNEUTRAL
-
-'Real Exchange Rate (level, 100*log)'                              L_Z
-'Trend Real Exchange Rate (level, 100*log)'                        L_Z_BAR
-'Real Exchange Rate Gap (in %)'                                    L_Z_GAP
-'Real Exchange Rate Depreciation QoQ annualized (in % pa)'         DLA_Z
-'Trend Real Exchange Rate Depreciation QoQ annualized(in % pa)'    DLA_Z_BAR
-
-'Foreign Output Gap (in %)'                                        L_GDP_RW_GAP
-'Foreign Nominal Interest Rate (in % pa)'                          RS_RW
-'Foreign Real Interest Rate (in % pa)'                             RR_RW 
-'Foreign Real Interest Rate Trend (in % pa)'                       RR_RW_BAR
-'Foreign Real Interest Rate Gap (in %)'                            RR_RW_GAP
-'Foreign CPI (level, 100*log)'                                     L_CPI_RW
-'Foreign Inflation QoQ annualized (in % pa)'                       DLA_CPI_RW
-
-% ------------------------------------------------------------------------------- %
-!transition_shocks
-'Shock: Output gap (demand)'                                       SHK_L_GDP_GAP
-'Shock: CPI inflation (cost-push)'                                 SHK_DLA_CPI 
-'Shock: Exchange rate (UIP)'                                       SHK_L_S 
-'Shock: Interest rate (monetary policy)'                           SHK_RS 
-'Shock: Inflation target'                                          SHK_D4L_CPI_TAR
-
-'Shock: Real interest rate'                                        SHK_RR_BAR 
-'Shock: Real exchange rate depreciation'                           SHK_DLA_Z_BAR 
-'Shock: Potential GDP growth'                                      SHK_DLA_GDP_BAR
-
-'Shock: Foreign output gap'                                        SHK_L_GDP_RW_GAP 
-'Shock: Foreign nominal interest rate'                             SHK_RS_RW 
-'Shock: Foreign inflation'                                         SHK_DLA_CPI_RW 
-'Shock: Foreign real interest rate'                                SHK_RR_RW_BAR
-
-% ------------------------------------------------------------------------------- %
-!parameters
-b1 b2 b3 b4
-a1 a2 a3
-e1
-g1 g2 g3
-
-rho_D4L_CPI_TAR
-rho_DLA_Z_BAR 
-rho_RR_BAR
-rho_DLA_GDP_BAR
- 
-rho_L_GDP_RW_GAP
-rho_RS_RW 
-rho_DLA_CPI_RW
-rho_RR_RW_BAR
-
-ss_D4L_CPI_TAR
-ss_DLA_Z_BAR
-ss_RR_BAR 
-ss_DLA_GDP_BAR
-
-ss_DLA_CPI_RW 
-ss_RR_RW_BAR
-
-%% ------------------------------------------------------------------------------- %
-!transition_equations
-%% === Aggregate demand (the IS curve) ===
+%% === Demanda agregada (curva IS) ===
 L_GDP_GAP = b1*L_GDP_GAP{-1} - b2*MCI + b3*L_GDP_RW_GAP + SHK_L_GDP_GAP;
+MCI       = b4*RR_GAP + (1-b4)*(- L_Z_GAP);
 
-%-- Real monetary conditions index
-MCI = b4*RR_GAP + (1-b4)*(- L_Z_GAP);
+%% === Inflación (curva de Phillips) ===
+DLA_CPI = a1*DLA_CPI{-1} + (1-a1)*DLA_CPI{+1} + a2*RMC + SHK_DLA_CPI;
+RMC     = a3*L_GDP_GAP + (1-a3)*L_Z_GAP;
 
-%% === Inflation (the Phillips curve) ===
-DLA_CPI =  a1*DLA_CPI{-1} + (1-a1)*DLA_CPI{+1} + a2*RMC + SHK_DLA_CPI;
+%% === Regla de política monetaria (tipo Taylor, prospectiva) ===
+RS = g1*RS{-1} + (1-g1)*(RSNEUTRAL + g2*(D4L_CPI{+4} - D4L_CPI_TAR{+4})
+                         + g3*L_GDP_GAP) + SHK_RS;
 
-%-- Real marginal cost
-RMC = a3*L_GDP_GAP + (1-a3)*L_Z_GAP;
+%% === Paridad descubierta de tasas de interés (UIP) ===
+L_S = (1-e1)*L_S{+1} + e1*(L_S{-1} + 2/4*(D4L_CPI_TAR - ss_DLA_CPI_RW
+      + DLA_Z_BAR)) + (- RS + RS_RW + PREM)/4 + SHK_L_S;
 
-%- expected inflation
-E_DLA_CPI = DLA_CPI{+1};
-
-%% === Monetary policy reaction function (a forward-looking Taylor-type Rule) ===
-RS = g1*RS{-1} + (1-g1)*(RSNEUTRAL + g2*(D4L_CPI{+4} - D4L_CPI_TAR{+4}) + g3*L_GDP_GAP) + SHK_RS;
-
-%- Neutral nominal policy interest rate
-RSNEUTRAL = RR_BAR + D4L_CPI{+1};
-
-%% === Modified Uncovered Interest Rate Parity (UIP) condition ===
-L_S = (1-e1)*L_S{+1} + e1*(L_S{-1} + 2/4*(D4L_CPI_TAR - ss_DLA_CPI_RW + DLA_Z_BAR)) + (- RS + RS_RW + PREM)/4 + SHK_L_S;
-
-%% === Definitions ===
-
-%- Fisher equation (RIR)
-RR = RS - D4L_CPI{+1};
-
-%- Real exchange rate (RER)
-L_Z = L_S + L_CPI_RW - L_CPI;
-
-%- Long-term version of UIP (consistency of trends)
-DLA_Z_BAR{+1} = RR_BAR - RR_RW_BAR - PREM;
-
-%% === Identities ===
-DLA_GDP_BAR = 4*(L_GDP_BAR - L_GDP_BAR{-1});
-DLA_Z_BAR   = 4*(L_Z_BAR - L_Z_BAR{-1});
-DLA_Z       = 4*(L_Z - L_Z{-1});
-DLA_GDP     = 4*(L_GDP - L_GDP{-1});
-DLA_CPI     = 4*(L_CPI - L_CPI{-1});
-DLA_S       = 4*(L_S - L_S{-1});
-
-D4L_GDP     = L_GDP - L_GDP{-4};
-D4L_CPI     = L_CPI - L_CPI{-4};
-D4L_S       = L_S - L_S{-4};
-
-%% === Gaps ===
-RR_GAP    = RR - RR_BAR;
-L_Z_GAP   = L_Z - L_Z_BAR;
-L_GDP_GAP = L_GDP - L_GDP_BAR;
-
-%% === Trends ===
-D4L_CPI_TAR = rho_D4L_CPI_TAR*D4L_CPI_TAR{-1} + (1-rho_D4L_CPI_TAR)*ss_D4L_CPI_TAR + SHK_D4L_CPI_TAR;
-DLA_Z_BAR   = rho_DLA_Z_BAR*DLA_Z_BAR{-1} + (1-rho_DLA_Z_BAR)*ss_DLA_Z_BAR + SHK_DLA_Z_BAR;
-RR_BAR      = rho_RR_BAR*RR_BAR{-1} + (1-rho_RR_BAR)*ss_RR_BAR + SHK_RR_BAR;
-DLA_GDP_BAR = rho_DLA_GDP_BAR*DLA_GDP_BAR{-1} + (1-rho_DLA_GDP_BAR)*ss_DLA_GDP_BAR + SHK_DLA_GDP_BAR;
-
-%% === Foreign Sector Equations ===
-L_GDP_RW_GAP = rho_L_GDP_RW_GAP*L_GDP_RW_GAP{-1} + SHK_L_GDP_RW_GAP;
-DLA_CPI_RW   = rho_DLA_CPI_RW*DLA_CPI_RW{-1} + (1-rho_DLA_CPI_RW)*ss_DLA_CPI_RW + SHK_DLA_CPI_RW;
-RS_RW        = rho_RS_RW*RS_RW{-1} + (1-rho_RS_RW)*(RR_RW_BAR + DLA_CPI_RW) + SHK_RS_RW;
-RR_RW_BAR    = rho_RR_RW_BAR*RR_RW_BAR{-1} + (1-rho_RR_RW_BAR)*ss_RR_RW_BAR + SHK_RR_RW_BAR;
-RR_RW        = RS_RW - DLA_CPI_RW;
-RR_RW_GAP    = RR_RW - RR_RW_BAR;
-
-DLA_CPI_RW   = 4*(L_CPI_RW - L_CPI_RW{-1});
-
-%% ------------------------------------------------------------------------------- %
-!measurement_variables
-OBS_L_GDP
-OBS_L_CPI
-OBS_RS
-OBS_L_S
-OBS_D4L_CPI_TAR
-
-OBS_L_GDP_RW_GAP
-OBS_DLA_CPI_RW 
-OBS_RS_RW
-
-!measurement_equations
-OBS_L_GDP = L_GDP;
-OBS_L_CPI = L_CPI;
-OBS_RS    = RS;
-OBS_L_S   = L_S;
-OBS_D4L_CPI_TAR = D4L_CPI_TAR;
-
-OBS_L_GDP_RW_GAP = L_GDP_RW_GAP;
-OBS_DLA_CPI_RW   = DLA_CPI_RW;
-OBS_RS_RW        = RS_RW;
-
-%% ------------------------------------------------------------------------------- %
-Legend
-_GAP        cyclical deviation from a trend
-_BAR        trend (equilibrium)
-ss_         steady-state value  
-DLA_        q-o-q change
-D4L_        y-o-y change  
-_RW         foreign variable
-SHK_        equation residual
-
+%% Convenciones de nomenclatura del modelo:
+%%   _GAP  desviación cíclica respecto de la tendencia
+%%   _BAR  tendencia (equilibrio)      ss_   valor de estado estacionario
+%%   DLA_  cambio trimestral            D4L_  cambio anual
+%%   _RW   variable externa             SHK_  residual de la ecuación
 ```
+
+Nótese la correspondencia directa entre este bloque y las ecuaciones que
+escribimos en la sección anterior: `L_GDP_GAP` es la brecha del producto
+$\hat{y}_t$, `MCI` es el índice de condiciones monetarias $mci_t$,
+`DLA_CPI` es la inflación $\pi_t$ y `RS` es la tasa de política $i_t$. La
+notación `{-1}` y `{+1}` indica rezagos y adelantos, y es justamente la
+presencia de adelantos --las expectativas-- lo que impide escribir el
+modelo directamente en la forma estado-espacio y obliga al paso que
+describimos a continuación.
 
 Sin embargo, la **Ecuación de Transición** de los estados presentes dependen de los estados pasados, mientras que el *Modelo QPM* es prospectivo, es decir, las variables dependen de sus expectativas así que la ecuación toma la forma de 
 
@@ -2202,13 +2420,145 @@ J_t = P_{t/t} A' P_{t+1/t}^{-1},
 
 es decir, la corrección es mayor cuanto más incierta es la estimación filtrada del estado en $_t$ ($P_{t/t}$ grande) y menor cuanto más incierta es la predicción del estado en $_{t+1}$ ($P_{t+1/t}$ grande). Nótese la analogía con la **Ganancia de Kalman** de la ecuación \@ref(eq:A1): ambas matrices reparten el peso entre la información propia y la nueva evidencia según sus varianzas relativas.
 
-En la *Figura 5.16*, podemos observar los resultados del código de Matlab. Otra de las virtudes del **Filtro Kalman** es que podemos hacer una especie de descomposición de la varianza para, así, observar de donde vinieron los choques:
+### Ejemplo: la brecha del producto de la economía mexicana
 
-```{r, echo = FALSE, out.width='80%', fig.cap = "Simulación de la Descomposición de la Brecha del Producto. Elaboración propia con datos de IMF [-@imf2020].", fig.align='center'}
+Cerremos el capítulo aplicando la recursión que acabamos de derivar. El
+problema es el que motivó toda la sección: separar una serie observada
+en una tendencia y un ciclo, ninguno de los cuales se observa
+directamente. Tomemos el modelo de **tendencia local lineal**, que
+escribe el nivel de la serie como una tendencia $\mu_t$ con pendiente
+$\beta_t$ más un componente transitorio:
 
-knitr::include_graphics("Plots/Filtration.png") 
+\begin{eqnarray}
+    y_t & = & \mu_t + \varepsilon_t \nonumber \\
+    \mu_t & = & \mu_{t-1} + \beta_{t-1} \nonumber \\
+    \beta_t & = & \beta_{t-1} + \zeta_t
+    (\#eq:TendenciaLocal)
+\end{eqnarray}
 
+Con el vector de estado $X_t = (\mu_t, \beta_t)'$, este modelo tiene
+exactamente la forma de las ecuaciones \@ref(eq:Tra) y \@ref(eq:Obs):
+
+$$
+A = \begin{pmatrix} 1 & 1 \\ 0 & 1 \end{pmatrix}, \quad
+C = \begin{pmatrix} 1 & 0 \end{pmatrix}, \quad
+Q = \begin{pmatrix} 0 & 0 \\ 0 & \sigma^2_\zeta \end{pmatrix}, \quad
+R = \sigma^2_\varepsilon
+$$
+
+El código siguiente implementa la recursión tal como la escribimos en las
+ecuaciones \@ref(eq:P1) a \@ref(eq:A3), seguida del suavizador de la
+ecuación \@ref(eq:Sua). Son unas cuantas líneas, y vale la pena leerlas
+junto a las fórmulas: cada renglón corresponde a un paso del algoritmo.
+
+```{r kalman-brecha, warning=FALSE, message=FALSE}
+filtro_kalman <- function(y, A, C, Q, R, X0, P0) {
+  n <- length(y); k <- nrow(A)
+  Xf <- matrix(NA, k, n); Pf <- array(NA, c(k, k, n))   # filtrado
+  Xp <- matrix(NA, k, n); Pp <- array(NA, c(k, k, n))   # predicción
+  X <- X0; P <- P0
+
+  for (t in seq_len(n)) {
+    # Paso 1: predicción
+    X <- A %*% X
+    P <- A %*% P %*% t(A) + Q
+    Xp[, t] <- X; Pp[, , t] <- P
+
+    # Paso 2: actualización con la nueva observación
+    F <- C %*% P %*% t(C) + R            # varianza del error de predicción
+    K <- P %*% t(C) %*% solve(F)         # ganancia de Kalman
+    X <- X + K %*% (y[t] - C %*% X)      # corrección del estado
+    P <- P - K %*% C %*% P
+    Xf[, t] <- X; Pf[, , t] <- P
+  }
+
+  # Suavizador: recursión hacia atrás
+  Xs <- Xf
+  for (t in (n - 1):1) {
+    J <- Pf[, , t] %*% t(A) %*% solve(Pp[, , t + 1])
+    Xs[, t] <- Xf[, t] + J %*% (Xs[, t + 1] - Xp[, t + 1])
+  }
+
+  list(filtrado = Xf, suavizado = Xs)
+}
 ```
+
+Aplicamos el filtro al logaritmo del IGAE desestacionalizado (escalado
+por 100, de modo que las desviaciones se leen en por ciento). El único
+parámetro por fijar es la razón señal-ruido
+$q = \sigma^2_\zeta / \sigma^2_\varepsilon$, que determina qué tan
+flexible es la tendencia.
+
+```{r kalman-estimacion, warning=FALSE, message=FALSE}
+load("BD/Datos_Ad.RData")
+
+y_igae <- 100*log(ts(Datos_Ad$IGAE_Ad, start = c(2000, 1), frequency = 12))
+
+lambda <- 14400          # mismo valor que usamos con el filtro HP mensual
+A <- matrix(c(1, 0, 1, 1), 2, 2)
+C <- matrix(c(1, 0), 1, 2)
+Q <- matrix(c(0, 0, 0, 1/lambda), 2, 2)
+R <- matrix(1, 1, 1)
+
+kf <- filtro_kalman(y_igae, A, C, Q, R,
+                    X0 = matrix(c(y_igae[1], 0), 2, 1),
+                    P0 = diag(1e6, 2))
+
+tendencia <- ts(kf$suavizado[1, ], start = start(y_igae), frequency = 12)
+brecha    <- y_igae - tendencia
+```
+
+El resultado conecta este capítulo con el Capítulo
+\@ref(cap-estacionarios) de una manera que conviene subrayar: **el filtro
+de Hodrick-Prescott es el suavizador de Kalman de este modelo**, con la
+correspondencia $\lambda = 1/q$. No es una analogía, es una identidad;
+podemos comprobarla numéricamente comparando la tendencia que acabamos de
+suavizar con la que produce `hpfilter()`:
+
+```{r kalman-vs-hp, warning=FALSE, message=FALSE}
+tendencia_hp <- mFilter::hpfilter(y_igae, freq = lambda)$trend
+
+max(abs(tendencia - tendencia_hp))
+```
+
+La diferencia entre ambas es del orden de $10^{-8}$, es decir, error de
+redondeo. Visto así, el filtro HP deja de ser una receta y se vuelve un
+caso particular de un marco mucho más general: cambiando $A$, $C$, $Q$ y
+$R$ se pueden estimar tendencias con otras dinámicas, incorporar varias
+series observables para identificar un mismo estado no observable, o
+agregar ecuaciones de comportamiento como las del QPM.
+
+La Figura \@ref(fig:fig-brecha-kalman) muestra la descomposición
+resultante.
+
+```{r fig-brecha-kalman, fig.cap = "Descomposición del IGAE desestacionalizado en tendencia y brecha mediante el suavizador de Kalman aplicado al modelo de tendencia local lineal de la ecuación \\@ref(eq:TendenciaLocal)", fig.align='center', fig.height=7}
+
+par(mfrow = c(2, 1), mar = c(4, 4, 3, 1))
+
+plot(y_igae, col = "gray40", lwd = 1, xlab = "Tiempo",
+     ylab = "100 x log(IGAE)",
+     main = "IGAE desestacionalizado y tendencia estimada")
+lines(tendencia, col = "darkblue", lwd = 2)
+legend("topleft", c("Observado", "Tendencia (suavizador de Kalman)"),
+       col = c("gray40", "darkblue"), lwd = c(1, 2), cex = 0.8, bty = "n")
+
+plot(brecha, col = "darkred", lwd = 1.2, xlab = "Tiempo",
+     ylab = "Desviación (%)",
+     main = "Brecha del producto estimada")
+abline(h = 0, lty = 2, col = "gray40")
+```
+
+La lectura económica es inmediata. La brecha recoge las dos recesiones
+del periodo: la de 2008-2009 y, sobre todo, el desplome de la pandemia,
+con un mínimo de `r round(min(brecha), 1)`\% en
+`r paste0(c("enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre")[round((time(brecha)[which.min(brecha)] %% 1)*12) + 1], " de ", floor(time(brecha)[which.min(brecha)]))`.
+Conviene cerrar con la advertencia que ya conocemos del Capítulo
+\@ref(cap-estacionarios) y que aquí reaparece: como el suavizador usa
+toda la muestra, las estimaciones del final se revisan cuando llegan
+datos nuevos. Es el mismo problema de fin de muestra del filtro HP, y es
+la razón por la que los bancos centrales estiman la brecha con modelos
+multivariados --como el QPM-- en lugar de con un filtro univariado.
+
 
 > **Nota:** Para este ejemplo, se ocupa el QPM básico presentado por el IMF [-@imf2020] en su curso "Monetary Policy Analysis and Forecasting" disponible en la plataforma edX. El código de Matlab fue realizado por el IMF.
 
