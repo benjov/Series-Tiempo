@@ -107,7 +107,31 @@ Este es un trabajo en proceso de mejora continua. Para comentarios o correccione
 
 ## Sobre esta edición {-}
 
-El material de este libro se ha desarrollado de forma abierta desde 2024. El sitio web, el repositorio de GitHub con el código y las bases de datos, y esta edición en PDF son **un mismo proyecto de los mismos autores**: el sitio es la versión en línea del libro y se actualiza con cada compilación, de modo que las coincidencias entre ambos son esperables y no constituyen una publicación separada.
+```{r sobre-edicion, echo=FALSE, results='asis'}
+# La relación entre los dos formatos se declara en ambos, pero en sentidos
+# opuestos: esta edición en PDF remite al sitio en línea (declaración necesaria
+# para la editorial: las coincidencias entre ambos no son una publicación
+# separada), mientras que el sitio no anuncia un PDF, porque ese archivo no se
+# distribuye desde el repositorio.
+# Las direcciones no se escriben en la prosa: van en el cuadro de abajo, que
+# se emite en ambos formatos. Una URL larga dentro del párrafo se partía entre
+# dos páginas del PDF.
+if (knitr::is_latex_output()) cat(
+  "El material de este libro se ha desarrollado de forma abierta desde 2024.",
+  "Existe una **versión en línea de libre acceso** --el sitio web que aparece",
+  "en el cuadro siguiente-- y un repositorio público con el código y las bases",
+  "de datos que reproducen todos los ejemplos. Esa versión en línea y esta",
+  "edición son **un mismo proyecto de los mismos autores**: ambas se generan",
+  "del mismo código fuente, de modo que las coincidencias entre ellas son",
+  "esperables y no constituyen una publicación separada.")
+
+if (knitr::is_html_output()) cat(
+  "El material de este libro se ha desarrollado de forma abierta desde 2024.",
+  "Este sitio es la versión en línea del libro y se actualiza con cada",
+  "compilación; el código y las bases de datos que reproducen todos los",
+  "ejemplos están en el repositorio de GitHub. Ambos son **un mismo proyecto de",
+  "los mismos autores**.")
+```
 
 Los datos utilizados en los ejemplos provienen del INEGI, del Banco de México y de la Reserva Federal de St. Louis (FRED), y se citan en el punto en que se emplean. Las bases de datos de ejemplo incluidas en paquetes de R se acreditan a su fuente original. El código de las funciones auxiliares de terceros conserva la atribución correspondiente en el propio archivo. Todas las figuras del libro son de elaboración propia y se generan con el código que se muestra en cada capítulo.
 

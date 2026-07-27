@@ -36,7 +36,9 @@ El repositorio publica **el sitio web**: las fuentes, las bases de datos y los s
 Desde la terminal, `Rscript` necesita saber dónde está pandoc (en macOS, el que trae RStudio):
 
 ```sh
-export RSTUDIO_PANDOC=/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools
+# En las versiones recientes de RStudio el binario está en un subdirectorio por
+# arquitectura: aarch64 (Apple Silicon) o x86_64 (Intel).
+export RSTUDIO_PANDOC=/Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64
 Rscript -e 'bookdown::render_book("index.Rmd", "bookdown::gitbook")'
 ```
 
