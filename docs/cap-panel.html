@@ -1107,7 +1107,11 @@ Bond <span class="citation">(<a href="bibliografía.html#ref-arrellanobond1991">
 <span id="cb203-9"><a href="cap-panel.html#cb203-9" tabindex="-1"></a>                                       <span class="at">system_instruments =</span> <span class="cn">FALSE</span>,</span>
 <span id="cb203-10"><a href="cap-panel.html#cb203-10" tabindex="-1"></a>                                       <span class="at">max_instr_dependent_vars =</span> <span class="dv">99</span>,</span>
 <span id="cb203-11"><a href="cap-panel.html#cb203-11" tabindex="-1"></a>                                       <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
-<span id="cb203-12"><a href="cap-panel.html#cb203-12" tabindex="-1"></a>                                       <span class="at">collapse =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<span id="cb203-12"><a href="cap-panel.html#cb203-12" tabindex="-1"></a>                                       <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb203-13"><a href="cap-panel.html#cb203-13" tabindex="-1"></a>                                       <span class="co"># La barra de avance de la estimación</span></span>
+<span id="cb203-14"><a href="cap-panel.html#cb203-14" tabindex="-1"></a>                                       <span class="co"># imprime una línea por iteración: útil</span></span>
+<span id="cb203-15"><a href="cap-panel.html#cb203-15" tabindex="-1"></a>                                       <span class="co"># en la consola, ilegible en el libro.</span></span>
+<span id="cb203-16"><a href="cap-panel.html#cb203-16" tabindex="-1"></a>                                       <span class="at">progressbar =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <div class="sourceCode" id="cb204"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb204-1"><a href="cap-panel.html#cb204-1" tabindex="-1"></a>resumen_ab <span class="ot">&lt;-</span> <span class="fu">summary</span>(Arellano_Bond_1991_table4b)</span>
 <span id="cb204-2"><a href="cap-panel.html#cb204-2" tabindex="-1"></a></span>
 <span id="cb204-3"><a href="cap-panel.html#cb204-3" tabindex="-1"></a>resumen_ab</span></code></pre></div>
@@ -1399,8 +1403,9 @@ justamente esta prueba.</p>
 <span id="cb209-9"><a href="cap-panel.html#cb209-9" tabindex="-1"></a>          <span class="at">max_instr_predet_vars =</span> <span class="dv">99</span>,</span>
 <span id="cb209-10"><a href="cap-panel.html#cb209-10" tabindex="-1"></a>          <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
 <span id="cb209-11"><a href="cap-panel.html#cb209-11" tabindex="-1"></a>          <span class="at">min_instr_predet_vars =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
-<span id="cb209-12"><a href="cap-panel.html#cb209-12" tabindex="-1"></a>          <span class="at">collapse =</span> <span class="cn">FALSE</span></span>
-<span id="cb209-13"><a href="cap-panel.html#cb209-13" tabindex="-1"></a>  )</span></code></pre></div>
+<span id="cb209-12"><a href="cap-panel.html#cb209-12" tabindex="-1"></a>          <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb209-13"><a href="cap-panel.html#cb209-13" tabindex="-1"></a>          <span class="at">progressbar =</span> <span class="cn">FALSE</span></span>
+<span id="cb209-14"><a href="cap-panel.html#cb209-14" tabindex="-1"></a>  )</span></code></pre></div>
 <pre><code>## Warning in pvargmm(dependent_vars = c(&quot;expenditures&quot;, &quot;revenues&quot;,
 ## &quot;grants&quot;), : The matrix D_e is singular, therefore the general
 ## inverse is used</code></pre>
@@ -1566,7 +1571,8 @@ Compararemos el PVAR(1) estimado con un PVAR(2):</p>
 <span id="cb214-9"><a href="cap-panel.html#cb214-9" tabindex="-1"></a>                             <span class="at">max_instr_predet_vars =</span> <span class="dv">99</span>,</span>
 <span id="cb214-10"><a href="cap-panel.html#cb214-10" tabindex="-1"></a>                             <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
 <span id="cb214-11"><a href="cap-panel.html#cb214-11" tabindex="-1"></a>                             <span class="at">min_instr_predet_vars =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
-<span id="cb214-12"><a href="cap-panel.html#cb214-12" tabindex="-1"></a>                             <span class="at">collapse =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<span id="cb214-12"><a href="cap-panel.html#cb214-12" tabindex="-1"></a>                             <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb214-13"><a href="cap-panel.html#cb214-13" tabindex="-1"></a>                             <span class="at">progressbar =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre><code>## Warning in pvargmm(dependent_vars = c(&quot;expenditures&quot;, &quot;revenues&quot;,
 ## &quot;grants&quot;), : The matrix D_e is singular, therefore the general
 ## inverse is used</code></pre>
@@ -2492,7 +2498,7 @@ gitbook.start({
   (function () {
     var script = document.createElement("script");
     script.type = "text/javascript";
-    var src = "true";
+    var src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML";
     if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
     if (location.protocol !== "file:")
       if (/^https?:/.test(src))

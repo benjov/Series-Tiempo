@@ -1,6 +1,18 @@
 bookdown::gitbook:
   css: style.css
   split_bib: false
+  # Versión fija de MathJax. La plantilla de gitbook, a falta de URL, carga
+  # "mathjax/2.7.9/latest.js": un cargador que consulta en tiempo real cuál es
+  # la última versión publicada y hoy resuelve a la 4.x, cuya estructura de
+  # archivos es incompatible con la configuración de la v2 que inserta la
+  # plantilla (.../4.1.3/MathJax.js devuelve 404). El resultado son fórmulas que
+  # aparecen como "[Math Processing Error]".
+  #
+  # La clave "mathjax:" NO sirve para esto: rmarkdown la traduce a
+  # "pandoc --mathjax=URL", y pandoc con esa opción fija la variable de
+  # plantilla $mathjax$ en "true" --descarta la URL--, que es justo el valor con
+  # el que la plantilla recurre al cargador. Hay que fijar la variable a mano.
+  pandoc_args: ["--variable", "mathjax=https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML"]
   config:
     toc:
       before: |

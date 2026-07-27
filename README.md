@@ -44,6 +44,32 @@ export RSTUDIO_PANDOC=/Applications/RStudio.app/Contents/Resources/app/quarto/bi
 Rscript -e 'bookdown::render_book("index.Rmd", "bookdown::gitbook")'
 ```
 
+### Publicación del sitio
+
+El sitio se sirve con GitHub Pages desde la rama `main`, carpeta `docs/`, de modo que **el HTML compilado está versionado** y se actualiza con un commit. Conviene que las fuentes y el sitio viajen en el mismo commit, para que la página publicada siempre corresponda al código que la generó.
+
+1. **Compilar un solo formato.** `bookdown::render_book("index.Rmd")`, con el botón *Build* de RStudio (eligiendo `bookdown::gitbook` en el desplegable) o desde la terminal. En una sesión no interactiva, además, no aparecen las pausas `Hit <Return> to see next plot`. Si cambiaron los datos, purgar antes `_bookdown_files/*_cache`: los chunks con `cache = TRUE` no se invalidan al cambiar la base.
+
+2. **Revisar el tamaño del diff.** Es la mejor alarma disponible y no la sustituye ningún script:
+
+   ```sh
+   git diff --stat docs/
+   ```
+
+   Si cambian miles de líneas cuando se esperaban unas cuantas, algo se salió de control: otro formato de salida, otra versión de pandoc, o figuras regeneradas de más.
+
+3. **Pasar el verificador**, que revisa lo que no rompe la compilación y por eso pasa inadvertido — referencias `(??)`, dependencias externas sin versión fija, figuras faltantes o huérfanas, restos de otro formato HTML, el PDF colado al repositorio, rótulos en inglés:
+
+   ```sh
+   Rscript R/verificar_sitio.R
+   ```
+
+4. **Commitear fuentes y `docs/` juntos**, y `git push`. Pages republica en aproximadamente un minuto.
+
+5. **Verificar en línea:** que las páginas respondan, que las fórmulas se vean —no `[Math Processing Error]`—, que carguen las figuras y que `Notas-Series-Tiempo.pdf` siga devolviendo 404, porque ese archivo no se publica.
+
+Una advertencia que vale para todo el proyecto: **ninguna dependencia del sitio debe apuntar a una versión `latest`**. En julio de 2026 todas las fórmulas del sitio dejaron de mostrarse sin que nadie hubiera tocado el libro: el cargador de MathJax que inserta la plantilla de gitbook resolvía la versión en tiempo de ejecución y empezó a pedir una rama 4.x incompatible. La versión quedó fija en `_output.yml` y el punto 3 del verificador lo comprueba en cada compilación.
+
 ### Requisitos
 
 - **Paquetes de R**: ver la sección *Software: R* del capítulo de Introducción (`install.packages(...)` con la lista completa).
@@ -65,6 +91,7 @@ Rscript -e 'bookdown::render_book("index.Rmd", "bookdown::gitbook")'
 | Script | Para qué sirve |
 |:-------|:---------------|
 | `R/actualizar_datos_macro.R` | Reconstruye `BD/Base_VAR.xlsx` descargando INPC e IGAE del INEGI, tipo de cambio y CETES del Banco de México e IPI de FRED, y regenera la base desestacionalizada. Valida cada serie contra la anterior antes de escribir y no sobrescribe nada si alguna no reproduce el periodo común. Requiere los tokens gratuitos `INEGI_TOKEN` y `BANXICO_TOKEN` en `~/.Renviron`. |
+| `R/verificar_sitio.R` | Control previo al commit del sitio: revisa las diez páginas de `docs/` en busca de referencias `(??)`, dependencias externas sin versión fija, figuras faltantes o huérfanas, restos de otro formato HTML, el PDF de la editorial versionado y rótulos en inglés. Devuelve estado distinto de cero si algo falla, para encadenarlo (`Rscript R/verificar_sitio.R && git add -A`). |
 | `R/revisar_atribucion.R` | Control previo al envío editorial: reporta secciones extensas sin citas, figuras incluidas como archivo, bases de datos sin acreditar, textos declarados como fuente que no se citan en el cuerpo y posibles restos de texto traducido. |
 
 Las funciones `arroots.R`, `maroots.R` y `plot.armaroots.R` de la raíz del repositorio están tomadas del código publicado por Rob J. Hyndman y conservan la atribución en su encabezado.
