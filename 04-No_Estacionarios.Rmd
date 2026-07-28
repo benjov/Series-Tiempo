@@ -750,13 +750,34 @@ hipótesis nula.
 
 La siguiente tabla ofrece una comparación de las cuatro pruebas principales de raíces unitarias estudiadas en este capítulo:
 
-| **Prueba** | **$H_0$**       | **$H_a$**                 | **Distribución** | **Notas**                                   |
-|:-----------|:----------------|:--------------------------|:-----------------|:--------------------------------------------|
-| DF         | Raíz unitaria   | Proceso estacionario      | No estándar      | Solo válida si errores son ruido blanco     |
-| ADF        | Raíz unitaria   | Proceso estacionario      | No estándar      | Corrige autocorrelación con rezagos         |
-| PP         | Raíz unitaria   | Proceso estacionario      | No estándar      | Corrige autocorrelación no paramétricamente |
-| KPSS       | **Estacionario**| Raíz unitaria             | KPSS             | $H_0$ inversa; útil como complemento        |
-| ZA         | Raíz unitaria   | Estacionario con quiebre  | No estándar      | Endogeniza la fecha del quiebre estructural |
+<!-- El cuadro se compone en \footnotesize y con los anchos de columna
+repartidos a mano. La mancha de texto del PDF mide 345 pt y a las columnas les
+tocan 297 (el resto se lo lleva 8\tabcolsep): con el reparto que pandoc deducía
+del número de guiones, las palabras en negritas "Distribución" y "Estacionario"
+no caben en su columna --LaTeX no puede quebrar una palabra sola-- y se salían
+del margen hasta 19 pt. A tamaño normal no hay reparto que alcance: la suma de
+los mínimos deja 4 pt de holgura en total. Con \footnotesize este reparto deja
+de 4.8 a 7.5 pt de margen en cada columna y el cuadro queda dos renglones más
+corto que el original, de modo que no se parte entre dos páginas.
+Al cambiar el texto de una celda hay que recontar: el ancho de cada columna es
+su número de caracteres en el renglón de guiones (los dos puntos cuentan) entre
+el total, aquí 100. -->
+
+```{=latex}
+\begingroup\footnotesize
+```
+
+| **Prueba** | **$H_0$** | **$H_a$** | **Distribución** | **Notas** |
+|:-----------|:-------------------|:-----------------|:-------------------|:-----------------------------|
+| DF | Raíz unitaria | Proceso estacionario | No estándar | Solo válida si errores son ruido blanco |
+| ADF | Raíz unitaria | Proceso estacionario | No estándar | Corrige autocorrelación con rezagos |
+| PP | Raíz unitaria | Proceso estacionario | No estándar | Corrige autocorrelación no paramétricamente |
+| KPSS | **Estacionario** | Raíz unitaria | KPSS | $H_0$ inversa; útil como complemento |
+| ZA | Raíz unitaria | Estacionario con quiebre | No estándar | Endogeniza la fecha del quiebre estructural |
+
+```{=latex}
+\endgroup
+```
 
 La convención en la práctica econométrica es aplicar las pruebas siguiendo el proceso de decisión que se describe a continuación:
 
@@ -808,7 +829,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     b. Repita el ejercicio simulando procesos AR(1) estacionarios con $a_1 = 0.95$. La proporción de rechazos estima ahora la **potencia** de la prueba. ¿Qué tan frecuentemente detecta la prueba que la serie es estacionaria?
     c. Repita el inciso anterior con $T = 1000$ y comente cómo cambia la potencia. ¿Qué implica este resultado para el trabajo aplicado con muestras cortas?
 
-5. **(Computacional)** Utilice la serie del IGAE contenida en `BD/Datos_Ad.RData` (columna `IGAE_Ad`, serie desestacionalizada) y construya su logaritmo, $LIGAE_t$. Determine el orden de integración de la serie siguiendo la guía de decisión de este capítulo:
+5. **(Computacional)** Utilice la serie desestacionalizada del IGAE (columna `IGAE_Ad` de `BD/Datos_Ad.RData`) y construya su logaritmo, $LIGAE_t$. Determine el orden de integración de la serie siguiendo la guía de decisión de este capítulo:
 
     a. Grafique la serie en niveles y en primeras diferencias.
     b. Aplique las pruebas ADF (`ur.df()`), PP (`ur.pp()`) y KPSS (`ur.kpss()`) en niveles, considerando especificaciones con constante y con constante y tendencia. Reporte estadísticos y valores críticos al 1%, 5% y 10%.

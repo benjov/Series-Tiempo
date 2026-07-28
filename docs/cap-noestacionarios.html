@@ -1660,13 +1660,25 @@ hipótesis nula.</p>
 <div id="resumen-y-guía-de-decisión" class="section level2 hasAnchor" number="4.4">
 <h2><span class="header-section-number">4.4</span> Resumen y Guía de Decisión<a href="#resumen-y-gu%C3%ADa-de-decisi%C3%B3n" class="anchor-section" aria-label="Anchor link to header"></a></h2>
 <p>La siguiente tabla ofrece una comparación de las cuatro pruebas principales de raíces unitarias estudiadas en este capítulo:</p>
+<!-- El cuadro se compone en \footnotesize y con los anchos de columna
+repartidos a mano. La mancha de texto del PDF mide 345 pt y a las columnas les
+tocan 297 (el resto se lo lleva 8\tabcolsep): con el reparto que pandoc deducía
+del número de guiones, las palabras en negritas "Distribución" y "Estacionario"
+no caben en su columna --LaTeX no puede quebrar una palabra sola-- y se salían
+del margen hasta 19 pt. A tamaño normal no hay reparto que alcance: la suma de
+los mínimos deja 4 pt de holgura en total. Con \footnotesize este reparto deja
+de 4.8 a 7.5 pt de margen en cada columna y el cuadro queda dos renglones más
+corto que el original, de modo que no se parte entre dos páginas.
+Al cambiar el texto de una celda hay que recontar: el ancho de cada columna es
+su número de caracteres en el renglón de guiones (los dos puntos cuentan) entre
+el total, aquí 100. -->
 <table>
 <colgroup>
-<col width="10%" />
-<col width="14%" />
-<col width="22%" />
-<col width="15%" />
-<col width="37%" />
+<col width="12%" />
+<col width="20%" />
+<col width="18%" />
+<col width="20%" />
+<col width="30%" />
 </colgroup>
 <thead>
 <tr class="header">
@@ -1759,7 +1771,7 @@ hipótesis nula.</p>
 <li>Repita el ejercicio simulando procesos AR(1) estacionarios con <span class="math inline">\(a_1 = 0.95\)</span>. La proporción de rechazos estima ahora la <strong>potencia</strong> de la prueba. ¿Qué tan frecuentemente detecta la prueba que la serie es estacionaria?</li>
 <li>Repita el inciso anterior con <span class="math inline">\(T = 1000\)</span> y comente cómo cambia la potencia. ¿Qué implica este resultado para el trabajo aplicado con muestras cortas?</li>
 </ol></li>
-<li><p><strong>(Computacional)</strong> Utilice la serie del IGAE contenida en <code>BD/Datos_Ad.RData</code> (columna <code>IGAE_Ad</code>, serie desestacionalizada) y construya su logaritmo, <span class="math inline">\(LIGAE_t\)</span>. Determine el orden de integración de la serie siguiendo la guía de decisión de este capítulo:</p>
+<li><p><strong>(Computacional)</strong> Utilice la serie desestacionalizada del IGAE (columna <code>IGAE_Ad</code> de <code>BD/Datos_Ad.RData</code>) y construya su logaritmo, <span class="math inline">\(LIGAE_t\)</span>. Determine el orden de integración de la serie siguiendo la guía de decisión de este capítulo:</p>
 <ol style="list-style-type: lower-alpha">
 <li>Grafique la serie en niveles y en primeras diferencias.</li>
 <li>Aplique las pruebas ADF (<code>ur.df()</code>), PP (<code>ur.pp()</code>) y KPSS (<code>ur.kpss()</code>) en niveles, considerando especificaciones con constante y con constante y tendencia. Reporte estadísticos y valores críticos al 1%, 5% y 10%.</li>
