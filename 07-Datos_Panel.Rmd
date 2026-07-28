@@ -671,7 +671,12 @@ Arellano_Bond_1991_table4b <- pvargmm( dependent_vars = c("n"),
                                        progressbar = FALSE)
 ```
 
-```{r}
+<!-- render = print evita el método knit_print de panelvar, que emite HTML
+crudo: se ve bien en el sitio, pero al convertirlo a LaTeX pandoc descarta los
+<br> y la salida llega al PDF con todos los renglones pegados. Con print() se
+usa el método de texto, idéntico en los dos formatos. -->
+
+```{r render = print}
 
 resumen_ab <- summary(Arellano_Bond_1991_table4b)
 
@@ -726,7 +731,9 @@ ex1_dahlberg_data <- pvargmm(dependent_vars = c("expenditures", "revenues", "gra
   )
 ```
 
-```{r}
+<!-- render = print: ver la nota del primer summary de pvargmm. -->
+
+```{r render = print}
 
 summary(ex1_dahlberg_data)
 
@@ -771,7 +778,9 @@ ex2_dahlberg_data <- pvargmm(dependent_vars = c("expenditures", "revenues", "gra
 
 ```
 
-```{r}
+<!-- render = print: ver la nota del primer summary de pvargmm. -->
+
+```{r render = print}
 
 summary(ex2_dahlberg_data)
 

@@ -241,6 +241,28 @@ if (!length(ingles)) {
   detalle("cubre el PDF).")
 }
 
+# ---- 9. Salidas de R que emiten HTML crudo ---------------------------------
+
+titulo("9. Salidas que sobreviven a los dos formatos")
+
+# panelvar (y otros paquetes) registran métodos knit_print que devuelven HTML
+# codificado a mano con knitr::asis_output(). knitr los prefiere sobre el
+# método de texto en CUALQUIER formato: el sitio se ve bien, pero al convertir
+# a LaTeX pandoc descarta los <br> y la salida llega al PDF con todos los
+# renglones pegados y la tabla deshecha. Sólo se detecta abriendo el PDF, así
+# que aquí se vigila la huella que deja en el HTML.
+crudo <- names(html)[vapply(html, function(x)
+  any(grepl('class="texreg"', x, fixed = TRUE)), logical(1))]
+
+if (!length(crudo)) {
+  ok("ninguna salida de R inserta tablas HTML de texreg")
+} else {
+  falla("hay salidas que emiten HTML crudo: se verán mal en el PDF")
+  for (p in crudo) detalle(p)
+  detalle("Añadir 'render = print' a las opciones del chunk para que se use el")
+  detalle("método de texto, que es idéntico en los dos formatos.")
+}
+
 # ---- Resumen ----------------------------------------------------------------
 
 titulo(if (fallas == 0L) "Sin hallazgos: el sitio se puede commitear"

@@ -1112,255 +1112,69 @@ Bond <span class="citation">(<a href="bibliografía.html#ref-arrellanobond1991">
 <span id="cb203-14"><a href="cap-panel.html#cb203-14" tabindex="-1"></a>                                       <span class="co"># imprime una línea por iteración: útil</span></span>
 <span id="cb203-15"><a href="cap-panel.html#cb203-15" tabindex="-1"></a>                                       <span class="co"># en la consola, ilegible en el libro.</span></span>
 <span id="cb203-16"><a href="cap-panel.html#cb203-16" tabindex="-1"></a>                                       <span class="at">progressbar =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<!-- render = print evita el método knit_print de panelvar, que emite HTML
+crudo: se ve bien en el sitio, pero al convertirlo a LaTeX pandoc descarta los
+<br> y la salida llega al PDF con todos los renglones pegados. Con print() se
+usa el método de texto, idéntico en los dos formatos. -->
 <div class="sourceCode" id="cb204"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb204-1"><a href="cap-panel.html#cb204-1" tabindex="-1"></a>resumen_ab <span class="ot">&lt;-</span> <span class="fu">summary</span>(Arellano_Bond_1991_table4b)</span>
 <span id="cb204-2"><a href="cap-panel.html#cb204-2" tabindex="-1"></a></span>
 <span id="cb204-3"><a href="cap-panel.html#cb204-3" tabindex="-1"></a>resumen_ab</span></code></pre></div>
-<p>
-<b>Dynamic Panel VAR estimation, two-step GMM</b>
-</p>
-<p>
-Transformation: <em>First-differences</em><br>Group variable: <em>id</em><br>Time variable: <em>year</em><br>Number of observations = <em>611</em><br>Number of groups = <em>140</em><br>Obs per group: min = <em>4</em><br>Obs per group: avg = <em>4.36428571428571</em><br>Obs per group: max = <em>6</em><br>Number of instruments = <em>38</em><br>
-</p>
-<table class="texreg" style="margin: 10px;border-collapse: collapse;border-spacing: 0px;caption-side: bottom;color: #000000;border-top: 2px solid #000000;">
-<thead>
-<tr>
-<th style="padding-left: 5px;padding-right: 5px;">
- 
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-n
-</th>
-</tr>
-</thead>
-<tbody>
-<tr style="border-top: 1px solid #000000;">
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_n
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.4742<sup>*</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.1854)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag2_n
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0530
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0517)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-w
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.5132<sup>***</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.1456)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-wL1
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.2246
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.1419)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-k
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.2927<sup>***</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0626)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-ys
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.6098<sup>***</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.1563)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-ysL1
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.4464<sup>*</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.2173)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-yr1979
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0105
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0099)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-yr1980
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0247
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0158)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-yr1981
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0158
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0267)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-yr1982
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0374
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0300)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-yr1983
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0393
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0347)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-yr1984
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0495
-</td>
-</tr>
-<tr style="border-bottom: 2px solid #000000;">
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0349)
-</td>
-</tr>
-</tbody>
-<tfoot>
-<tr>
-<td style="font-size: 0.8em;" colspan="2">
-<sup>***</sup>p &lt; 0.001; <sup>**</sup>p &lt; 0.01; <sup>*</sup>p &lt; 0.05
-</td>
-</tr>
-</tfoot>
-</table>
-<p>
-<b>Instruments for equation </b>
-<p>
-Standard<br><em>w, wL1, k, ys, ysL1, yr1979, yr1980, yr1981, yr1982, yr1983, yr1984</em>
-</p>
-<p>
-GMM-type<br><em>Dependent vars: L(2,6))<br>Collapse = FALSE</em>
-</p>
-<p>
-<b>Hansen test of overid. restrictions:</b> <em>chi2(25) = 30.11 Prob &gt; chi2 = 0.22<br>(Robust, but weakened by many instruments.)</em><br>
-</p>
+<pre><code>## ---------------------------------------------------
+## Dynamic Panel VAR estimation, two-step GMM 
+## ---------------------------------------------------
+## Transformation: First-differences 
+## Group variable: id 
+## Time variable: year 
+## Number of observations = 611 
+## Number of groups = 140 
+## Obs per group: min = 4 
+##                avg = 4.364286 
+##                max = 6 
+## Number of instruments = 38 
+## 
+## ===================
+##         n          
+## -------------------
+## lag1_n   0.4742 *  
+##         (0.1854)   
+## lag2_n  -0.0530    
+##         (0.0517)   
+## w       -0.5132 ***
+##         (0.1456)   
+## wL1      0.2246    
+##         (0.1419)   
+## k        0.2927 ***
+##         (0.0626)   
+## ys       0.6098 ***
+##         (0.1563)   
+## ysL1    -0.4464 *  
+##         (0.2173)   
+## yr1979   0.0105    
+##         (0.0099)   
+## yr1980   0.0247    
+##         (0.0158)   
+## yr1981  -0.0158    
+##         (0.0267)   
+## yr1982  -0.0374    
+##         (0.0300)   
+## yr1983  -0.0393    
+##         (0.0347)   
+## yr1984  -0.0495    
+##         (0.0349)   
+## ===================
+## *** p &lt; 0.001; ** p &lt; 0.01; * p &lt; 0.05
+## 
+## ---------------------------------------------------
+## Instruments for  equation
+##  Standard
+##   FD.(w wL1 k ys ysL1 yr1979 yr1980 yr1981 yr1982 yr1983 yr1984)
+##  GMM-type
+##   Dependent vars: L(2, 6)
+##   Collapse =  FALSE 
+## ---------------------------------------------------
+## 
+## Hansen test of overid. restrictions: chi2(25) = 30.11 Prob &gt; chi2 = 0.22
+## (Robust, but weakened by many instruments.)</code></pre>
 <p>La lectura de los resultados sigue la lógica del panel dinámico. El
 coeficiente del primer rezago del empleo es positivo y significativo, lo
 que confirma una persistencia elevada del empleo a nivel de empresa,
@@ -1378,12 +1192,12 @@ justamente esta prueba.</p>
 <div id="ejemplo-2" class="section level3 hasAnchor" number="7.2.2">
 <h3><span class="header-section-number">7.2.2</span> Ejemplo 2:<a href="cap-panel.html#ejemplo-2" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Se utiliza un conjunto de datos panel de 265 municipios suecos durante 9 años (1979–1987). Las variables incluyen el gasto total (<code>expenditures</code>), los ingresos propios (<code>revenues</code>) y las transferencias intergubernamentales recibidas por el municipio (<code>grants</code>). Fuente: Dahlberg y Johansson <span class="citation">(<a href="bibliografía.html#ref-dahlbergjohansson2000">2000</a>)</span>. Las transferencias del gobierno central al gobierno local son de tres tipos: apoyo a municipios con baja capacidad fiscal, transferencias para financiar ciertas actividades del gobierno local, y transferencias destinadas a inversiones específicas.</p>
-<div class="sourceCode" id="cb205"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb205-1"><a href="cap-panel.html#cb205-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;Dahlberg&quot;</span>)</span>
-<span id="cb205-2"><a href="cap-panel.html#cb205-2" tabindex="-1"></a></span>
-<span id="cb205-3"><a href="cap-panel.html#cb205-3" tabindex="-1"></a><span class="fu">names</span>(Dahlberg)</span></code></pre></div>
+<div class="sourceCode" id="cb206"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb206-1"><a href="cap-panel.html#cb206-1" tabindex="-1"></a><span class="fu">data</span>(<span class="st">&quot;Dahlberg&quot;</span>)</span>
+<span id="cb206-2"><a href="cap-panel.html#cb206-2" tabindex="-1"></a></span>
+<span id="cb206-3"><a href="cap-panel.html#cb206-3" tabindex="-1"></a><span class="fu">names</span>(Dahlberg)</span></code></pre></div>
 <pre><code>## [1] &quot;id&quot;           &quot;year&quot;         &quot;expenditures&quot; &quot;revenues&quot;    
 ## [5] &quot;grants&quot;</code></pre>
-<div class="sourceCode" id="cb207"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb207-1"><a href="cap-panel.html#cb207-1" tabindex="-1"></a><span class="fu">head</span>(Dahlberg)</span></code></pre></div>
+<div class="sourceCode" id="cb208"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb208-1"><a href="cap-panel.html#cb208-1" tabindex="-1"></a><span class="fu">head</span>(Dahlberg)</span></code></pre></div>
 <pre><code>##    id year expenditures  revenues    grants
 ## 1 114 1979    0.0229736 0.0181770 0.0054429
 ## 2 114 1980    0.0266307 0.0209142 0.0057304
@@ -1392,152 +1206,61 @@ justamente esta prueba.</p>
 ## 5 114 1983    0.0226474 0.0179979 0.0055908
 ## 6 114 1984    0.0215601 0.0179949 0.0047536</code></pre>
 <p>Estimación:</p>
-<div class="sourceCode" id="cb209"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb209-1"><a href="cap-panel.html#cb209-1" tabindex="-1"></a>ex1_dahlberg_data <span class="ot">&lt;-</span> <span class="fu">pvargmm</span>(<span class="at">dependent_vars =</span> <span class="fu">c</span>(<span class="st">&quot;expenditures&quot;</span>, <span class="st">&quot;revenues&quot;</span>, <span class="st">&quot;grants&quot;</span>),</span>
-<span id="cb209-2"><a href="cap-panel.html#cb209-2" tabindex="-1"></a>          <span class="at">lags =</span> <span class="dv">1</span>,</span>
-<span id="cb209-3"><a href="cap-panel.html#cb209-3" tabindex="-1"></a>          <span class="at">transformation =</span> <span class="st">&quot;fod&quot;</span>,</span>
-<span id="cb209-4"><a href="cap-panel.html#cb209-4" tabindex="-1"></a>          <span class="at">data =</span> Dahlberg,</span>
-<span id="cb209-5"><a href="cap-panel.html#cb209-5" tabindex="-1"></a>          <span class="at">panel_identifier=</span><span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
-<span id="cb209-6"><a href="cap-panel.html#cb209-6" tabindex="-1"></a>          <span class="at">steps =</span> <span class="fu">c</span>(<span class="st">&quot;twostep&quot;</span>),</span>
-<span id="cb209-7"><a href="cap-panel.html#cb209-7" tabindex="-1"></a>          <span class="at">system_instruments =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb209-8"><a href="cap-panel.html#cb209-8" tabindex="-1"></a>          <span class="at">max_instr_dependent_vars =</span> <span class="dv">99</span>,</span>
-<span id="cb209-9"><a href="cap-panel.html#cb209-9" tabindex="-1"></a>          <span class="at">max_instr_predet_vars =</span> <span class="dv">99</span>,</span>
-<span id="cb209-10"><a href="cap-panel.html#cb209-10" tabindex="-1"></a>          <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
-<span id="cb209-11"><a href="cap-panel.html#cb209-11" tabindex="-1"></a>          <span class="at">min_instr_predet_vars =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
-<span id="cb209-12"><a href="cap-panel.html#cb209-12" tabindex="-1"></a>          <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb209-13"><a href="cap-panel.html#cb209-13" tabindex="-1"></a>          <span class="at">progressbar =</span> <span class="cn">FALSE</span></span>
-<span id="cb209-14"><a href="cap-panel.html#cb209-14" tabindex="-1"></a>  )</span></code></pre></div>
+<div class="sourceCode" id="cb210"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb210-1"><a href="cap-panel.html#cb210-1" tabindex="-1"></a>ex1_dahlberg_data <span class="ot">&lt;-</span> <span class="fu">pvargmm</span>(<span class="at">dependent_vars =</span> <span class="fu">c</span>(<span class="st">&quot;expenditures&quot;</span>, <span class="st">&quot;revenues&quot;</span>, <span class="st">&quot;grants&quot;</span>),</span>
+<span id="cb210-2"><a href="cap-panel.html#cb210-2" tabindex="-1"></a>          <span class="at">lags =</span> <span class="dv">1</span>,</span>
+<span id="cb210-3"><a href="cap-panel.html#cb210-3" tabindex="-1"></a>          <span class="at">transformation =</span> <span class="st">&quot;fod&quot;</span>,</span>
+<span id="cb210-4"><a href="cap-panel.html#cb210-4" tabindex="-1"></a>          <span class="at">data =</span> Dahlberg,</span>
+<span id="cb210-5"><a href="cap-panel.html#cb210-5" tabindex="-1"></a>          <span class="at">panel_identifier=</span><span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb210-6"><a href="cap-panel.html#cb210-6" tabindex="-1"></a>          <span class="at">steps =</span> <span class="fu">c</span>(<span class="st">&quot;twostep&quot;</span>),</span>
+<span id="cb210-7"><a href="cap-panel.html#cb210-7" tabindex="-1"></a>          <span class="at">system_instruments =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb210-8"><a href="cap-panel.html#cb210-8" tabindex="-1"></a>          <span class="at">max_instr_dependent_vars =</span> <span class="dv">99</span>,</span>
+<span id="cb210-9"><a href="cap-panel.html#cb210-9" tabindex="-1"></a>          <span class="at">max_instr_predet_vars =</span> <span class="dv">99</span>,</span>
+<span id="cb210-10"><a href="cap-panel.html#cb210-10" tabindex="-1"></a>          <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
+<span id="cb210-11"><a href="cap-panel.html#cb210-11" tabindex="-1"></a>          <span class="at">min_instr_predet_vars =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb210-12"><a href="cap-panel.html#cb210-12" tabindex="-1"></a>          <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb210-13"><a href="cap-panel.html#cb210-13" tabindex="-1"></a>          <span class="at">progressbar =</span> <span class="cn">FALSE</span></span>
+<span id="cb210-14"><a href="cap-panel.html#cb210-14" tabindex="-1"></a>  )</span></code></pre></div>
 <pre><code>## Warning in pvargmm(dependent_vars = c(&quot;expenditures&quot;, &quot;revenues&quot;,
 ## &quot;grants&quot;), : The matrix D_e is singular, therefore the general
 ## inverse is used</code></pre>
-<div class="sourceCode" id="cb211"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb211-1"><a href="cap-panel.html#cb211-1" tabindex="-1"></a><span class="fu">summary</span>(ex1_dahlberg_data)</span></code></pre></div>
-<p>
-<b>Dynamic Panel VAR estimation, two-step GMM</b>
-</p>
-<p>
-Transformation: <em>Forward orthogonal deviations</em><br>Group variable: <em>id</em><br>Time variable: <em>year</em><br>Number of observations = <em>1855</em><br>Number of groups = <em>265</em><br>Obs per group: min = <em>7</em><br>Obs per group: avg = <em>7</em><br>Obs per group: max = <em>7</em><br>Number of instruments = <em>252</em><br>
-</p>
-<table class="texreg" style="margin: 10px;border-collapse: collapse;border-spacing: 0px;caption-side: bottom;color: #000000;border-top: 2px solid #000000;">
-<thead>
-<tr>
-<th style="padding-left: 5px;padding-right: 5px;">
- 
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-expenditures
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-revenues
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-grants
-</th>
-</tr>
-</thead>
-<tbody>
-<tr style="border-top: 1px solid #000000;">
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_expenditures
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.2846<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.2583<sup>**</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0167
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0664)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0795)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0172)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_revenues
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0470
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0588
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0405<sup>**</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0637)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0726)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0151)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_grants
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--1.6746<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--2.2367<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.3204<sup>***</sup>
-</td>
-</tr>
-<tr style="border-bottom: 2px solid #000000;">
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.2818)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.2846)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0521)
-</td>
-</tr>
-</tbody>
-<tfoot>
-<tr>
-<td style="font-size: 0.8em;" colspan="4">
-<sup>***</sup>p &lt; 0.001; <sup>**</sup>p &lt; 0.01; <sup>*</sup>p &lt; 0.05
-</td>
-</tr>
-</tfoot>
-</table>
-<p>
-<b>Instruments for equation </b>
-<p>
-Standard<br><em></em>
-</p>
-<p>
-GMM-type<br><em>Dependent vars: L(2,7))<br>Collapse = FALSE</em>
-</p>
-<p>
-<b>Hansen test of overid. restrictions:</b> <em>chi2(243) = 263.01 Prob &gt; chi2 = 0.18<br>(Robust, but weakened by many instruments.)</em><br>
-</p>
+<!-- render = print: ver la nota del primer summary de pvargmm. -->
+<div class="sourceCode" id="cb212"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb212-1"><a href="cap-panel.html#cb212-1" tabindex="-1"></a><span class="fu">summary</span>(ex1_dahlberg_data)</span></code></pre></div>
+<pre><code>## ---------------------------------------------------
+## Dynamic Panel VAR estimation, two-step GMM 
+## ---------------------------------------------------
+## Transformation: Forward orthogonal deviations 
+## Group variable: id 
+## Time variable: year 
+## Number of observations = 1855 
+## Number of groups = 265 
+## Obs per group: min = 7 
+##                avg = 7 
+##                max = 7 
+## Number of instruments = 252 
+## 
+## =========================================================
+##                    expenditures  revenues     grants     
+## ---------------------------------------------------------
+## lag1_expenditures   0.2846 ***    0.2583 **    0.0167    
+##                    (0.0664)      (0.0795)     (0.0172)   
+## lag1_revenues      -0.0470        0.0588      -0.0405 ** 
+##                    (0.0637)      (0.0726)     (0.0151)   
+## lag1_grants        -1.6746 ***   -2.2367 ***   0.3204 ***
+##                    (0.2818)      (0.2846)     (0.0521)   
+## =========================================================
+## *** p &lt; 0.001; ** p &lt; 0.01; * p &lt; 0.05
+## 
+## ---------------------------------------------------
+## Instruments for  equation
+##  Standard
+##   
+##  GMM-type
+##   Dependent vars: L(2, 7)
+##   Collapse =  FALSE 
+## ---------------------------------------------------
+## 
+## Hansen test of overid. restrictions: chi2(243) = 263.01 Prob &gt; chi2 = 0.18
+## (Robust, but weakened by many instruments.)</code></pre>
 <p>Los resultados muestran un sistema en el que las tres variables se
 determinan conjuntamente, lo que justifica tratarlas como endógenas en
 lugar de estimar tres ecuaciones separadas. En particular, el rezago de
@@ -1551,7 +1274,7 @@ propia ecuación ni en la del gasto.</p>
 Andrews y Lu <span class="citation">(<a href="bibliografía.html#ref-andrewslu2001">2001</a>)</span>, que se construyen a partir del estadístico
 <span class="math inline">\(J\)</span> de Hansen y penalizan el número de parámetros y de instrumentos.
 Compararemos el PVAR(1) estimado con un PVAR(2):</p>
-<div class="sourceCode" id="cb212"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb212-1"><a href="cap-panel.html#cb212-1" tabindex="-1"></a><span class="fu">Andrews_Lu_MMSC</span>(ex1_dahlberg_data)</span></code></pre></div>
+<div class="sourceCode" id="cb214"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb214-1"><a href="cap-panel.html#cb214-1" tabindex="-1"></a><span class="fu">Andrews_Lu_MMSC</span>(ex1_dahlberg_data)</span></code></pre></div>
 <pre><code>## $MMSC_BIC
 ## [1] -1610.877
 ## 
@@ -1560,236 +1283,67 @@ Compararemos el PVAR(1) estimado con un PVAR(2):</p>
 ## 
 ## $MMSC_HQIC
 ## [1] -792.3698</code></pre>
-<div class="sourceCode" id="cb214"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb214-1"><a href="cap-panel.html#cb214-1" tabindex="-1"></a>ex2_dahlberg_data <span class="ot">&lt;-</span> <span class="fu">pvargmm</span>(<span class="at">dependent_vars =</span> <span class="fu">c</span>(<span class="st">&quot;expenditures&quot;</span>, <span class="st">&quot;revenues&quot;</span>, <span class="st">&quot;grants&quot;</span>),</span>
-<span id="cb214-2"><a href="cap-panel.html#cb214-2" tabindex="-1"></a>                             <span class="at">lags =</span> <span class="dv">2</span>,</span>
-<span id="cb214-3"><a href="cap-panel.html#cb214-3" tabindex="-1"></a>                             <span class="at">transformation =</span> <span class="st">&quot;fod&quot;</span>,</span>
-<span id="cb214-4"><a href="cap-panel.html#cb214-4" tabindex="-1"></a>                             <span class="at">data =</span> Dahlberg,</span>
-<span id="cb214-5"><a href="cap-panel.html#cb214-5" tabindex="-1"></a>                             <span class="at">panel_identifier=</span><span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
-<span id="cb214-6"><a href="cap-panel.html#cb214-6" tabindex="-1"></a>                             <span class="at">steps =</span> <span class="fu">c</span>(<span class="st">&quot;twostep&quot;</span>),</span>
-<span id="cb214-7"><a href="cap-panel.html#cb214-7" tabindex="-1"></a>                             <span class="at">system_instruments =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb214-8"><a href="cap-panel.html#cb214-8" tabindex="-1"></a>                             <span class="at">max_instr_dependent_vars =</span> <span class="dv">99</span>,</span>
-<span id="cb214-9"><a href="cap-panel.html#cb214-9" tabindex="-1"></a>                             <span class="at">max_instr_predet_vars =</span> <span class="dv">99</span>,</span>
-<span id="cb214-10"><a href="cap-panel.html#cb214-10" tabindex="-1"></a>                             <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
-<span id="cb214-11"><a href="cap-panel.html#cb214-11" tabindex="-1"></a>                             <span class="at">min_instr_predet_vars =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
-<span id="cb214-12"><a href="cap-panel.html#cb214-12" tabindex="-1"></a>                             <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb214-13"><a href="cap-panel.html#cb214-13" tabindex="-1"></a>                             <span class="at">progressbar =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb216"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb216-1"><a href="cap-panel.html#cb216-1" tabindex="-1"></a>ex2_dahlberg_data <span class="ot">&lt;-</span> <span class="fu">pvargmm</span>(<span class="at">dependent_vars =</span> <span class="fu">c</span>(<span class="st">&quot;expenditures&quot;</span>, <span class="st">&quot;revenues&quot;</span>, <span class="st">&quot;grants&quot;</span>),</span>
+<span id="cb216-2"><a href="cap-panel.html#cb216-2" tabindex="-1"></a>                             <span class="at">lags =</span> <span class="dv">2</span>,</span>
+<span id="cb216-3"><a href="cap-panel.html#cb216-3" tabindex="-1"></a>                             <span class="at">transformation =</span> <span class="st">&quot;fod&quot;</span>,</span>
+<span id="cb216-4"><a href="cap-panel.html#cb216-4" tabindex="-1"></a>                             <span class="at">data =</span> Dahlberg,</span>
+<span id="cb216-5"><a href="cap-panel.html#cb216-5" tabindex="-1"></a>                             <span class="at">panel_identifier=</span><span class="fu">c</span>(<span class="st">&quot;id&quot;</span>, <span class="st">&quot;year&quot;</span>),</span>
+<span id="cb216-6"><a href="cap-panel.html#cb216-6" tabindex="-1"></a>                             <span class="at">steps =</span> <span class="fu">c</span>(<span class="st">&quot;twostep&quot;</span>),</span>
+<span id="cb216-7"><a href="cap-panel.html#cb216-7" tabindex="-1"></a>                             <span class="at">system_instruments =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb216-8"><a href="cap-panel.html#cb216-8" tabindex="-1"></a>                             <span class="at">max_instr_dependent_vars =</span> <span class="dv">99</span>,</span>
+<span id="cb216-9"><a href="cap-panel.html#cb216-9" tabindex="-1"></a>                             <span class="at">max_instr_predet_vars =</span> <span class="dv">99</span>,</span>
+<span id="cb216-10"><a href="cap-panel.html#cb216-10" tabindex="-1"></a>                             <span class="at">min_instr_dependent_vars =</span> <span class="dv">2</span><span class="dt">L</span>,</span>
+<span id="cb216-11"><a href="cap-panel.html#cb216-11" tabindex="-1"></a>                             <span class="at">min_instr_predet_vars =</span> <span class="dv">1</span><span class="dt">L</span>,</span>
+<span id="cb216-12"><a href="cap-panel.html#cb216-12" tabindex="-1"></a>                             <span class="at">collapse =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb216-13"><a href="cap-panel.html#cb216-13" tabindex="-1"></a>                             <span class="at">progressbar =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <pre><code>## Warning in pvargmm(dependent_vars = c(&quot;expenditures&quot;, &quot;revenues&quot;,
 ## &quot;grants&quot;), : The matrix D_e is singular, therefore the general
 ## inverse is used</code></pre>
-<div class="sourceCode" id="cb216"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb216-1"><a href="cap-panel.html#cb216-1" tabindex="-1"></a><span class="fu">summary</span>(ex2_dahlberg_data)</span></code></pre></div>
-<p>
-<b>Dynamic Panel VAR estimation, two-step GMM</b>
-</p>
-<p>
-Transformation: <em>Forward orthogonal deviations</em><br>Group variable: <em>id</em><br>Time variable: <em>year</em><br>Number of observations = <em>1590</em><br>Number of groups = <em>265</em><br>Obs per group: min = <em>6</em><br>Obs per group: avg = <em>6</em><br>Obs per group: max = <em>6</em><br>Number of instruments = <em>243</em><br>
-</p>
-<table class="texreg" style="margin: 10px;border-collapse: collapse;border-spacing: 0px;caption-side: bottom;color: #000000;border-top: 2px solid #000000;">
-<thead>
-<tr>
-<th style="padding-left: 5px;padding-right: 5px;">
- 
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-expenditures
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-revenues
-</th>
-<th style="padding-left: 5px;padding-right: 5px;">
-grants
-</th>
-</tr>
-</thead>
-<tbody>
-<tr style="border-top: 1px solid #000000;">
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_expenditures
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.2572<sup>**</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.2486<sup>*</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0135
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0893)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.1018)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0178)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_revenues
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.1219
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0634
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0293
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0879)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0997)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0171)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag1_grants
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--3.0718<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--3.5849<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.1581<sup>*</sup>
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.5941)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.6168)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0636)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag2_expenditures
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0247
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0252
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0178
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0791)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0834)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0157)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag2_revenues
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.2584<sup>**</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.2446<sup>**</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--0.0237
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0785)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0800)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0157)
-</td>
-</tr>
-<tr>
-<td style="padding-left: 5px;padding-right: 5px;">
-lag2_grants
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--1.5265<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
--1.6687<sup>***</sup>
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-0.0702
-</td>
-</tr>
-<tr style="border-bottom: 2px solid #000000;">
-<td style="padding-left: 5px;padding-right: 5px;">
- 
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.1873)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.2113)
-</td>
-<td style="padding-left: 5px;padding-right: 5px;">
-(0.0586)
-</td>
-</tr>
-</tbody>
-<tfoot>
-<tr>
-<td style="font-size: 0.8em;" colspan="4">
-<sup>***</sup>p &lt; 0.001; <sup>**</sup>p &lt; 0.01; <sup>*</sup>p &lt; 0.05
-</td>
-</tr>
-</tfoot>
-</table>
-<p>
-<b>Instruments for equation </b>
-<p>
-Standard<br><em></em>
-</p>
-<p>
-GMM-type<br><em>Dependent vars: L(2,6))<br>Collapse = FALSE</em>
-</p>
-<p>
-<b>Hansen test of overid. restrictions:</b> <em>chi2(225) = 260.11 Prob &gt; chi2 = 0.054<br>(Robust, but weakened by many instruments.)</em><br>
-</p>
-<div class="sourceCode" id="cb217"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb217-1"><a href="cap-panel.html#cb217-1" tabindex="-1"></a><span class="fu">Andrews_Lu_MMSC</span>(ex2_dahlberg_data)</span></code></pre></div>
+<!-- render = print: ver la nota del primer summary de pvargmm. -->
+<div class="sourceCode" id="cb218"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb218-1"><a href="cap-panel.html#cb218-1" tabindex="-1"></a><span class="fu">summary</span>(ex2_dahlberg_data)</span></code></pre></div>
+<pre><code>## ---------------------------------------------------
+## Dynamic Panel VAR estimation, two-step GMM 
+## ---------------------------------------------------
+## Transformation: Forward orthogonal deviations 
+## Group variable: id 
+## Time variable: year 
+## Number of observations = 1590 
+## Number of groups = 265 
+## Obs per group: min = 6 
+##                avg = 6 
+##                max = 6 
+## Number of instruments = 243 
+## 
+## =======================================================
+##                    expenditures  revenues     grants   
+## -------------------------------------------------------
+## lag1_expenditures   0.2572 **     0.2486 *     0.0135  
+##                    (0.0893)      (0.1018)     (0.0178) 
+## lag1_revenues      -0.1219       -0.0634      -0.0293  
+##                    (0.0879)      (0.0997)     (0.0171) 
+## lag1_grants        -3.0718 ***   -3.5849 ***   0.1581 *
+##                    (0.5941)      (0.6168)     (0.0636) 
+## lag2_expenditures  -0.0247        0.0252       0.0178  
+##                    (0.0791)      (0.0834)     (0.0157) 
+## lag2_revenues      -0.2584 **    -0.2446 **   -0.0237  
+##                    (0.0785)      (0.0800)     (0.0157) 
+## lag2_grants        -1.5265 ***   -1.6687 ***   0.0702  
+##                    (0.1873)      (0.2113)     (0.0586) 
+## =======================================================
+## *** p &lt; 0.001; ** p &lt; 0.01; * p &lt; 0.05
+## 
+## ---------------------------------------------------
+## Instruments for  equation
+##  Standard
+##   
+##  GMM-type
+##   Dependent vars: L(2, 6)
+##   Collapse =  FALSE 
+## ---------------------------------------------------
+## 
+## Hansen test of overid. restrictions: chi2(225) = 260.11 Prob &gt; chi2 = 0.054
+## (Robust, but weakened by many instruments.)</code></pre>
+<div class="sourceCode" id="cb220"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb220-1"><a href="cap-panel.html#cb220-1" tabindex="-1"></a><span class="fu">Andrews_Lu_MMSC</span>(ex2_dahlberg_data)</span></code></pre></div>
 <pre><code>## $MMSC_BIC
 ## [1] -1486.935
 ## 
@@ -1805,9 +1359,9 @@ especificación con el menor valor. Conviene reportar los tres criterios
 univariado– el criterio tipo BIC penaliza más la inclusión de parámetros
 y suele seleccionar órdenes menores.</p>
 <p>Al igual que en el VAR de series de tiempo (Capítulo <a href="cap-var.html#cap-var">5</a>), la estabilidad del Panel VAR se verifica con los eigenvalores de la matriz compañera del sistema: el proceso es estable si todos los módulos son estrictamente menores que 1, es decir, si todas las raíces se encuentran dentro del círculo unitario. La Figura <a href="cap-panel.html#fig:fig-stab-pvar">7.3</a> muestra las tres raíces del modelo estimado, todas al interior del círculo, por lo que el PVAR(1) es estable:</p>
-<div class="sourceCode" id="cb219"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb219-1"><a href="cap-panel.html#cb219-1" tabindex="-1"></a>stab_ex1_dahlberg_data <span class="ot">&lt;-</span> <span class="fu">stability</span>(ex1_dahlberg_data)</span>
-<span id="cb219-2"><a href="cap-panel.html#cb219-2" tabindex="-1"></a></span>
-<span id="cb219-3"><a href="cap-panel.html#cb219-3" tabindex="-1"></a><span class="fu">print</span>(stab_ex1_dahlberg_data)</span></code></pre></div>
+<div class="sourceCode" id="cb222"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb222-1"><a href="cap-panel.html#cb222-1" tabindex="-1"></a>stab_ex1_dahlberg_data <span class="ot">&lt;-</span> <span class="fu">stability</span>(ex1_dahlberg_data)</span>
+<span id="cb222-2"><a href="cap-panel.html#cb222-2" tabindex="-1"></a></span>
+<span id="cb222-3"><a href="cap-panel.html#cb222-3" tabindex="-1"></a><span class="fu">print</span>(stab_ex1_dahlberg_data)</span></code></pre></div>
 <pre><code>## Eigenvalue stability condition:
 ## 
 ##              Eigenvalue    Modulus
@@ -1817,11 +1371,11 @@ y suele seleccionar órdenes menores.</p>
 ## 
 ## All the eigenvalues lie inside the unit circle.
 ## PVAR satisfies stability condition.</code></pre>
-<div class="sourceCode" id="cb221"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb221-1"><a href="cap-panel.html#cb221-1" tabindex="-1"></a><span class="fu">plot</span>(stab_ex1_dahlberg_data) <span class="sc">+</span></span>
-<span id="cb221-2"><a href="cap-panel.html#cb221-2" tabindex="-1"></a>  <span class="fu">coord_fixed</span>() <span class="sc">+</span></span>
-<span id="cb221-3"><a href="cap-panel.html#cb221-3" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">name =</span> <span class="st">&quot;Parte real&quot;</span>) <span class="sc">+</span></span>
-<span id="cb221-4"><a href="cap-panel.html#cb221-4" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">name =</span> <span class="st">&quot;Parte imaginaria&quot;</span>) <span class="sc">+</span></span>
-<span id="cb221-5"><a href="cap-panel.html#cb221-5" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Raíces de la matriz compañera&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb224"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb224-1"><a href="cap-panel.html#cb224-1" tabindex="-1"></a><span class="fu">plot</span>(stab_ex1_dahlberg_data) <span class="sc">+</span></span>
+<span id="cb224-2"><a href="cap-panel.html#cb224-2" tabindex="-1"></a>  <span class="fu">coord_fixed</span>() <span class="sc">+</span></span>
+<span id="cb224-3"><a href="cap-panel.html#cb224-3" tabindex="-1"></a>  <span class="fu">scale_x_continuous</span>(<span class="at">name =</span> <span class="st">&quot;Parte real&quot;</span>) <span class="sc">+</span></span>
+<span id="cb224-4"><a href="cap-panel.html#cb224-4" tabindex="-1"></a>  <span class="fu">scale_y_continuous</span>(<span class="at">name =</span> <span class="st">&quot;Parte imaginaria&quot;</span>) <span class="sc">+</span></span>
+<span id="cb224-5"><a href="cap-panel.html#cb224-5" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">&quot;Raíces de la matriz compañera&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-stab-pvar"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig-stab-pvar-1.png" alt="Raíces de la matriz compañera del Panel VAR(1) estimado. El proceso es estable porque todos los eigenvalores están dentro del círculo unitario." width="528" />
 <p class="caption">
@@ -1829,16 +1383,16 @@ Figura 7.3: Raíces de la matriz compañera del Panel VAR(1) estimado. El proces
 </p>
 </div>
 <p>Funciones de impulso-respuesta (comentadas; descomentar para ejecutar):</p>
-<div class="sourceCode" id="cb222"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb222-1"><a href="cap-panel.html#cb222-1" tabindex="-1"></a><span class="co"># ex1_dahlberg_data_oirf &lt;-  oirf(ex1_dahlberg_data, n.ahead = 8)</span></span>
-<span id="cb222-2"><a href="cap-panel.html#cb222-2" tabindex="-1"></a><span class="co"># </span></span>
-<span id="cb222-3"><a href="cap-panel.html#cb222-3" tabindex="-1"></a><span class="co"># ex1_dahlberg_data_girf &lt;-  girf(ex1_dahlberg_data, n.ahead = 8, ma_approx_steps= 8)</span></span>
-<span id="cb222-4"><a href="cap-panel.html#cb222-4" tabindex="-1"></a><span class="co"># </span></span>
-<span id="cb222-5"><a href="cap-panel.html#cb222-5" tabindex="-1"></a><span class="co"># ex1_dahlberg_data_bs &lt;-  bootstrap_irf(ex1_dahlberg_data, typeof_irf = c(&quot;GIRF&quot;),</span></span>
-<span id="cb222-6"><a href="cap-panel.html#cb222-6" tabindex="-1"></a><span class="co">#                                        n.ahead = 8,</span></span>
-<span id="cb222-7"><a href="cap-panel.html#cb222-7" tabindex="-1"></a><span class="co">#                                        nof_Nstar_draws = 500,</span></span>
-<span id="cb222-8"><a href="cap-panel.html#cb222-8" tabindex="-1"></a><span class="co">#                                        confidence.band = 0.95)</span></span>
-<span id="cb222-9"><a href="cap-panel.html#cb222-9" tabindex="-1"></a><span class="co"># </span></span>
-<span id="cb222-10"><a href="cap-panel.html#cb222-10" tabindex="-1"></a><span class="co"># plot(ex1_dahlberg_data_girf, ex1_dahlberg_data_bs)</span></span></code></pre></div>
+<div class="sourceCode" id="cb225"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb225-1"><a href="cap-panel.html#cb225-1" tabindex="-1"></a><span class="co"># ex1_dahlberg_data_oirf &lt;-  oirf(ex1_dahlberg_data, n.ahead = 8)</span></span>
+<span id="cb225-2"><a href="cap-panel.html#cb225-2" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb225-3"><a href="cap-panel.html#cb225-3" tabindex="-1"></a><span class="co"># ex1_dahlberg_data_girf &lt;-  girf(ex1_dahlberg_data, n.ahead = 8, ma_approx_steps= 8)</span></span>
+<span id="cb225-4"><a href="cap-panel.html#cb225-4" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb225-5"><a href="cap-panel.html#cb225-5" tabindex="-1"></a><span class="co"># ex1_dahlberg_data_bs &lt;-  bootstrap_irf(ex1_dahlberg_data, typeof_irf = c(&quot;GIRF&quot;),</span></span>
+<span id="cb225-6"><a href="cap-panel.html#cb225-6" tabindex="-1"></a><span class="co">#                                        n.ahead = 8,</span></span>
+<span id="cb225-7"><a href="cap-panel.html#cb225-7" tabindex="-1"></a><span class="co">#                                        nof_Nstar_draws = 500,</span></span>
+<span id="cb225-8"><a href="cap-panel.html#cb225-8" tabindex="-1"></a><span class="co">#                                        confidence.band = 0.95)</span></span>
+<span id="cb225-9"><a href="cap-panel.html#cb225-9" tabindex="-1"></a><span class="co"># </span></span>
+<span id="cb225-10"><a href="cap-panel.html#cb225-10" tabindex="-1"></a><span class="co"># plot(ex1_dahlberg_data_girf, ex1_dahlberg_data_bs)</span></span></code></pre></div>
 </div>
 </div>
 <div id="cointegración-en-panel" class="section level2 hasAnchor" number="7.3">
@@ -1882,14 +1436,14 @@ Figura 7.3: Raíces de la matriz compañera del Panel VAR(1) estimado. El proces
 <h3><span class="header-section-number">7.3.4</span> Ejemplo: inversión y valor de la empresa en el panel de Grunfeld<a href="#ejemplo-inversi%C3%B3n-y-valor-de-la-empresa-en-el-panel-de-grunfeld" class="anchor-section" aria-label="Anchor link to header"></a></h3>
 <p>Ilustremos la mecánica de las pruebas anteriores con el panel de Grunfeld <span class="citation">(<a href="bibliografía.html#ref-grunfeld1958">1958</a>)</span> que hemos utilizado a lo largo del capítulo (10 empresas, 1935–1954). La teoría de la inversión sugiere una relación de largo plazo entre la inversión de la empresa y su valor de mercado —en el espíritu de la <span class="math inline">\(q\)</span> de Tobin <span class="citation">(<a href="bibliografía.html#ref-tobin1969">1969</a>)</span>—, de modo que postulamos la regresión de cointegración de la ecuación <a href="cap-panel.html#eq:eqCointPanel">(7.13)</a> con <span class="math inline">\(Y_{it} = ln(inv_{it})\)</span> y <span class="math inline">\(X_{it} = ln(value_{it})\)</span>.</p>
 <p><strong>Paso 1: verificar que ambas series son <span class="math inline">\(I(1)\)</span>.</strong> Aplicamos la prueba de Levin-Lin-Chu en niveles y en diferencias:</p>
-<div class="sourceCode" id="cb223"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb223-1"><a href="cap-panel.html#cb223-1" tabindex="-1"></a>LINV <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">data.frame</span>(<span class="fu">split</span>(<span class="fu">log</span>(Grunfeld<span class="sc">$</span>inv), Grunfeld<span class="sc">$</span>firm)),</span>
-<span id="cb223-2"><a href="cap-panel.html#cb223-2" tabindex="-1"></a>           <span class="at">start =</span> <span class="dv">1935</span>, <span class="at">freq =</span> <span class="dv">1</span>)</span>
-<span id="cb223-3"><a href="cap-panel.html#cb223-3" tabindex="-1"></a></span>
-<span id="cb223-4"><a href="cap-panel.html#cb223-4" tabindex="-1"></a>LVAL <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">data.frame</span>(<span class="fu">split</span>(<span class="fu">log</span>(Grunfeld<span class="sc">$</span>value), Grunfeld<span class="sc">$</span>firm)),</span>
-<span id="cb223-5"><a href="cap-panel.html#cb223-5" tabindex="-1"></a>           <span class="at">start =</span> <span class="dv">1935</span>, <span class="at">freq =</span> <span class="dv">1</span>)</span>
-<span id="cb223-6"><a href="cap-panel.html#cb223-6" tabindex="-1"></a></span>
-<span id="cb223-7"><a href="cap-panel.html#cb223-7" tabindex="-1"></a><span class="fu">purtest</span>(LINV, <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
-<span id="cb223-8"><a href="cap-panel.html#cb223-8" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb226"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb226-1"><a href="cap-panel.html#cb226-1" tabindex="-1"></a>LINV <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">data.frame</span>(<span class="fu">split</span>(<span class="fu">log</span>(Grunfeld<span class="sc">$</span>inv), Grunfeld<span class="sc">$</span>firm)),</span>
+<span id="cb226-2"><a href="cap-panel.html#cb226-2" tabindex="-1"></a>           <span class="at">start =</span> <span class="dv">1935</span>, <span class="at">freq =</span> <span class="dv">1</span>)</span>
+<span id="cb226-3"><a href="cap-panel.html#cb226-3" tabindex="-1"></a></span>
+<span id="cb226-4"><a href="cap-panel.html#cb226-4" tabindex="-1"></a>LVAL <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">data.frame</span>(<span class="fu">split</span>(<span class="fu">log</span>(Grunfeld<span class="sc">$</span>value), Grunfeld<span class="sc">$</span>firm)),</span>
+<span id="cb226-5"><a href="cap-panel.html#cb226-5" tabindex="-1"></a>           <span class="at">start =</span> <span class="dv">1935</span>, <span class="at">freq =</span> <span class="dv">1</span>)</span>
+<span id="cb226-6"><a href="cap-panel.html#cb226-6" tabindex="-1"></a></span>
+<span id="cb226-7"><a href="cap-panel.html#cb226-7" tabindex="-1"></a><span class="fu">purtest</span>(LINV, <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
+<span id="cb226-8"><a href="cap-panel.html#cb226-8" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>## Warning in selectT(l, theTs): the time series is short</code></pre>
 <pre><code>## 
 ##  Levin-Lin-Chu Unit-Root Test (ex. var.: Individual Intercepts)
@@ -1897,8 +1451,8 @@ Figura 7.3: Raíces de la matriz compañera del Panel VAR(1) estimado. El proces
 ## data:  LINV
 ## z = -0.63214, p-value = 0.2636
 ## alternative hypothesis: stationarity</code></pre>
-<div class="sourceCode" id="cb226"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb226-1"><a href="cap-panel.html#cb226-1" tabindex="-1"></a><span class="fu">purtest</span>(LVAL, <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
-<span id="cb226-2"><a href="cap-panel.html#cb226-2" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb229"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb229-1"><a href="cap-panel.html#cb229-1" tabindex="-1"></a><span class="fu">purtest</span>(LVAL, <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
+<span id="cb229-2"><a href="cap-panel.html#cb229-2" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>## Warning in selectT(l, theTs): the time series is short</code></pre>
 <pre><code>## 
 ##  Levin-Lin-Chu Unit-Root Test (ex. var.: Individual Intercepts)
@@ -1906,8 +1460,8 @@ Figura 7.3: Raíces de la matriz compañera del Panel VAR(1) estimado. El proces
 ## data:  LVAL
 ## z = -0.74679, p-value = 0.2276
 ## alternative hypothesis: stationarity</code></pre>
-<div class="sourceCode" id="cb229"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb229-1"><a href="cap-panel.html#cb229-1" tabindex="-1"></a><span class="fu">purtest</span>(<span class="fu">diff</span>(LINV), <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
-<span id="cb229-2"><a href="cap-panel.html#cb229-2" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb232"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb232-1"><a href="cap-panel.html#cb232-1" tabindex="-1"></a><span class="fu">purtest</span>(<span class="fu">diff</span>(LINV), <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
+<span id="cb232-2"><a href="cap-panel.html#cb232-2" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>## Warning in selectT(l, theTs): the time series is short</code></pre>
 <pre><code>## 
 ##  Levin-Lin-Chu Unit-Root Test (ex. var.: Individual Intercepts)
@@ -1915,8 +1469,8 @@ Figura 7.3: Raíces de la matriz compañera del Panel VAR(1) estimado. El proces
 ## data:  diff(LINV)
 ## z = -8.5076, p-value &lt; 2.2e-16
 ## alternative hypothesis: stationarity</code></pre>
-<div class="sourceCode" id="cb232"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb232-1"><a href="cap-panel.html#cb232-1" tabindex="-1"></a><span class="fu">purtest</span>(<span class="fu">diff</span>(LVAL), <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
-<span id="cb232-2"><a href="cap-panel.html#cb232-2" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb235"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb235-1"><a href="cap-panel.html#cb235-1" tabindex="-1"></a><span class="fu">purtest</span>(<span class="fu">diff</span>(LVAL), <span class="at">test =</span> <span class="st">&quot;levinlin&quot;</span>, <span class="at">exo =</span> <span class="st">&quot;intercept&quot;</span>,</span>
+<span id="cb235-2"><a href="cap-panel.html#cb235-2" tabindex="-1"></a>        <span class="at">lags =</span> <span class="st">&quot;AIC&quot;</span>, <span class="at">pmax =</span> <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>## Warning in selectT(l, theTs): the time series is short</code></pre>
 <pre><code>## 
 ##  Levin-Lin-Chu Unit-Root Test (ex. var.: Individual Intercepts)
@@ -1926,32 +1480,32 @@ Figura 7.3: Raíces de la matriz compañera del Panel VAR(1) estimado. El proces
 ## alternative hypothesis: stationarity</code></pre>
 <p>En niveles no se rechaza la hipótesis nula de raíz unitaria para ninguna de las dos variables, mientras que en diferencias se rechaza contundentemente: ambas series son <span class="math inline">\(I(1)\)</span>, el escenario donde tiene sentido preguntarse por cointegración. (En paneles tan cortos como éste, <span class="math inline">\(T = 20\)</span>, distintas pruebas pueden arrojar conclusiones encontradas —la prueba IPS con tendencia, por ejemplo, rechaza la raíz unitaria en niveles—, por lo que en la práctica conviene contrastar más de una especificación antes de concluir.)</p>
 <p><strong>Paso 2: estimar la relación de largo plazo.</strong> Estimamos la regresión de cointegración con efectos fijos por empresa:</p>
-<div class="sourceCode" id="cb235"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb235-1"><a href="cap-panel.html#cb235-1" tabindex="-1"></a>eq_lp <span class="ot">&lt;-</span> <span class="fu">plm</span>(<span class="fu">log</span>(inv) <span class="sc">~</span> <span class="fu">log</span>(value), <span class="at">data =</span> Grunfeld,</span>
-<span id="cb235-2"><a href="cap-panel.html#cb235-2" tabindex="-1"></a>             <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;firm&quot;</span>, <span class="st">&quot;year&quot;</span>), <span class="at">model =</span> <span class="st">&quot;within&quot;</span>)</span>
-<span id="cb235-3"><a href="cap-panel.html#cb235-3" tabindex="-1"></a></span>
-<span id="cb235-4"><a href="cap-panel.html#cb235-4" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(eq_lp))</span></code></pre></div>
+<div class="sourceCode" id="cb238"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb238-1"><a href="cap-panel.html#cb238-1" tabindex="-1"></a>eq_lp <span class="ot">&lt;-</span> <span class="fu">plm</span>(<span class="fu">log</span>(inv) <span class="sc">~</span> <span class="fu">log</span>(value), <span class="at">data =</span> Grunfeld,</span>
+<span id="cb238-2"><a href="cap-panel.html#cb238-2" tabindex="-1"></a>             <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;firm&quot;</span>, <span class="st">&quot;year&quot;</span>), <span class="at">model =</span> <span class="st">&quot;within&quot;</span>)</span>
+<span id="cb238-3"><a href="cap-panel.html#cb238-3" tabindex="-1"></a></span>
+<span id="cb238-4"><a href="cap-panel.html#cb238-4" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(eq_lp))</span></code></pre></div>
 <pre><code>##             Estimate Std. Error  t-value     Pr(&gt;|t|)
 ## log(value) 0.9713448  0.0959524 10.12319 1.607934e-19</code></pre>
 <p>La elasticidad estimada de largo plazo es cercana a uno: en el largo plazo, la inversión crece proporcionalmente con el valor de mercado de la empresa.</p>
 <p><strong>Paso 3: prueba residual (idea de Kao).</strong> Si existe cointegración, los residuales <span class="math inline">\(\hat{e}_{it}\)</span> de la regresión anterior deben ser estacionarios. Siguiendo la lógica de Kao <span class="citation">(<a href="bibliografía.html#ref-kao1999">1999</a>)</span>, estimamos la regresión ADF <em>agrupada</em> sobre los residuales, imponiendo el mismo coeficiente <span class="math inline">\(\rho\)</span> para todas las empresas:</p>
-<div class="sourceCode" id="cb237"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb237-1"><a href="cap-panel.html#cb237-1" tabindex="-1"></a>ehat <span class="ot">&lt;-</span> <span class="fu">residuals</span>(eq_lp)</span>
-<span id="cb237-2"><a href="cap-panel.html#cb237-2" tabindex="-1"></a></span>
-<span id="cb237-3"><a href="cap-panel.html#cb237-3" tabindex="-1"></a>adf_pool <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">diff</span>(ehat) <span class="sc">~</span> <span class="fu">lag</span>(ehat) <span class="sc">-</span> <span class="dv">1</span>)</span>
-<span id="cb237-4"><a href="cap-panel.html#cb237-4" tabindex="-1"></a></span>
-<span id="cb237-5"><a href="cap-panel.html#cb237-5" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(adf_pool))</span></code></pre></div>
+<div class="sourceCode" id="cb240"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb240-1"><a href="cap-panel.html#cb240-1" tabindex="-1"></a>ehat <span class="ot">&lt;-</span> <span class="fu">residuals</span>(eq_lp)</span>
+<span id="cb240-2"><a href="cap-panel.html#cb240-2" tabindex="-1"></a></span>
+<span id="cb240-3"><a href="cap-panel.html#cb240-3" tabindex="-1"></a>adf_pool <span class="ot">&lt;-</span> <span class="fu">lm</span>(<span class="fu">diff</span>(ehat) <span class="sc">~</span> <span class="fu">lag</span>(ehat) <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb240-4"><a href="cap-panel.html#cb240-4" tabindex="-1"></a></span>
+<span id="cb240-5"><a href="cap-panel.html#cb240-5" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(adf_pool))</span></code></pre></div>
 <pre><code>##             Estimate Std. Error   t value       Pr(&gt;|t|)
 ## lag(ehat) -0.2319281 0.04987178 -4.650488 0.000006207847</code></pre>
 <p>El coeficiente de <span class="math inline">\(\hat{e}_{i,t-1}\)</span> es negativo y su estadístico <span class="math inline">\(t\)</span> es grande en valor absoluto. Cabe advertir que, al calcularse sobre residuales estimados, este estadístico no sigue la distribución <span class="math inline">\(t\)</span> estándar: la prueba formal de Kao le aplica correcciones que lo llevan a una <span class="math inline">\(N(0,1)\)</span>. Dichas correcciones están implementadas en software especializado (por ejemplo, <code>xtcointtest</code> en Stata o las pruebas de panel de EViews); en R, las implementaciones disponibles se encuentran en paquetes archivados, por lo que aquí mostramos la mecánica de la prueba de forma transparente. Con un estadístico de esta magnitud, la evidencia contra la hipótesis nula de no cointegración es clara.</p>
 <p><strong>Paso 4: ecuación de corrección de error (idea de Westerlund).</strong> Como verificación complementaria, estimamos el mecanismo de corrección de error en panel: si hay cointegración, las desviaciones del equilibrio de largo plazo (<span class="math inline">\(\hat{e}_{i,t-1}\)</span>) deben corregirse, es decir, su coeficiente <span class="math inline">\(\alpha\)</span> debe ser negativo y significativo:</p>
-<div class="sourceCode" id="cb239"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb239-1"><a href="cap-panel.html#cb239-1" tabindex="-1"></a>pGrunfeld <span class="ot">&lt;-</span> <span class="fu">pdata.frame</span>(Grunfeld, <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;firm&quot;</span>, <span class="st">&quot;year&quot;</span>))</span>
-<span id="cb239-2"><a href="cap-panel.html#cb239-2" tabindex="-1"></a></span>
-<span id="cb239-3"><a href="cap-panel.html#cb239-3" tabindex="-1"></a>pGrunfeld<span class="sc">$</span>ehat <span class="ot">&lt;-</span> ehat</span>
-<span id="cb239-4"><a href="cap-panel.html#cb239-4" tabindex="-1"></a></span>
-<span id="cb239-5"><a href="cap-panel.html#cb239-5" tabindex="-1"></a>mce <span class="ot">&lt;-</span> <span class="fu">plm</span>(<span class="fu">diff</span>(<span class="fu">log</span>(inv)) <span class="sc">~</span> <span class="fu">lag</span>(ehat) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">diff</span>(<span class="fu">log</span>(inv))) <span class="sc">+</span></span>
-<span id="cb239-6"><a href="cap-panel.html#cb239-6" tabindex="-1"></a>             <span class="fu">diff</span>(<span class="fu">log</span>(value)),</span>
-<span id="cb239-7"><a href="cap-panel.html#cb239-7" tabindex="-1"></a>           <span class="at">data =</span> pGrunfeld, <span class="at">model =</span> <span class="st">&quot;within&quot;</span>)</span>
-<span id="cb239-8"><a href="cap-panel.html#cb239-8" tabindex="-1"></a></span>
-<span id="cb239-9"><a href="cap-panel.html#cb239-9" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(mce))</span></code></pre></div>
+<div class="sourceCode" id="cb242"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb242-1"><a href="cap-panel.html#cb242-1" tabindex="-1"></a>pGrunfeld <span class="ot">&lt;-</span> <span class="fu">pdata.frame</span>(Grunfeld, <span class="at">index =</span> <span class="fu">c</span>(<span class="st">&quot;firm&quot;</span>, <span class="st">&quot;year&quot;</span>))</span>
+<span id="cb242-2"><a href="cap-panel.html#cb242-2" tabindex="-1"></a></span>
+<span id="cb242-3"><a href="cap-panel.html#cb242-3" tabindex="-1"></a>pGrunfeld<span class="sc">$</span>ehat <span class="ot">&lt;-</span> ehat</span>
+<span id="cb242-4"><a href="cap-panel.html#cb242-4" tabindex="-1"></a></span>
+<span id="cb242-5"><a href="cap-panel.html#cb242-5" tabindex="-1"></a>mce <span class="ot">&lt;-</span> <span class="fu">plm</span>(<span class="fu">diff</span>(<span class="fu">log</span>(inv)) <span class="sc">~</span> <span class="fu">lag</span>(ehat) <span class="sc">+</span> <span class="fu">lag</span>(<span class="fu">diff</span>(<span class="fu">log</span>(inv))) <span class="sc">+</span></span>
+<span id="cb242-6"><a href="cap-panel.html#cb242-6" tabindex="-1"></a>             <span class="fu">diff</span>(<span class="fu">log</span>(value)),</span>
+<span id="cb242-7"><a href="cap-panel.html#cb242-7" tabindex="-1"></a>           <span class="at">data =</span> pGrunfeld, <span class="at">model =</span> <span class="st">&quot;within&quot;</span>)</span>
+<span id="cb242-8"><a href="cap-panel.html#cb242-8" tabindex="-1"></a></span>
+<span id="cb242-9"><a href="cap-panel.html#cb242-9" tabindex="-1"></a><span class="fu">coef</span>(<span class="fu">summary</span>(mce))</span></code></pre></div>
 <pre><code>##                       Estimate Std. Error   t-value     Pr(&gt;|t|)
 ## lag(ehat)           -0.2631642 0.05031209 -5.230636 5.005279e-07
 ## lag(diff(log(inv)))  0.1455486 0.06613555  2.200762 2.912503e-02
@@ -2102,41 +1656,41 @@ Unidos (11 años). La serie es la que utilizan Shumway y Stoffer
 ## 5 0.2525427
 ## 6 0.2466902</code></pre>
 <p>Conversión a series de tiempo:</p>
-<div class="sourceCode" id="cb242"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb242-1"><a href="cap-panel.html#cb242-1" tabindex="-1"></a>flu <span class="ot">&lt;-</span> <span class="fu">ts</span>(flu)</span>
-<span id="cb242-2"><a href="cap-panel.html#cb242-2" tabindex="-1"></a></span>
-<span id="cb242-3"><a href="cap-panel.html#cb242-3" tabindex="-1"></a>D_flu <span class="ot">=</span> <span class="fu">diff</span>(flu, <span class="at">lag =</span> <span class="dv">1</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb245"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb245-1"><a href="cap-panel.html#cb245-1" tabindex="-1"></a>flu <span class="ot">&lt;-</span> <span class="fu">ts</span>(flu)</span>
+<span id="cb245-2"><a href="cap-panel.html#cb245-2" tabindex="-1"></a></span>
+<span id="cb245-3"><a href="cap-panel.html#cb245-3" tabindex="-1"></a>D_flu <span class="ot">=</span> <span class="fu">diff</span>(flu, <span class="at">lag =</span> <span class="dv">1</span>)</span></code></pre></div>
 <p>La Figura <a href="cap-panel.html#fig:fig-flu">7.4</a> muestra la serie en niveles y en primeras
 diferencias. En niveles se aprecia con claridad el patrón estacional de
 los brotes de influenza; en diferencias destaca la asimetría que motiva un
 modelo de umbral: los incrementos son abruptos –el inicio del brote– y
 las caídas, aunque también rápidas, siguen una dinámica distinta.</p>
-<div class="sourceCode" id="cb243"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb243-1"><a href="cap-panel.html#cb243-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span>
-<span id="cb243-2"><a href="cap-panel.html#cb243-2" tabindex="-1"></a></span>
-<span id="cb243-3"><a href="cap-panel.html#cb243-3" tabindex="-1"></a><span class="fu">plot</span>(flu, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Muertes por 10,000 habitantes&quot;</span>,</span>
-<span id="cb243-4"><a href="cap-panel.html#cb243-4" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Meses&quot;</span>,</span>
-<span id="cb243-5"><a href="cap-panel.html#cb243-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Tasas mensuales de muertes por gripe en Estados Unidos&quot;</span>)</span>
-<span id="cb243-6"><a href="cap-panel.html#cb243-6" tabindex="-1"></a></span>
-<span id="cb243-7"><a href="cap-panel.html#cb243-7" tabindex="-1"></a><span class="fu">plot</span>(D_flu, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Diferencia mensual&quot;</span>,</span>
-<span id="cb243-8"><a href="cap-panel.html#cb243-8" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Meses&quot;</span>,</span>
-<span id="cb243-9"><a href="cap-panel.html#cb243-9" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diferencias de las tasas mensuales de muertes por gripe en EE.UU.&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb246"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb246-1"><a href="cap-panel.html#cb246-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb246-2"><a href="cap-panel.html#cb246-2" tabindex="-1"></a></span>
+<span id="cb246-3"><a href="cap-panel.html#cb246-3" tabindex="-1"></a><span class="fu">plot</span>(flu, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Muertes por 10,000 habitantes&quot;</span>,</span>
+<span id="cb246-4"><a href="cap-panel.html#cb246-4" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Meses&quot;</span>,</span>
+<span id="cb246-5"><a href="cap-panel.html#cb246-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Tasas mensuales de muertes por gripe en Estados Unidos&quot;</span>)</span>
+<span id="cb246-6"><a href="cap-panel.html#cb246-6" tabindex="-1"></a></span>
+<span id="cb246-7"><a href="cap-panel.html#cb246-7" tabindex="-1"></a><span class="fu">plot</span>(D_flu, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Diferencia mensual&quot;</span>,</span>
+<span id="cb246-8"><a href="cap-panel.html#cb246-8" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Meses&quot;</span>,</span>
+<span id="cb246-9"><a href="cap-panel.html#cb246-9" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diferencias de las tasas mensuales de muertes por gripe en EE.UU.&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-flu"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig-flu-1.png" alt="Tasa mensual de muertes por influenza y neumonía en Estados Unidos (panel superior) y su primera diferencia (panel inferior)" width="672" />
 <p class="caption">
 Figura 7.4: Tasa mensual de muertes por influenza y neumonía en Estados Unidos (panel superior) y su primera diferencia (panel inferior)
 </p>
 </div>
-<div class="sourceCode" id="cb244"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb244-1"><a href="cap-panel.html#cb244-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb247"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb247-1"><a href="cap-panel.html#cb247-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
 <p>El paquete <code>tsDyn</code> simplifica la estimación en pocos pasos. Estimamos
 primero un SETAR con cuatro rezagos (<span class="math inline">\(m = 4\)</span>), variable de transición
 <span class="math inline">\(y_{t-1}\)</span> (<code>thDelay = 0</code>) y un umbral fijado en <span class="math inline">\(c = 0.05\)</span>:</p>
-<div class="sourceCode" id="cb245"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb245-1"><a href="cap-panel.html#cb245-1" tabindex="-1"></a><span class="co">#?setar</span></span>
-<span id="cb245-2"><a href="cap-panel.html#cb245-2" tabindex="-1"></a></span>
-<span id="cb245-3"><a href="cap-panel.html#cb245-3" tabindex="-1"></a>D_flu_tar4_05 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>, <span class="at">th =</span> <span class="fl">0.05</span>) </span></code></pre></div>
+<div class="sourceCode" id="cb248"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb248-1"><a href="cap-panel.html#cb248-1" tabindex="-1"></a><span class="co">#?setar</span></span>
+<span id="cb248-2"><a href="cap-panel.html#cb248-2" tabindex="-1"></a></span>
+<span id="cb248-3"><a href="cap-panel.html#cb248-3" tabindex="-1"></a>D_flu_tar4_05 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>, <span class="at">th =</span> <span class="fl">0.05</span>) </span></code></pre></div>
 <pre><code>## Warning: 
 ## With the threshold you gave (0.05) there is a regime with less than trim=15% observations (86.51%, 13.49%, )</code></pre>
 <pre><code>## Warning: Possible unit root in the high regime. Roots are: 0.6182
 ## 0.6244 0.6244 0.6182</code></pre>
-<div class="sourceCode" id="cb248"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb248-1"><a href="cap-panel.html#cb248-1" tabindex="-1"></a><span class="fu">summary</span>(D_flu_tar4_05) </span></code></pre></div>
+<div class="sourceCode" id="cb251"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb251-1"><a href="cap-panel.html#cb251-1" tabindex="-1"></a><span class="fu">summary</span>(D_flu_tar4_05) </span></code></pre></div>
 <pre><code>## 
 ## Non linear autoregressive model
 ## 
@@ -2182,9 +1736,9 @@ primero un SETAR con cuatro rezagos (<span class="math inline">\(m = 4\)</span>)
 ## Variable: Z(t) = + (1) X(t) + (0) X(t-1)+ (0) X(t-2)+ (0) X(t-3)
 ## 
 ## Value: 0.05 (fixed)</code></pre>
-<div class="sourceCode" id="cb250"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb250-1"><a href="cap-panel.html#cb250-1" tabindex="-1"></a><span class="co"># ask = FALSE evita que tsDyn pida un Enter entre los paneles del</span></span>
-<span id="cb250-2"><a href="cap-panel.html#cb250-2" tabindex="-1"></a><span class="co"># diagnóstico cuando el libro se compila desde la consola.</span></span>
-<span id="cb250-3"><a href="cap-panel.html#cb250-3" tabindex="-1"></a><span class="fu">plot</span>(D_flu_tar4_05, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb253"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb253-1"><a href="cap-panel.html#cb253-1" tabindex="-1"></a><span class="co"># ask = FALSE evita que tsDyn pida un Enter entre los paneles del</span></span>
+<span id="cb253-2"><a href="cap-panel.html#cb253-2" tabindex="-1"></a><span class="co"># diagnóstico cuando el libro se compila desde la consola.</span></span>
+<span id="cb253-3"><a href="cap-panel.html#cb253-3" tabindex="-1"></a><span class="fu">plot</span>(D_flu_tar4_05, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-1"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-1.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
 <p class="caption">
@@ -2248,10 +1802,10 @@ Figura 7.14: Diagnóstico del modelo SETAR con umbral fijo <span class="math inl
 <p>Si no se especifica el umbral (<code>th</code>), <code>setar</code> lo busca automáticamente
 sobre una grilla de valores candidatos, eligiendo el que minimiza la suma
 de residuales al cuadrado del modelo:</p>
-<div class="sourceCode" id="cb251"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb251-1"><a href="cap-panel.html#cb251-1" tabindex="-1"></a>D_flu_tar4 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb254"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb254-1"><a href="cap-panel.html#cb254-1" tabindex="-1"></a>D_flu_tar4 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>)</span></code></pre></div>
 <pre><code>## Warning: Possible unit root in the high regime. Roots are: 0.6316
 ## 0.7222 0.7222 0.6316</code></pre>
-<div class="sourceCode" id="cb253"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb253-1"><a href="cap-panel.html#cb253-1" tabindex="-1"></a><span class="fu">summary</span>(D_flu_tar4)</span></code></pre></div>
+<div class="sourceCode" id="cb256"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb256-1"><a href="cap-panel.html#cb256-1" tabindex="-1"></a><span class="fu">summary</span>(D_flu_tar4)</span></code></pre></div>
 <pre><code>## 
 ## Non linear autoregressive model
 ## 
@@ -2307,7 +1861,7 @@ epidemiológica– es directa: cuando el cambio mensual en la tasa de
 mortalidad del mes anterior supera el umbral, la serie se encuentra en
 fase de brote y su dinámica es distinta de la del régimen de baja
 mortalidad.</p>
-<div class="sourceCode" id="cb255"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb255-1"><a href="cap-panel.html#cb255-1" tabindex="-1"></a><span class="fu">plot</span>(D_flu_tar4, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb258"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb258-1"><a href="cap-panel.html#cb258-1" tabindex="-1"></a><span class="fu">plot</span>(D_flu_tar4, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-1"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-1.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
 <p class="caption">
