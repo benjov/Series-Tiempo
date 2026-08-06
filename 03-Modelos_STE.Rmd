@@ -2914,7 +2914,7 @@ DLPax_Nal_f <- predict(ARMA_Ex_DLPax_Nal_2, n.ahead = h_f,
                                       D_Abr2020_f, D_Jun2020_f, 
                                       D_Jul2020_f, D_Mar2021_f))
 
-Pronostico_Arima <- read_excel("BD/Pronostico_Arima.xlsx", 
+Pronostico_Arima <- read_excel("BD/Pronostico_ARIMA.xlsx",
                                sheet = "Datos", col_names = TRUE)
 
 Pronostico_Arima$Pax_Nal_f <- Pronostico_Arima$Pax_Nal
@@ -3207,26 +3207,29 @@ económica. La propuesta de St-Amant y van Norden
 [-@stamantvannorden1997] consiste en anclar el crecimiento de la
 tendencia al final de la muestra a una tasa de crecimiento de largo
 plazo. Analicemos ese caso. El método tradicional de HP consiste en
-elegir la serie $\{ \tau_t \}_{t=-1}^T$ que minimiza:
+elegir la serie $\{ \tau_t \}_{t=1}^T$ que minimiza:
 
 ```{=tex}
 \begin{equation}
-  \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=1}^{T} [(\tau_{t} - \tau_{t-1}) - (\tau_{t-1} - \tau_{t-2})]^2
+  \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=2}^{T-1} [(\tau_{t+1} - \tau_{t}) - (\tau_{t} - \tau_{t-1})]^2
 \end{equation}
 ```
 Donde $\lambda$ es un parámetro fijo (determinado ex-ante) y $\tau_t$ es
-un componente de tendencia de $y_t$.
+un componente de tendencia de $y_t$. Nótese que la penalización sólo
+puede evaluarse en las $T-2$ segundas diferencias que la muestra permite
+calcular; en particular, no se imponen valores iniciales a $\tau_0$ ni a
+$\tau_{-1}$.
 
-Sin pérdida de generalidad, asumiremos que $\tau_{-1}$ y $\tau_{0}$ son
-cero (0). De esta manera, la forma matricial del filtro HP es:
+Reuniendo la serie observada y la tendencia en los vectores $Y$ y $G$,
+ambos de dimensión $T \times 1$, la forma matricial del filtro HP es:
 \begin{equation}
   (Y - G)'(Y - G) + \lambda G' K' K G
 \end{equation}
 
-La derivada de los anteriores:
+La condición de primer orden respecto de $G$ es:
 
 \begin{equation}
-  -2 Y + 2 G + \lambda 2 K' K G = 0
+  -2 Y + 2 G + 2 \lambda K' K G = 0
 \end{equation}
 
 Despejando:
@@ -3236,36 +3239,30 @@ Despejando:
 \end{equation}
 
 Donde $G$ es el vector de tendencia, $Y$ es el vector de la serie de
-datos, $\lambda$ es la constante tradicional, y $K$ es de dimensión
-$T \times T$ y está dada por la expresión:
+datos, $\lambda$ es la constante tradicional, e $I_T$ es la matriz
+identidad de orden $T$. La matriz $K$ es la de segundas diferencias, de
+dimensión $(T-2) \times T$:
 
 \begin{equation}
   K =
   \begin{pmatrix}
-  1 & 0 & 0 & 0 & \ldots & 0 \\
-  -2 & 1 & 0 & 0 & \ldots & 0 \\
-  1 & -2 & 1 & 0 & \ldots & 0 \\
-  0 & 1 & -2 & 1 & \ldots & 0 \\
-  \vdots & \vdots &  \vdots &  \vdots &  \vdots &  \vdots \\
-  0 & 0 & 0 & 0 & \ldots & 1 \\
+  1 & -2 & 1 & 0 & \ldots & 0 & 0 \\
+  0 & 1 & -2 & 1 & \ldots & 0 & 0 \\
+  0 & 0 & 1 & -2 & \ldots & 0 & 0 \\
+  \vdots & \vdots &  \vdots &  \vdots &  \ddots &  \vdots &  \vdots \\
+  0 & 0 & 0 & 0 & \ldots & -2 & 1 \\
   \end{pmatrix}
 \end{equation}
 
-Así:
+De esta forma, el renglón $t$-ésimo del producto $K G$ es la segunda
+diferencia $\tau_{t+2} - 2 \tau_{t+1} + \tau_t$, y la forma cuadrática
+$G' K' K G$ reproduce exactamente la suma de segundas diferencias al
+cuadrado de la función objetivo. Conviene subrayar que $K$ **no** es
+cuadrada: escribirla como una matriz $T \times T$ equivale a fijar
+$\tau_0 = \tau_{-1} = 0$, con lo que la penalización actúa sobre el
+*nivel* de las dos primeras observaciones --y no sobre su curvatura-- y
+la tendencia estimada al inicio de la muestra se colapsa hacia cero.
 
-```{=tex}
-\begin{equation}
-  K' =
-  \begin{pmatrix}
-  1 & -2 & 1 & 0 & \ldots & 0 \\
-  0 & 1 & -2 & 1 & \ldots & 0 \\
-  0 & 0 & 1 & -2 & \ldots & 0 \\
-  0 & 0 & 0 & 1 & \ldots & 0 \\
-  \vdots & \vdots &  \vdots &  \vdots &  \vdots &  \vdots \\
-  0 & 0 & 0 & 0 & \ldots & 1 \\
-  \end{pmatrix}
-\end{equation}
-```
 El método modificado de HP consiste en elegir la serie
 $\{ \tau_t \}_{t=1}^T$ que minimiza:
 
@@ -3274,34 +3271,21 @@ $\{ \tau_t \}_{t=1}^T$ que minimiza:
   (\#eq:HPSAVN)
 \end{equation}
 
-Donde $\lambda$ es un parámetro fijo (determinado ex-ante), $\tau_t$ es
-un componente de tendencia de $y_t$, y los nuevos parámetros son
-$u_{ss}$ y $\lambda_{ss}$, ajustados por el procedimiento de Marcet y
-Ravn [-@marcetravn2004].
+Donde $\tau_t$ es el componente de tendencia de $y_t$ y $\lambda$ es el
+parámetro de suavizamiento de siempre. Los dos primeros sumandos son los
+del filtro HP tradicional; el tercero es la novedad, y es un castigo por
+las desviaciones del crecimiento de la tendencia respecto de una tasa de
+largo plazo $u_{ss}$, aplicado únicamente a los últimos $j+1$ periodos y
+graduado por el parámetro $\lambda_{ss} \geq 0$. Cuando
+$\lambda_{ss} = 0$ el tercer término desaparece y se recupera el filtro
+HP tradicional.
 
-Este procedimiento parte del filtro HP y reconoce que esa versión
-tiene el problema de pérdida de información al final y al principio de
-la muestra. La razón es que es un procedimiento univariado que requiere
-de mucha información futura y pasada para mejorar el ajuste.
-
-El componente adicional al filtro HP es un componente de castigo por
-desviaciones de la tasa de crecimiento de largo plazo, $u_{ss}$.
-
-El proceso de selección de $\lambda_{ss}$ es el propuesto por Marcet y
-Ravn [-@marcetravn2004], el cual consiste en utilizar un $\lambda$ convencional y el
-filtro HP convencional para estimar la siguiente función:
-\begin{equation}
-  F(\lambda) = \frac{\sum_{t=2}^{T-1} ((\tau_{t+1} - \tau_t) - (\tau_t -                 \tau_{t-1}))^2}{\sum_{t=1}^T (y_t - \tau_t)^2}
-\end{equation}
-
-Entonces el valor de $\lambda_{ss}$ será aquel que:
-
-\begin{equation}
-  F(\lambda_{ss}) = \frac{\sum_{t=2}^{T-1} ((\tau_{t+1} - \tau_t) - (\tau_t - \tau_{t-1}))^2}{\sum_{t=1}^T (y_t - \tau_t)^2} = F(\lambda)
-\end{equation}
-
-Nota: Antón Sarabia [-@anton2010] estimó $\lambda_{ss} = 1096$ para
-datos trimestrales del PIB de México.
+La lógica de esta modificación es la del propio problema que atiende:
+como el filtro HP es un procedimiento de dos colas, la tendencia del
+final de la muestra se estima con menos información que la del centro y
+por eso se revisa tanto cuando llegan datos nuevos. El castigo sustituye
+la información que falta por un supuesto explícito sobre el crecimiento
+de largo plazo.
 
 Para escribir el problema \@ref(eq:HPSAVN) en forma matricial, definamos
 la matriz $D_j$ de dimensión $(j+1) \times T$ que extrae las primeras
@@ -3332,27 +3316,221 @@ $\lambda_{ss}$ crece, la tendencia de los últimos $j+1$ periodos se
 fuerza a crecer a la tasa $u_{ss}$, lo que estabiliza la estimación del
 final de la muestra.
 
-Donde $G$ es el vector de tendencia, $Y$ es el vector de la serie de
-datos, $\lambda$ es la constante tradicional, y $K$ es de dimensión
-$T \times T$ y está dada por la expresión:
+Antes de llevar la ecuación \@ref(eq:GSAVN) a los datos hay que fijar
+sus tres parámetros --$\lambda$, $u_{ss}$ y $\lambda_{ss}$--, y conviene
+tratarlos por separado porque sólo el primero admite un criterio
+sistemático.
 
-```{=tex}
+**El parámetro de suavizamiento $\lambda$.** Marcet y Ravn [-@marcetravn2004] observan que los valores convencionales
+de $\lambda$ se calibraron con datos de Estados Unidos y que no hay
+razón para trasladarlos sin más a economías cuyos ciclos tienen otra
+amplitud. Su propuesta --la *regla 1*-- consiste en resolver el problema
+del filtro sujeto a una restricción explícita:
+
 \begin{equation}
-  K' =
-  \begin{pmatrix}
-  1 & -2 & 1 & 0 & \ldots & 0 \\
-  0 & 1 & -2 & 1 & \ldots & 0 \\
-  \vdots & \vdots &  \vdots &  \vdots &  \vdots &  \vdots \\
-  0 & 0 & 0 & 0 & \ldots & 1 \\
-  \end{pmatrix}
+  \min_{\{\tau_t\}} \sum_{t=1}^T (y_t - \tau_t)^2
+  \quad \text{sujeto a} \quad
+  \frac{\sum_{t=2}^{T-1} (\Delta^2 \tau_{t+1})^2}{\sum_{t=1}^T (y_t - \tau_t)^2} \leq V
+  (\#eq:ReglaMR)
 \end{equation}
+
+donde $\Delta^2 \tau_{t+1} = (\tau_{t+1} - \tau_t) - (\tau_t - \tau_{t-1})$
+es la segunda diferencia de la tendencia y $V$ mide la variabilidad de la
+*aceleración* de la tendencia relativa a la variabilidad del ciclo. Si
+$\gamma$ es el multiplicador de Lagrange de esa restricción, el problema
+restringido resulta equivalente al filtro HP cuando
+
+\begin{equation}
+  \lambda = \frac{\gamma}{1 - \gamma V}
+  (\#eq:LambdaGamma)
+\end{equation}
+
+de modo que fijar $\lambda$ o fijar $V$ son dos maneras de plantear el
+mismo problema. La ventaja de razonar en términos de $V$ es que se trata
+de una cantidad interpretable y comparable entre series, mientras que
+$\lambda$ no lo es: el valor convencional de 1,600 puede leerse entonces
+como el $\lambda$ que corresponde al $V$ de la economía estadounidense.
+
+El procedimiento tiene dos pasos. Primero se calcula $V$ sobre una serie
+de **referencia** con el $\lambda$ convencional; Marcet y Ravn
+[-@marcetravn2004] usan el PIB trimestral de Estados Unidos con
+$\lambda = 1600$ y obtienen $V \approx 1.81 \times 10^{-4}$. Después,
+para la serie de interés se define
+
+\begin{equation}
+  F(\lambda) = \frac{\sum_{t=2}^{T-1} [(\tau_{t+1}(\lambda) - \tau_t(\lambda)) - (\tau_t(\lambda) - \tau_{t-1}(\lambda))]^2}{\sum_{t=1}^T [y_t - \tau_t(\lambda)]^2} = \frac{G' K' K G}{(Y - G)'(Y - G)}
+  (\#eq:FLambda)
+\end{equation}
+
+donde $\tau_t(\lambda)$ --o $G = G_{hp}(\lambda)$ en forma matricial--
+es la tendencia que produce el filtro HP con ese valor de $\lambda$, y
+se resuelve numéricamente $F(\lambda) = V$. Como $F$ es decreciente en
+$\lambda$ --más suavizamiento significa una tendencia más plana y, por
+construcción, un ciclo más amplio--, la solución es única y se obtiene
+con cualquier método de bisección.
+
+Nótese que la condición **no** es circular: el valor objetivo $V$ se
+calcula sobre la serie de referencia, y $F$ se evalúa sobre la serie que
+se quiere filtrar. Nótese también que $V$ depende de la frecuencia de
+los datos, de modo que ambas series deben estar en la misma.
+
+Al aplicar esta regla al PIB trimestral de México, Antón Sarabia
+[-@anton2010] obtiene $\lambda = 1096$ en lugar de 1,600: el ciclo
+mexicano es más volátil que el estadounidense, así que la misma
+restricción sobre $V$ admite una tendencia menos suave.
+
+**La tasa de estado estacionario $u_{ss}$.** No se estima: la fija el investigador a partir de lo que sabe de la
+serie. Antón [-@anton2010] adopta $u_{ss} = 0$ para las series que en
+teoría son estacionarias y, para las demás, la tasa de crecimiento
+promedio de la serie durante el periodo de referencia.
+
+**El castigo $\lambda_{ss}$.** Aquí conviene ser explícito: **no existe una referencia a priori sobre
+el valor de $\lambda_{ss}$**. Antón [-@anton2010] resuelve el punto
+adoptando $\lambda_{ss} = \lambda = 1096$, es decir, castigando las
+desviaciones respecto del crecimiento de largo plazo con el mismo peso
+con que se castiga la curvatura de la tendencia. Es una convención
+defendible --y la que se usa en el ejemplo de esta sección-- pero es una
+convención, no un resultado. Lo que sí corresponde al usar el método es
+reportar el valor empleado y mostrar qué tan sensible es la brecha
+estimada a esa elección.
+
+A diferencia del filtro tradicional, la variante de St-Amant y van
+Norden no está implementada en `mFilter` ni en los demás paquetes que
+usamos en este libro, de modo que hay que programarla. No es un
+obstáculo: la ecuación \@ref(eq:GSAVN) se traduce de forma directa a
+código, porque basta construir $K$ y $D_j$, armar la matriz del sistema
+y resolverlo. La función `HP_tail()` del archivo `HP_tail.R` hace
+exactamente eso y recibe la serie, los dos parámetros de suavizamiento,
+la tasa de crecimiento de estado estacionario `g_ss` --declarada en por
+ciento anual-- y el número de periodos anclados. Como el filtro trabaja
+sobre la serie en logaritmos, las diferencias que penaliza $D_j$ son
+log-diferencias, de modo que la tasa por periodo es la logarítmica,
+$u_{ss} = \ln(1 + g_{ss})/s$, con $s$ la frecuencia de los datos.
+
+Como serie de trabajo usaremos el IGAE desestacionalizado, una de las
+cinco que construimos con X-13 unas páginas atrás y que forma parte de
+`Datos_Ad`. La elección no es indiferente: el filtro modificado se
+diseñó para estimar la brecha del producto --es el problema que motiva a
+St-Amant y van Norden [-@stamantvannorden1997] y a Antón
+[-@anton2010]--, de modo que un indicador de actividad económica es el
+caso natural, mientras que hablar de la "brecha" del INPC o del tipo de
+cambio tendría poco sentido económico. Es además la misma serie sobre la
+que el Capítulo \@ref(cap-var) vuelve a estimar una brecha, ahí con el
+filtro de Kalman.
+
+Conviene empezar por comprobar que la implementación es correcta, y para
+eso sirve la propiedad que ya señalamos: con $\lambda_{ss} = 0$ la
+ecuación \@ref(eq:GSAVN) colapsa al filtro HP tradicional, así que
+`HP_tail()` debe reproducir lo que devuelve `hpfilter()` sobre la misma
+serie.
+
+```{r hp-tail-verif, message=FALSE}
+source("HP_tail.R")
+
+IGAE_ds <- ts(Datos_Ad$IGAE_Ad, start = c(2000, 1), freq = 12)
+
+# Con lambda_ss = 0 no hay ancla de fin de muestra: debe coincidir con mFilter.
+propia    <- HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 0)$tendencia
+referencia <- mFilter::hpfilter(log(IGAE_ds), freq = 14400)$trend
+
+max(abs(propia - referencia))
 ```
-Dicho lo anterior, podemos modificar $F(\lambda)$ para el filtro HP
-convencional como en forma matricial:
 
-\begin{equation}
-  F(\lambda) = \frac{G' K' K G}{(Y - G)'(Y - G)}
-\end{equation}
+La diferencia es del orden de $10^{-12}$: error de redondeo. Con eso
+verificado, lo que sigue es elegir los parámetros y activar el ancla.
+
+El mismo archivo incluye `calibrar_lambda()`, que resuelve
+$F(\lambda) = V$ de la regla 1 de Marcet y Ravn [-@marcetravn2004]. Como
+$V$ depende de la frecuencia, el ejemplo agrega el IGAE mensual a
+frecuencia trimestral, que es la de la serie de referencia:
+
+```{r calibrar-mr}
+# El IGAE mensual se agrega a trimestres (promedio) para que la comparacion
+# con el valor de referencia de EUA sea a la misma frecuencia.
+n_trim    <- floor(nrow(Datos_Ad) / 3) * 3
+IGAE_trim <- ts(colMeans(matrix(Datos_Ad$IGAE_Ad[1:n_trim], nrow = 3)),
+                start = c(2000, 1), freq = 4)
+
+lambda_mx <- calibrar_lambda(IGAE_trim, V = 1.81e-4)
+
+knitr::kable(
+  data.frame(
+    Concepto = c("$F$ del IGAE con el $\\lambda$ convencional (1,600)",
+                 "$V$ de referencia (PIB de EUA, $\\lambda = 1{,}600$)",
+                 "$\\lambda$ calibrado para el IGAE"),
+    Valor    = c(sprintf("%.2e", F_MR(IGAE_trim, 1600)),
+                 sprintf("%.2e", 1.81e-4),
+                 sprintf("%.1f", lambda_mx))),
+  escape = FALSE, booktabs = TRUE, row.names = FALSE,
+  caption = "Calibración del parámetro de suavizamiento del IGAE trimestral por la regla 1 de Marcet y Ravn")
+```
+
+El resultado, $\lambda \approx `r sprintf("%.0f", lambda_mx)`$, queda por
+debajo del convencional 1,600 y es del mismo orden que el 1,096 que
+reporta Antón [-@anton2010] con el PIB y con un periodo distinto. La
+lectura económica coincide en ambos casos: el ciclo mexicano es más
+volátil que el estadounidense, de modo que imponer la misma restricción
+sobre $V$ admite una tendencia menos suave.
+
+Volvamos ahora al IGAE mensual. Conservamos el $\lambda = 14{,}400$
+convencional --el $\lambda$ calibrado del cuadro anterior corresponde a
+la frecuencia trimestral y no puede trasladarse sin más a datos
+mensuales-- y seguimos la convención de Antón [-@anton2010] de fijar
+$\lambda_{ss} = \lambda$. El ancla se pone en 2% anual, del orden del
+crecimiento promedio del IGAE en el periodo, y se aplica a los últimos
+$j+1 = 8$ meses. La Figura \@ref(fig:fig-hp-savn) compara la brecha que
+resulta de ambos filtros.
+
+```{r fig-hp-savn, out.width='95%', fig.height=4.5, fig.cap = "Brecha del IGAE desestacionalizado estimada con el filtro Hodrick-Prescott tradicional y con la variante de St-Amant y van Norden [-@stamantvannorden1997], que ancla el crecimiento de la tendencia de los últimos ocho meses a una tasa de largo plazo de 2\\% anual", fig.align='center'}
+
+# HP es el filtro tradicional (lambda_ss = 0, ya verificado arriba); SAVN
+# activa el ancla de fin de muestra con lambda_ss = lambda.
+HP   <- HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 0)
+SAVN <- HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 14400, g_ss = 2,
+                j = 7, frecuencia = 12)
+
+plot(100 * HP$ciclo, type = "l", col = "black", lwd = 1,
+     xlab = "Tiempo", ylab = "Brecha (%)")
+lines(100 * SAVN$ciclo, col = "red", lwd = 1)
+abline(h = 0, lty = 3)
+legend("bottomleft", c("HP tradicional", "HP-SAVN"),
+       lty = 1, col = c("black", "red"), cex = 0.8, bty = "n")
+
+```
+
+El Cuadro \@ref(tab:hp-savn-fin) muestra el efecto sobre el tramo que
+interesa. La tendencia del filtro tradicional se ajusta a las últimas
+observaciones y absorbe parte de lo que debería ser ciclo; la del filtro
+modificado crece a una tasa que converge al ancla `r sprintf("%.3f", 100 * SAVN$u_ss)`% mensual,
+de modo que la brecha final deja de estar mecánicamente cerca de cero.
+
+```{r hp-savn-fin}
+n_igae <- length(IGAE_ds)
+ult    <- (n_igae - 5):n_igae
+
+# Los rotulos se derivan del propio objeto ts, para que sigan siendo correctos
+# cuando se actualice la base.
+fechas_igae <- as.Date(paste(floor(time(IGAE_ds)),
+                             round(12 * (time(IGAE_ds) %% 1)) + 1, 1, sep = "-"))
+
+comparacion_hp <- data.frame(
+  Periodo          = format(fechas_igae[ult], "%b %Y"),
+  `Brecha HP`      = round(100 * as.numeric(HP$ciclo)[ult], 3),
+  `Brecha HP-SAVN` = round(100 * as.numeric(SAVN$ciclo)[ult], 3),
+  check.names = FALSE)
+
+knitr::kable(comparacion_hp, row.names = FALSE, booktabs = TRUE,
+             caption = "Brecha del IGAE (\\%) en las últimas seis observaciones de la muestra: filtro HP tradicional frente a la variante de St-Amant y van Norden")
+```
+
+Conviene cerrar con una advertencia: el resultado depende de los tres
+parámetros que el método añade, y ninguno se estima de los datos. La
+elección de $j$ fija cuántos periodos se anclan, $u_{ss}$ traslada al
+filtro un supuesto sobre el crecimiento potencial, y $\lambda_{ss}$
+gradúa la fuerza del ancla. El filtro modificado no elimina la
+incertidumbre del final de la muestra: la sustituye por un supuesto
+explícito, que es justamente su ventaja frente al filtro tradicional,
+donde ese supuesto queda implícito en la aritmética del suavizamiento.
 
 ## Resumen del capítulo
 

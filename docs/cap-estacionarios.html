@@ -4537,7 +4537,7 @@ serie.</p>
 <span id="cb56-106"><a href="cap-estacionarios.html#cb56-106" tabindex="-1"></a>                                      D_Abr2020_f, D_Jun2020_f, </span>
 <span id="cb56-107"><a href="cap-estacionarios.html#cb56-107" tabindex="-1"></a>                                      D_Jul2020_f, D_Mar2021_f))</span>
 <span id="cb56-108"><a href="cap-estacionarios.html#cb56-108" tabindex="-1"></a></span>
-<span id="cb56-109"><a href="cap-estacionarios.html#cb56-109" tabindex="-1"></a>Pronostico_Arima <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">&quot;BD/Pronostico_Arima.xlsx&quot;</span>, </span>
+<span id="cb56-109"><a href="cap-estacionarios.html#cb56-109" tabindex="-1"></a>Pronostico_Arima <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">&quot;BD/Pronostico_ARIMA.xlsx&quot;</span>,</span>
 <span id="cb56-110"><a href="cap-estacionarios.html#cb56-110" tabindex="-1"></a>                               <span class="at">sheet =</span> <span class="st">&quot;Datos&quot;</span>, <span class="at">col_names =</span> <span class="cn">TRUE</span>)</span>
 <span id="cb56-111"><a href="cap-estacionarios.html#cb56-111" tabindex="-1"></a></span>
 <span id="cb56-112"><a href="cap-estacionarios.html#cb56-112" tabindex="-1"></a>Pronostico_Arima<span class="sc">$</span>Pax_Nal_f <span class="ot">&lt;-</span> Pronostico_Arima<span class="sc">$</span>Pax_Nal</span>
@@ -4831,79 +4831,70 @@ económica. La propuesta de St-Amant y van Norden
 <span class="citation">(<a href="bibliografía.html#ref-stamantvannorden1997">1997</a>)</span> consiste en anclar el crecimiento de la
 tendencia al final de la muestra a una tasa de crecimiento de largo
 plazo. Analicemos ese caso. El método tradicional de HP consiste en
-elegir la serie <span class="math inline">\(\{ \tau_t \}_{t=-1}^T\)</span> que minimiza:</p>
+elegir la serie <span class="math inline">\(\{ \tau_t \}_{t=1}^T\)</span> que minimiza:</p>
 <span class="math display">\[\begin{equation}
-  \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=1}^{T} [(\tau_{t} - \tau_{t-1}) - (\tau_{t-1} - \tau_{t-2})]^2
+  \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=2}^{T-1} [(\tau_{t+1} - \tau_{t}) - (\tau_{t} - \tau_{t-1})]^2
 \end{equation}\]</span>
 <p>Donde <span class="math inline">\(\lambda\)</span> es un parámetro fijo (determinado ex-ante) y <span class="math inline">\(\tau_t\)</span> es
-un componente de tendencia de <span class="math inline">\(y_t\)</span>.</p>
-<p>Sin pérdida de generalidad, asumiremos que <span class="math inline">\(\tau_{-1}\)</span> y <span class="math inline">\(\tau_{0}\)</span> son
-cero (0). De esta manera, la forma matricial del filtro HP es:
+un componente de tendencia de <span class="math inline">\(y_t\)</span>. Nótese que la penalización sólo
+puede evaluarse en las <span class="math inline">\(T-2\)</span> segundas diferencias que la muestra permite
+calcular; en particular, no se imponen valores iniciales a <span class="math inline">\(\tau_0\)</span> ni a
+<span class="math inline">\(\tau_{-1}\)</span>.</p>
+<p>Reuniendo la serie observada y la tendencia en los vectores <span class="math inline">\(Y\)</span> y <span class="math inline">\(G\)</span>,
+ambos de dimensión <span class="math inline">\(T \times 1\)</span>, la forma matricial del filtro HP es:
 <span class="math display">\[\begin{equation}
   (Y - G)&#39;(Y - G) + \lambda G&#39; K&#39; K G
 \end{equation}\]</span></p>
-<p>La derivada de los anteriores:</p>
+<p>La condición de primer orden respecto de <span class="math inline">\(G\)</span> es:</p>
 <p><span class="math display">\[\begin{equation}
-  -2 Y + 2 G + \lambda 2 K&#39; K G = 0
+  -2 Y + 2 G + 2 \lambda K&#39; K G = 0
 \end{equation}\]</span></p>
 <p>Despejando:</p>
 <p><span class="math display">\[\begin{equation}
   G_{hp} = [I_T + \lambda K&#39; K]^{-1} Y
 \end{equation}\]</span></p>
 <p>Donde <span class="math inline">\(G\)</span> es el vector de tendencia, <span class="math inline">\(Y\)</span> es el vector de la serie de
-datos, <span class="math inline">\(\lambda\)</span> es la constante tradicional, y <span class="math inline">\(K\)</span> es de dimensión
-<span class="math inline">\(T \times T\)</span> y está dada por la expresión:</p>
+datos, <span class="math inline">\(\lambda\)</span> es la constante tradicional, e <span class="math inline">\(I_T\)</span> es la matriz
+identidad de orden <span class="math inline">\(T\)</span>. La matriz <span class="math inline">\(K\)</span> es la de segundas diferencias, de
+dimensión <span class="math inline">\((T-2) \times T\)</span>:</p>
 <p><span class="math display">\[\begin{equation}
   K =
   \begin{pmatrix}
-  1 &amp; 0 &amp; 0 &amp; 0 &amp; \ldots &amp; 0 \\
-  -2 &amp; 1 &amp; 0 &amp; 0 &amp; \ldots &amp; 0 \\
-  1 &amp; -2 &amp; 1 &amp; 0 &amp; \ldots &amp; 0 \\
-  0 &amp; 1 &amp; -2 &amp; 1 &amp; \ldots &amp; 0 \\
-  \vdots &amp; \vdots &amp;  \vdots &amp;  \vdots &amp;  \vdots &amp;  \vdots \\
-  0 &amp; 0 &amp; 0 &amp; 0 &amp; \ldots &amp; 1 \\
+  1 &amp; -2 &amp; 1 &amp; 0 &amp; \ldots &amp; 0 &amp; 0 \\
+  0 &amp; 1 &amp; -2 &amp; 1 &amp; \ldots &amp; 0 &amp; 0 \\
+  0 &amp; 0 &amp; 1 &amp; -2 &amp; \ldots &amp; 0 &amp; 0 \\
+  \vdots &amp; \vdots &amp;  \vdots &amp;  \vdots &amp;  \ddots &amp;  \vdots &amp;  \vdots \\
+  0 &amp; 0 &amp; 0 &amp; 0 &amp; \ldots &amp; -2 &amp; 1 \\
   \end{pmatrix}
 \end{equation}\]</span></p>
-<p>Así:</p>
-<span class="math display">\[\begin{equation}
-  K&#39; =
-  \begin{pmatrix}
-  1 &amp; -2 &amp; 1 &amp; 0 &amp; \ldots &amp; 0 \\
-  0 &amp; 1 &amp; -2 &amp; 1 &amp; \ldots &amp; 0 \\
-  0 &amp; 0 &amp; 1 &amp; -2 &amp; \ldots &amp; 0 \\
-  0 &amp; 0 &amp; 0 &amp; 1 &amp; \ldots &amp; 0 \\
-  \vdots &amp; \vdots &amp;  \vdots &amp;  \vdots &amp;  \vdots &amp;  \vdots \\
-  0 &amp; 0 &amp; 0 &amp; 0 &amp; \ldots &amp; 1 \\
-  \end{pmatrix}
-\end{equation}\]</span>
+<p>De esta forma, el renglón <span class="math inline">\(t\)</span>-ésimo del producto <span class="math inline">\(K G\)</span> es la segunda
+diferencia <span class="math inline">\(\tau_{t+2} - 2 \tau_{t+1} + \tau_t\)</span>, y la forma cuadrática
+<span class="math inline">\(G&#39; K&#39; K G\)</span> reproduce exactamente la suma de segundas diferencias al
+cuadrado de la función objetivo. Conviene subrayar que <span class="math inline">\(K\)</span> <strong>no</strong> es
+cuadrada: escribirla como una matriz <span class="math inline">\(T \times T\)</span> equivale a fijar
+<span class="math inline">\(\tau_0 = \tau_{-1} = 0\)</span>, con lo que la penalización actúa sobre el
+<em>nivel</em> de las dos primeras observaciones –y no sobre su curvatura– y
+la tendencia estimada al inicio de la muestra se colapsa hacia cero.</p>
 <p>El método modificado de HP consiste en elegir la serie
 <span class="math inline">\(\{ \tau_t \}_{t=1}^T\)</span> que minimiza:</p>
 <p><span class="math display" id="eq:HPSAVN">\[\begin{equation}
   \sum_{t=1}^T (y_t - \tau_t)^2 + \lambda \sum_{t=2}^{T-1} [(\tau_{t+1} - \tau_t) - (\tau_t     - \tau_{t-1})]^2 + \lambda_{ss} \sum_{t=T-j}^{T} [\Delta \tau_t - u_{ss}]^2
   \tag{3.61}
 \end{equation}\]</span></p>
-<p>Donde <span class="math inline">\(\lambda\)</span> es un parámetro fijo (determinado ex-ante), <span class="math inline">\(\tau_t\)</span> es
-un componente de tendencia de <span class="math inline">\(y_t\)</span>, y los nuevos parámetros son
-<span class="math inline">\(u_{ss}\)</span> y <span class="math inline">\(\lambda_{ss}\)</span>, ajustados por el procedimiento de Marcet y
-Ravn <span class="citation">(<a href="bibliografía.html#ref-marcetravn2004">2004</a>)</span>.</p>
-<p>Este procedimiento parte del filtro HP y reconoce que esa versión
-tiene el problema de pérdida de información al final y al principio de
-la muestra. La razón es que es un procedimiento univariado que requiere
-de mucha información futura y pasada para mejorar el ajuste.</p>
-<p>El componente adicional al filtro HP es un componente de castigo por
-desviaciones de la tasa de crecimiento de largo plazo, <span class="math inline">\(u_{ss}\)</span>.</p>
-<p>El proceso de selección de <span class="math inline">\(\lambda_{ss}\)</span> es el propuesto por Marcet y
-Ravn <span class="citation">(<a href="bibliografía.html#ref-marcetravn2004">2004</a>)</span>, el cual consiste en utilizar un <span class="math inline">\(\lambda\)</span> convencional y el
-filtro HP convencional para estimar la siguiente función:
-<span class="math display">\[\begin{equation}
-  F(\lambda) = \frac{\sum_{t=2}^{T-1} ((\tau_{t+1} - \tau_t) - (\tau_t -                 \tau_{t-1}))^2}{\sum_{t=1}^T (y_t - \tau_t)^2}
-\end{equation}\]</span></p>
-<p>Entonces el valor de <span class="math inline">\(\lambda_{ss}\)</span> será aquel que:</p>
-<p><span class="math display">\[\begin{equation}
-  F(\lambda_{ss}) = \frac{\sum_{t=2}^{T-1} ((\tau_{t+1} - \tau_t) - (\tau_t - \tau_{t-1}))^2}{\sum_{t=1}^T (y_t - \tau_t)^2} = F(\lambda)
-\end{equation}\]</span></p>
-<p>Nota: Antón Sarabia <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> estimó <span class="math inline">\(\lambda_{ss} = 1096\)</span> para
-datos trimestrales del PIB de México.</p>
+<p>Donde <span class="math inline">\(\tau_t\)</span> es el componente de tendencia de <span class="math inline">\(y_t\)</span> y <span class="math inline">\(\lambda\)</span> es el
+parámetro de suavizamiento de siempre. Los dos primeros sumandos son los
+del filtro HP tradicional; el tercero es la novedad, y es un castigo por
+las desviaciones del crecimiento de la tendencia respecto de una tasa de
+largo plazo <span class="math inline">\(u_{ss}\)</span>, aplicado únicamente a los últimos <span class="math inline">\(j+1\)</span> periodos y
+graduado por el parámetro <span class="math inline">\(\lambda_{ss} \geq 0\)</span>. Cuando
+<span class="math inline">\(\lambda_{ss} = 0\)</span> el tercer término desaparece y se recupera el filtro
+HP tradicional.</p>
+<p>La lógica de esta modificación es la del propio problema que atiende:
+como el filtro HP es un procedimiento de dos colas, la tendencia del
+final de la muestra se estima con menos información que la del centro y
+por eso se revisa tanto cuando llegan datos nuevos. El castigo sustituye
+la información que falta por un supuesto explícito sobre el crecimiento
+de largo plazo.</p>
 <p>Para escribir el problema <a href="cap-estacionarios.html#eq:HPSAVN">(3.61)</a> en forma matricial, definamos
 la matriz <span class="math inline">\(D_j\)</span> de dimensión <span class="math inline">\((j+1) \times T\)</span> que extrae las primeras
 diferencias de la tendencia de los últimos <span class="math inline">\(j+1\)</span> periodos, es decir,
@@ -4928,23 +4919,320 @@ HP tradicional, <span class="math inline">\(G_{hp} = [I_T + \lambda K&#39; K]^{-
 <span class="math inline">\(\lambda_{ss}\)</span> crece, la tendencia de los últimos <span class="math inline">\(j+1\)</span> periodos se
 fuerza a crecer a la tasa <span class="math inline">\(u_{ss}\)</span>, lo que estabiliza la estimación del
 final de la muestra.</p>
-<p>Donde <span class="math inline">\(G\)</span> es el vector de tendencia, <span class="math inline">\(Y\)</span> es el vector de la serie de
-datos, <span class="math inline">\(\lambda\)</span> es la constante tradicional, y <span class="math inline">\(K\)</span> es de dimensión
-<span class="math inline">\(T \times T\)</span> y está dada por la expresión:</p>
-<span class="math display">\[\begin{equation}
-  K&#39; =
-  \begin{pmatrix}
-  1 &amp; -2 &amp; 1 &amp; 0 &amp; \ldots &amp; 0 \\
-  0 &amp; 1 &amp; -2 &amp; 1 &amp; \ldots &amp; 0 \\
-  \vdots &amp; \vdots &amp;  \vdots &amp;  \vdots &amp;  \vdots &amp;  \vdots \\
-  0 &amp; 0 &amp; 0 &amp; 0 &amp; \ldots &amp; 1 \\
-  \end{pmatrix}
-\end{equation}\]</span>
-<p>Dicho lo anterior, podemos modificar <span class="math inline">\(F(\lambda)\)</span> para el filtro HP
-convencional como en forma matricial:</p>
-<p><span class="math display">\[\begin{equation}
-  F(\lambda) = \frac{G&#39; K&#39; K G}{(Y - G)&#39;(Y - G)}
+<p>Antes de llevar la ecuación <a href="cap-estacionarios.html#eq:GSAVN">(3.62)</a> a los datos hay que fijar
+sus tres parámetros –<span class="math inline">\(\lambda\)</span>, <span class="math inline">\(u_{ss}\)</span> y <span class="math inline">\(\lambda_{ss}\)</span>–, y conviene
+tratarlos por separado porque sólo el primero admite un criterio
+sistemático.</p>
+<p><strong>El parámetro de suavizamiento <span class="math inline">\(\lambda\)</span>.</strong> Marcet y Ravn <span class="citation">(<a href="bibliografía.html#ref-marcetravn2004">2004</a>)</span> observan que los valores convencionales
+de <span class="math inline">\(\lambda\)</span> se calibraron con datos de Estados Unidos y que no hay
+razón para trasladarlos sin más a economías cuyos ciclos tienen otra
+amplitud. Su propuesta –la <em>regla 1</em>– consiste en resolver el problema
+del filtro sujeto a una restricción explícita:</p>
+<p><span class="math display" id="eq:ReglaMR">\[\begin{equation}
+  \min_{\{\tau_t\}} \sum_{t=1}^T (y_t - \tau_t)^2
+  \quad \text{sujeto a} \quad
+  \frac{\sum_{t=2}^{T-1} (\Delta^2 \tau_{t+1})^2}{\sum_{t=1}^T (y_t - \tau_t)^2} \leq V
+  \tag{3.63}
 \end{equation}\]</span></p>
+<p>donde <span class="math inline">\(\Delta^2 \tau_{t+1} = (\tau_{t+1} - \tau_t) - (\tau_t - \tau_{t-1})\)</span>
+es la segunda diferencia de la tendencia y <span class="math inline">\(V\)</span> mide la variabilidad de la
+<em>aceleración</em> de la tendencia relativa a la variabilidad del ciclo. Si
+<span class="math inline">\(\gamma\)</span> es el multiplicador de Lagrange de esa restricción, el problema
+restringido resulta equivalente al filtro HP cuando</p>
+<p><span class="math display" id="eq:LambdaGamma">\[\begin{equation}
+  \lambda = \frac{\gamma}{1 - \gamma V}
+  \tag{3.64}
+\end{equation}\]</span></p>
+<p>de modo que fijar <span class="math inline">\(\lambda\)</span> o fijar <span class="math inline">\(V\)</span> son dos maneras de plantear el
+mismo problema. La ventaja de razonar en términos de <span class="math inline">\(V\)</span> es que se trata
+de una cantidad interpretable y comparable entre series, mientras que
+<span class="math inline">\(\lambda\)</span> no lo es: el valor convencional de 1,600 puede leerse entonces
+como el <span class="math inline">\(\lambda\)</span> que corresponde al <span class="math inline">\(V\)</span> de la economía estadounidense.</p>
+<p>El procedimiento tiene dos pasos. Primero se calcula <span class="math inline">\(V\)</span> sobre una serie
+de <strong>referencia</strong> con el <span class="math inline">\(\lambda\)</span> convencional; Marcet y Ravn
+<span class="citation">(<a href="bibliografía.html#ref-marcetravn2004">2004</a>)</span> usan el PIB trimestral de Estados Unidos con
+<span class="math inline">\(\lambda = 1600\)</span> y obtienen <span class="math inline">\(V \approx 1.81 \times 10^{-4}\)</span>. Después,
+para la serie de interés se define</p>
+<p><span class="math display" id="eq:FLambda">\[\begin{equation}
+  F(\lambda) = \frac{\sum_{t=2}^{T-1} [(\tau_{t+1}(\lambda) - \tau_t(\lambda)) - (\tau_t(\lambda) - \tau_{t-1}(\lambda))]^2}{\sum_{t=1}^T [y_t - \tau_t(\lambda)]^2} = \frac{G&#39; K&#39; K G}{(Y - G)&#39;(Y - G)}
+  \tag{3.65}
+\end{equation}\]</span></p>
+<p>donde <span class="math inline">\(\tau_t(\lambda)\)</span> –o <span class="math inline">\(G = G_{hp}(\lambda)\)</span> en forma matricial–
+es la tendencia que produce el filtro HP con ese valor de <span class="math inline">\(\lambda\)</span>, y
+se resuelve numéricamente <span class="math inline">\(F(\lambda) = V\)</span>. Como <span class="math inline">\(F\)</span> es decreciente en
+<span class="math inline">\(\lambda\)</span> –más suavizamiento significa una tendencia más plana y, por
+construcción, un ciclo más amplio–, la solución es única y se obtiene
+con cualquier método de bisección.</p>
+<p>Nótese que la condición <strong>no</strong> es circular: el valor objetivo <span class="math inline">\(V\)</span> se
+calcula sobre la serie de referencia, y <span class="math inline">\(F\)</span> se evalúa sobre la serie que
+se quiere filtrar. Nótese también que <span class="math inline">\(V\)</span> depende de la frecuencia de
+los datos, de modo que ambas series deben estar en la misma.</p>
+<p>Al aplicar esta regla al PIB trimestral de México, Antón Sarabia
+<span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> obtiene <span class="math inline">\(\lambda = 1096\)</span> en lugar de 1,600: el ciclo
+mexicano es más volátil que el estadounidense, así que la misma
+restricción sobre <span class="math inline">\(V\)</span> admite una tendencia menos suave.</p>
+<p><strong>La tasa de estado estacionario <span class="math inline">\(u_{ss}\)</span>.</strong> No se estima: la fija el investigador a partir de lo que sabe de la
+serie. Antón <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> adopta <span class="math inline">\(u_{ss} = 0\)</span> para las series que en
+teoría son estacionarias y, para las demás, la tasa de crecimiento
+promedio de la serie durante el periodo de referencia.</p>
+<p><strong>El castigo <span class="math inline">\(\lambda_{ss}\)</span>.</strong> Aquí conviene ser explícito: <strong>no existe una referencia a priori sobre
+el valor de <span class="math inline">\(\lambda_{ss}\)</span></strong>. Antón <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> resuelve el punto
+adoptando <span class="math inline">\(\lambda_{ss} = \lambda = 1096\)</span>, es decir, castigando las
+desviaciones respecto del crecimiento de largo plazo con el mismo peso
+con que se castiga la curvatura de la tendencia. Es una convención
+defendible –y la que se usa en el ejemplo de esta sección– pero es una
+convención, no un resultado. Lo que sí corresponde al usar el método es
+reportar el valor empleado y mostrar qué tan sensible es la brecha
+estimada a esa elección.</p>
+<p>A diferencia del filtro tradicional, la variante de St-Amant y van
+Norden no está implementada en <code>mFilter</code> ni en los demás paquetes que
+usamos en este libro, de modo que hay que programarla. No es un
+obstáculo: la ecuación <a href="cap-estacionarios.html#eq:GSAVN">(3.62)</a> se traduce de forma directa a
+código, porque basta construir <span class="math inline">\(K\)</span> y <span class="math inline">\(D_j\)</span>, armar la matriz del sistema
+y resolverlo. La función <code>HP_tail()</code> del archivo <code>HP_tail.R</code> hace
+exactamente eso y recibe la serie, los dos parámetros de suavizamiento,
+la tasa de crecimiento de estado estacionario <code>g_ss</code> –declarada en por
+ciento anual– y el número de periodos anclados. Como el filtro trabaja
+sobre la serie en logaritmos, las diferencias que penaliza <span class="math inline">\(D_j\)</span> son
+log-diferencias, de modo que la tasa por periodo es la logarítmica,
+<span class="math inline">\(u_{ss} = \ln(1 + g_{ss})/s\)</span>, con <span class="math inline">\(s\)</span> la frecuencia de los datos.</p>
+<p>Como serie de trabajo usaremos el IGAE desestacionalizado, una de las
+cinco que construimos con X-13 unas páginas atrás y que forma parte de
+<code>Datos_Ad</code>. La elección no es indiferente: el filtro modificado se
+diseñó para estimar la brecha del producto –es el problema que motiva a
+St-Amant y van Norden <span class="citation">(<a href="bibliografía.html#ref-stamantvannorden1997">1997</a>)</span> y a Antón
+<span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span>–, de modo que un indicador de actividad económica es el
+caso natural, mientras que hablar de la “brecha” del INPC o del tipo de
+cambio tendría poco sentido económico. Es además la misma serie sobre la
+que el Capítulo <a href="cap-var.html#cap-var">5</a> vuelve a estimar una brecha, ahí con el
+filtro de Kalman.</p>
+<p>Conviene empezar por comprobar que la implementación es correcta, y para
+eso sirve la propiedad que ya señalamos: con <span class="math inline">\(\lambda_{ss} = 0\)</span> la
+ecuación <a href="cap-estacionarios.html#eq:GSAVN">(3.62)</a> colapsa al filtro HP tradicional, así que
+<code>HP_tail()</code> debe reproducir lo que devuelve <code>hpfilter()</code> sobre la misma
+serie.</p>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="cap-estacionarios.html#cb67-1" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;HP_tail.R&quot;</span>)</span>
+<span id="cb67-2"><a href="cap-estacionarios.html#cb67-2" tabindex="-1"></a></span>
+<span id="cb67-3"><a href="cap-estacionarios.html#cb67-3" tabindex="-1"></a>IGAE_ds <span class="ot">&lt;-</span> <span class="fu">ts</span>(Datos_Ad<span class="sc">$</span>IGAE_Ad, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">1</span>), <span class="at">freq =</span> <span class="dv">12</span>)</span>
+<span id="cb67-4"><a href="cap-estacionarios.html#cb67-4" tabindex="-1"></a></span>
+<span id="cb67-5"><a href="cap-estacionarios.html#cb67-5" tabindex="-1"></a><span class="co"># Con lambda_ss = 0 no hay ancla de fin de muestra: debe coincidir con mFilter.</span></span>
+<span id="cb67-6"><a href="cap-estacionarios.html#cb67-6" tabindex="-1"></a>propia    <span class="ot">&lt;-</span> <span class="fu">HP_tail</span>(IGAE_ds, <span class="at">lambda =</span> <span class="dv">14400</span>, <span class="at">lambda_ss =</span> <span class="dv">0</span>)<span class="sc">$</span>tendencia</span>
+<span id="cb67-7"><a href="cap-estacionarios.html#cb67-7" tabindex="-1"></a>referencia <span class="ot">&lt;-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(<span class="fu">log</span>(IGAE_ds), <span class="at">freq =</span> <span class="dv">14400</span>)<span class="sc">$</span>trend</span>
+<span id="cb67-8"><a href="cap-estacionarios.html#cb67-8" tabindex="-1"></a></span>
+<span id="cb67-9"><a href="cap-estacionarios.html#cb67-9" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(propia <span class="sc">-</span> referencia))</span></code></pre></div>
+<pre><code>## [1] 0.000000000009663381</code></pre>
+<p>La diferencia es del orden de <span class="math inline">\(10^{-12}\)</span>: error de redondeo. Con eso
+verificado, lo que sigue es elegir los parámetros y activar el ancla.</p>
+<p>El mismo archivo incluye <code>calibrar_lambda()</code>, que resuelve
+<span class="math inline">\(F(\lambda) = V\)</span> de la regla 1 de Marcet y Ravn <span class="citation">(<a href="bibliografía.html#ref-marcetravn2004">2004</a>)</span>. Como
+<span class="math inline">\(V\)</span> depende de la frecuencia, el ejemplo agrega el IGAE mensual a
+frecuencia trimestral, que es la de la serie de referencia:</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="cap-estacionarios.html#cb69-1" tabindex="-1"></a><span class="co"># El IGAE mensual se agrega a trimestres (promedio) para que la comparacion</span></span>
+<span id="cb69-2"><a href="cap-estacionarios.html#cb69-2" tabindex="-1"></a><span class="co"># con el valor de referencia de EUA sea a la misma frecuencia.</span></span>
+<span id="cb69-3"><a href="cap-estacionarios.html#cb69-3" tabindex="-1"></a>n_trim    <span class="ot">&lt;-</span> <span class="fu">floor</span>(<span class="fu">nrow</span>(Datos_Ad) <span class="sc">/</span> <span class="dv">3</span>) <span class="sc">*</span> <span class="dv">3</span></span>
+<span id="cb69-4"><a href="cap-estacionarios.html#cb69-4" tabindex="-1"></a>IGAE_trim <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="fu">colMeans</span>(<span class="fu">matrix</span>(Datos_Ad<span class="sc">$</span>IGAE_Ad[<span class="dv">1</span><span class="sc">:</span>n_trim], <span class="at">nrow =</span> <span class="dv">3</span>)),</span>
+<span id="cb69-5"><a href="cap-estacionarios.html#cb69-5" tabindex="-1"></a>                <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">1</span>), <span class="at">freq =</span> <span class="dv">4</span>)</span>
+<span id="cb69-6"><a href="cap-estacionarios.html#cb69-6" tabindex="-1"></a></span>
+<span id="cb69-7"><a href="cap-estacionarios.html#cb69-7" tabindex="-1"></a>lambda_mx <span class="ot">&lt;-</span> <span class="fu">calibrar_lambda</span>(IGAE_trim, <span class="at">V =</span> <span class="fl">1.81e-4</span>)</span>
+<span id="cb69-8"><a href="cap-estacionarios.html#cb69-8" tabindex="-1"></a></span>
+<span id="cb69-9"><a href="cap-estacionarios.html#cb69-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb69-10"><a href="cap-estacionarios.html#cb69-10" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb69-11"><a href="cap-estacionarios.html#cb69-11" tabindex="-1"></a>    <span class="at">Concepto =</span> <span class="fu">c</span>(<span class="st">&quot;$F$ del IGAE con el $</span><span class="sc">\\</span><span class="st">lambda$ convencional (1,600)&quot;</span>,</span>
+<span id="cb69-12"><a href="cap-estacionarios.html#cb69-12" tabindex="-1"></a>                 <span class="st">&quot;$V$ de referencia (PIB de EUA, $</span><span class="sc">\\</span><span class="st">lambda = 1{,}600$)&quot;</span>,</span>
+<span id="cb69-13"><a href="cap-estacionarios.html#cb69-13" tabindex="-1"></a>                 <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">lambda$ calibrado para el IGAE&quot;</span>),</span>
+<span id="cb69-14"><a href="cap-estacionarios.html#cb69-14" tabindex="-1"></a>    <span class="at">Valor    =</span> <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%.2e&quot;</span>, <span class="fu">F_MR</span>(IGAE_trim, <span class="dv">1600</span>)),</span>
+<span id="cb69-15"><a href="cap-estacionarios.html#cb69-15" tabindex="-1"></a>                 <span class="fu">sprintf</span>(<span class="st">&quot;%.2e&quot;</span>, <span class="fl">1.81e-4</span>),</span>
+<span id="cb69-16"><a href="cap-estacionarios.html#cb69-16" tabindex="-1"></a>                 <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, lambda_mx))),</span>
+<span id="cb69-17"><a href="cap-estacionarios.html#cb69-17" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb69-18"><a href="cap-estacionarios.html#cb69-18" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Calibración del parámetro de suavizamiento del IGAE trimestral por la regla 1 de Marcet y Ravn&quot;</span>)</span></code></pre></div>
+<table>
+<caption>
+<span id="tab:calibrar-mr">Cuadro 3.12: </span>Calibración del parámetro de suavizamiento del IGAE trimestral por la regla 1 de Marcet y Ravn
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Concepto
+</th>
+<th style="text-align:left;">
+Valor
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(F\)</span> del IGAE con el <span class="math inline">\(\lambda\)</span> convencional (1,600)
+</td>
+<td style="text-align:left;">
+8.77e-05
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(V\)</span> de referencia (PIB de EUA, <span class="math inline">\(\lambda = 1{,}600\)</span>)
+</td>
+<td style="text-align:left;">
+1.81e-04
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+<span class="math inline">\(\lambda\)</span> calibrado para el IGAE
+</td>
+<td style="text-align:left;">
+920.5
+</td>
+</tr>
+</tbody>
+</table>
+<p>El resultado, <span class="math inline">\(\lambda \approx 920\)</span>, queda por
+debajo del convencional 1,600 y es del mismo orden que el 1,096 que
+reporta Antón <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> con el PIB y con un periodo distinto. La
+lectura económica coincide en ambos casos: el ciclo mexicano es más
+volátil que el estadounidense, de modo que imponer la misma restricción
+sobre <span class="math inline">\(V\)</span> admite una tendencia menos suave.</p>
+<p>Volvamos ahora al IGAE mensual. Conservamos el <span class="math inline">\(\lambda = 14{,}400\)</span>
+convencional –el <span class="math inline">\(\lambda\)</span> calibrado del cuadro anterior corresponde a
+la frecuencia trimestral y no puede trasladarse sin más a datos
+mensuales– y seguimos la convención de Antón <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> de fijar
+<span class="math inline">\(\lambda_{ss} = \lambda\)</span>. El ancla se pone en 2% anual, del orden del
+crecimiento promedio del IGAE en el periodo, y se aplica a los últimos
+<span class="math inline">\(j+1 = 8\)</span> meses. La Figura <a href="cap-estacionarios.html#fig:fig-hp-savn">3.24</a> compara la brecha que
+resulta de ambos filtros.</p>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb70-1"><a href="cap-estacionarios.html#cb70-1" tabindex="-1"></a><span class="co"># HP es el filtro tradicional (lambda_ss = 0, ya verificado arriba); SAVN</span></span>
+<span id="cb70-2"><a href="cap-estacionarios.html#cb70-2" tabindex="-1"></a><span class="co"># activa el ancla de fin de muestra con lambda_ss = lambda.</span></span>
+<span id="cb70-3"><a href="cap-estacionarios.html#cb70-3" tabindex="-1"></a>HP   <span class="ot">&lt;-</span> <span class="fu">HP_tail</span>(IGAE_ds, <span class="at">lambda =</span> <span class="dv">14400</span>, <span class="at">lambda_ss =</span> <span class="dv">0</span>)</span>
+<span id="cb70-4"><a href="cap-estacionarios.html#cb70-4" tabindex="-1"></a>SAVN <span class="ot">&lt;-</span> <span class="fu">HP_tail</span>(IGAE_ds, <span class="at">lambda =</span> <span class="dv">14400</span>, <span class="at">lambda_ss =</span> <span class="dv">14400</span>, <span class="at">g_ss =</span> <span class="dv">2</span>,</span>
+<span id="cb70-5"><a href="cap-estacionarios.html#cb70-5" tabindex="-1"></a>                <span class="at">j =</span> <span class="dv">7</span>, <span class="at">frecuencia =</span> <span class="dv">12</span>)</span>
+<span id="cb70-6"><a href="cap-estacionarios.html#cb70-6" tabindex="-1"></a></span>
+<span id="cb70-7"><a href="cap-estacionarios.html#cb70-7" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">100</span> <span class="sc">*</span> HP<span class="sc">$</span>ciclo, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">col =</span> <span class="st">&quot;black&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
+<span id="cb70-8"><a href="cap-estacionarios.html#cb70-8" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Brecha (%)&quot;</span>)</span>
+<span id="cb70-9"><a href="cap-estacionarios.html#cb70-9" tabindex="-1"></a><span class="fu">lines</span>(<span class="dv">100</span> <span class="sc">*</span> SAVN<span class="sc">$</span>ciclo, <span class="at">col =</span> <span class="st">&quot;red&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>)</span>
+<span id="cb70-10"><a href="cap-estacionarios.html#cb70-10" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">3</span>)</span>
+<span id="cb70-11"><a href="cap-estacionarios.html#cb70-11" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;HP tradicional&quot;</span>, <span class="st">&quot;HP-SAVN&quot;</span>),</span>
+<span id="cb70-12"><a href="cap-estacionarios.html#cb70-12" tabindex="-1"></a>       <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;black&quot;</span>, <span class="st">&quot;red&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-hp-savn"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-hp-savn-1.png" alt="Brecha del IGAE desestacionalizado estimada con el filtro Hodrick-Prescott tradicional y con la variante de St-Amant y van Norden [-@stamantvannorden1997], que ancla el crecimiento de la tendencia de los últimos ocho meses a una tasa de largo plazo de 2\% anual" width="95%" />
+<p class="caption">
+Figura 3.24: Brecha del IGAE desestacionalizado estimada con el filtro Hodrick-Prescott tradicional y con la variante de St-Amant y van Norden <span class="citation">(<a href="bibliografía.html#ref-stamantvannorden1997">1997</a>)</span>, que ancla el crecimiento de la tendencia de los últimos ocho meses a una tasa de largo plazo de 2% anual
+</p>
+</div>
+<p>El Cuadro <a href="cap-estacionarios.html#tab:hp-savn-fin">3.13</a> muestra el efecto sobre el tramo que
+interesa. La tendencia del filtro tradicional se ajusta a las últimas
+observaciones y absorbe parte de lo que debería ser ciclo; la del filtro
+modificado crece a una tasa que converge al ancla 0.165% mensual,
+de modo que la brecha final deja de estar mecánicamente cerca de cero.</p>
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="cap-estacionarios.html#cb71-1" tabindex="-1"></a>n_igae <span class="ot">&lt;-</span> <span class="fu">length</span>(IGAE_ds)</span>
+<span id="cb71-2"><a href="cap-estacionarios.html#cb71-2" tabindex="-1"></a>ult    <span class="ot">&lt;-</span> (n_igae <span class="sc">-</span> <span class="dv">5</span>)<span class="sc">:</span>n_igae</span>
+<span id="cb71-3"><a href="cap-estacionarios.html#cb71-3" tabindex="-1"></a></span>
+<span id="cb71-4"><a href="cap-estacionarios.html#cb71-4" tabindex="-1"></a><span class="co"># Los rotulos se derivan del propio objeto ts, para que sigan siendo correctos</span></span>
+<span id="cb71-5"><a href="cap-estacionarios.html#cb71-5" tabindex="-1"></a><span class="co"># cuando se actualice la base.</span></span>
+<span id="cb71-6"><a href="cap-estacionarios.html#cb71-6" tabindex="-1"></a>fechas_igae <span class="ot">&lt;-</span> <span class="fu">as.Date</span>(<span class="fu">paste</span>(<span class="fu">floor</span>(<span class="fu">time</span>(IGAE_ds)),</span>
+<span id="cb71-7"><a href="cap-estacionarios.html#cb71-7" tabindex="-1"></a>                             <span class="fu">round</span>(<span class="dv">12</span> <span class="sc">*</span> (<span class="fu">time</span>(IGAE_ds) <span class="sc">%%</span> <span class="dv">1</span>)) <span class="sc">+</span> <span class="dv">1</span>, <span class="dv">1</span>, <span class="at">sep =</span> <span class="st">&quot;-&quot;</span>))</span>
+<span id="cb71-8"><a href="cap-estacionarios.html#cb71-8" tabindex="-1"></a></span>
+<span id="cb71-9"><a href="cap-estacionarios.html#cb71-9" tabindex="-1"></a>comparacion_hp <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb71-10"><a href="cap-estacionarios.html#cb71-10" tabindex="-1"></a>  <span class="at">Periodo          =</span> <span class="fu">format</span>(fechas_igae[ult], <span class="st">&quot;%b %Y&quot;</span>),</span>
+<span id="cb71-11"><a href="cap-estacionarios.html#cb71-11" tabindex="-1"></a>  <span class="st">`</span><span class="at">Brecha HP</span><span class="st">`</span>      <span class="ot">=</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(HP<span class="sc">$</span>ciclo)[ult], <span class="dv">3</span>),</span>
+<span id="cb71-12"><a href="cap-estacionarios.html#cb71-12" tabindex="-1"></a>  <span class="st">`</span><span class="at">Brecha HP-SAVN</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">round</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(SAVN<span class="sc">$</span>ciclo)[ult], <span class="dv">3</span>),</span>
+<span id="cb71-13"><a href="cap-estacionarios.html#cb71-13" tabindex="-1"></a>  <span class="at">check.names =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb71-14"><a href="cap-estacionarios.html#cb71-14" tabindex="-1"></a></span>
+<span id="cb71-15"><a href="cap-estacionarios.html#cb71-15" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(comparacion_hp, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb71-16"><a href="cap-estacionarios.html#cb71-16" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;Brecha del IGAE (</span><span class="sc">\\</span><span class="st">%) en las últimas seis observaciones de la muestra: filtro HP tradicional frente a la variante de St-Amant y van Norden&quot;</span>)</span></code></pre></div>
+<table>
+<caption>
+<span id="tab:hp-savn-fin">Cuadro 3.13: </span>Brecha del IGAE (%) en las últimas seis observaciones de la muestra: filtro HP tradicional frente a la variante de St-Amant y van Norden
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Periodo
+</th>
+<th style="text-align:right;">
+Brecha HP
+</th>
+<th style="text-align:right;">
+Brecha HP-SAVN
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+dic 2025
+</td>
+<td style="text-align:right;">
+0.069
+</td>
+<td style="text-align:right;">
+-0.440
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ene 2026
+</td>
+<td style="text-align:right;">
+-0.862
+</td>
+<td style="text-align:right;">
+-1.456
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+feb 2026
+</td>
+<td style="text-align:right;">
+-0.760
+</td>
+<td style="text-align:right;">
+-1.440
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+mar 2026
+</td>
+<td style="text-align:right;">
+-0.271
+</td>
+<td style="text-align:right;">
+-1.036
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+abr 2026
+</td>
+<td style="text-align:right;">
+0.679
+</td>
+<td style="text-align:right;">
+-0.171
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+may 2026
+</td>
+<td style="text-align:right;">
+0.400
+</td>
+<td style="text-align:right;">
+-0.536
+</td>
+</tr>
+</tbody>
+</table>
+<p>Conviene cerrar con una advertencia: el resultado depende de los tres
+parámetros que el método añade, y ninguno se estima de los datos. La
+elección de <span class="math inline">\(j\)</span> fija cuántos periodos se anclan, <span class="math inline">\(u_{ss}\)</span> traslada al
+filtro un supuesto sobre el crecimiento potencial, y <span class="math inline">\(\lambda_{ss}\)</span>
+gradúa la fuerza del ancla. El filtro modificado no elimina la
+incertidumbre del final de la muestra: la sustituye por un supuesto
+explícito, que es justamente su ventaja frente al filtro tradicional,
+donde ese supuesto queda implícito en la aritmética del suavizamiento.</p>
 </div>
 </div>
 </div>

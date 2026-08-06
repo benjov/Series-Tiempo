@@ -93,8 +93,17 @@ Una advertencia que vale para todo el proyecto: **ninguna dependencia del sitio 
 | `R/actualizar_datos_macro.R` | Reconstruye `BD/Base_VAR.xlsx` descargando INPC e IGAE del INEGI, tipo de cambio y CETES del Banco de México e IPI de FRED, y regenera la base desestacionalizada. Valida cada serie contra la anterior antes de escribir y no sobrescribe nada si alguna no reproduce el periodo común. Requiere los tokens gratuitos `INEGI_TOKEN` y `BANXICO_TOKEN` en `~/.Renviron`. |
 | `R/verificar_sitio.R` | Control previo al commit del sitio: revisa las diez páginas de `docs/` en busca de referencias `(??)`, dependencias externas sin versión fija, figuras faltantes o huérfanas, restos de otro formato HTML, el PDF de la editorial versionado y rótulos en inglés. Devuelve estado distinto de cero si algo falla, para encadenarlo (`Rscript R/verificar_sitio.R && git add -A`). |
 | `R/revisar_atribucion.R` | Control previo al envío editorial: reporta secciones extensas sin citas, figuras incluidas como archivo, bases de datos sin acreditar, textos declarados como fuente que no se citan en el cuerpo y posibles restos de texto traducido. |
+| `R/compilar_ciego.R` | Genera `docs/Series-Tiempo-ciego.pdf`, la versión anónima para revisión por pares: quita nombres, correos, instituciones y direcciones del sitio y del repositorio, compila con los metadatos de autor vacíos, restaura las fuentes y verifica sobre el PDF que no quede ningún rastro. Con `--solo-sustituciones` sólo comprueba que los fragmentos de texto que reemplaza sigan existiendo, sin compilar. |
 
-Las funciones `arroots.R`, `maroots.R` y `plot.armaroots.R` de la raíz del repositorio están tomadas del código publicado por Rob J. Hyndman y conservan la atribución en su encabezado.
+Las funciones `arroots.R`, `maroots.R` y `plot.armaroots.R` de la raíz del repositorio están tomadas del código publicado por Rob J. Hyndman y conservan la atribución en su encabezado. `HP_tail.R` implementa el filtro Hodrick-Prescott con corrección de fin de muestra del capítulo 3 y está basado en el código propuesto por Luis Gerardo Ruíz González.
+
+### Versión ciega para revisión por pares
+
+```bash
+Rscript R/compilar_ciego.R
+```
+
+El script **modifica temporalmente** `index.Rmd` y `01-intro.Rmd` --los dos únicos archivos con datos de autoría-- y los restaura siempre, incluso si la compilación falla o se interrumpe. Si alguno de esos textos se edita, el script se detiene antes de compilar en lugar de generar un PDF que todavía identifique a los autores; en ese caso hay que actualizar la lista de sustituciones. Lo que el script **no** puede anonimizar y conviene revisar a mano antes de enviar: la bibliografía, si llegara a citar trabajos de los propios autores.
 
 ## Autores
 
