@@ -1180,15 +1180,104 @@ muestra en la Figura \@ref(fig:fig-svar-irf).
 set.seed(1234)
 boot.svar <- wild.boot(var.estructural, n.ahead = 24, nboot = 500, nc = 1)
 
-plot(boot.svar)
+# Por omisión plot() dibuja bandas de 68%; aquí se piden al 95%
+plot(boot.svar, lowerq = 0.025, upperq = 0.975)
 ```
 
-La lectura de la Figura \@ref(fig:fig-svar-irf) es la habitual en la
-literatura macroeconométrica: un choque contractivo de política monetaria
---un aumento no anticipado de la tasa de fondos federales-- reduce la
-brecha del producto y, con mayor rezago, la inflación, mientras que un
-choque de demanda positivo eleva simultáneamente el producto, la
-inflación y la respuesta de política.
+Antes de interpretar la figura hay que preguntar dos cosas: si el VAR
+reducido es adecuado y qué respuestas se distinguen de cero. El Cuadro
+\@ref(tab:svarDiag) responde la primera con las pruebas de la Sección
+anterior.
+
+```{r svarDiag, warning=FALSE, message=FALSE}
+svar_p    <- var.reducido$p
+svar_raiz <- max(vars::roots(var.reducido))
+svar_pt   <- vars::serial.test(var.reducido, lags.pt = 16,
+                               type = "PT.adjusted")$serial$p.value
+svar_bg   <- vars::serial.test(var.reducido, lags.bg = 5,
+                               type = "BG")$serial$p.value
+svar_arch <- vars::arch.test(var.reducido, lags.multi = 5)$arch.mul$p.value
+svar_jb   <- vars::normality.test(var.reducido)$jb.mul$JB$p.value
+
+ajusta_ancho(knitr::kable(
+  data.frame(
+    Prueba = c("Mayor módulo de las raíces",
+               "Portmanteau ajustada (16 rezagos)",
+               "Breusch-Godfrey (5 rezagos)",
+               "ARCH multivariada (5 rezagos)", "Jarque-Bera multivariada"),
+    H0  = c("Estable si es menor que 1", "Sin autocorrelación",
+            "Sin autocorrelación", "Varianza constante", "Normalidad"),
+    Res = c(formatC(svar_raiz, digits = 3, format = "f"),
+            fmt_p(c(svar_pt, svar_bg, svar_arch, svar_jb)))),
+  col.names = c("Prueba", "$H_0$ o criterio", "Módulo o valor $p$"),
+  caption   = "Diagnóstico del VAR reducido de Estados Unidos.",
+  booktabs  = TRUE, escape = FALSE))
+```
+
+```{r svarSig, include=FALSE}
+# Respuestas del bootstrap: horizontes en los que la banda excluye al cero
+svar_sim <- simplify2array(lapply(boot.svar$bootstrap,
+                                  function(z) as.matrix(z$irf[, -1])))
+svar_lo  <- apply(svar_sim, 1:2, quantile, 0.025)
+svar_hi  <- apply(svar_sim, 1:2, quantile, 0.975)
+# columnas: respuesta de x, pi, i a cada choque (el nombre es choque -> respuesta)
+svar_nom <- gsub("[^a-z]", "", gsub("epsilon|%", "",
+                                    colnames(boot.svar$true$irf)[-1]))
+svar_irf <- as.matrix(boot.svar$true$irf[, -1])
+colnames(svar_lo) <- colnames(svar_hi) <- colnames(svar_irf) <- svar_nom
+svar_neg <- which(svar_hi[, "ix"] < 0) - 1
+svar_pos <- which(svar_lo[, "xpi"] > 0) - 1
+
+# El mismo sistema desde 1984
+svar_post  <- vars::VAR(window(USA, start = c(1984, 1)), p = 2)
+svar_postB <- t(chol(summary(svar_post)$covres))
+svar_postx <- apply(vars::Phi(svar_post, 8), 3,
+                    function(m) (m %*% svar_postB)[1, 3])
+
+stopifnot(svar_raiz < 1, svar_pt < 0.01, svar_bg > 0.05, svar_arch < 0.001,
+          svar_jb < 0.001,
+          !any(svar_lo[, "ipi"] > 0 | svar_hi[, "ipi"] < 0),
+          min(svar_neg) %in% 1:4, max(svar_neg) %in% 8:16,
+          min(svar_pos) >= 2, all(svar_irf[2:6, "ipi"] > 0),
+          max(svar_postx[2:9]) > 0, min(svar_postx[2:9]) > 0)
+```
+
+El sistema es estable, pero sus residuales no son ideales. La prueba de
+Breusch-Godfrey no detecta autocorrelación y la Portmanteau sí, por lo que
+queda algo de dinámica en rezagos altos. Además, la varianza no es
+constante y los errores no son normales, lo que se explica en buena parte
+por la volatilidad de la tasa de interés a principios de los años
+ochenta. Por eso usamos el *wild bootstrap*, que admite
+heterocedasticidad.
+
+La segunda pregunta se contesta con las bandas de la Figura
+\@ref(fig:fig-svar-irf):
+
+-   Un aumento no anticipado de la tasa de fondos federales reduce la
+    brecha del producto. El efecto es significativo entre los trimestres
+    `r min(svar_neg)` y `r max(svar_neg)` posteriores al choque.
+
+-   El mismo choque **no tiene un efecto significativo sobre la
+    inflación** en ningún horizonte. La estimación puntual incluso es
+    positiva durante los primeros cinco trimestres, un resultado que la
+    literatura llama *price puzzle* (acertijo de precios). Sims
+    [-@sims1992] lo atribuye a que el banco central reacciona a
+    información sobre la inflación futura que el VAR no incluye.
+
+-   Un choque de demanda eleva la brecha de inmediato, pero la inflación
+    responde con rezago: su efecto es significativo a partir del
+    trimestre `r min(svar_pos)`.
+
+**Conclusión del ejemplo.** Con la identificación recursiva, la política
+monetaria afecta a la actividad con rezago y su efecto sobre la inflación
+no se distingue de cero. El resultado depende de tres decisiones que los
+datos no pueden validar por sí solos: el orden de las variables, que el
+sistema contenga la información relevante y que la dinámica sea la misma
+en toda la muestra. Esto último es dudoso: si se estima desde 1984, la
+respuesta puntual de la brecha a un alza de la tasa es positiva durante
+los dos años siguientes, lo contrario de lo que predice la teoría. El
+modelo sirve para mostrar cómo se identifica un choque, pero no basta para
+medir el efecto actual de la política monetaria.
 
 ### VAR Estructural - Restricción de largo plazo
 
@@ -1259,10 +1348,10 @@ De este modo, una vez que conocemos $A(1)$ y $\Theta(1)$ podemos recuperar $B_0^
 Para estimar $\Theta(1)$, sabemos que:
 
 \begin{equation}
-\Sigma_u = B_0^{-1} (B_0^{-1})' = \Theta(1) \Theta(1)'
+\Sigma_u = B_0^{-1} (B_0^{-1})' = A(1) \Theta(1) \Theta(1)' A(1)'
 \end{equation}
 
-y, entonces, si usamos $A(1)$:
+y, entonces, al premultiplicar por $A(1)^{-1}$ y posmultiplicar por su transpuesta:
 
 \begin{equation}
 A(1)^{-1} \Sigma_u A(1)^{-1'} = \Theta(1) \Theta(1)'
@@ -1273,6 +1362,126 @@ lo cual implica que podemos calcular el lado izquierdo usando solo parámetros e
 \begin{equation}
 B_0^{-1} = A(1) \Theta (1)
 \end{equation}
+
+#### Ejemplo: choques de oferta y de demanda en Estados Unidos
+
+Repliquemos el ejercicio con el PIB real y la tasa de desempleo de
+Estados Unidos.^[Datos del U.S. Bureau of Economic Analysis y del U.S. Bureau of Labor Statistics, obtenidos de FRED (series GDPC1 y UNRATE). Son cifras revisadas, por lo que los resultados no coinciden exactamente con los del artículo original.]
+Usamos el periodo del artículo, de 1950 a 1987, y ocho rezagos, como
+Blanchard y Quah [-@blanchardquah1989]. A diferencia de ese trabajo, no
+ajustamos el cambio en el crecimiento medio ni la tendencia del
+desempleo. La función `BQ()` del paquete `vars` aplica la descomposición
+de Cholesky a la matriz de largo plazo.
+
+```{r bqEst, warning=FALSE, message=FALSE}
+eua <- read.csv("BD/EUA_PIB_Desempleo.csv")
+bq_z <- ts(cbind(dPIB = c(NA, 100*diff(log(eua$PIB))), Desempleo = eua$Desempleo),
+           start = c(1948, 1), frequency = 4)
+
+bq_estima <- function(inicio, fin, p = 8) {
+  v <- vars::VAR(window(bq_z, start = inicio, end = fin), p = p)
+  b <- vars::BQ(v)
+  # Respuestas estructurales Phi_h B_0^{-1}; la segunda columna es demanda.
+  # El signo de un choque es arbitrario: aquí la demanda positiva eleva el PIB
+  ir <- array(apply(vars::Phi(v, 40), 3, function(m) m %*% b$B), c(2, 2, 41))
+  if (ir[1, 2, 1] < 0) ir[, 2, ] <- -ir[, 2, ]
+  if (ir[1, 1, 1] < 0) ir[, 1, ] <- -ir[, 1, ]
+  # Fracción de la varianza del nivel del PIB debida a la demanda
+  fevd <- function(h) {
+    a <- apply(ir[1, , 1:h], 1, cumsum)
+    100 * sum(a[, 2]^2) / sum(a^2)
+  }
+  list(var = v, bq = b, ir = ir, pib = t(apply(ir[1, , ], 1, cumsum)),
+       fevd = sapply(c(2, 4, 8, 40), fevd))
+}
+
+bq_1 <- bq_estima(c(1950, 2), c(1987, 4))
+bq_2 <- bq_estima(c(1950, 2), c(2019, 4))
+bq_3 <- bq_estima(c(1984, 1), c(2019, 4))
+
+bq_lp <- bq_1$bq$LRIM            # matriz de largo plazo Theta(1)
+round(bq_lp, 4)
+```
+
+El cero de la matriz de largo plazo es la restricción impuesta: el choque
+de demanda no cambia el nivel del PIB en el largo plazo. La Figura
+\@ref(fig:figBQ) muestra las respuestas.
+
+```{r figBQ, warning=FALSE, message=FALSE, fig.cap = "Respuestas a choques positivos de oferta y de demanda de una desviación estándar, 1950-1987. El PIB es la respuesta acumulada (por ciento); el desempleo está en puntos porcentuales. Bandas de confianza al 95\\% por bootstrap (300 réplicas)", fig.align='center', fig.height=6}
+set.seed(1234)
+bq_boot <- vars::irf(bq_1$bq, n.ahead = 40, boot = TRUE, runs = 300)
+set.seed(1234)
+bq_bootc <- vars::irf(bq_1$bq, n.ahead = 40, boot = TRUE, runs = 300,
+                      cumulative = TRUE)
+
+bq_dibuja <- function(obj, choque, resp, titulo) {
+  m <- cbind(obj$irf[[choque]][, resp], obj$Lower[[choque]][, resp],
+             obj$Upper[[choque]][, resp])
+  # mismo signo que en bq_estima(): el choque positivo eleva el PIB al impacto
+  if (obj$irf[[choque]][1, 1] < 0) m <- -m
+  matplot(0:40, m, type = "l", lty = c(1, 2, 2), lwd = c(2, 1, 1),
+          col = c("darkblue", "darkred", "darkred"), main = titulo,
+          xlab = "Trimestres", ylab = "")
+  abline(h = 0, col = "gray50")
+  invisible(m)
+}
+
+par(mfrow = c(2, 2), mar = c(4, 3, 3, 1))
+bq_g1 <- bq_dibuja(bq_bootc, "dPIB", "dPIB", "PIB: choque de oferta")
+bq_g2 <- bq_dibuja(bq_bootc, "Desempleo", "dPIB", "PIB: choque de demanda")
+bq_g3 <- bq_dibuja(bq_boot, "dPIB", "Desempleo", "Desempleo: choque de oferta")
+bq_g4 <- bq_dibuja(bq_boot, "Desempleo", "Desempleo", "Desempleo: choque de demanda")
+```
+
+El Cuadro \@ref(tab:bqFEVD) reporta qué parte de la varianza del error de
+pronóstico del PIB se debe a la demanda, en tres muestras, junto con el
+diagnóstico de cada VAR.
+
+```{r bqFEVD, warning=FALSE, message=FALSE}
+bq_fila <- function(b) c(
+  sprintf("%.0f", b$fevd),
+  formatC(max(vars::roots(b$var)), digits = 3, format = "f"),
+  fmt_p(vars::serial.test(b$var, lags.bg = 4, type = "BG")$serial$p.value),
+  fmt_p(vars::normality.test(b$var)$jb.mul$JB$p.value))
+
+bq_tab <- rbind(bq_fila(bq_1), bq_fila(bq_2), bq_fila(bq_3))
+ajusta_ancho(knitr::kable(
+  cbind(c("1950--1987", "1950--2019", "1984--2019"), bq_tab),
+  col.names = c("Muestra", "$h=2$", "$h=4$", "$h=8$", "$h=40$",
+                "Raíz máx.", "BG(4)", "JB"),
+  caption = paste("Porcentaje de la varianza del error de pronóstico del PIB",
+                  "atribuido al choque de demanda, por horizonte $h$ en",
+                  "trimestres, y diagnóstico del VAR (valores $p$ de",
+                  "Breusch-Godfrey y Jarque-Bera)."),
+  booktabs = TRUE, escape = FALSE, align = "lrrrrrrr"))
+```
+
+```{r bqCierre, include=FALSE}
+bq_max <- which.max(bq_1$pib[2, ]) - 1
+bq_bg  <- sapply(list(bq_1, bq_2, bq_3), function(b)
+  vars::serial.test(b$var, lags.bg = 4, type = "BG")$serial$p.value)
+bq_sig <- which(apply(bq_g2[, 2:3], 1, min) > 0) - 1
+stopifnot(abs(bq_lp[1, 2]) < 1e-8, bq_max %in% 1:3, all(bq_bg < 0.05),
+          all(bq_1$ir[2, 2, 1:9] < 0), max(bq_sig) %in% 2:6,
+          max(bq_3$pib[2, ]) < 0.5 * max(bq_1$pib[2, ]),
+          bq_1$fevd[1] > 20, bq_1$fevd[1] < 50, all(bq_3$fevd < 2))
+```
+
+**Conclusión del ejemplo.** Entre 1950 y 1987, un choque de demanda eleva
+el PIB hasta un máximo de `r round(max(bq_1$pib[2, ]), 2)`\% en el
+trimestre `r bq_max`, reduce el desempleo y después se desvanece. Que el
+efecto desaparezca en el largo plazo no es un hallazgo, sino el supuesto.
+Lo que sí informan los datos es la forma y la duración del efecto
+transitorio, y la importancia de la demanda: explica
+`r round(bq_1$fevd[1])`\% de la varianza del PIB a dos trimestres.
+
+El resultado es frágil. Desde 1984 esa proporción es menor que 2\% en los
+cuatro horizontes del cuadro. Además, en las tres muestras queda
+autocorrelación en los residuales al 5\%, a pesar de usar ocho rezagos.
+Con sólo dos variables, todo lo que mueve a la economía debe clasificarse
+como "oferta" o "demanda", y cualquier choque transitorio de oferta se
+cuenta como demanda. Conviene leer estos números como una ilustración del
+método y no como una medida precisa.
 
 ### VAR Estructural - Imposición de restricciones de signo
 
@@ -1361,6 +1570,94 @@ Los dos enfoques comunes para construir las matrices ortogonales $Q$ están basa
 2. Transformación de Householder.
 
 La paquetería del código de MatLab, VAR Toolbox, ocupa el enfoque de **Matrices de rotación de Givens**.
+
+#### Ejemplo: tres choques identificados por sus signos
+
+El procedimiento puede programarse en R en unas cuantas líneas. Volvemos
+al VAR de Estados Unidos y sustituimos los ceros de la identificación
+recursiva por los signos del Cuadro \@ref(tab:signoTab). Para generar las
+matrices $Q$ usamos una tercera opción, la descomposición $QR$ de una
+matriz de números aleatorios normales, propuesta por Rubio-Ramírez,
+Waggoner y Zha [-@rubioramirez2010].
+
+```{r signoTab}
+signos <- cbind(demanda   = c( 1,  1,  1),
+                oferta    = c( 1, -1, NA),
+                monetaria = c(-1, -1,  1))      # NA: sin restricción
+
+knitr::kable(
+  data.frame(c("Brecha del producto", "Inflación", "Tasa de interés"),
+             ifelse(is.na(signos), "libre", ifelse(signos > 0, "$+$", "$-$"))),
+  col.names = c("Variable", "Demanda", "Oferta", "Política monetaria"),
+  caption = "Signos impuestos sobre la respuesta contemporánea a cada choque.",
+  booktabs = TRUE, escape = FALSE, align = "lccc")
+```
+
+```{r signoEst, warning=FALSE, message=FALSE}
+set.seed(2026)
+signo_n   <- 10000
+signo_P   <- t(chol(summary(var.reducido)$covres))   # Cholesky de Sigma_u
+signo_Phi <- vars::Phi(var.reducido, 24)
+signo_B   <- list()
+
+for (m in seq_len(signo_n)) {
+  q_m <- qr.Q(qr(matrix(rnorm(9), 3)))               # matriz ortogonal
+  B_m <- signo_P %*% q_m                             # candidata a B_0^{-1}
+  # El signo de cada columna es arbitrario: se orienta hacia el patrón
+  for (j in 1:3)
+    if (sum(sign(B_m[, j]) * signos[, j], na.rm = TRUE) < 0)
+      B_m[, j] <- -B_m[, j]
+  if (all(B_m * signos > 0, na.rm = TRUE))
+    signo_B[[length(signo_B) + 1]] <- B_m            # se conserva
+}
+
+# Respuestas al choque de política monetaria de cada modelo admisible
+signo_ir <- simplify2array(lapply(signo_B, function(b)
+  apply(signo_Phi, 3, function(m) m %*% b[, 3])))
+
+c(candidatas = signo_n, admisibles = length(signo_B))
+```
+
+```{r figSigno, fig.cap = "Respuestas a un choque contractivo de política monetaria de una desviación estándar en los modelos que cumplen los signos. Zona clara: todos los modelos admisibles; zona oscura: 68\\% central; línea: mediana de cada horizonte; línea punteada: identificación recursiva", fig.align='center', fig.height=3.6, fig.width=8}
+signo_rec <- apply(signo_Phi, 3, function(m) m %*% signo_P[, 3])
+
+par(mfrow = c(1, 3), mar = c(4, 3, 3, 1))
+for (j in 1:3) {
+  b <- apply(signo_ir[j, , ], 1, quantile, c(0, 0.16, 0.5, 0.84, 1))
+  plot(0:24, b[3, ], type = "n", ylim = range(b), xlab = "Trimestres",
+       ylab = "", main = c("Brecha", "Inflación", "Tasa de interés")[j])
+  polygon(c(0:24, 24:0), c(b[1, ], rev(b[5, ])), col = "gray88", border = NA)
+  polygon(c(0:24, 24:0), c(b[2, ], rev(b[4, ])), col = "gray68", border = NA)
+  lines(0:24, b[3, ], lwd = 2, col = "darkblue")
+  lines(0:24, signo_rec[j, ], lwd = 1.5, lty = 2, col = "darkred")
+  abline(h = 0, col = "gray40")
+}
+```
+
+```{r signoCierre, include=FALSE}
+signo_pct <- 100 * length(signo_B) / signo_n
+stopifnot(signo_pct > 3, signo_pct < 12,
+          all(signo_ir[1, 5, ] < 0),          # brecha a un año
+          all(signo_ir[2, 9, ] < 0),                  # inflación a dos años
+          all(signo_rec[2, 2:6] > 0))
+```
+
+**Conclusión del ejemplo.** Sólo `r round(signo_pct, 1)`\% de las matrices
+candidatas cumple los signos. Todas ellas se ajustan igual de bien a los
+datos, porque implican la misma $\Sigma_u$. En esos modelos, un choque
+monetario contractivo reduce, sin excepción, la brecha a un año y la
+inflación a dos años.
+
+Compárese con la identificación recursiva, en la que la inflación subía al
+principio. Aquí el *price puzzle* desaparece al impacto **porque lo
+prohibimos**, no porque los datos lo descarten. Lo informativo son los
+horizontes posteriores, que no se restringieron.
+
+Hay dos límites que cuidar. Primero, la zona sombreada no es una banda de
+confianza: refleja que hay muchos modelos compatibles, no la incertidumbre
+de la estimación, que aquí se omitió. Segundo, la mediana de cada
+horizonte puede provenir de modelos distintos, por lo que no describe a
+ninguno en particular [@frypagan2011].
 
 ## Cointegración
 
@@ -2254,7 +2551,41 @@ names(denmark)
 
 #### Procedimiento
 
-**1. Selección del orden de rezagos.** La función `auto_ardl()` estima
+**1. Orden de integración.** El enfoque ARDL admite series $I(0)$ e
+$I(1)$, pero **no** $I(2)$: con ellas los valores críticos de la prueba de
+límites dejan de ser válidos. Por eso conviene revisar las series antes de
+estimar.
+
+```{r ARDLorden, warning=FALSE, message=FALSE}
+ardl_ru <- t(sapply(c("LRM", "LRY", "IBO", "IDE"), function(k) {
+  x  <- as.numeric(denmark[, k])
+  df <- function(z) urca::ur.df(z, type = "drift", lags = 4,
+                                selectlags = "AIC")@teststat[1]
+  kp <- function(z) urca::ur.kpss(z, type = "mu")@teststat
+  c(df(x), kp(x), df(diff(x)), kp(diff(x)))
+}))
+
+knitr::kable(
+  data.frame(rownames(ardl_ru), ardl_ru), row.names = FALSE,
+  col.names = c("Serie", "ADF, nivel", "KPSS, nivel",
+                "ADF, diferencia", "KPSS, diferencia"),
+  caption = paste("Pruebas de raíz unitaria de las series de Dinamarca.",
+                  "Valores críticos al 5\\%: ADF, $-2.93$; KPSS, $0.463$."),
+  digits = 2, booktabs = TRUE, escape = FALSE)
+
+stopifnot(all(ardl_ru[, 1] > -2.93), all(ardl_ru[-1, 3] < -2.93),
+          ardl_ru["LRM", 3] < -2.60, ardl_ru["LRM", 3] > -2.93,
+          all(ardl_ru[, 4] < 0.463), ardl_ru["IDE", 2] < 0.463)
+```
+
+Ninguna serie parece $I(2)$. El caso menos claro es el dinero: en
+diferencias, la prueba ADF rechaza la raíz unitaria al 10\% pero no al
+5\%, mientras que la KPSS no rechaza la estacionariedad. En niveles, las
+dos pruebas discrepan para la tasa de los depósitos: ADF no rechaza la
+raíz unitaria y KPSS no rechaza la estacionariedad. Esa duda sobre si una
+serie es $I(0)$ o $I(1)$ es justamente la que el enfoque ARDL tolera.
+
+**2. Selección del orden de rezagos.** La función `auto_ardl()` estima
 todas las combinaciones de rezagos hasta un orden máximo y devuelve las
 que minimizan el criterio de información (por defecto, el AIC).
 
@@ -2296,7 +2627,7 @@ knitr::kable(
 
 ```
 
-**2. Modelo de corrección de error no restringido (UECM).** La misma
+**3. Modelo de corrección de error no restringido (UECM).** La misma
 información puede reordenarse en la forma de corrección de error, que
 separa la dinámica de corto plazo (los términos en diferencias) de la
 relación de largo plazo (los niveles rezagados).
@@ -2316,11 +2647,14 @@ knitr::kable(
 
 ```
 
-**3. Modelo de corrección de error restringido (RECM).** Al imponer la
+**4. Modelo de corrección de error restringido (RECM).** Al imponer la
 restricción de largo plazo se obtiene el término de corrección de error
 (`ect`), cuyo coeficiente mide la velocidad de ajuste hacia el
-equilibrio. Nota: se permite que la constante forme parte de la relación
-de corto plazo (caso 2), en lugar de la de largo plazo (caso 3).
+equilibrio. Usamos el caso 2 de Pesaran, Shin y Smith
+[-@pesaranshinsmith2001], en el que la constante forma parte de la
+relación de largo plazo; por eso no aparece en el Cuadro
+\@ref(tab:ARDLrecm). En el caso 3, en cambio, la constante queda fuera de
+esa relación, en la dinámica de corto plazo.
 
 ```{r ARDLrecm, warning=FALSE}
 
@@ -2346,7 +2680,7 @@ que garantiza que el sistema regrese al equilibrio: si en un trimestre la
 demanda de dinero está por encima de su nivel de largo plazo, en los
 trimestres siguientes tenderá a caer.
 
-**4. Prueba de límites (*bounds test*).** Antes de interpretar la
+**5. Prueba de límites (*bounds test*).** Antes de interpretar la
 relación de largo plazo debemos verificar que exista.
 
 ```{r ARDLbounds, warning=FALSE}
@@ -2367,7 +2701,7 @@ de largo plazo entre la demanda de dinero, el ingreso real y las dos
 tasas de interés, y tiene sentido calcular los multiplicadores de largo
 plazo.
 
-**5. Multiplicadores de largo plazo.** Se obtienen como el cociente entre
+**6. Multiplicadores de largo plazo.** Se obtienen como el cociente entre
 la suma de los coeficientes de cada regresor y uno menos la suma de los
 coeficientes autorregresivos.
 
@@ -2421,6 +2755,119 @@ Datos <- xts(Datos)
 plot(Datos, legend.loc = "right")
 
 ```
+
+#### Diagnóstico y robustez
+
+La prueba de límites supone que los errores no están autocorrelacionados,
+así que el diagnóstico no es un trámite. El Cuadro \@ref(tab:ARDLdiag)
+aplica las pruebas al modelo seleccionado y a una versión con una variable
+indicadora para el único residual atípico.
+
+```{r ARDLdiag, warning=FALSE, message=FALSE}
+ardl_orden <- as.numeric(models$best_order)
+ardl_res   <- as.numeric(rstandard(BestMod))        # residual estandarizado
+ardl_obs   <- which.max(abs(ardl_res)) + max(ardl_orden)
+ardl_fecha <- as.yearqtr(index(denmark))[ardl_obs]
+
+denmark_d <- denmark
+denmark_d$atip <- as.numeric(seq_len(nrow(denmark)) == ardl_obs)
+ardl_d <- ardl(LRM ~ LRY + IBO + IDE | atip, data = denmark_d,
+               order = ardl_orden)
+
+ardl_prueba <- function(m) c(
+  bg   = lmtest::bgtest(m, order = 4)$p.value,
+  bp   = lmtest::bptest(m)$p.value,
+  arch = FinTS::ArchTest(as.numeric(residuals(m)), lags = 4)$p.value[[1]],
+  jb   = tseries::jarque.bera.test(as.numeric(residuals(m)))$p.value)
+
+# Estabilidad de los coeficientes: CUSUM sobre residuales recursivos
+ardl_X     <- data.frame(y = as.numeric(BestMod$model[[1]]),
+                         model.matrix(BestMod)[, -1])
+ardl_cusum <- strucchange::sctest(
+  strucchange::efp(y ~ ., data = ardl_X, type = "Rec-CUSUM"))$p.value
+ardl_reset <- lmtest::resettest(y ~ ., data = ardl_X)$p.value
+
+ardl_p1 <- ardl_prueba(BestMod); ardl_p2 <- ardl_prueba(ardl_d)
+
+ajusta_ancho(knitr::kable(
+  data.frame(
+    c("Breusch-Godfrey (4 rezagos)", "Breusch-Pagan", "ARCH (4 rezagos)",
+      "Jarque-Bera", "RESET de Ramsey", "CUSUM recursivo"),
+    c("Sin autocorrelación", "Varianza constante", "Sin efectos ARCH",
+      "Normalidad", "Forma funcional correcta", "Coeficientes estables"),
+    fmt_p(c(ardl_p1, ardl_reset, ardl_cusum)),
+    c(fmt_p(ardl_p2), "--", "--")),
+  row.names = FALSE,
+  col.names = c("Prueba", "$H_0$", "Modelo", "Con indicadora"),
+  caption = "Diagnóstico del modelo ARDL (valores $p$).",
+  booktabs = TRUE, escape = FALSE, align = "llrr"))
+```
+
+La única hipótesis que se rechaza es la normalidad, y la causa es una sola
+observación: `r format(ardl_fecha, "%Y")`-T`r format(ardl_fecha, "%q")`,
+con un residual de `r round(max(abs(ardl_res)), 1)` desviaciones estándar.
+Al incluir la variable indicadora, la normalidad ya no se rechaza.
+
+Queda por ver si las conclusiones dependen de esa observación, del número
+de rezagos o del tamaño de la muestra, que es de sólo
+`r nobs(BestMod)` observaciones para `r length(coef(BestMod))`
+coeficientes. El Cuadro \@ref(tab:ARDLrob) compara el modelo con el que
+incluye la indicadora y con el que elige el criterio BIC, más austero.
+
+```{r ARDLrob, warning=FALSE, message=FALSE}
+ardl_b <- auto_ardl(LRM ~ LRY + IBO + IDE, data = denmark, max_order = 5,
+                    selection = "BIC")$best_model
+
+ardl_fila <- function(m) {
+  mu <- multipliers(m)
+  k  <- match(c("LRY", "IBO", "IDE"), mu$Term)
+  c(sprintf("%.2f (%.2f)", mu$Estimate[k], mu[["Std. Error"]][k]),
+    sprintf("%.2f", coef(recm(m, case = 2))["ect"]),
+    fmt_p(as.numeric(bounds_f_test(m, case = 2)$p.value)),
+    fmt_p(lmtest::bgtest(m, order = 4)$p.value))
+}
+
+ajusta_ancho(knitr::kable(
+  cbind(c("AIC", "AIC con indicadora", "BIC"),
+        rbind(ardl_fila(BestMod), ardl_fila(ardl_d), ardl_fila(ardl_b))),
+  col.names = c("Modelo", "Ingreso", "Tasa de bonos", "Tasa de depósitos",
+                "Ajuste", "Límites", "BG(4)"),
+  caption = paste("Multiplicadores de largo plazo (error estándar entre",
+                  "paréntesis), coeficiente de ajuste y valores $p$ de la",
+                  "prueba de límites y de Breusch-Godfrey."),
+  booktabs = TRUE, escape = FALSE, align = "lrrrrrr"))
+
+# Valor p de la prueba de límites simulado para el tamaño de esta muestra
+set.seed(1234)
+ardl_exacto <- as.numeric(bounds_f_test(BestMod, case = 2, exact = TRUE)$p.value)
+```
+
+```{r ARDLcierre, include=FALSE}
+ardl_mb <- multipliers(ardl_b); ardl_mu <- multipliers(BestMod)
+ardl_ide <- ardl_mb[ardl_mb$Term == "IDE", 5]
+ardl_t1  <- (ardl_mu$Estimate[2] - 1) / ardl_mu[["Std. Error"]][2]
+stopifnot(all(ardl_p1[1:3] > 0.05), ardl_p1["jb"] < 0.001, all(ardl_p2 > 0.05),
+          ardl_reset > 0.05, ardl_cusum > 0.05, ardl_exacto < 0.05,
+          ardl_exacto > 0.001, ardl_ide > 0.10, abs(ardl_t1) < 1.96,
+          lmtest::bgtest(ardl_b, order = 4)$p.value < 0.05,
+          as.numeric(bounds_f_test(ardl_b, case = 2)$p.value) < 0.05)
+```
+
+**Conclusión del ejemplo.** En Dinamarca, entre 1974 y 1987, la demanda
+real de dinero mantuvo una relación de largo plazo con el ingreso y las
+tasas de interés. La evidencia resiste el ajuste por muestra pequeña (el
+valor $p$ de la prueba de límites sube a `r round(ardl_exacto, 3)`), la
+observación atípica y el cambio en el número de rezagos. También son
+estables la elasticidad ingreso, que no se distingue de uno, y el signo
+negativo de la tasa de los bonos.
+
+El efecto de la tasa de los depósitos es menos seguro: con el modelo BIC
+deja de ser significativo (valor $p$ de `r round(ardl_ide, 2)`). Entre
+ambos modelos preferimos el del AIC, porque los residuales del BIC
+conservan autocorrelación y eso invalida la prueba de límites. La muestra
+es corta para tantos coeficientes, por lo que las magnitudes deben tomarse
+con cautela, y el modelo describe una época anterior a las innovaciones
+financieras recientes: no conviene extrapolarlo.
 
 ## Filtro Kalman
 
@@ -2928,6 +3375,7 @@ filtro_kalman <- function(y, A, C, Q, R, X0, P0) {
   n <- length(y); k <- nrow(A)
   Xf <- matrix(NA, k, n); Pf <- array(NA, c(k, k, n))   # filtrado
   Xp <- matrix(NA, k, n); Pp <- array(NA, c(k, k, n))   # predicción
+  u  <- Fu <- rep(NA_real_, n)                          # innovación y varianza
   X <- X0; P <- P0
 
   for (t in seq_len(n)) {
@@ -2936,11 +3384,14 @@ filtro_kalman <- function(y, A, C, Q, R, X0, P0) {
     P <- A %*% P %*% t(A) + Q
     Xp[, t] <- X; Pp[, , t] <- P
 
-    # Paso 2: actualización con la nueva observación
-    F <- C %*% P %*% t(C) + R            # varianza del error de predicción
-    K <- P %*% t(C) %*% solve(F)         # ganancia de Kalman
-    X <- X + K %*% (y[t] - C %*% X)      # corrección del estado
-    P <- P - K %*% C %*% P
+    # Paso 2: actualización con la nueva observación (se omite si falta)
+    if (!is.na(y[t])) {
+      Fu[t] <- C %*% P %*% t(C) + R      # varianza del error de predicción
+      K <- P %*% t(C) / Fu[t]            # ganancia de Kalman
+      u[t] <- y[t] - C %*% X             # innovación
+      X <- X + K * u[t]                  # corrección del estado
+      P <- P - K %*% C %*% P
+    }
     Xf[, t] <- X; Pf[, , t] <- P
   }
 
@@ -2951,7 +3402,7 @@ filtro_kalman <- function(y, A, C, Q, R, X0, P0) {
     Xs[, t] <- Xf[, t] + J %*% (Xs[, t + 1] - Xp[, t + 1])
   }
 
-  list(filtrado = Xf, suavizado = Xs)
+  list(filtrado = Xf, suavizado = Xs, u = u, Fu = Fu)
 }
 ```
 
@@ -3032,7 +3483,8 @@ la razón por la que los bancos centrales estiman la brecha con modelos
 multivariados --como el QPM-- en lugar de con un filtro univariado.
 
 
-> **Nota:** Para este ejemplo, se ocupa el QPM básico presentado por el IMF [-@imf2020] en su curso "Monetary Policy Analysis and Forecasting" disponible en la plataforma edX. El código de Matlab fue realizado por el IMF.
+Hasta aquí fijamos la razón señal-ruido. En la Sección \@ref(sec-brecha-mv)
+la estimamos con los datos, y veremos que la conclusión cambia.
 
 ### Representación Estado-Espacio de modelos ARMA
 
@@ -3079,6 +3531,200 @@ ln L(\theta) = -\frac{1}{2} \sum_{t=1}^{T} \left[ n \, ln(2 \pi) + ln |F_{t/t-1}
 \end{equation}
 
 donde $n$ es el número de variables observables. Así, para cada valor candidato de $\theta$ se corre el **Filtro Kalman**, se acumulan las innovaciones $u_t$ y sus varianzas $F_{t/t-1}$, y se evalúa la ecuación \@ref(eq:VeroKalman); un algoritmo numérico de optimización busca entonces el $\theta$ que maximiza $ln L(\theta)$. Éste es el procedimiento que utilizan los paquetes de cómputo que estiman modelos estado-espacio (en R, por ejemplo, `StructTS()`, `arima()` o el paquete `KFAS`; en Matlab, el *toolbox* utilizado por el IMF para el QPM). Cuando algún estado es no estacionario (por ejemplo, una tendencia estocástica como el Producto Potencial), las condiciones iniciales se tratan con una *inicialización difusa*: se asigna a $P_{0/0}$ una varianza muy grande para reflejar la ignorancia inicial sobre el nivel del estado.
+
+### Un ejemplo completo: ¿qué tan bien se mide la brecha del producto? {#sec-brecha-mv}
+
+En el ejemplo del IGAE fijamos $\lambda = 14{,}400$. Con la ecuación
+\@ref(eq:VeroKalman) podemos preguntar si los datos apoyan ese valor y
+comparar el modelo con otro más realista. Consideramos tres:
+
+1.  **HP:** la tendencia local lineal de la ecuación
+    \@ref(eq:TendenciaLocal), con $\lambda = 14{,}400$ y sólo la escala
+    $\sigma^2_\varepsilon$ por estimar.
+
+2.  **HP con $\lambda$ estimada:** el mismo modelo, con las dos varianzas
+    libres.
+
+3.  **Tendencia y ciclo:** el modelo de Clark [-@clark1987], en el que la
+    tendencia es una caminata aleatoria con deriva y la brecha es un
+    $AR(2)$ estacionario:
+
+\begin{eqnarray}
+    y_t & = & \mu_t + c_t \nonumber \\
+    \mu_t & = & \mu_{t-1} + \beta + \eta_t \nonumber \\
+    c_t & = & a_1 c_{t-1} + a_2 c_{t-2} + \omega_t
+    (\#eq:Clark)
+\end{eqnarray}
+
+En los dos primeros modelos la brecha es ruido blanco, algo poco creíble
+para un ciclo económico, que dura varios trimestres. En el tercero la
+deriva $\beta$ se mantiene constante, a diferencia del modelo original.
+
+La pandemia puede dominar cualquier estimación. Por eso repetimos todo
+tratando los meses de marzo de 2020 a diciembre de 2021 como
+**observaciones faltantes**, lo que el filtro resuelve omitiendo el paso
+de actualización.
+
+```{r mvModelos, warning=FALSE, message=FALSE}
+mv_sin <- y_igae
+window(mv_sin, start = c(2020, 3), end = c(2021, 12)) <- NA
+
+# Log-verosimilitud; se omiten las primeras 4 innovaciones (inicio difuso)
+mv_ll <- function(k) {
+  i <- setdiff(which(!is.na(k$u)), 1:4)
+  -0.5 * sum(log(2*pi) + log(k$Fu[i]) + k$u[i]^2 / k$Fu[i])
+}
+
+# Modelos 1 y 2: th = log de la varianza de la brecha y log de lambda
+mv_hp <- function(y, th) filtro_kalman(
+  y, A, C, diag(c(0, exp(th[1] - th[2]))), matrix(exp(th[1])),
+  X0 = matrix(c(y[1], 0)), P0 = diag(1e6, 2))
+
+# Modelo 3: tanh() mantiene al AR(2) dentro de la región estacionaria
+mv_clark <- function(y, th) {
+  r1 <- tanh(th[1]); r2 <- tanh(th[2])
+  At <- rbind(c(1, 1, 0, 0), c(0, 1, 0, 0),
+              c(0, 0, r1*(1 - r2), r2), c(0, 0, 1, 0))
+  # El ciclo inicia con su varianza estacionaria: vec(P) = (I - A x A)^{-1} vec(Q)
+  a2 <- At[3:4, 3:4]
+  Pc <- matrix(solve(diag(4) - a2 %x% a2, c(exp(th[4]), 0, 0, 0)), 2)
+  P0 <- diag(c(1e6, 10, 0, 0)); P0[3:4, 3:4] <- Pc
+  k <- filtro_kalman(y, At, matrix(c(1, 0, 1, 0), 1),
+                     diag(c(exp(th[3]), 0, exp(th[4]), 0)), matrix(0),
+                     X0 = matrix(c(y[1], 0, 0, 0)), P0 = P0)
+  c(k, list(a = At[3, 3:4], sd_mu = exp(th[3]/2), sd_c = exp(th[4]/2)))
+}
+
+mv_max <- function(modelo, y, inicios) {
+  obj <- function(th) {
+    v <- tryCatch(-mv_ll(modelo(y, th)), error = function(e) 1e6)
+    if (is.finite(v)) v else 1e6
+  }
+  # Varios puntos iniciales: la verosimilitud puede tener máximos locales
+  sol <- lapply(inicios, optim, fn = obj, control = list(maxit = 800))
+  sol <- sol[[which.min(sapply(sol, `[[`, "value"))]]
+  c(modelo(y, sol$par), list(ll = -sol$value, th = sol$par))
+}
+
+mv_estima <- function(y) list(
+  hp    = mv_max(function(y, th) mv_hp(y, c(th[1], log(14400))), y,
+                 list(c(0, 0))),
+  libre = mv_max(mv_hp, y, list(c(0, 3))),
+  clark = mv_max(mv_clark, y, list(c(1, -0.5, -1.5, -2), c(1, 0.3, -1.5, -2))))
+
+mv_t <- suppressWarnings(mv_estima(y_igae))
+mv_s <- suppressWarnings(mv_estima(mv_sin))
+```
+
+Si un modelo es adecuado, sus innovaciones estandarizadas
+$u_t / \sqrt{F_{t/t-1}}$ deben comportarse como ruido blanco. El Cuadro
+\@ref(tab:mvTab) reporta la log-verosimilitud y el diagnóstico.
+
+```{r mvTab, warning=FALSE, message=FALSE}
+mv_e  <- function(m) as.numeric(na.omit((m$u / sqrt(m$Fu))[-(1:4)]))
+mv_lb <- function(m, h = 12) Box.test(mv_e(m), lag = h, type = "Ljung-Box")$p.value
+
+mv_fila <- function(m) c(
+  sprintf("%.1f", m$ll), fmt_p(mv_lb(m)), fmt_p(mv_lb(m, 24)),
+  fmt_p(FinTS::ArchTest(mv_e(m), lags = 12)$p.value[[1]]),
+  fmt_p(tseries::jarque.bera.test(mv_e(m))$p.value),
+  sprintf("%.1f", max(abs(mv_e(m)))))
+
+mv_todos <- c(mv_t, mv_s)
+ajusta_ancho(knitr::kable(
+  cbind(rep(c("Toda", "Sin pandemia"), each = 3),
+        rep(c("HP", "HP, $\\lambda$ estimada", "Tendencia y ciclo"), 2),
+        t(sapply(unname(mv_todos), mv_fila))),
+  col.names = c("Muestra", "Modelo", "Log-ver.", "$Q(12)$", "$Q(24)$",
+                "ARCH(12)", "JB", "Máx."),
+  caption = paste("Modelos de tendencia y brecha del IGAE: log-verosimilitud,",
+                  "valores $p$ del diagnóstico de las innovaciones e",
+                  "innovación estandarizada máxima en valor absoluto."),
+  booktabs = TRUE, escape = FALSE, align = "llrrrrrr"))
+```
+
+```{r figMV, fig.cap = "Brecha del producto según el filtro HP y según el modelo de tendencia y ciclo, con toda la muestra y sin la pandemia (franja gris: observaciones tratadas como faltantes)", fig.align='center', fig.height=6}
+mv_ct <- ts(mv_t$clark$suavizado[3, ], start = start(y_igae), frequency = 12)
+mv_cs <- ts(mv_s$clark$suavizado[3, ], start = start(y_igae), frequency = 12)
+
+par(mfrow = c(2, 1), mar = c(3, 4, 3, 1))
+plot(brecha, col = "gray50", lwd = 1.5, ylab = "%", xlab = "",
+     main = "Toda la muestra")
+lines(mv_ct, col = "darkblue", lwd = 1.5); abline(h = 0, lty = 2)
+legend("bottomleft", c("HP", "Tendencia y ciclo"), lwd = 1.5, bty = "n",
+       col = c("gray50", "darkblue"), cex = 0.8)
+plot(brecha, type = "n", ylim = c(-6, 4), ylab = "%", xlab = "",
+     main = "Sin la pandemia")
+rect(2020 + 2/12, -10, 2022, 10, col = "gray90", border = NA)
+lines(brecha, col = "gray50", lwd = 1.5)
+lines(mv_cs, col = "darkblue", lwd = 1.5); abline(h = 0, lty = 2)
+```
+
+```{r mvReal, warning=FALSE, message=FALSE}
+# Brecha HP en tiempo real: la que se habría estimado con los datos
+# disponibles en cada mes, desde el quinto año de la muestra
+mv_i <- 60:(length(y_igae) - 36)
+mv_rt <- sapply(mv_i, function(m) {
+  z <- window(y_igae, end = time(y_igae)[m])
+  tail(as.numeric(z - mFilter::hpfilter(z, freq = lambda)$trend), 1)
+})
+mv_final <- as.numeric(brecha)[mv_i]
+
+c(correlacion       = cor(mv_final, mv_rt),
+  signo_distinto    = mean(sign(mv_final) != sign(mv_rt)),
+  desv_est_revision = sd(mv_final - mv_rt),
+  desv_est_brecha   = sd(mv_final))
+```
+
+```{r mvCierre, include=FALSE}
+mv_signo <- 100 * mean(sign(mv_final) != sign(mv_rt))
+mv_2009  <- time(y_igae) > 2008.5 & time(y_igae) < 2010
+stopifnot(mv_t$libre$ll - mv_t$hp$ll > 50, mv_s$libre$ll - mv_s$hp$ll > 50,
+          mv_t$clark$ll > mv_t$libre$ll, mv_s$clark$ll > mv_s$libre$ll,
+          exp(mv_t$libre$th[2]) < 10, exp(mv_s$libre$th[2]) < 10,
+          mv_lb(mv_t$hp) < 0.001, mv_lb(mv_s$hp) < 0.001,
+          mv_lb(mv_t$clark) > 0.05,
+          mv_lb(mv_s$clark) < 0.05, mv_lb(mv_s$clark, 24) > 0.05,
+          max(abs(mv_e(mv_t$clark))) > 10,
+          min(mv_ct[mv_2009]) < -2, min(mv_cs[mv_2009]) > -1,
+          mv_signo > 30, mv_signo < 50)
+```
+
+Los resultados son claros en un punto y ambiguos en otro:
+
+-   **Los datos rechazan $\lambda = 14{,}400$ como estimación.** Al liberar
+    el parámetro, la log-verosimilitud aumenta
+    `r round(mv_t$libre$ll - mv_t$hp$ll)` puntos con toda la muestra y
+    `r round(mv_s$libre$ll - mv_s$hp$ll)` sin la pandemia, y la $\lambda$
+    estimada es menor que 10. Con el valor habitual, las innovaciones
+    están fuertemente autocorrelacionadas. Esto no significa que el filtro
+    HP esté mal calculado: su $\lambda$ es una convención sobre qué
+    llamamos ciclo, no una propiedad estimada de la serie.
+
+-   **El modelo de tendencia y ciclo se ajusta mejor, pero no mide una
+    brecha confiable.** Con toda la muestra supera las pruebas de
+    autocorrelación, aunque con una innovación de
+    `r round(max(abs(mv_e(mv_t$clark))))` desviaciones estándar: la
+    pandemia domina la estimación. Sin ella, casi todo el movimiento se
+    asigna a la tendencia. La brecha mínima alrededor de 2009 pasa de
+    `r round(min(mv_ct[mv_2009]), 1)`\% a
+    `r round(min(mv_cs[mv_2009]), 1)`\%, y queda algo de autocorrelación a
+    12 rezagos.
+
+**Conclusión del ejemplo.** La brecha del producto depende más del modelo
+y de la muestra que del dato observado en cada mes. Con el mismo modelo,
+la recesión de 2009 es una brecha amplia o una caída de la tendencia,
+según se incluya o no la pandemia. A eso se suma la
+revisión de fin de muestra: la brecha HP calculada en tiempo real tenía el
+signo contrario al de la estimación final en `r round(mv_signo)`\% de los
+meses.
+
+Lo que aprendimos del **Filtro Kalman** sí es general: permite escribir
+ambos modelos en un mismo marco, estimarlos, compararlos y manejar datos
+faltantes. Para decidir entre ellos hace falta más información, como la
+inflación o el empleo, que es lo que aportan los modelos multivariados
+como el QPM. Una brecha univariada debe reportarse como una referencia y
+acompañarse siempre de estimaciones alternativas.
 
 ## Resumen del capítulo
 
