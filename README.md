@@ -80,6 +80,19 @@ Una advertencia que vale para todo el proyecto: **ninguna dependencia del sitio 
     --repository https://ftp.math.utah.edu/pub/tex/historic/systems/texlive/2023/tlnet-final
   ```
 
+### Versiones de los paquetes
+
+`renv.lock` registra R 4.2.3 y la versión exacta de los 236 paquetes con los que se compila el libro, incluidas sus dependencias. El proyecto **no** activa `renv`: el archivo es un registro y no cambia la biblioteca de quien abre el repositorio. Para reproducir el entorno en una biblioteca aparte:
+
+```r
+install.packages("renv")
+dir.create("~/biblioteca-series", showWarnings = FALSE)
+renv::restore(library = "~/biblioteca-series", lockfile = "renv.lock")
+.libPaths(c("~/biblioteca-series", .libPaths()))   # sólo en esa sesión
+```
+
+Muchas versiones ya no tienen binario y se compilan desde el código fuente, por lo que se necesitan un compilador de C/C++ y de Fortran de la misma arquitectura que R. No es necesario usar `renv` para compilar el libro con paquetes actuales, pero algunos resultados podrían cambiar.
+
 ### Reproducibilidad de los datos
 
 - Los datos de los ejemplos están en la carpeta `BD/`.
