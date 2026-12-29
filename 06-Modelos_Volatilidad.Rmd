@@ -424,6 +424,11 @@ knitr::kable(
 )
 ```
 
+El coeficiente $\alpha_1$ es positivo y significativo: un movimiento grande
+hoy eleva la varianza esperada para mañana. Falta saber si un solo rezago
+basta para describir la volatilidad, lo que revisaremos en la Sección
+\@ref(sec-diag-garch) junto con los demás modelos.
+
 ### Ejemplo GARCH(1,0)
 
 Estimemos ahora el caso complementario: un modelo en el que la varianza condicional depende únicamente de su propio rezago y no de los errores al cuadrado. Con la convención $GARCH(p, q)$ de la ecuación \@ref(eq:GARCHEffect) --donde $p$ es el número de rezagos de $\sigma^2_t$ y $q$ el de rezagos de $U^2_t$-- se trata de un $GARCH(1, 0)$:
@@ -459,6 +464,22 @@ knitr::kable(
   escape    = FALSE
 )
 ```
+
+```{r garch10-check, include=FALSE}
+sig_10  <- range(as.numeric(sigma(fit.garch.n)))
+beta_10 <- unname(coef(fit.garch.n)["beta1"])
+stopifnot(beta_10 > 0.99, diff(sig_10) < 0.01)
+```
+
+**Conclusión del ejemplo.** El coeficiente $\beta_1$ es casi 1 y su
+estadístico $t$ es enorme, pero sería un error concluir que el modelo es
+bueno. En un $GARCH(1,0)$ ningún dato observado entra en la ecuación de la
+varianza: $h_t$ depende sólo de $h_{t-1}$, así que su trayectoria queda
+determinada desde el inicio. La volatilidad estimada apenas se mueve entre
+`r round(100 * sig_10[1], 1)`\% y `r round(100 * sig_10[2], 1)`\% diario en toda
+la muestra, sin reaccionar a ninguna crisis. El ejemplo enseña que son los
+errores al cuadrado, $U^2_{t-j}$, los que informan al modelo de lo que
+ocurre en el mercado: todo $GARCH$ útil necesita al menos uno.
 
 ### Selección GARCH(p,q) óptimo
 
@@ -527,6 +548,96 @@ knitr::kable(
 )
 ```
 
+```{r garch-opt-check, include=FALSE}
+# El texto llama óptimo al GARCH(3,1): debe tener el menor AIC de la búsqueda
+stopifnot(which.min(crit_garch[, 3]) ==
+            which(crit_garch[, 1] == 1 & crit_garch[, 2] == 3))
+```
+
+#### Diagnóstico y comparación de los modelos {#sec-diag-garch}
+
+El criterio de Akaike elige el mejor modelo de una lista, pero no garantiza
+que sea adecuado. Si lo es, los **residuales estandarizados**
+$\hat{\varepsilon}_t = \hat{U}_t / \sqrt{\hat{h}_t}$ no deben conservar
+ninguna regularidad. Hacemos tres comprobaciones:
+
+- Ljung-Box sobre $\hat{\varepsilon}_t$: evalúa la ecuación de la media.
+
+- Ljung-Box sobre $\hat{\varepsilon}^2_t$: evalúa la ecuación de la varianza.
+
+- ARCH-LM sobre $\hat{\varepsilon}_t$: busca efectos ARCH remanentes.
+
+Añadimos el $GARCH(1,1)$, el modelo más usado en la práctica, como punto de
+comparación.
+
+```{r garch-diag, warning=FALSE, message=FALSE}
+source("Diagnostico.R")
+
+ajusta_garch <- function(modelo, orden, fuera = 0) {
+  ugarchfit(ugarchspec(variance.model = list(model = modelo,
+                                             garchOrder = orden),
+                       mean.model = list(armaOrder = c(2, 0)),
+                       distribution.model = "std"),
+            data = logret, solver = "hybrid", out.sample = fuera)
+}
+fit_11 <- ajusta_garch("sGARCH", c(1, 1))
+
+diag_garch <- function(m) {
+  z <- as.numeric(residuals(m, standardize = TRUE))
+  c(AIC = infocriteria(m)[1], BIC = infocriteria(m)[2],
+    media = Box.test(z, lag = 10, type = "Ljung-Box")$p.value,
+    var   = Box.test(z^2, lag = 10, type = "Ljung-Box")$p.value,
+    arch  = as.numeric(FinTS::ArchTest(z, lags = 12)$p.value))
+}
+tab_dg <- rbind(diag_garch(arch.fit), diag_garch(fit.garch.n),
+                diag_garch(fit_11), diag_garch(model.fit))
+
+z_11    <- as.numeric(residuals(fit_11, standardize = TRUE))
+acf_z   <- max(abs(acf(z_11, lag.max = 20, plot = FALSE)$acf[-1]))
+pers_11 <- unname(persistence(fit_11))
+
+stopifnot(all(tab_dg[1:2, c("var", "arch")] < 0.01),
+          all(tab_dg[3:4, c("var", "arch")] > 0.10),
+          all(tab_dg[, "media"] < 0.05), acf_z < 0.10,
+          pers_11 > 0.98, pers_11 < 1,
+          tab_dg[4, "AIC"] < tab_dg[3, "AIC"],
+          tab_dg[3, "BIC"] < tab_dg[4, "BIC"])
+
+ajusta_ancho(knitr::kable(
+  data.frame(m = c("ARCH(1)", "GARCH(1,0)", "GARCH(1,1)", "GARCH(3,1)"),
+             formatC(tab_dg[, 1:2], format = "f", digits = 4),
+             apply(tab_dg[, 3:5], 2, fmt_p)),
+  col.names = c("Modelo", "AIC", "SC",
+                "$Q(10)$ de $\\hat{\\varepsilon}_t$",
+                "$Q(10)$ de $\\hat{\\varepsilon}^2_t$", "ARCH-LM(12)"),
+  caption = "Criterios de información y diagnóstico de los modelos de volatilidad. Las tres últimas columnas son valores $p$.",
+  align = c("l", rep("r", 5)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+El Cuadro \@ref(tab:garch-diag) deja tres resultados:
+
+- *El ARCH(1) y el GARCH(1,0) no bastan.* Sus residuales estandarizados
+  conservan efectos ARCH: la volatilidad del Bitcoin tiene más memoria de
+  la que admite el primero, y el segundo la ignora.
+
+- *El GARCH(1,1) y el GARCH(3,1) sí describen la varianza.* Ninguna de las
+  dos pruebas detecta efectos remanentes. El AIC prefiere el (3,1) y el SC
+  el (1,1), con diferencias mínimas. Dos parámetros adicionales no aportan
+  una mejora clara, por lo que en lo que sigue usaremos también el (1,1),
+  que es más simple.
+
+- *La media conserva algo de autocorrelación* en todos los modelos. Con
+  `r format(length(logret), big.mark = ",")` observaciones la prueba detecta
+  desviaciones muy pequeñas: la mayor autocorrelación es de
+  `r round(acf_z, 3)`. Tiene poca importancia para medir la volatilidad,
+  pero advierte que el $AR(2)$ no es una buena herramienta para pronosticar
+  el rendimiento.
+
+La persistencia del GARCH(1,1), $\hat{\alpha}_1 + \hat{\beta}_1$, es de
+`r round(pers_11, 3)`, casi 1. En la práctica esto significa que los episodios
+de volatilidad del Bitcoin se disipan muy lentamente.
+
 #### Pronósticos con el modelo GARCH óptimo
 
 Antes de pasar al código, conviene precisar qué pronostica un GARCH. Para un GARCH(1,1), la varianza condicional esperada a $h$ periodos satisface la recursión $\mathbb{E}_t[\sigma^2_{t+h}] = \omega + (\alpha_1 + \beta_1) \, \mathbb{E}_t[\sigma^2_{t+h-1}]$, cuya solución es:
@@ -559,6 +670,123 @@ fitted(forecast)
 forecast
 ```
 
+La volatilidad pronosticada cambia poco de un día a otro: con una
+persistencia casi unitaria, la reversión hacia la varianza no condicional
+que describe la ecuación \@ref(eq:PronGARCH) es muy lenta. El rendimiento
+pronosticado, por su parte, converge en pocos días a su media, muy cercana
+a cero. Un modelo GARCH informa sobre el *riesgo*, no sobre la *dirección*
+del precio.
+
+### ¿Sirve el modelo? Evaluación del Valor en Riesgo {#sec-var-eval}
+
+Iniciamos el capítulo con el Valor en Riesgo (VaR) y ahora podemos cerrar el
+círculo. El VaR histórico es un número fijo; un modelo GARCH produce uno
+distinto cada día:
+
+\begin{equation}
+    VaR_{t+1|t}(\alpha) = \hat{\mu}_{t+1|t} + \hat{\sigma}_{t+1|t} \, q_{\alpha}
+    (\#eq:VaRdin)
+\end{equation}
+
+Donde $q_{\alpha}$ es el cuantil $\alpha$ de la distribución de
+$\varepsilon_t$. Para saber si es mejor lo evaluamos **fuera de muestra**.
+Llamemos *excedencia* a un día en el que el rendimiento es menor que el VaR
+pronosticado. Un buen VaR al 5\% debe cumplir dos condiciones:
+
+1. *Cobertura correcta*: las excedencias ocurren en 5\% de los días. Se
+   verifica con la prueba de Kupiec [-@kupiec1995].
+
+2. *Independencia*: las excedencias no se agrupan. Si lo hacen, el modelo
+   falla justo en las crisis. La prueba de Christoffersen
+   [-@christoffersen1998] evalúa ambas condiciones a la vez.
+
+En las dos pruebas la hipótesis nula es que el VaR es adecuado. Reservamos
+los últimos 1,000 días, estimamos los modelos sólo con los datos anteriores
+y pronosticamos el VaR un día adelante. Comparamos cuatro métodos: el
+GARCH(1,1) con distribución $t$; el mismo modelo con distribución normal;
+el VaR histórico fijo, y el histórico con una ventana móvil de 250 días.
+
+```{r var-eval, warning=FALSE, message=FALSE}
+n_ev  <- 1000
+r_num <- as.numeric(logret)
+n_tot <- length(r_num)
+r_ev  <- tail(r_num, n_ev)
+r_en  <- head(r_num, n_tot - n_ev)
+
+# VaR un día adelante; los parámetros se estiman sin los últimos n_ev días
+var_garch <- function(distr, a) {
+  m  <- ugarchfit(ugarchspec(variance.model = list(model = "sGARCH",
+                                                   garchOrder = c(1, 1)),
+                             mean.model = list(armaOrder = c(2, 0)),
+                             distribution.model = distr),
+                  data = logret, solver = "hybrid", out.sample = n_ev)
+  pr <- ugarchforecast(m, n.ahead = 1, n.roll = n_ev - 1)
+  q  <- if (distr == "std") {
+    qdist("std", a, shape = coef(m)["shape"])
+  } else {
+    qnorm(a)
+  }
+  as.numeric(fitted(pr)) + as.numeric(sigma(pr)) * q
+}
+var_movil <- function(a) {
+  sapply((n_tot - n_ev + 1):n_tot,
+         function(i) quantile(r_num[(i - 250):(i - 1)], a))
+}
+
+metodos <- c("GARCH(1,1), $t$", "GARCH(1,1), normal", "Histórico fijo",
+             "Histórico móvil")
+eval_var <- function(a) {
+  lista <- list(var_garch("std", a), var_garch("norm", a),
+                rep(quantile(r_en, a), n_ev), var_movil(a))
+  t(sapply(lista, function(v) {
+    p <- VaRTest(a, r_ev, as.numeric(v))
+    c(exc = p$actual.exceed, uc = p$uc.LRp, cc = p$cc.LRp)
+  }))
+}
+ev_5 <- eval_var(0.05)
+ev_1 <- eval_var(0.01)
+
+# Las conclusiones siguientes descansan en estos resultados
+stopifnot(all(ev_5[3, 2:3] < 0.01), all(ev_1[3, 2:3] < 0.01),
+          ev_5[3, 1] < 25, ev_5[1, 1] > 55, ev_5[1, 3] < 0.05,
+          ev_5[2, 1] < 45, all(ev_1[c(1, 2, 4), 2:3] > 0.05),
+          all(ev_5[4, 2:3] > 0.05), abs(ev_1[1, 1] - 10) <= 3)
+
+ajusta_ancho(knitr::kable(
+  data.frame(niv = rep(c("5\\%", "1\\%"), each = 4), m = rep(metodos, 2),
+             esp = rep(c(50, 10), each = 4),
+             obs = c(ev_5[, 1], ev_1[, 1]),
+             k = fmt_p(c(ev_5[, 2], ev_1[, 2])),
+             ch = fmt_p(c(ev_5[, 3], ev_1[, 3]))),
+  col.names = c("Nivel", "Método", "Esperadas", "Observadas", "Kupiec",
+                "Christoffersen"),
+  caption = "Evaluación fuera de muestra del VaR del Bitcoin en 1,000 días: número de excedencias y valores $p$ de las pruebas.",
+  align = c("c", "l", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+**Conclusión del ejemplo.** El Cuadro \@ref(tab:var-eval) permite responder
+la pregunta con la que abrió el capítulo:
+
+- *Un VaR fijo no sirve.* Se rechaza en ambos niveles, y por exceso de
+  prudencia: al 5\% esperábamos 50 excedencias y hubo `r ev_5[3, 1]`. El
+  Bitcoin fue mucho más volátil en sus primeros años que en el periodo de
+  evaluación, y un número fijo no puede adaptarse.
+
+- *En la cola extrema el GARCH funciona bien.* Al 1\%, el modelo con
+  distribución $t$ produjo `r ev_1[1, 1]` excedencias contra 10 esperadas.
+
+- *Al 5\% el GARCH no es perfecto.* Con distribución $t$ tuvo `r ev_5[1, 1]`
+  excedencias, por lo que subestima algo el riesgo; con la normal tuvo
+  `r ev_5[2, 1]` y lo exagera. En ese nivel la ventana móvil, un método mucho
+  más sencillo, tuvo `r ev_5[4, 1]`.
+
+El modelo GARCH es, entonces, una mejora clara sobre el VaR fijo, pero no
+sobre cualquier alternativa sencilla. Que un modelo pase el diagnóstico
+dentro de la muestra no garantiza que sea el mejor para una tarea concreta:
+eso sólo se sabe evaluándolo en ella, como hicimos con los pronósticos en la
+Sección \@ref(sec-evaluacion).
+
 ## Extensiones: asimetría y GARCH en media
 
 El GARCH(p, q) trata de forma simétrica a los choques: en la ecuación \@ref(eq:GARCHEffect) solo importa la magnitud $U^2_{t-1}$, no su signo. Sin embargo, un hecho estilizado adicional de los mercados financieros es el **efecto apalancamiento** (*leverage effect*): las caídas de precios suelen incrementar la volatilidad más que las alzas de la misma magnitud. Existen dos extensiones clásicas para capturar esta asimetría.
@@ -589,6 +817,44 @@ Por último, el modelo **GARCH en media (GARCH-M)** de Engle, Lilien y Robins [-
 \end{equation}
 
 donde $\lambda$ se interpreta como el premio al riesgo: si $\lambda > 0$, los periodos de mayor volatilidad esperada se compensan con mayores rendimientos esperados, en línea con la teoría de portafolios. Todas estas variantes están disponibles en `rugarch`: basta cambiar el argumento `variance.model = list(model = "gjrGARCH")` o `"eGARCH"` en `ugarchspec()`, o añadir `archm = TRUE` en la especificación de la media para el GARCH-M.
+
+**Ejemplo**. ¿Muestra el Bitcoin efecto apalancamiento? Estimamos el
+GJR-GARCH(1,1) y el EGARCH(1,1) con la misma media y distribución de los
+modelos anteriores.
+
+Hay que tener cuidado con los nombres: en la salida de `rugarch` para el
+EGARCH, `alpha1` es el efecto del *signo* y `gamma1` el de la *magnitud*, al
+revés que en la ecuación \@ref(eq:EGARCH). El Cuadro \@ref(tab:garch-asim)
+reporta en ambos modelos el coeficiente de asimetría, con errores estándar
+robustos.
+
+```{r garch-asim, warning=FALSE, message=FALSE}
+fit_gjr <- ajusta_garch("gjrGARCH", c(1, 1))
+fit_eg  <- ajusta_garch("eGARCH", c(1, 1))
+
+asim <- rbind(fit_gjr@fit$robust.matcoef["gamma1", ],
+              fit_eg@fit$robust.matcoef["alpha1", ])
+stopifnot(all(asim[, 4] > 0.10))
+
+ajusta_ancho(knitr::kable(
+  data.frame(m = c("GJR-GARCH(1,1)", "EGARCH(1,1)"),
+             sg = c("$\\gamma > 0$", "$\\gamma < 0$"),
+             round(asim[, 1:3], 3), p = fmt_p(asim[, 4])),
+  col.names = c("Modelo", "Signo esperado", "Estimado",
+                "Error Est.", "Estad. $t$", "Valor $p$"),
+  caption = "Coeficiente de asimetría en los modelos GJR-GARCH y EGARCH para los rendimientos del Bitcoin.",
+  align = c("l", "c", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+**Conclusión del ejemplo.** Ninguno de los dos modelos detecta asimetría: los
+coeficientes no son significativos y además tienen el signo contrario al del
+efecto apalancamiento. En el Bitcoin las alzas y las caídas de igual magnitud
+elevan la volatilidad de forma similar. El resultado es razonable, porque la
+explicación clásica del efecto se refiere a empresas cuya deuda pesa más
+cuando cae el valor de sus acciones, y el Bitcoin no es una empresa ni tiene
+deuda. Una regularidad de los mercados accionarios no debe suponerse en otro
+tipo de activo: hay que probarla.
 
 ## Modelos ARCH y GARCH Multivariados
 
@@ -866,14 +1132,52 @@ constante habría sido inadecuado. En los primeros meses de la muestra la
 correlación es baja e inestable --llega a caer a
 `r round(min(rho_t), 3)` en `r format(index(rho_t)[which.min(rho_t)], "%d/%m/%Y")`,
 cuando el Ethereum era un activo aún incipiente--, y después se
-estabiliza en niveles altos. El punto relevante para la administración de
-riesgos es lo que ocurre en los episodios de estrés: durante el desplome
-de marzo de 2020 la correlación promedió
-`r round(mean(rho_t["2020-03"]), 3)`, es decir, los dos activos cayeron
-prácticamente al unísono. Es el fenómeno que en la literatura financiera
-se conoce como **contagio**, y la razón por la que una cartera
-diversificada entre criptoactivos ofrece mucha menos protección de lo que
-sugeriría su correlación promedio.
+estabiliza en niveles altos.
+
+```{r dcc-diag, include=FALSE}
+z_dcc  <- dcc_fit@mfit$stdresid
+lb_dcc <- c(Box.test(z_dcc[, 1]^2, lag = 10, type = "Ljung-Box")$p.value,
+            Box.test(z_dcc[, 2]^2, lag = 10, type = "Ljung-Box")$p.value,
+            Box.test(z_dcc[, 1] * z_dcc[, 2], lag = 10,
+                     type = "Ljung-Box")$p.value)
+
+# Correlación en el 10% de los días de mayor volatilidad del Bitcoin, desde
+# 2018 para excluir los meses iniciales del Ethereum
+sel_18  <- index(ret2) >= as.Date("2018-01-01")
+rho_18  <- as.numeric(rho_t)[sel_18]
+sig_18  <- as.numeric(sigma(dcc_fit)[, 1])[sel_18]
+alta    <- sig_18 > quantile(sig_18, 0.9)
+rho_alt <- mean(rho_18[alta])
+rho_res <- mean(rho_18[!alta])
+rho_feb <- mean(rho_t["2020-02"])
+rho_mar <- mean(rho_t["2020-03"])
+
+stopifnot(all(lb_dcc > 0.05), rho_mar > rho_feb, rho_alt < rho_res,
+          rho_alt > 0.7)
+```
+
+**Diagnóstico.** Aplicamos la prueba de Ljung-Box con 10 rezagos a los
+cuadrados de los residuales estandarizados y a su producto cruzado, que es
+donde quedaría rastro de una correlación mal modelada. Los valores $p$ son
+`r fmt_p(lb_dcc[1])` para el Bitcoin, `r fmt_p(lb_dcc[2])` para el Ethereum y
+`r fmt_p(lb_dcc[3])` para el producto. No hay evidencia de dinámica sin
+modelar en las varianzas ni en la correlación.
+
+**¿Aumenta la correlación en las crisis?** Es lo que suele afirmarse, y en
+marzo de 2020 ocurrió: pasó de `r round(rho_feb, 2)` en promedio en febrero a
+`r round(rho_mar, 2)`. Pero un episodio no es una regla. Desde 2018, la
+correlación promedio en el 10\% de los días de mayor volatilidad del Bitcoin
+fue de `r round(rho_alt, 2)`, contra `r round(rho_res, 2)` en los demás días.
+En estos datos la correlación no es sistemáticamente mayor cuando hay más
+turbulencia.
+
+**Conclusión del ejemplo.** La correlación entre Bitcoin y Ethereum cambia en
+el tiempo y el modelo DCC la describe adecuadamente. Para quien administra
+una cartera, lo importante no es que la correlación suba en las crisis, sino
+que es alta casi siempre: combinar ambos activos diversifica poco tanto en
+los días tranquilos como en los turbulentos. El ejemplo muestra también por
+qué conviene contrastar una idea atractiva con toda la muestra y no sólo con
+el episodio que la sugiere.
 
 ## Resumen del capítulo
 
@@ -889,9 +1193,9 @@ La condición de estacionariedad débil requiere $\sum_{i} \alpha_i + \sum_{j} \
 
 **Extensiones.** El TGARCH/GJR-GARCH y el EGARCH capturan el efecto apalancamiento (los choques negativos elevan la volatilidad más que los positivos), mientras que el GARCH-M incorpora la varianza condicional en la ecuación de la media como premio al riesgo.
 
-**Valor en Riesgo (VaR).** El VaR al nivel $\alpha$ se obtiene como el cuantil $\alpha$ de la distribución de rendimientos. Los modelos GARCH mejoran la estimación dinámica del VaR al actualizar la varianza condicional periodo a periodo.
+**Valor en Riesgo (VaR).** El VaR al nivel $\alpha$ se obtiene como el cuantil $\alpha$ de la distribución de rendimientos. Los modelos GARCH permiten un VaR dinámico al actualizar la varianza condicional periodo a periodo. Su utilidad se evalúa fuera de muestra con las pruebas de Kupiec [-@kupiec1995] y Christoffersen [-@christoffersen1998]: en el ejemplo superan con claridad al VaR fijo, pero no siempre a una ventana móvil.
 
-**Modelos ARCH y GARCH multivariados (M-GARCH).** En sistemas de $K$ variables, el M-GARCH extiende el modelo univariado apilando las varianzas y covarianzas condicionales mediante el operador $Vech(\cdot)$. La proliferación de parámetros obliga a trabajar con versiones restringidas: VECH diagonal, BEKK, correlación condicional constante (CCC) y correlación condicional dinámica (DCC). La prueba M-ARCH-LM generaliza la prueba univariada y sigue una distribución $\chi^2$ bajo la hipótesis nula de no efectos ARCH. El ejemplo del par Bitcoin-Ethereum ilustra el resultado que motiva todo el enfoque: la correlación entre dos activos no es constante y tiende a elevarse en los episodios de estrés, justo cuando la diversificación debería proteger.
+**Modelos ARCH y GARCH multivariados (M-GARCH).** En sistemas de $K$ variables, el M-GARCH extiende el modelo univariado apilando las varianzas y covarianzas condicionales mediante el operador $Vech(\cdot)$. La proliferación de parámetros obliga a trabajar con versiones restringidas: VECH diagonal, BEKK, correlación condicional constante (CCC) y correlación condicional dinámica (DCC). La prueba M-ARCH-LM generaliza la prueba univariada y sigue una distribución $\chi^2$ bajo la hipótesis nula de no efectos ARCH. El ejemplo del par Bitcoin-Ethereum ilustra el resultado que motiva todo el enfoque: la correlación entre dos activos no es constante. En este caso es alta casi siempre, por lo que combinarlos diversifica poco, y no es sistemáticamente mayor en los días de más volatilidad.
 
 El capítulo siguiente extiende el análisis a datos en panel, permitiendo explotar tanto la dimensión temporal como la transversal de los datos.
 

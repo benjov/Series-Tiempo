@@ -740,19 +740,14 @@ knitr::kable(
 Finalmente, en el Cuadro \@ref(tab:DiagnosVAR) reportamos las pruebas de
 diagnóstico del VAR(2): correlación serial de los residuales (Breusch-
 Godfrey multivariada), normalidad (Jarque-Bera multivariada) y efectos
-ARCH. Los tres contrastes rechazan su hipótesis nula. La correlación
-serial residual indica que dos rezagos no bastan para agotar la dinámica
-del sistema --lo que sugiere estimar un orden mayor al que eligieron el
-AIC y el FPE, o revisar la inclusión de variables relevantes--; el
-rechazo de la normalidad se explica en buena medida por los valores
-atípicos de 2008-2009 y de 2020, que podrían tratarse con variables
-dicotómicas; y el rechazo de la homocedasticidad apunta a la presencia de
+ARCH. Los tres contrastes rechazan su hipótesis nula. El rechazo de la
+normalidad se explica en buena medida por los valores atípicos de
+2008-2009 y de 2020, que podrían tratarse con variables dicotómicas; y el
+rechazo de la homocedasticidad apunta a la presencia de
 heterocedasticidad condicional, es decir, al tipo de estructura que
-modelaremos explícitamente en el Capítulo \@ref(cap-volatilidad). Vale la
-pena insistir en la lectura de conjunto: los diagnósticos no invalidan el
-ejercicio, pero sí advierten que los errores estándar y las bandas de
-confianza de las funciones de impulso-respuesta deben tomarse con
-reserva.
+modelaremos explícitamente en el Capítulo \@ref(cap-volatilidad). La
+correlación serial merece un análisis aparte, que hacemos después del
+cuadro.
 
 ```{r DiagnosVAR, warning=FALSE, message=FALSE}
 diag_s2 <- serial.test(VAR_p, lags.bg = 2, type = "BG")
@@ -791,6 +786,52 @@ knitr::kable(
   row.names = FALSE
 )
 ```
+
+La reacción natural ante la correlación serial es aumentar el número de
+rezagos. El Cuadro \@ref(tab:DiagEcuacion) muestra si eso ayuda: reporta el
+valor $p$ de la prueba de Ljung-Box con 24 rezagos para los residuales de
+cada ecuación, con distintos órdenes del VAR.
+
+```{r DiagEcuacion, warning=FALSE, message=FALSE}
+source("Diagnostico.R")
+
+lb_ec <- t(sapply(1:6, function(p) {
+  r <- residuals(vars::VAR(Datos, p = p, type = "const"))
+  apply(r, 2, function(u) Box.test(u, lag = 24, type = "Ljung-Box")$p.value)
+}))
+
+# La autocorrelación está sólo en la ecuación de los Cetes y no cede al
+# aumentar p (a partir del orden elegido)
+stopifnot(all(lb_ec[2:6, "DLCETE28"] < 0.05),
+          all(lb_ec[2:6, colnames(lb_ec) != "DLCETE28"] > 0.05),
+          max(roots(VAR_p)) < 1)
+
+knitr::kable(
+  data.frame(p = 1:6, apply(lb_ec, 2, fmt_p)),
+  col.names = c("$p$", "$DLINPC$", "$DLTC$", "$DLCETE28$", "$DLIGAE$",
+                "$DLIPI$"),
+  caption = "Valores $p$ de la prueba de Ljung-Box, $Q(24)$, por ecuación y orden del VAR.",
+  align = c("c", rep("r", 5)), booktabs = TRUE, escape = FALSE)
+```
+
+El problema se concentra en una sola ecuación, la de los Cetes, y no
+desaparece ni con seis rezagos. En las otras cuatro los residuales del
+VAR(2) no muestran autocorrelación. Aumentar el orden agregaría 25
+coeficientes por rezago sin resolver nada, por lo que conservamos el
+VAR(2).
+
+**Conclusión del ejemplo.** El VAR(2) es estable, pues todas las raíces
+del Cuadro \@ref(tab:RootsVAR) son menores que 1 en módulo, y describe
+adecuadamente la dinámica de la inflación, el tipo de cambio y la
+actividad económica de ambos países. No describe bien la tasa de interés.
+Una explicación posible es que ésta sigue las decisiones del banco central,
+que se mantienen y se encadenan durante meses, un comportamiento que un
+modelo lineal con parámetros constantes captura mal. Por ello, los resultados sobre los Cetes no
+deberían usarse sin replantear esa ecuación. Para las demás variables el
+modelo es útil, con una reserva: al fallar la normalidad y la varianza
+constante, los errores estándar usuales son sólo aproximados. La enseñanza
+general es que una prueba conjunta dice *que* hay un problema, pero no
+*dónde*; revisar ecuación por ecuación evita corregir lo que no falla.
 
 ## Análisis de Impulso-Respuesta
 
@@ -835,11 +876,132 @@ plot(IR_DLTC)
 
 ```
 
-Los resultados muestran que la respuesta de $DLTC_t$ ante impulsos en
-los términos de error fue estadísticamente significativa sólo para
-algunos de los casos y en periodos cortos de tiempo. El resto de los
-resultados de Impulso-Respuesta se puede replicar con el código
+```{r IRsignif, include=FALSE}
+# Choques, distintos del propio, con banda que excluye al cero en algún mes
+ir_sig <- sapply(names(IR_DLTC$irf), function(k)
+  sum(IR_DLTC$Lower[[k]] > 0 | IR_DLTC$Upper[[k]] < 0))
+stopifnot(ir_sig["DLTC"] >= 1, all(ir_sig <= 6))
+```
+
+Las respuestas son breves: ninguna se distingue de cero más de
+`r max(ir_sig)` meses. Es lo que esperamos de series en diferencias
+logarítmicas, cuyas raíces están lejos de 1: un choque altera la tasa de
+variación por poco tiempo. Esto no significa que su efecto sobre el
+*nivel* del tipo de cambio desaparezca, ya que el nivel acumula esas
+variaciones. El resto de los resultados se puede replicar con el código
 disponible en el repositorio de GitHub del proyecto.
+
+### Descomposición de la varianza {#sec-fevd}
+
+El análisis de Impulso-Respuesta dice *cómo* reacciona una variable ante
+un choque. La descomposición de la varianza del error de pronóstico
+contesta otra pregunta: *qué tan importante* es cada choque para explicar
+los movimientos de esa variable.
+
+El error de pronosticar $\mathbf{X}_{t+h}$ con información hasta $t$ se
+debe a los choques que ocurren entre $t+1$ y $t+h$:
+
+\begin{equation}
+    \mathbf{X}_{t+h} - \mathbb{E}_t[\mathbf{X}_{t+h}] = \sum_{i=0}^{h-1} \Psi_i \mathbf{U}_{t+h-i}
+\end{equation}
+
+Los elementos de $\mathbf{U}_t$ están correlacionados entre sí, de modo que
+no podemos atribuir a cada uno una parte de la varianza. Para hacerlo los
+transformamos en choques no correlacionados mediante la factorización de
+Cholesky, $\mathbf{\Sigma}_{UU} = \mathbf{P} \mathbf{P}'$, con $\mathbf{P}$
+triangular inferior. Si definimos $\Theta_i = \Psi_i \mathbf{P}$, la
+proporción de la varianza del error de pronóstico de la variable $j$ que se
+debe al choque $k$ es:
+
+\begin{equation}
+    \omega_{jk}(h) = \frac{\sum_{i=0}^{h-1} \theta_{jk,i}^2}{\sum_{i=0}^{h-1} \sum_{m=1}^{K} \theta_{jm,i}^2}
+    (\#eq:FEVD)
+\end{equation}
+
+Donde $\theta_{jk,i}$ es el elemento $(j,k)$ de $\Theta_i$ y $K$ es el
+número de variables. Para cada $j$ y $h$ las proporciones suman 1
+[@lutkepohl2005].
+
+La factorización tiene un costo: el **orden de las variables importa**. La
+primera sólo reacciona en el mismo mes a su propio choque; la última
+reacciona a todos. Es un supuesto económico, no un resultado estadístico,
+como veremos con detalle en la Sección \@ref(sec-recursivo).
+
+**Ejemplo**. Descompongamos la varianza del $VAR(2)$ con dos órdenes. El
+primero es el que hemos usado, que coloca al final la producción
+industrial de Estados Unidos. El segundo la coloca al principio, seguida
+del IGAE, los Cetes, el tipo de cambio y el INPC. Este último es más
+razonable: México es una economía pequeña respecto de Estados Unidos, así
+que un choque estadounidense puede afectar el mismo mes a México, y no al
+revés.
+
+```{r FEVD, warning=FALSE, message=FALSE}
+orden_2 <- c("DLIPI", "DLIGAE", "DLCETE28", "DLTC", "DLINPC")
+VAR_o2  <- vars::VAR(Datos[, orden_2], p = 2, type = "const")
+
+vd_1 <- vars::fevd(VAR_p,  n.ahead = 24)
+vd_2 <- vars::fevd(VAR_o2, n.ahead = 24)
+
+# Porcentajes a 12 meses para tres variables, con las columnas en el
+# mismo orden en ambos casos
+v_exp   <- c("DLINPC", "DLTC", "DLIGAE")
+fila_vd <- function(vd, h) {
+  100 * t(sapply(v_exp, function(v) vd[[v]][h, colnames(Datos)]))
+}
+o1_12 <- fila_vd(vd_1, 12)
+o2_12 <- fila_vd(vd_2, 12)
+
+cor_u   <- cor(residuals(VAR_p))["DLIGAE", "DLIPI"]
+VAR_pre <- vars::VAR(window(Datos, end = c(2019, 12)), p = 2, type = "const")
+cor_pre <- cor(residuals(VAR_pre))["DLIGAE", "DLIPI"]
+VAR_pr2 <- vars::VAR(window(Datos, end = c(2019, 12))[, orden_2], p = 2,
+                     type = "const")
+pre_12  <- 100 * vars::fevd(VAR_pr2, n.ahead = 12)$DLIGAE[12, "DLIPI"]
+
+stopifnot(o1_12["DLIGAE", "DLIPI"] < 10, o2_12["DLIGAE", "DLIPI"] > 45,
+          o1_12["DLINPC", "DLINPC"] > 85, o2_12["DLINPC", "DLINPC"] > 85,
+          o1_12["DLTC", "DLTC"] > 85, o2_12["DLTC", "DLTC"] > 85,
+          max(abs(fila_vd(vd_2, 24) - o2_12)) < 1,
+          cor_u > 0.6, cor_pre < 0.4, pre_12 < 30)
+
+knitr::kable(
+  data.frame(o = rep(c("IPI al final", "IPI al principio"), each = 3),
+             v = rep(paste0("$", v_exp, "$"), 2),
+             round(rbind(o1_12, o2_12), 1)),
+  col.names = c("Orden", "Variable", "INPC", "TC", "CETE28", "IGAE", "IPI"),
+  caption = "Descomposición de la varianza del error de pronóstico a 12 meses: porcentaje atribuido al choque de cada columna.",
+  align = c("l", "l", rep("r", 5)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+Hay resultados que no dependen del orden. La inflación y el tipo de cambio
+se explican sobre todo por sus propios choques: más de 85\% en ambos casos.
+Conocer las demás variables ayuda poco a pronosticarlas.
+
+El resultado del IGAE, en cambio, depende por completo del orden. Los
+choques a la industria estadounidense explican
+`r round(o1_12["DLIGAE", "DLIPI"], 1)`\% de su varianza si el IPI va al
+final y `r round(o2_12["DLIGAE", "DLIPI"], 1)`\% si va al principio. La causa
+es que los residuales de ambas ecuaciones tienen una correlación de
+`r round(cor_u, 2)`: hay un movimiento común dentro del mes que los datos no
+pueden asignar por sí solos, y Cholesky se lo entrega a la variable que
+aparece primero.
+
+Falta una comprobación. Esa correlación podría deberse a la pandemia, que
+detuvo ambas economías a la vez. Con datos hasta 2019 baja a
+`r round(cor_pre, 2)`, y la participación del IPI en el IGAE, aun colocado al
+principio, es de `r round(pre_12, 1)`\%.
+
+**Conclusión del ejemplo.** Decir que "Estados Unidos explica más de la
+mitad de las fluctuaciones de la actividad en México" sería técnicamente
+correcto y engañoso: la cifra depende de un supuesto sobre el orden y, en
+gran parte, de unos cuantos meses de 2020. Lo que sí podemos sostener es
+que hay un vínculo dentro del mismo mes entre ambas economías y que la
+inflación y el tipo de cambio responden sobre todo a sus propios choques.
+Siempre que se reporte una descomposición de la varianza conviene
+justificar el orden con un argumento económico, mostrar al menos uno
+alternativo y verificar que el resultado no proviene de un episodio
+extraordinario.
 
 ## Identificación de los Choques Estructurales en los Modelos VAR
 
@@ -929,7 +1091,7 @@ El método para recuperar dicha matriz ha generado gran debate en el análisis m
 
 ***Nota: Los paquetes disponibles en R son un poco limitados en cuanto a los métodos de identificación de las innovaciones estructurales relacionados con la teoría económica. En los trabajos actuales de macroeconometría suele ocuparse, mayoritariamente, el método de Identificación Recursiva. Para los métodos de Restricción de largo plazo y de Imposición de restricciones de signo, el repositorio del proyecto incluye un script de Matlab complementario.***
 
-### VAR Recursivo - Identificación Recursiva
+### VAR Recursivo - Identificación Recursiva {#sec-recursivo}
 
 Una de las formas más populares para recuperar las innovaciones estructurales es mediante la *identificación recursiva*, un caso particular de las restricciones de corto plazo que se implementa utilizando la **descomposición de Cholesky**.
 
@@ -1220,6 +1382,11 @@ largo plazo. Es decir, estas no suelen tomar caminos o trayectorias
 diferentes, excepto por períodos de tiempo transitorios y eventuales. A
 continuación, utilizaremos la definición de Engle y Granger
 [-@englegrangercointegration1987] de cointegración.
+
+La cointegración es lo que distingue una relación genuina entre series
+$I(1)$ de una regresión espuria como la de la Sección \@ref(sec-espuria):
+en la primera la combinación de las series es estacionaria; en la segunda,
+no.
 
 Sea $\mathbf{Y}$ un vector de k-series de tiempo, decimos que los
 elementos en $\mathbf{Y}$ están cointegrados en un orden (d, c), es
@@ -2049,7 +2216,7 @@ una función del logaritmo del ingreso real (LRY), de la tasa de los bonos
 (IBO) y de la tasa de los depósitos bancarios (IDE).
 
 -   El problema es que la aplicación de una regresión de MCO en datos no
-    estacionarios daría lugar a una regresión espuria.
+    estacionarios daría lugar a una regresión espuria (Sección \@ref(sec-espuria)).
 
 -   Los parámetros estimados serían consistentes solo si las series
     estuvieran cointegradas.

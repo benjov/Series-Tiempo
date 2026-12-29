@@ -466,6 +466,38 @@ la prueba DF sin rezagos tiene un tamaño distorsionado y puede llevar a
 conclusiones equivocadas, por lo que en el trabajo aplicado se reporta la
 versión aumentada.
 
+Dijimos que los rezagos deben bastar para que los residuales de la
+regresión de prueba no estén autocorrelacionados. El Cuadro
+\@ref(tab:tab-ADF-resid) lo verifica con la prueba de Ljung-Box.
+
+```{r tab-ADF-resid, warning=FALSE, message=FALSE}
+source("Diagnostico.R")
+
+lb_adf <- function(obj) {
+  sapply(c(12, 24), function(m)
+    Box.test(obj@res, lag = m, type = "Ljung-Box")$p.value)
+}
+res_adf <- rbind(lb_adf(df_nA), lb_adf(df_nB), lb_adf(df_nC),
+                 lb_adf(adf_nA), lb_adf(adf_nB), lb_adf(adf_nC))
+
+# La prueba sin rezagos deja autocorrelación; la aumentada la elimina
+stopifnot(all(res_adf[1:3, ] < 0.05), all(res_adf[4:6, ] > 0.05))
+
+knitr::kable(
+  data.frame(p = c("DF, modelo A", "DF, modelo B", "DF, modelo C",
+                   "ADF, modelo A", "ADF, modelo B", "ADF, modelo C"),
+             r = rep(c(0, p_lags), each = 3),
+             a = fmt_p(res_adf[, 1]), b = fmt_p(res_adf[, 2])),
+  col.names = c("Prueba", "Rezagos", "$Q(12)$", "$Q(24)$"),
+  caption = "Valores $p$ de la prueba de Ljung-Box sobre los residuales de las regresiones de prueba para $LTC_t$ en niveles.",
+  align = c("l", "c", "r", "r"), booktabs = TRUE, escape = FALSE)
+```
+
+Los residuales de la prueba DF simple sí están autocorrelacionados, de
+modo que sus valores críticos no son confiables; con `r p_lags` rezagos la
+autocorrelación desaparece. En este ejemplo ambas pruebas concluyen lo
+mismo, pero sólo la segunda lo hace con fundamento.
+
 #### Pruebas conjuntas y estrategia secuencial
 
 Las pruebas anteriores contrastan una sola restricción, $H_0: \beta = 0$.
@@ -512,7 +544,8 @@ joint_df <- data.frame(
 knitr::kable(
   joint_df,
   col.names = c("Prueba", "Estadístico $F$", cv_cols),
-  caption   = paste("Pruebas conjuntas de la prueba ADF (5 rezagos) para",
+  caption   = paste(paste0("Pruebas conjuntas de la prueba ADF (", p_lags,
+                           " rezagos) para"),
                     "$LTC_t$. Las hipótesis nulas son las enunciadas arriba:",
                     "$\\phi_1$: $(\\alpha, \\beta) = (0,0)$;",
                     "$\\phi_2$: $(\\alpha, \\delta, \\beta) = (0,0,0)$;",
@@ -737,14 +770,308 @@ de raíz unitaria ni siquiera permitiendo un quiebre estructural
 endógeno. El resultado es informativo en dos sentidos. Primero, descarta
 que la no estacionariedad detectada por las pruebas anteriores sea un
 artefacto de un cambio estructural no modelado. Segundo, las fechas de
-quiebre estimadas --que la prueba selecciona minimizando el estadístico
-$t$-- corresponden a episodios reconocibles de la historia cambiaria
-reciente de México, aun cuando el quiebre no baste para revertir la
-conclusión sobre la raíz unitaria. Conviene recordar que la prueba ZA
+quiebre estimadas son muy distintas según el modelo
+(`r za_df$Quiebre[1]`, `r za_df$Quiebre[2]` y `r za_df$Quiebre[3]`). La
+segunda coincide con el inicio de la pandemia, pero la prueba siempre
+devuelve alguna fecha, la que minimiza el estadístico $t$, exista o no un
+quiebre. Cuando no se rechaza la hipótesis nula, esas fechas no deben
+interpretarse como evidencia de un cambio estructural. Conviene recordar que la prueba ZA
 tiene como hipótesis nula una raíz unitaria **sin** quiebre, de modo que
 un rechazo debe interpretarse con cuidado: puede deberse a la
 estacionariedad de la serie o a la presencia de un quiebre bajo la propia
 hipótesis nula.
+
+### Conclusión del ejemplo: el tipo de cambio
+
+El Cuadro \@ref(tab:tab-UR-cierre) reúne los resultados al 5\% de todas las
+pruebas aplicadas a $LTC_t$.
+
+```{r tab-UR-cierre, warning=FALSE}
+rech_izq <- function(obj) as.numeric(obj@teststat)[1] < as.numeric(obj@cval[1, 2])
+rech_kpss <- function(obj) as.numeric(obj@teststat) > as.numeric(obj@cval)[2]
+rech_za <- function(obj) obj@teststat < obj@cval[2]
+
+ur_niv <- c(rech_izq(adf_nA), rech_izq(adf_nB), rech_izq(pp_nA),
+            rech_izq(pp_nB), rech_kpss(kpss_nA), rech_kpss(kpss_nB))
+ur_dif <- c(rech_izq(adf_dA), rech_izq(adf_dB), rech_izq(pp_dA),
+            rech_izq(pp_dB), rech_kpss(kpss_dA), rech_kpss(kpss_dB))
+
+# Las conclusiones siguientes descansan en estos resultados
+stopifnot(!any(ur_niv[1:4]), all(ur_niv[5:6]),
+          all(ur_dif[1:4]), !any(ur_dif[5:6]),
+          !rech_za(za_A), !rech_za(za_B), !rech_za(za_C),
+          all(joint_df$Estadistico < joint_df$CV_5))
+
+si_no <- function(x) ifelse(x, "Rechaza", "No rechaza")
+knitr::kable(
+  data.frame(
+    p = c("ADF, tendencia", "ADF, constante", "PP, tendencia",
+          "PP, constante", "KPSS, tendencia", "KPSS, constante",
+          "ZA, tres modelos"),
+    h = c(rep("Raíz unitaria", 4), rep("Estacionaria", 2), "Raíz unitaria"),
+    n = c(si_no(ur_niv), "No rechaza"),
+    d = c(si_no(ur_dif), "---")),
+  col.names = c("Prueba", "Hipótesis nula", "$LTC_t$", "$\\Delta LTC_t$"),
+  caption = "Decisión de cada prueba al 5\\% para el logaritmo del tipo de cambio.",
+  align = c("l", "l", "c", "c"), booktabs = TRUE, escape = FALSE)
+```
+
+**Conclusión del ejemplo.** El logaritmo del tipo de cambio es $I(1)$. La
+evidencia es sólida porque pruebas con hipótesis nulas opuestas coinciden,
+los residuales de la prueba ADF no están autocorrelacionados y el
+resultado se mantiene al permitir un quiebre. De aquí se siguen tres
+consecuencias:
+
+- *Económica.* Un choque al tipo de cambio no se revierte por sí solo: una
+  depreciación desplaza el nivel de manera permanente y no hay una
+  "paridad normal" a la que la serie regrese. Lo que sí tiene una media
+  estable es su tasa de variación.
+
+- *De modelado.* Los modelos $ARMA$ del capítulo anterior deben aplicarse a
+  $\Delta LTC_t$, no a $LTC_t$.
+
+- *De alcance.* No rechazar una raíz unitaria no equivale a demostrarla.
+  Un proceso estacionario muy persistente produciría resultados parecidos
+  en una muestra de este tamaño, por lo que la conclusión correcta es que
+  los datos son compatibles con una raíz unitaria.
+
+Falta una consecuencia más, quizá la más importante: qué ocurre cuando una
+serie como ésta se usa en una regresión.
+
+## Regresión espuria {#sec-espuria}
+
+### El problema
+
+Supongamos dos caminatas aleatorias **independientes**:
+
+\begin{eqnarray*}
+    Y_t & = & Y_{t-1} + U_t \\
+    Z_t & = & Z_{t-1} + V_t
+\end{eqnarray*}
+
+Donde $U_t$ y $V_t$ son ruidos blancos sin relación alguna entre sí.
+Estimemos por Mínimos Cuadrados Ordinarios la regresión:
+
+\begin{equation}
+    Y_t = \alpha + \beta Z_t + \varepsilon_t
+    (\#eq:RegEspuria)
+\end{equation}
+
+Como las series son independientes, el valor verdadero es $\beta = 0$ y
+esperaríamos rechazar $H_0: \beta = 0$ en sólo 5\% de los casos al usar ese
+nivel de significancia. Granger y Newbold [-@grangernewbold1974] mostraron
+mediante simulaciones que no es así: la hipótesis se rechaza la mayoría
+de las veces. Llamaron **regresión espuria** a este fenómeno, en el que
+aparece una relación estadísticamente significativa donde no existe
+ninguna.
+
+La razón está en el error de la ecuación \@ref(eq:RegEspuria). Si
+$\beta = 0$, entonces $\varepsilon_t = Y_t - \alpha$, que tiene una raíz
+unitaria. La inferencia usual supone errores estacionarios, y aquí esa
+condición falla. Phillips [-@phillips1986] demostró las consecuencias
+cuando $T \rightarrow \infty$:
+
+1. El estadístico $t$ no converge a una distribución: crece a la tasa
+   $\sqrt{T}$. Con más datos es **más** probable concluir que la relación
+   existe.
+
+2. El coeficiente $\hat{\beta}$ no converge a cero, sino a una variable
+   aleatoria. Lo mismo ocurre con el $R^2$.
+
+3. El estadístico de Durbin-Watson (DW), que es cercano a 2 cuando no hay
+   autocorrelación de primer orden, converge a cero.
+
+El último resultado da una señal de alerta: Granger y Newbold
+[-@grangernewbold1974] sugieren sospechar de toda regresión entre series de
+tiempo en la que el $R^2$ sea mayor que el DW.
+
+### Un experimento de Monte Carlo
+
+Comprobemos estos resultados. Para cada tamaño de muestra simulamos 1,000
+pares de series independientes y estimamos la ecuación
+\@ref(eq:RegEspuria). Repetimos el ejercicio con ruido blanco, que sirve
+como punto de comparación.
+
+```{r tab-espuria-mc, warning=FALSE}
+set.seed(1974)
+
+# Una réplica: estadístico t, R2 y DW de la regresión entre dos series
+# independientes. rho = 1: caminatas aleatorias; rho = 0: ruido blanco.
+una_replica <- function(n, rho) {
+  y <- as.numeric(stats::filter(rnorm(n), rho, method = "recursive"))
+  z <- as.numeric(stats::filter(rnorm(n), rho, method = "recursive"))
+  y <- y - mean(y)
+  z <- z - mean(z)
+  b <- sum(y * z) / sum(z^2)
+  u <- y - b * z
+  c(t  = b / sqrt(sum(u^2) / (n - 2) / sum(z^2)),
+    R2 = 1 - sum(u^2) / sum(y^2),
+    DW = sum(diff(u)^2) / sum(u^2))
+}
+
+experimento <- function(n, rho) {
+  r <- replicate(1000, una_replica(n, rho))
+  c(100 * mean(abs(r["t", ]) > 1.96), mean(abs(r["t", ])),
+    mean(r["R2", ]), mean(r["DW", ]))
+}
+
+n_mc   <- c(50, 100, 250, 500, 1000)
+mc_rw  <- t(sapply(n_mc, experimento, rho = 1))
+mc_rb  <- t(sapply(n_mc, experimento, rho = 0))
+
+stopifnot(all(diff(mc_rw[, 1]) > 0), mc_rw[1, 1] > 60, mc_rw[5, 1] > 85,
+          all(mc_rb[, 1] > 2), all(mc_rb[, 1] < 9), mc_rw[5, 4] < 0.05,
+          diff(range(mc_rw[, 3])) < 0.05)
+
+ajusta_ancho(knitr::kable(
+  data.frame(s = c(rep("Caminatas aleatorias", 5), rep("Ruido blanco", 5)),
+             n = rep(n_mc, 2), round(rbind(mc_rw, mc_rb), 2)),
+  col.names = c("Series", "$T$", paste0("Rechazos (", pct, ")"),
+                "$\\lvert t \\rvert$ medio", "$R^2$ medio", "DW medio"),
+  caption = "Regresiones entre series independientes: porcentaje de rechazos de $H_0: \\beta = 0$ al 5\\% y promedios de 1,000 réplicas.",
+  align = c("l", rep("r", 5)), booktabs = TRUE, escape = FALSE))
+```
+
+Con ruido blanco la prueba funciona: rechaza alrededor de 5\% de las veces
+sin importar el tamaño de muestra. Con caminatas aleatorias rechaza
+`r round(mc_rw[1, 1])`\% de las veces con 50 observaciones y
+`r round(mc_rw[5, 1])`\% con 1,000. El estadístico $t$ medio crece, el
+$R^2$ medio no se acerca a cero y el DW sí, tal como predice la teoría.
+Reunir más datos no corrige el problema: lo agrava.
+
+### Un ejemplo con datos reales: precios en México y CO$_2$ en Hawái
+
+**Paso 1. Los datos.** Relacionemos el INPC de México con la concentración
+de dióxido de carbono medida en el observatorio de Mauna Loa, Hawái,
+ambos en logaritmos y sin estacionalidad, de enero de 2000 a
+`r fin_txt`. Ninguna teoría dice que el CO$_2$ medido en una isla del
+Pacífico determine los precios mexicanos.
+
+```{r espDatos, warning=FALSE, message=FALSE, fig.cap = "Logaritmos del INPC de México y de la concentración de CO$_2$ en Mauna Loa, estandarizados. Fuente: elaboración propia con datos del INEGI, de NOAA/GML y de Scripps Institution of Oceanography", fig.align='center', fig.height=4}
+# Fuente: Xin Lan, NOAA/GML (gml.noaa.gov/ccgg/trends/) y Ralph Keeling,
+# Scripps Institution of Oceanography
+Co2  <- read.csv("BD/CO2_MaunaLoa.csv")
+lco2 <- ts(log(Co2$CO2), start = c(2000, 1), frequency = 12)
+esp  <- ts.intersect(INPC = LDatos[, "INPC"], CO2 = lco2)
+stopifnot(nrow(esp) == T_obs)
+
+estandar <- function(x) (x - mean(x)) / sd(x)
+ts.plot(estandar(esp[, "INPC"]), estandar(esp[, "CO2"]),
+        gpars = list(col = c("darkgreen", "darkred"), xlab = "Tiempo",
+                     ylab = "Desviaciones estándar"))
+legend("topleft", c("INPC", "CO2"), col = c("darkgreen", "darkred"),
+       lty = 1, bty = "n")
+```
+
+**Paso 2. Orden de integración.** Aplicamos la guía del capítulo a las dos
+series. Como ambas crecen, en niveles incluimos una tendencia.
+
+```{r espRU, warning=FALSE}
+ru_esp <- function(x, det_adf, det_kpss) {
+  c(ur.df(as.numeric(x), type = det_adf, lags = p_lags)@teststat[1],
+    ur.kpss(as.numeric(x), type = det_kpss)@teststat)
+}
+tab_esp <- rbind(ru_esp(esp[, "INPC"], "trend", "tau"),
+                 ru_esp(esp[, "CO2"], "trend", "tau"),
+                 ru_esp(diff(esp[, "INPC"]), "drift", "mu"),
+                 ru_esp(diff(esp[, "CO2"]), "drift", "mu"))
+
+stopifnot(tab_esp[1:2, 1] > -3.42, tab_esp[1:2, 2] > 0.146,
+          tab_esp[3:4, 1] < -2.87, tab_esp[3:4, 2] < 0.463)
+
+knitr::kable(
+  data.frame(s = c("$log(INPC_t)$", "$log(CO2_t)$",
+                   "$\\Delta log(INPC_t)$", "$\\Delta log(CO2_t)$"),
+             a = round(tab_esp[, 1], 2), ca = c(-3.42, -3.42, -2.87, -2.87),
+             k = round(tab_esp[, 2], 2), ck = c(0.146, 0.146, 0.463, 0.463),
+             o = c("I(1)", "I(1)", "I(0)", "I(0)")),
+  col.names = c("Serie", "ADF", "Crítico 0.05", "KPSS", "Crítico 0.05",
+                "Conclusión"),
+  caption = "Pruebas de raíz unitaria para el INPC y el CO$_2$: con tendencia en niveles y con constante en diferencias.",
+  align = c("l", rep("r", 4), "c"), booktabs = TRUE, escape = FALSE)
+```
+
+Las dos series son $I(1)$, así que existe el riesgo de una regresión
+espuria.
+
+**Paso 3. Estimación.** Estimamos la regresión en niveles y en primeras
+diferencias. Para la segunda usamos errores estándar de Newey y West, que
+son válidos aunque los residuales estén autocorrelacionados.
+
+```{r espReg, warning=FALSE}
+D_esp   <- diff(esp)
+esp_niv <- lm(esp[, "INPC"] ~ esp[, "CO2"])
+esp_dif <- lm(D_esp[, "INPC"] ~ D_esp[, "CO2"])
+
+t_niv  <- coef(summary(esp_niv))[2, 3]
+nw_dif <- lmtest::coeftest(esp_dif,
+            vcov. = sandwich::NeweyWest(esp_dif, lag = 12, prewhite = FALSE))
+r2_esp <- c(summary(esp_niv)$r.squared, summary(esp_dif)$r.squared)
+dw_esp <- c(lmtest::dwtest(esp_niv)$statistic,
+            lmtest::dwtest(esp_dif)$statistic)
+
+# Engle-Granger: residuales de la regresión en niveles
+eg_esp <- c(ur.df(residuals(esp_niv), type = "none",
+                  lags = p_lags)@teststat[1],
+            ur.df(residuals(esp_niv), type = "none", lags = 12,
+                  selectlags = "AIC")@teststat[1])
+
+stopifnot(r2_esp[1] > 0.99, t_niv > 200, dw_esp[1] < 0.2,
+          r2_esp[2] < 0.01, nw_dif[2, 4] > 0.10, all(eg_esp > -3.34))
+
+knitr::kable(
+  data.frame(m = c("Niveles", "Primeras diferencias"),
+             b = round(c(coef(esp_niv)[2], coef(esp_dif)[2]), 2),
+             t = round(c(t_niv, nw_dif[2, 3]), 2),
+             r = formatC(r2_esp, format = "f", digits = 3),
+             d = round(dw_esp, 2)),
+  col.names = c("Regresión", "$\\hat{\\beta}$", "Estadístico $t$", "$R^2$",
+                "DW"),
+  caption = "Regresiones del INPC de México sobre la concentración de CO$_2$. En diferencias, el estadístico $t$ usa errores estándar de Newey-West con 12 rezagos.",
+  align = c("l", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+El Cuadro \@ref(tab:espReg) parece mostrar un hallazgo extraordinario: el
+CO$_2$ "explica" `r round(100 * r2_esp[1], 1)`\% de la variación del INPC,
+con un estadístico $t$ de `r round(t_niv)`. Pocos modelos económicos
+logran un ajuste así.
+
+**Paso 4. Diagnóstico.** Tres comprobaciones deshacen el hallazgo:
+
+- *El DW es `r round(dw_esp[1], 2)`*, muy cercano a cero y menor que el
+  $R^2$: la señal de alerta de Granger y Newbold.
+
+- *No se rechaza que los residuales tengan raíz unitaria.* La estadística ADF es
+  `r round(eg_esp[1], 2)` con `r p_lags` rezagos y `r round(eg_esp[2], 2)`
+  si se eligen con el criterio de Akaike. Ninguna es menor que $-3.34$, el
+  valor crítico al 5\% para residuales de una regresión con dos variables
+  [@mackinnon1996]. No hay evidencia de que las series compartan una
+  relación estable de largo plazo.
+
+- *La relación desaparece en diferencias.* El $R^2$ cae a
+  `r formatC(r2_esp[2], format = "f", digits = 3)` y el coeficiente deja de
+  ser significativo (valor $p$ de `r fmt_p(nw_dif[2, 4])`). Los meses en que
+  el CO$_2$ crece más no son meses de mayor inflación.
+
+**Conclusión del ejemplo.** La regresión en niveles es espuria. Las dos
+series crecieron durante el periodo, y eso basta para producir un $R^2$
+casi perfecto. De aquí se desprenden tres enseñanzas:
+
+- *Un $R^2$ alto y un estadístico $t$ grande no prueban nada por sí solos*
+  cuando las series son $I(1)$. En este caso reconocimos el absurdo porque
+  las variables lo delatan; con dos variables económicas plausibles, el
+  mismo error pasaría inadvertido.
+
+- *El orden de integración se revisa antes de estimar.* Es la razón
+  práctica para estudiar las pruebas de este capítulo.
+
+- *Diferenciar protege, pero no siempre es la mejor respuesta.* Cuando dos
+  series $I(1)$ sí comparten una relación de largo plazo, los residuales de
+  la regresión en niveles son estacionarios y diferenciar desecha esa
+  información. Ese caso se llama **cointegración**, y en la Sección
+  \@ref(sec-petroleo) veremos un ejemplo en el que la misma prueba da el
+  resultado contrario.
 
 ## Resumen y Guía de Decisión
 
@@ -791,9 +1118,11 @@ La convención en la práctica econométrica es aplicar las pruebas siguiendo el
 
 5. **En todos los casos**: reportar los tres modelos (A, B y C) y los valores críticos al 1\%, 5\% y 10\% para transparencia y replicabilidad.
 
-Tres advertencias finales son indispensables para el trabajo aplicado:
+Cuatro advertencias finales son indispensables para el trabajo aplicado:
 
 - **Evitar la sobrediferenciación.** Diferenciar una serie que ya es estacionaria --o que es estacionaria alrededor de una tendencia determinística-- introduce un componente de medias móviles no invertible con raíz unitaria en el polinomio $\beta(L)$ (véase el Ejercicio 2 de este capítulo), infla la varianza de la serie y deteriora los pronósticos. La decisión de diferenciar debe apoyarse en las pruebas y no aplicarse por rutina.
+
+- **No estimar regresiones en niveles entre series $I(1)$ sin verificar los residuales.** Si éstos tienen raíz unitaria, la regresión es espuria (Sección \@ref(sec-espuria)).
 
 - **Determinar el orden de integración de manera secuencial.** Si se sospecha que una serie puede ser $I(2)$, el procedimiento correcto no es aplicar la prueba en niveles, sino comenzar por la diferencia de mayor orden: se prueba primero si $\Delta Y_t$ tiene raíz unitaria y, sólo si se rechaza, se prueba $Y_t$. Este orden --conocido como el procedimiento de Dickey y Pantula [-@dickeypantula1987]-- evita concluir erróneamente que una serie es $I(1)$ cuando en realidad tiene dos raíces unitarias.
 
@@ -841,3 +1170,9 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     a. Aplique la prueba de Zivot-Andrews (`ur.za()`) con los tres modelos: intercepto, tendencia y ambos.
     b. Reporte, para cada modelo, el estadístico de prueba, los valores críticos y la fecha de quiebre estimada. ¿Coincide la fecha detectada con alguno de los episodios mencionados?
     c. Compare la conclusión de la prueba ZA con la que obtuvo mediante ADF en el ejercicio anterior. ¿Cambia la evidencia sobre la raíz unitaria una vez que se permite un quiebre estructural?
+
+7. **(Computacional)** Explore la regresión espuria de la Sección \@ref(sec-espuria).
+
+    a. Repita el experimento de Monte Carlo con procesos AR(1) independientes y $a_1 = 0.95$. ¿Desaparece el problema por ser estacionarias las series? Compare con errores estándar de Newey-West.
+    b. Repita el experimento con caminatas aleatorias con deriva. ¿Qué ocurre con el $R^2$ medio y por qué?
+    c. Regrese $LTC_t$ sobre el logaritmo del CO$_2$ (`BD/CO2_MaunaLoa.csv`) y siga los cuatro pasos del ejemplo. ¿Llega a la misma conclusión?
