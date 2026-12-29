@@ -1339,13 +1339,20 @@ con los $r$ valores propios positivos, mismos que están asociados con la
 prueba de hipótesis de cointegración. Dicha hipótesis está basada en dos
 estadísticas con las que se determina el rango $r$ de $\Pi$:
 
-1.  Prueba de Traza: $H_0 :$ Existen al menos $r$ valores propios
-    positivos o Existen al menos $r$ relaciones de largo plazo
-    estacionarias.
+1.  Prueba de la Traza: $H_0 :$ existen **a lo más** $r$ valores propios
+    positivos, es decir, a lo más $r$ relaciones de largo plazo
+    estacionarias. La hipótesis alternativa es que existen más de $r$.
 
-2.  Prueba del valor propio máximo o $\lambda_{max}$: $H_0 :$ Existen
-    $r$ valores propios positivos o Existen $r$ relaciones de largo
-    plazo estacionarias.
+2.  Prueba del valor propio máximo o $\lambda_{max}$: $H_0 :$ existen
+    $r$ valores propios positivos, es decir, $r$ relaciones de largo
+    plazo estacionarias. La hipótesis alternativa es que existen
+    $r + 1$.
+
+Ambas pruebas se aplican de forma secuencial: se comienza con $r = 0$ y,
+mientras la hipótesis nula se rechace, se aumenta $r$ en una unidad. El
+rango de cointegración es el primer valor de $r$ para el cual la
+hipótesis nula **no** se rechaza. Si ni siquiera se rechaza $r = 0$, no
+hay evidencia de cointegración.
 
 **Ejemplo**. Para ejemplificar el procedimiento de cointegración
 utilizaremos las series de INPC, Tipo de Cambio, rendimiento de los
@@ -1592,11 +1599,8 @@ Considerando lo anterior, podemos determinar $\hat{U}_t$ para esta
 ecuación de cointegración. En la Figura \@ref(fig:fig84) mostramos los
 residuales estimados. Derivado de la inspección visual, parecería que
 estos no son estacionarios --cuando, de existir cointegración, deberían
-serlo--. De esta forma, una prueba deseable es aplicar todas las pruebas
-de raíces unitarias a esta serie para verificar que es I(0); al hacerlo
-(el código está disponible en el repositorio del proyecto) se encuentra
-que es posible que no sea estacionaria, por lo que la evidencia de
-cointegración debe tomarse con cautela.
+serlo--. La inspección visual debe acompañarse de una prueba, que
+aplicamos después de la figura.
 
 ```{r fig84, fig.cap = "Residuales estimados de la ecuación de cointegración, $\\hat{U}_t = \\boldsymbol{\\hat{\\beta}}' \\mathbf{Y}_t$", fig.align='center'}
 
@@ -1614,6 +1618,307 @@ plot(U,
 abline(h = mean(U), lty = 2, col = "gray40")
 
 ```
+
+```{r CointCierre, include=FALSE}
+adf_U  <- ur.df(as.numeric(U), type = "none", lags = 12, selectlags = "AIC")
+adf_U  <- adf_U@teststat[1]
+vec_5  <- cajorls(CA_1, r = 1)
+alfa_5 <- sapply(coef(summary(vec_5$rlm)), function(m) m["ect1", c(1, 3)])
+bg_5   <- vars::serial.test(vec2var(CA_1, r = 1), lags.bg = 5,
+                            type = "BG")$serial$p.value
+
+# La conclusión descansa en estos resultados. Con beta normalizado en LINPC,
+# un coeficiente positivo en su ecuación aleja a la serie del equilibrio.
+stopifnot(adf_U > -4.42, alfa_5[1, 1] > 0, alfa_5[2, 1] > 2, bg_5 < 0.05)
+```
+
+**Conclusión del ejemplo.** La prueba de la traza encontró un vector de
+cointegración, pero tres verificaciones lo ponen en duda:
+
+1.  *Los residuales no son estacionarios.* La estadística ADF es
+    `r round(adf_U, 2)`, lejos de $-4.42$, el valor crítico asintótico al
+    5\% para cinco variables. Ese valor es más exigente que el de una
+    prueba ADF ordinaria porque los residuales provienen de una relación
+    estimada [@mackinnon1996].
+
+2.  *No hay corrección de error.* En la ecuación del INPC el coeficiente
+    de ajuste es positivo y significativo ($t = `r round(alfa_5[2, 1], 1)`$).
+    Con el vector normalizado en $LINPC_t$ y la convención
+    $\boldsymbol{\alpha} \boldsymbol{\beta}'$ que usa el programa, debería ser
+    negativo: el sistema estimado se aleja del supuesto equilibrio en
+    lugar de regresar a él.
+
+3.  *El modelo está mal especificado.* Los residuales del VEC muestran
+    autocorrelación (valor $p$ de la prueba Breusch-Godfrey de
+    `r fmt_p(bg_5)`), con lo que los valores críticos de Johansen dejan de
+    ser confiables.
+
+La conclusión es que **no hay evidencia creíble de cointegración** entre
+estas cinco series. No sorprende, pues advertimos desde el principio que
+no había una teoría clara que las uniera. Rechazar $r = 0$ es necesario,
+pero no suficiente: una relación de largo plazo creíble necesita además un
+motivo económico, residuales estacionarios y coeficientes de ajuste con el
+signo correcto. El ejemplo siguiente sí reúne esos elementos.
+
+### Un ejemplo completo: los precios del petróleo WTI y Brent {#sec-petroleo}
+
+**Paso 1. Una razón para esperar cointegración.** El WTI y el Brent son
+los petróleos de referencia de Estados Unidos y de Europa. Son productos
+muy parecidos y pueden transportarse, así que si uno se encarece
+demasiado respecto del otro conviene comprar el barato y vender el caro.
+Ese arbitraje debería impedir que los precios se separen sin límite,
+aunque cada uno por su lado sea impredecible. Es la *ley de un solo
+precio*, y en logaritmos sugiere una relación con coeficiente 1:
+$log(WTI_t) - log(Brent_t) = c + Z_t$, donde $Z_t$ es estacionario.
+
+```{r petroDatos, warning=FALSE, message=FALSE, fig.cap = "Precios del petróleo WTI y Brent (arriba, dólares por barril) y su diferencial logarítmico multiplicado por 100 (abajo). Fuente: elaboración propia con datos de la U.S. Energy Information Administration, a través de FRED", fig.align='center', fig.height=6}
+# Fuente: U.S. Energy Information Administration, a través de FRED (series
+# MCOILWTICO y MCOILBRENTEU). Promedios mensuales.
+Petro  <- read.csv("BD/Petroleo.csv")
+petro  <- ts(Petro[, c("WTI", "Brent")], start = c(1990, 1), frequency = 12)
+lpetro <- log(petro)
+difer  <- 100 * (lpetro[, "WTI"] - lpetro[, "Brent"])
+
+par(mfrow = c(2, 1), mar = c(3, 4, 1, 1))
+ts.plot(petro, col = c("darkblue", "darkred"), xlab = "",
+        ylab = "Dólares por barril")
+legend("topleft", c("WTI", "Brent"), col = c("darkblue", "darkred"),
+       lty = 1, bty = "n")
+plot(difer, col = "darkgreen", xlab = "", ylab = "Diferencial")
+abline(h = 0, lty = 2, col = "gray40")
+par(mfrow = c(1, 1))
+```
+
+**Paso 2. Orden de integración.** La cointegración requiere que ambas
+series sean $I(1)$. El Cuadro \@ref(tab:petroRU) combina dos pruebas con
+hipótesis nulas opuestas: raíz unitaria en la ADF y estacionariedad en la
+KPSS.
+
+```{r petroRU, warning=FALSE, message=FALSE}
+ru_petro <- function(x) {
+  c(ur.df(x, type = "drift", lags = 12, selectlags = "AIC")@teststat[1],
+    ur.kpss(x, type = "mu", lags = "long")@teststat)
+}
+tab_ru <- rbind(ru_petro(lpetro[, "WTI"]), ru_petro(lpetro[, "Brent"]),
+                ru_petro(diff(lpetro[, "WTI"])),
+                ru_petro(diff(lpetro[, "Brent"])))
+
+stopifnot(tab_ru[1:2, 1] > -2.87, tab_ru[1:2, 2] > 0.463,
+          tab_ru[3:4, 1] < -2.87, tab_ru[3:4, 2] < 0.463)
+
+knitr::kable(
+  data.frame(s = c("$log(WTI_t)$", "$log(Brent_t)$",
+                   "$\\Delta log(WTI_t)$", "$\\Delta log(Brent_t)$"),
+             round(tab_ru, 2), c("I(1)", "I(1)", "I(0)", "I(0)")),
+  col.names = c("Serie", "ADF", "KPSS", "Conclusión"),
+  caption = "Pruebas de raíz unitaria de los precios del petróleo. Valores críticos al 0.05: $-2.87$ para la ADF con constante y $0.463$ para la KPSS.",
+  align = c("l", "r", "r", "c"), booktabs = TRUE, escape = FALSE)
+```
+
+Las dos pruebas coinciden: los niveles tienen raíz unitaria y las
+primeras diferencias son estacionarias.
+
+**Paso 3. Prueba de Engle y Granger.** Con dos variables hay a lo más una
+relación de cointegración y podemos usar el procedimiento original, que
+consta de dos etapas: estimar por MCO la relación de largo plazo y probar
+si sus residuales tienen raíz unitaria.
+
+```{r petroEG, warning=FALSE, message=FALSE}
+eg_mco <- lm(lpetro[, "WTI"] ~ lpetro[, "Brent"])
+eg_adf <- ur.df(residuals(eg_mco), type = "none", lags = 12,
+                selectlags = "AIC")@teststat[1]
+round(c(coef(eg_mco), ADF = eg_adf), 3)
+```
+
+La estadística es `r round(eg_adf, 2)`, menor que el valor crítico de
+$-3.34$ para dos variables [@mackinnon1996]. Rechazamos la ausencia de
+cointegración. Los errores estándar de esta regresión no se reportan a
+propósito: con series $I(1)$ no tienen la distribución usual y no sirven
+para probar hipótesis sobre el coeficiente. Para eso recurrimos a
+Johansen.
+
+**Paso 4. Prueba de Johansen.** Los criterios de información eligen el
+número de rezagos del VAR en niveles, y el Cuadro \@ref(tab:petroJoh)
+reporta las dos pruebas.
+
+```{r petroJoh, warning=FALSE, message=FALSE}
+p_petro <- unname(vars::VARselect(lpetro, lag.max = 12,
+                                  type = "const")$selection["AIC(n)"])
+jo_tr <- ca.jo(lpetro, type = "trace", ecdet = "const", K = p_petro,
+               spec = "longrun")
+jo_ei <- ca.jo(lpetro, type = "eigen", ecdet = "const", K = p_petro,
+               spec = "longrun")
+
+stopifnot(jo_tr@teststat[2] > jo_tr@cval[2, 3],
+          jo_ei@teststat[2] > jo_ei@cval[2, 3],
+          jo_tr@teststat[1] < jo_tr@cval[1, 1],
+          jo_ei@teststat[1] < jo_ei@cval[1, 1])
+
+knitr::kable(
+  data.frame(h = c("$r = 0$", "$r \\leq 1$"),
+             t = round(rev(jo_tr@teststat), 1), ct = rev(jo_tr@cval[, 2]),
+             e = round(rev(jo_ei@teststat), 1), ce = rev(jo_ei@cval[, 2])),
+  col.names = c("Hipótesis nula", "Traza", "Crítico 0.05",
+                "$\\lambda_{max}$", "Crítico 0.05"),
+  caption = paste0("Pruebas de cointegración de Johansen para los precios del petróleo, con ", p_petro, " rezagos y constante en la relación de largo plazo. En la prueba $\\lambda_{max}$ la segunda hipótesis nula es $r = 1$."),
+  align = c("c", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+Ambas pruebas rechazan $r = 0$ y ninguna rechaza $r = 1$. Las dos
+metodologías, Engle-Granger y Johansen, apuntan a lo mismo: hay una
+relación de largo plazo.
+
+**Paso 5. Estimación e interpretación del VEC.** Impuesto $r = 1$,
+estimamos el modelo de corrección de error. El Cuadro
+\@ref(tab:petroVEC) muestra sus dos ecuaciones.
+
+```{r petroVEC, warning=FALSE, message=FALSE}
+b_petro   <- jo_tr@V[, 1] / jo_tr@V[1, 1]
+vec_petro <- cajorls(jo_tr, r = 1)
+cf_petro  <- coef(summary(vec_petro$rlm))
+
+nom_v <- rownames(cf_petro[[1]])
+nom_v <- sub("^ect1$", "Corrección de error", nom_v)
+nom_v <- sub("^(WTI|Brent)\\.dl([0-9]+)$",
+             "$\\\\Delta log(\\1_{t-\\2})$", nom_v)
+
+knitr::kable(
+  data.frame(v = nom_v, round(cf_petro[[1]][, c(1, 3)], 3),
+             round(cf_petro[[2]][, c(1, 3)], 3)),
+  col.names = c("Variable", "Ec. WTI", "Estad. $t$", "Ec. Brent",
+                "Estad. $t$"),
+  caption = "Modelo de corrección de error para los precios del petróleo.",
+  align = c("l", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+```{r petroHip, include=FALSE}
+# H0: beta = (1, -1), la ley de un solo precio
+lop <- blrtest(jo_tr, H = cbind(c(1, -1, 0), c(0, 0, 1)), r = 1)
+# H0: alfa = 0 en la ecuación del WTI y en la del Brent
+exo_w <- alrtest(jo_tr, A = matrix(c(0, 1)), r = 1)
+exo_b <- alrtest(jo_tr, A = matrix(c(1, 0)), r = 1)
+a_w <- cf_petro[[1]]["ect1", 1]
+a_b <- cf_petro[[2]]["ect1", 1]
+
+# Persistencia del desequilibrio sin considerar la dinámica de corto plazo
+per_z  <- 1 + a_w + b_petro[2] * a_b
+vida_z <- log(0.5) / log(per_z)
+
+vv    <- vec2var(jo_tr, r = 1)
+d_pt  <- vars::serial.test(vv, lags.pt = 24, type = "PT.adjusted")$serial$p.value
+d_bg  <- vars::serial.test(vv, lags.bg = 12, type = "BG")$serial$p.value
+d_jb  <- vars::normality.test(vv, multivariate.only = TRUE)$jb.mul$JB$p.value
+d_ar  <- vars::arch.test(vv, lags.multi = 6, multivariate.only = TRUE)$arch.mul$p.value
+
+med_d <- function(a, b) mean(window(difer, start = c(a, 1), end = c(b, 12)))
+beta_sub <- function(x) {
+  j <- ca.jo(x, type = "trace", ecdet = "const", K = p_petro, spec = "longrun")
+  list(b = -j@V[2, 1] / j@V[1, 1], tr = j@teststat[2], cv = j@cval[2, 2])
+}
+s_1 <- beta_sub(window(lpetro, end = c(2010, 12)))
+s_2 <- beta_sub(window(lpetro, start = c(2011, 1)))
+
+# Las conclusiones descansan en estos resultados
+stopifnot(lop@pval[1] < 0.05, a_w < 0, exo_w@pval[1] < 0.10,
+          exo_w@pval[1] > 0.05, exo_b@pval[1] > 0.10,
+          d_pt > 0.05, d_bg > 0.05, d_jb < 0.05, d_ar < 0.05,
+          med_d(1990, 2010) > 0, med_d(2011, 2025) < 0,
+          s_1$tr > s_1$cv, s_2$tr > s_2$cv, vida_z > 2, vida_z < 9)
+```
+
+La relación de largo plazo estimada es:
+
+\begin{equation*}
+    log(WTI_t) = `r round(-b_petro[3], 2)` + `r round(-b_petro[2], 2)` \, log(Brent_t) + \hat{Z}_t
+\end{equation*}
+
+Con ella podemos contestar dos preguntas económicas mediante pruebas de
+razón de verosimilitudes:
+
+- *¿Se cumple la ley de un solo precio?* La hipótesis de que el
+  coeficiente es 1 se rechaza (valor $p$ `r fmt_p(lop@pval[1])`). Los
+  precios se mueven juntos, pero no en proporción exacta.
+
+- *¿Quién se ajusta?* El coeficiente de corrección es
+  `r round(a_w, 2)` en la ecuación del WTI y `r round(a_b, 2)` en la del
+  Brent. La hipótesis de que el Brent no reacciona al desequilibrio no se
+  rechaza (valor $p$ de `r fmt_p(exo_b@pval[1])`), y la de que el WTI no
+  reacciona se rechaza al 10\%, mas no al 5\% (`r fmt_p(exo_w@pval[1])`).
+  La evidencia sugiere, sin ser contundente, que el WTI es el que cede.
+  Cuando una variable no reacciona al desequilibrio se dice que es
+  *débilmente exógena* respecto de los parámetros de largo plazo.
+
+El coeficiente del WTI es negativo, como exige la corrección de error. Si
+omitimos la dinámica de corto plazo, la fracción del desequilibrio que
+sobrevive cada mes es $1 + \hat{\boldsymbol{\beta}}' \hat{\boldsymbol{\alpha}} = `r round(per_z, 2)`$,
+de modo que una desviación se reduce a la mitad en alrededor de
+`r round(vida_z)` meses.
+
+**Paso 6. Diagnóstico.** El Cuadro \@ref(tab:petroDiag) reúne las pruebas
+sobre los residuales del sistema y la Figura \@ref(fig:petroZ) muestra el
+desequilibrio estimado.
+
+```{r petroDiag, warning=FALSE, message=FALSE}
+knitr::kable(
+  data.frame(p = c("Portmanteau ajustada (24 rezagos)",
+                   "Breusch-Godfrey (12 rezagos)",
+                   "Jarque-Bera multivariada", "ARCH multivariada (6 rezagos)"),
+             h = c("Sin autocorrelación", "Sin autocorrelación",
+                   "Normalidad", "Varianza constante"),
+             v = fmt_p(c(d_pt, d_bg, d_jb, d_ar))),
+  col.names = c("Prueba", "Hipótesis nula", "Valor $p$"),
+  caption = "Diagnóstico del modelo de corrección de error de los precios del petróleo.",
+  align = c("l", "l", "r"), booktabs = TRUE, escape = FALSE)
+```
+
+```{r petroZ, fig.cap = "Desequilibrio estimado entre los precios del petróleo, $100 \\hat{Z}_t$. La línea vertical marca enero de 2011", fig.align='center', fig.height=3.8}
+Z_petro <- ts(100 * as.numeric(lpetro %*% b_petro[1:2] + b_petro[3]),
+              start = start(lpetro), frequency = 12)
+plot(Z_petro, col = "darkblue", xlab = "Tiempo", ylab = "Desequilibrio")
+abline(h = 0, lty = 2, col = "gray40")
+abline(v = 2011, lty = 3, col = "darkred")
+```
+
+No queda autocorrelación, por lo que el número de rezagos es adecuado y la
+prueba de Johansen es confiable en ese aspecto. En cambio, se rechazan la
+normalidad y la varianza constante, algo habitual en precios de materias
+primas: hay periodos tranquilos y episodios de gran volatilidad, que
+estudiaremos en el Capítulo \@ref(cap-volatilidad).
+
+**Paso 7. Estabilidad.** La Figura \@ref(fig:petroDatos) muestra que el
+diferencial cambió de signo. Entre 1990 y 2010 el WTI costaba en promedio
+`r round(med_d(1990, 2010), 1)`\% más que el Brent; entre 2011 y 2025,
+`r round(-med_d(2011, 2025), 1)`\% menos. Por eso repetimos la estimación
+en cada periodo. La prueba de la traza encuentra cointegración en ambos
+(`r round(s_1$tr, 1)` y `r round(s_2$tr, 1)`, contra un valor crítico de
+`r s_1$cv`), con coeficientes de `r round(s_1$b, 2)` y
+`r round(s_2$b, 2)`.
+
+**Conclusión del ejemplo.** Los precios del WTI y del Brent están
+cointegrados. Lo sostienen la teoría, dos metodologías distintas,
+residuales sin autocorrelación y dos submuestras. De aquí se desprenden
+tres enseñanzas:
+
+- *Dos series impredecibles pueden tener una relación predecible.* No
+  sabemos cuánto costará el petróleo dentro de un año, pero sí que ambos
+  precios se moverán juntos y que una separación inusual tenderá a
+  corregirse en unos meses.
+
+- *Diferenciar habría desechado esa información.* Un VAR en primeras
+  diferencias omite el término de corrección de error y, con él, lo único
+  que une a las series en el largo plazo.
+
+- *"Largo plazo" no significa "inmutable".* El vínculo se mantuvo, pero su
+  nivel cambió alrededor de 2011. Un modelo con una sola constante para
+  toda la muestra lo ignora y puede tomar ese cambio por un desequilibrio
+  o alterar el coeficiente estimado. Es una razón para interpretar con
+  cautela el rechazo de la ley de un solo precio.
+
+Al comparar los dos ejemplos de esta sección, la diferencia no está en la
+prueba de la traza, que rechaza $r = 0$ en ambos, sino en todo lo demás
+que se le pidió al modelo.
 
 ## Modelos ARDL
 
@@ -2669,3 +2974,9 @@ $A_1 = \begin{bmatrix} 0.5 & 0.3 \\ 0.2 & 0.4 \end{bmatrix}$ y $\boldsymbol{\del
     b. Aplique la prueba de límites (*bounds test*) con `bounds_f_test()` y concluya si existe una relación de largo plazo entre las dos series.
     c. En caso afirmativo, calcule los multiplicadores de largo plazo e interprete la elasticidad estimada.
     d. Explique qué ventaja tiene el enfoque ARDL sobre el procedimiento de Johansen cuando no se tiene certeza de que todas las series sean $I(1)$.
+
+7. **(Computacional)** Retome los precios del petróleo de la Sección \@ref(sec-petroleo) (`BD/Petroleo.csv`).
+
+    a. Estime el VEC por separado para 1990--2010 y para 2011 en adelante. Compare los vectores de cointegración, los coeficientes de ajuste y el diagnóstico de los residuales.
+    b. Contraste en cada submuestra la hipótesis $\boldsymbol{\beta} = (1, -1)'$ con `blrtest()`. ¿Cambia la conclusión respecto de la muestra completa?
+    c. Estime un VAR en primeras diferencias y compare su pronóstico fuera de muestra a 1 y 12 meses con el del VEC, siguiendo la Sección \@ref(sec-evaluacion). ¿En qué horizonte ayuda más el término de corrección de error?

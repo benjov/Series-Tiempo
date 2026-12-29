@@ -773,12 +773,57 @@ Pax_Metro <- ts(Datos$Pax_Metro,
                 start = 2000,
                 freq = 12)
 
-acf(Pax_Metro,
+# as.numeric() hace que el eje se lea en meses: con un objeto ts de
+# frecuencia 12, acf() rotula los rezagos en años.
+acf(as.numeric(Pax_Metro),
     lag.max = 150,
     xlab = 'Rezagos k en meses',
     main = "Función de Autocorrelación del número de pasajeros del metro")
 
 ```
+
+Con estos valores podemos cerrar el ejemplo aplicando las pruebas de
+esta sección. El cuadro siguiente las reúne.
+
+```{r pruebas-metro, warning=FALSE, message=FALSE}
+source("Diagnostico.R")
+
+jb_pax <- jarque_bera(x_pax)
+Q_12   <- Box.test(x_pax, lag = 12, type = "Box-Pierce")
+LB_12  <- Box.test(x_pax, lag = 12, type = "Ljung-Box")
+
+ajusta_ancho(knitr::kable(
+  data.frame(
+    Prueba = c("Box-Pierce, $Q^*(12)$", "Ljung-Box, $Q(12)$",
+               "Jarque-Bera"),
+    H0     = c("Sin autocorrelación", "Sin autocorrelación",
+               "Normalidad"),
+    Est    = round(c(Q_12$statistic, LB_12$statistic, jb_pax["JB"]), 1),
+    Crit   = round(c(qchisq(0.95, 12), qchisq(0.95, 12),
+                     qchisq(0.95, 2)), 2),
+    p      = fmt_p(c(Q_12$p.value, LB_12$p.value, jb_pax["p"]))),
+  col.names = c("Prueba", "Hipótesis nula", "Estadística",
+                "Valor crítico (0.05)", "Valor $p$"),
+  caption = "Pruebas de autocorrelación y de normalidad del número de pasajeros en el Metro de la CDMX.",
+  align = c("l", "l", "r", "r", "r"), row.names = FALSE,
+  booktabs = TRUE, escape = FALSE))
+```
+
+**Conclusión del ejemplo.** Las dos pruebas de autocorrelación rechazan
+con holgura la hipótesis nula: el número de pasajeros de un mes contiene
+información sobre el de los meses siguientes. Esto es una buena noticia
+para el análisis, porque una serie sin autocorrelación no se podría
+pronosticar con su propio pasado. La Figura \@ref(fig:fig33) añade dos
+matices que la prueba por sí sola no revela. Primero, la autocorrelación
+decae con mucha lentitud, lo cual es un síntoma de que la serie en
+niveles podría no ser estacionaria; en ese caso
+$\hat{\rho}(\tau)$ no estima ningún parámetro poblacional fijo y debe
+leerse sólo como una descripción de la muestra. Segundo, la normalidad
+también se rechaza (el sesgo es de `r round(jb_pax["S"], 2)` y la
+curtosis de `r round(jb_pax["K"], 2)`), lo que refleja en buena medida la
+caída de 2020. En conclusión, hay dinámica que modelar, pero antes
+habrá que transformar la serie y decidir qué hacer con sus meses
+atípicos. De eso se ocupa el resto del capítulo.
 
 ## Procesos estacionarios univariados
 
@@ -794,6 +839,48 @@ procesos de medias móviles (MA, por sus siglas en inglés). Asimismo, se
 realizará un análisis de los procesos que resultan de la combinación de
 ambos, conocida como ARMA, los cuales son más comúnmente usados para
 realizar pronósticos.
+
+### Una ruta de trabajo para los ejemplos {#sec-ruta}
+
+La metodología de Box y Jenkins no es una lista de modelos, sino un
+**ciclo**: se propone un modelo, se estima, se pone a prueba y, si
+falla, la forma en que falla indica qué corregir. En los ejemplos con
+datos de este capítulo recorreremos siempre los mismos cinco pasos:
+
+1.  **Identificación.** Graficar la serie, decidir su transformación
+    (logaritmos, diferencias) y ubicar estacionalidad y datos atípicos.
+
+2.  **Estimación.** Obtener los coeficientes y sus errores estándar.
+
+3.  **Admisibilidad.** Verificar con las raíces que la parte AR sea
+    estacionaria y que la parte MA sea invertible.
+
+4.  **Diagnóstico.** Comprobar si los residuales se comportan como ruido
+    blanco. Reportaremos los valores $p$ de tres pruebas: Ljung-Box
+    ($Q$), cuya hipótesis nula es la ausencia de autocorrelación;
+    Jarque-Bera ($JB$), cuya nula es la normalidad; y la prueba ARCH,
+    cuya nula es que la varianza de los residuales no depende de su
+    pasado y que estudiaremos en el Capítulo \@ref(cap-volatilidad).
+
+5.  **Conclusión.** Decir qué aprendimos de la serie, si el modelo es
+    utilizable y para qué, y qué habría que mejorar.
+
+Las tres pruebas del paso 4 no pesan lo mismo. Si falla la de Ljung-Box,
+el modelo está **mal especificado**: quedó dinámica sin explicar y los
+errores estándar no son confiables. Si sólo falla la de normalidad, los
+coeficientes siguen siendo consistentes, pero los intervalos de
+predicción basados en la normal son sólo aproximados. Si falla la prueba
+ARCH, la media puede estar bien modelada, pero la incertidumbre cambia
+con el tiempo. En todos los casos un valor $p$ *pequeño* es la mala
+noticia: a diferencia de la prueba de significancia de un coeficiente,
+aquí deseamos **no rechazar** la hipótesis nula.
+
+Usamos 24 y 36 rezagos porque los datos son mensuales, de modo que las
+pruebas cubran dos y tres ciclos anuales. Los cálculos están en el
+archivo `Diagnostico.R` del repositorio. Advertimos desde ahora que los
+primeros modelos no superarán el diagnóstico. Es deliberado: cada falla
+motiva la herramienta siguiente, y al llegar a los modelos estacionales
+de la Sección \@ref(sec-sarima) tendremos uno que sí lo supera.
 
 ## Procesos Autorregresivos (AR)
 
@@ -1302,7 +1389,48 @@ significativo y cumple con la restricción de ser en valor absoluto menor
 a 1, por lo que la solución asociada al proceso será convergente.
 También en ambos casos se reporta la estadística o Criterio de
 Información de Akaike (AIC, por sus siglas en inglés), cuya importancia y
-aplicación discutiremos más adelante.
+aplicación discutiremos más adelante. Los AIC de estos dos modelos no
+deben compararse entre sí, porque sus variables dependientes son
+distintas (una está en niveles y la otra en diferencias).
+
+```{r AR01vida, include=FALSE}
+a1_niv <- unname(AR_LMetro$coef["ar1"])
+a1_dif <- unname(AR_DLMetro$coef["ar1"])
+vida_m <- log(0.5) / log(a1_niv)
+r_res  <- acf(residuales(AR_DLMetro), lag.max = 24, plot = FALSE)$acf[-1]
+```
+
+Los dos coeficientes cuentan historias distintas. En niveles,
+$\hat{a}_1 = `r round(a1_niv, 3)`$ implica una persistencia alta: un
+choque tarda alrededor de `r round(vida_m, 1)` meses en reducirse a la
+mitad, según la vida media $log(0.5)/log(\hat{a}_1)$. En diferencias,
+$\hat{a}_1 = `r round(a1_dif, 3)`$ es negativo: a un mes de crecimiento
+extraordinario tiende a seguir una corrección parcial. Falta el paso 4,
+el diagnóstico, que se reporta en el Cuadro \@ref(tab:AR01diag) y en la
+Figura \@ref(fig:AR01res).
+
+```{r AR01diag, warning=FALSE, message=FALSE}
+tabla_diagnostico(
+  list("AR(1), $PaxLMetro_t$" = AR_LMetro,
+       "AR(1), $PaxDLMetro_t$" = AR_DLMetro),
+  cap = "Diagnóstico de los modelos AR(1) del Metro de la CDMX. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
+```
+
+```{r AR01res, fig.cap = "Diagnóstico de los residuales del AR(1) para $PaxDLMetro_t$", fig.align='center', fig.height=5.5}
+grafica_diagnostico(AR_DLMetro)
+```
+
+**Conclusión del ejemplo.** El AR(1) es estacionario y su coeficiente es
+significativo, pero **no es un modelo adecuado**: la prueba de Ljung-Box
+rechaza que los residuales sean ruido blanco. La función de
+autocorrelación indica por qué. En el rezago 12 los residuales conservan
+una autocorrelación de `r round(r_res[12], 2)`, es decir, queda un patrón
+que se repite cada año y que un modelo con un solo rezago no puede
+capturar. Además, la gráfica de cuantiles se aparta de la recta en los
+extremos por unos cuantos meses atípicos: septiembre de 2017 y los de la
+pandemia. La lección es general: *que un coeficiente sea significativo
+no implica que el modelo esté bien especificado*. Son dos preguntas
+distintas y la segunda sólo se responde examinando los residuales.
 
 ### AR(2)
 
@@ -1592,6 +1720,45 @@ par(mfrow=c(1,1))
 
 ```
 
+```{r AR02raices, include=FALSE}
+raices_ar <- function(mod) {
+  1 / polyroot(c(1, -mod$coef[grep("^ar", names(mod$coef))]))
+}
+ra_niv <- raices_ar(AR_LPax_Nal)
+ra_dif <- raices_ar(AR_DLPax_Nal)
+stopifnot(all(abs(Im(ra_niv)) < 1e-6), all(abs(Im(ra_dif)) > 1e-6))
+per_dif <- 2 * pi / abs(Arg(ra_dif[1]))
+```
+
+Las raíces permiten interpretar la dinámica. En niveles ambas son reales
+y la mayor es `r round(max(Mod(ra_niv)), 3)`, cercana a 1: los choques se
+disipan muy despacio. En diferencias son complejas conjugadas, con módulo
+`r round(Mod(ra_dif[1]), 3)`, el caso oscilatorio que estudiamos en el
+Capítulo \@ref(cap-eqdiff). El periodo de la oscilación es
+$2\pi/\theta = `r round(per_dif, 1)`$ meses, donde $\theta$ es el ángulo
+de la raíz, y su amplitud se reduce cada mes a
+`r round(100*Mod(ra_dif[1]))` centésimas de la del mes anterior, por lo
+que desaparece en menos de medio año. El Cuadro \@ref(tab:AR02diag)
+completa el análisis con el diagnóstico.
+
+```{r AR02diag, warning=FALSE, message=FALSE}
+tabla_diagnostico(
+  list("AR(2), $LPaxNal_t$" = AR_LPax_Nal,
+       "AR(2), $DLPaxNal_t$" = AR_DLPax_Nal),
+  cap = "Diagnóstico de los modelos AR(2) de pasajeros en vuelos nacionales. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
+```
+
+**Conclusión del ejemplo.** Las raíces dentro del círculo unitario
+garantizan que el AR(2) es estable, pero la estabilidad es una propiedad
+*del modelo*, no una prueba de que éste describa bien *los datos*.
+Ljung-Box rechaza en ambos casos, así que el ciclo corto que sugieren las
+raíces complejas no debe interpretarse como un ciclo económico del
+transporte aéreo: puede ser el intento de un modelo sin estacionalidad
+por imitar los altibajos de las temporadas vacacionales. La raíz cercana
+a 1 de la serie en niveles, por su parte, anticipa el problema de raíz
+unitaria del Capítulo \@ref(cap-noestacionarios) y es una razón para
+preferir la serie en diferencias.
+
 ### AR(p)
 
 Veremos ahora una generalización de los procesos autorregresivos (AR).
@@ -1840,6 +2007,74 @@ plot.armaroots(arroots(AR_DLPax_Int),
 par(mfrow=c(1,1))
 
 ```
+
+Antes de concluir conviene hacer una pregunta que la gráfica de la serie
+vuelve inevitable: ¿cuánto de lo estimado describe al transporte aéreo y
+cuánto describe a la pandemia de COVID-19? En abril de 2020 la serie cayó
+`r round(-as.numeric(window(DLPax_Int, c(2020,4), c(2020,4))), 2)` puntos
+logarítmicos en un solo mes. Para responderla reestimamos el AR(4)
+agregando una variable dicotómica para cada uno de los meses de marzo a
+julio de 2020 y para marzo de 2021. El Cuadro \@ref(tab:AR04covid) compara
+los coeficientes y el Cuadro \@ref(tab:AR04diag) reporta el diagnóstico.
+
+```{r AR04covid, warning=FALSE, message=FALSE}
+# Variable que vale 1 en el mes indicado y 0 en los demás
+pulso <- function(anio, mes, x) {
+  as.numeric(abs(time(x) - (anio + (mes - 1)/12)) < 0.01)
+}
+
+COVID <- cbind(D_2020_03 = pulso(2020, 3, DLPax_Int),
+               D_2020_04 = pulso(2020, 4, DLPax_Int),
+               D_2020_05 = pulso(2020, 5, DLPax_Int),
+               D_2020_06 = pulso(2020, 6, DLPax_Int),
+               D_2020_07 = pulso(2020, 7, DLPax_Int),
+               D_2021_03 = pulso(2021, 3, DLPax_Int))
+
+AR_DLPax_Int_C <- arima(DLPax_Int, order = c(4, 0, 0), xreg = COVID,
+                        method = "ML")
+
+ee <- function(mod) sqrt(diag(mod$var.coef))
+ar_n <- paste0("ar", 1:4)
+
+knitr::kable(
+  data.frame(par = paste0("$a_", 1:4, "$"),
+             b1 = round(AR_DLPax_Int$coef[ar_n], 3),
+             e1 = round(ee(AR_DLPax_Int)[ar_n], 3),
+             b2 = round(AR_DLPax_Int_C$coef[ar_n], 3),
+             e2 = round(ee(AR_DLPax_Int_C)[ar_n], 3)),
+  col.names = c("Parámetro", "Sin dummies", "Error Est.",
+                "Con dummies", "Error Est."),
+  caption = "Coeficientes del AR(4) para $DLPaxInt_t$, sin y con variables dicotómicas para la pandemia.",
+  row.names = FALSE, align = c("c", rep("r", 4)), booktabs = TRUE,
+  escape = FALSE)
+```
+
+```{r AR04diag, warning=FALSE, message=FALSE}
+tabla_diagnostico(
+  list("AR(4) sin dummies" = AR_DLPax_Int,
+       "AR(4) con dummies" = AR_DLPax_Int_C),
+  cap = "Diagnóstico del AR(4) para $DLPaxInt_t$. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
+```
+
+```{r AR04acf, include=FALSE}
+r_int <- acf(residuales(AR_DLPax_Int_C), lag.max = 24, plot = FALSE)$acf[-1]
+stopifnot(AR_DLPax_Int$coef["ar1"] > 0, AR_DLPax_Int_C$coef["ar1"] < 0,
+          ljung_box(AR_DLPax_Int_C, 24) < 0.01)
+```
+
+**Conclusión del ejemplo.** Seis meses, de un total de `r T_trans`, bastan
+para cambiar la lectura del modelo. Al controlarlos, el primer
+coeficiente pasa de `r round(AR_DLPax_Int$coef["ar1"], 2)` a
+`r round(AR_DLPax_Int_C$coef["ar1"], 2)` --cambia de signo-- y la
+desviación estándar de los residuales baja de
+`r round(sqrt(AR_DLPax_Int$sigma2), 2)` a
+`r round(sqrt(AR_DLPax_Int_C$sigma2), 2)`. El modelo sin dummies describía
+sobre todo el choque de 2020. Aun así, el modelo corregido tampoco pasa
+la prueba de Ljung-Box, y ahora la causa se ve con claridad: la
+autocorrelación de los residuales en el rezago 12 es de
+`r round(r_int[12], 2)`. Dos enseñanzas quedan de aquí. Los datos atípicos
+deben tratarse *antes* de interpretar los coeficientes, y aumentar $p$ de
+1 a 4 no resuelve un problema que está en el rezago 12.
 
 ## Procesos de Medias Móviles (MA)
 
@@ -2099,6 +2334,60 @@ plot.armaroots(maroots(MA_DLPax_Metro),
 
 ```
 
+Quedó pendiente verificar si hacen falta los cuatro rezagos. Como un
+$MA(q-1)$ es un caso particular de un $MA(q)$ con $b_q = 0$, podemos
+usar una prueba de razón de verosimilitudes. Si $\ell_R$ y $\ell_{NR}$ son
+las log-verosimilitudes de los modelos restringido y no restringido:
+
+\begin{equation}
+    LR = 2 (\ell_{NR} - \ell_R)
+    (\#eq:RazonVero)
+\end{equation}
+
+Bajo la hipótesis nula de que las restricciones son ciertas, $LR$ se
+distribuye asintóticamente como $\chi^2$ con tantos grados de libertad
+como restricciones. El Cuadro \@ref(tab:MAorden) compara cada orden con el
+inmediato anterior y el Cuadro \@ref(tab:MA04diag) reporta el diagnóstico.
+
+```{r MAorden, warning=FALSE, message=FALSE}
+X_ma  <- cbind(D_Sep2017_MA, D_Oct2017_MA)
+mods_ma <- lapply(0:4, function(q)
+  arima(DLPax_Metro_MA, order = c(0, 0, q), xreg = X_ma, method = "ML"))
+
+ll_ma <- sapply(mods_ma, function(m) as.numeric(logLik(m)))
+LR_ma <- c(NA, 2 * diff(ll_ma))
+p_ma  <- pchisq(LR_ma, df = 1, lower.tail = FALSE)
+q_opt <- which.min(sapply(mods_ma, AIC)) - 1
+
+knitr::kable(
+  data.frame(q = 0:4, aic = round(sapply(mods_ma, AIC), 1),
+             bic = round(sapply(mods_ma, BIC), 1),
+             lr = ifelse(is.na(LR_ma), "--", formatC(LR_ma, digits = 2, format = "f")),
+             p = fmt_p(p_ma)),
+  col.names = c("$q$", "AIC", "SC (BIC)", "$LR$ contra $q-1$", "Valor $p$"),
+  caption = "Selección del orden de un $MA(q)$ para $DLPaxMetro_t$.",
+  align = c("c", rep("r", 4)), booktabs = TRUE, escape = FALSE)
+```
+
+```{r MA04diag, warning=FALSE, message=FALSE}
+stopifnot(q_opt == 3, p_ma[4] < 0.01, p_ma[5] > 0.05)
+tabla_diagnostico(
+  list("MA(3)" = mods_ma[[4]], "MA(4)" = mods_ma[[5]]),
+  cap = "Diagnóstico de los modelos MA para $DLPaxMetro_t$. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
+```
+
+**Conclusión del ejemplo.** El cuarto rezago sobra: la prueba $LR$ no
+rechaza $b_4 = 0$ (valor $p$ de `r round(p_ma[5], 2)`) y el AIC prefiere el
+$MA(`r q_opt`)$. El tercero, en cambio, sí aporta. Este resultado matiza
+la lectura de los estadísticos $t$ individuales: el segundo coeficiente
+no es significativo y, sin embargo, no conviene detener la búsqueda en
+$q = 1$, porque el aporte está en el rezago siguiente. Al interpretar el
+modelo recordemos que en un $MA(3)$ un choque deja de influir por
+completo después de tres meses. Los datos contradicen esa memoria tan
+corta: Ljung-Box rechaza en los dos modelos. Ambos son invertibles y
+ninguno es adecuado, porque lo que sucede este mes se parece también a lo
+que sucedió hace un año.
+
 ## Procesos ARMA(p, q) y ARIMA(p, d, q)
 
 Hemos establecido algunas relaciones de los procesos AR y los procesos
@@ -2347,7 +2636,7 @@ autocovarianzas para cualquier valor $\tau = 0, 1, 2, \ldots$:
     &   & + \mathbb{E}[X_{t-\tau} U_{t}] - b_1  \mathbb{E}[X_{t-\tau} U_{t-1}] - \ldots  - b_q  \mathbb{E}[X_{t-\tau} U_{t-q}] 
 \end{eqnarray}
 
-Ahora veamos un ejemplo. Utilizaremos la serie de Pasajeros en vuelos
+**Ejemplo**. Utilizaremos la serie de Pasajeros en vuelos
 nacionales de salida para estimar un $ARMA(p, q)$ mediante el método de
 máxima verosimilitud (ML). Antes de realizar el proceso de estimación,
 consideremos una transformación de la serie en diferencias logarítmicas,
@@ -2409,6 +2698,52 @@ plot(residuals(ARMA_DLPax_Nal), col = "darkred",
      main = "Residuales del ARMA(1,1) de Diff LN Pax Nal")
 
 ```
+
+Señalamos que un tratamiento más formal de la estacionalidad debería
+considerar todos los meses. Podemos ahora contrastarlo. Con once
+variables dicotómicas --una menos que el número de meses, para no repetir
+la información de la constante-- el modelo con cuatro es un caso
+restringido, y podemos aplicar la prueba $LR$ de la ecuación
+\@ref(eq:RazonVero). Para que la pandemia no contamine la comparación,
+incluimos en ambos modelos las variables `COVID` del ejemplo del AR(4).
+
+```{r ARMA01diag, warning=FALSE, message=FALSE}
+X_4   <- cbind(D_Ene_Nal, D_Feb_Nal, D_Jul_Nal, D_Dic_Nal)
+
+# Once dicotómicas mensuales: diciembre es el mes de referencia
+X_11  <- sapply(1:11, function(m) as.numeric(cycle(DLPax_Nal) == m))
+colnames(X_11) <- paste0("M", 1:11)
+
+ARMA_4C  <- arima(DLPax_Nal, order = c(1, 0, 1), xreg = cbind(X_4, COVID),
+                  method = "ML")
+ARMA_11C <- arima(DLPax_Nal, order = c(1, 0, 1), xreg = cbind(X_11, COVID),
+                  method = "ML")
+
+LR_est <- 2 * as.numeric(logLik(ARMA_11C) - logLik(ARMA_4C))
+p_est  <- pchisq(LR_est, df = 7, lower.tail = FALSE)
+stopifnot(p_est < 0.001, ljung_box(ARMA_4C, 24) < 0.001)
+
+tabla_diagnostico(
+  list("Cuatro meses" = ARMA_DLPax_Nal,
+       "Cuatro meses y pandemia" = ARMA_4C,
+       "Once meses y pandemia" = ARMA_11C),
+  cap = "Diagnóstico de tres versiones del ARMA(1, 1) para $DLPaxNal_t$. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
+```
+
+**Conclusión del ejemplo.** La estadística es $LR = `r round(LR_est, 1)`$,
+con 7 grados de libertad, frente a un valor crítico al 0.05 de
+`r round(qchisq(0.95, 7), 2)`: los siete meses omitidos sí importan. El
+Cuadro \@ref(tab:ARMA01diag) muestra que modelar la estacionalidad
+completa y la pandemia mejora el AIC de
+`r round(AIC(ARMA_DLPax_Nal))` a `r round(AIC(ARMA_11C))`, mucho más que lo
+que aportaría ajustar $p$ y $q$. El ARMA(1, 1) es estacionario e
+invertible en las tres versiones, pero sólo la última se acerca a
+superar la prueba de Ljung-Box, con un valor $p$ de
+`r round(ljung_box(ARMA_11C, 24), 3)` a 24 rezagos. La mejora proviene de
+entender la serie --en qué meses viaja la gente y qué pasó en 2020-- y no
+de complicar la parte ARMA. Queda un supuesto por revisar: las variables
+dicotómicas imponen un patrón estacional idéntico todos los años. En la
+Sección \@ref(sec-sarima) permitiremos que cambie.
 
 En lo que resta de este capítulo, utilizaremos la serie en diferencias
 logarítmicas de los pasajeros en vuelos nacionales de salida,
@@ -2516,17 +2851,32 @@ pruebas más formales para determinar dichos parámetros.
 
 par(mfrow=c(2,1))
 
-acf(na.omit(DLPax_Nal), lag.max = 48,
+acf(as.numeric(na.omit(DLPax_Nal)), lag.max = 48,
     xlab = "Rezagos k en meses",
     main = "Función de Autocorrelación de Diff LN Pax Nal")
 
-pacf(na.omit(DLPax_Nal), lag.max = 48,
-     xlab = "Rezagos k en meses",
+pacf(as.numeric(na.omit(DLPax_Nal)), lag.max = 48,
+     xlab = "Rezagos k en meses", ylab = "PACF",
      main = "Función de Autocorrelación Parcial de Diff LN Pax Nal")
 
 par(mfrow=c(1,1))
 
 ```
+
+```{r acf-nal, include=FALSE}
+r_nal   <- acf(as.numeric(na.omit(DLPax_Nal)), lag.max = 24, plot = FALSE)$acf[-1]
+banda_n <- 2 / sqrt(sum(!is.na(DLPax_Nal)))
+```
+
+**Conclusión del ejemplo.** Ninguna de las dos funciones se corta de
+manera limpia, por lo que el Cuadro \@ref(tab:AcAcp) descarta un AR o un MA
+puro de orden bajo, pero no dice qué ARMA elegir. Lo más informativo está
+en otra parte: las autocorrelaciones en los rezagos 12 y 24 son
+`r round(r_nal[12], 2)` y `r round(r_nal[24], 2)`, muy por encima de la
+banda de $\pm`r round(banda_n, 2)`$. Que un pico se repita en los múltiplos
+de 12 sin extinguirse es la huella de la estacionalidad. La
+identificación visual, entonces, no entrega un modelo final, pero sí
+señala qué ingredientes debe tener.
 
 ## Selección de las constantes p, q, d en un AR(p), un MA(q), un ARMA(p, q) o un ARIMA(p, d, q)
 
@@ -2602,54 +2952,56 @@ rezagos que se debe incluir en el proceso $AR(p)$. No obstante, una
 métrica más formal es el uso de los criterios de información. En nuestro
 caso, dado lo discutido, sólo utilizaremos el criterio de Akaike.
 
-Al respecto, en el siguiente cuadro reportamos el criterio de Akaike que
-resulta de aplicar dicho criterio a los residuales resultantes de cada
-combinación de procesos $ARMA(p, q)$. La forma de escoger será aquel
-modelo que reporta el criterio de Akaike menor. En la última columna del
-cuadro se marca con un asterisco el modelo cuyo criterio de información
-resulta ser el mínimo de todos los posibles.
+Al respecto, estimamos todas las combinaciones de $ARMA(p, q)$ con $p$ y
+$q$ entre 0 y 6, es decir, 49 modelos, y calculamos su criterio de
+Akaike. En el siguiente cuadro reportamos los diez con el menor valor,
+junto con el criterio de Schwarz. En la última columna se marca con un
+asterisco el modelo cuyo AIC es el mínimo de todos los posibles.
 
 ```{r CIARMA, warning=FALSE, message=FALSE}
 xreg_base <- cbind(D_Ene_Nal, D_Feb_Nal, D_Jul_Nal, D_Dic_Nal)
-ciarma_rows <- vector("list", 36)
-k <- 0L
-for (p_ord in 1:6) {
-  for (q_ord in 1:6) {
-    k <- k + 1L
-    fit_aic <- tryCatch(
-      AIC(arima(DLPax_Nal, order = c(p_ord, 0L, q_ord),
-                xreg = xreg_base, method = "ML")),
-      error = function(e) NA_real_
-    )
-    ciarma_rows[[k]] <- data.frame(Modelo = k, AR = p_ord, MA = q_ord,
-                                    AIC = round(fit_aic, 4))
-  }
+
+# Estima un ARMA(p, q) para cada combinación de órdenes y devuelve el cuadro
+# de criterios ordenado por AIC. `conv` indica si el optimizador convergió.
+malla_arma <- function(y, X, p_max = 6, q_max = 6) {
+  g <- expand.grid(AR = 0:p_max, MA = 0:q_max)
+  r <- lapply(seq_len(nrow(g)), function(i) {
+    tryCatch({
+      fit <- arima(y, order = c(g$AR[i], 0, g$MA[i]), xreg = X, method = "ML")
+      c(AIC = AIC(fit), SC = BIC(fit), conv = as.numeric(fit$code == 0))
+    }, error = function(e) c(AIC = NA, SC = NA, conv = NA))
+  })
+  g <- cbind(g, do.call(rbind, r))
+  g[order(g$AIC), ]
 }
-df_ciarma <- do.call(rbind, ciarma_rows)
-opt_idx <- which.min(df_ciarma$AIC)
-opt_p <- df_ciarma$AR[opt_idx]
-opt_q <- df_ciarma$MA[opt_idx]
-df_ciarma$Optimo <- ifelse(seq_len(nrow(df_ciarma)) == opt_idx, "*", "")
-knitr::kable(df_ciarma,
-             col.names = c("Modelo", "$AR(p)$", "$MA(q)$", "Akaike (AIC)", "Óptimo"),
-             caption = "Criterio de Akaike para diferentes modelos $ARMA(p, q)$ de la serie $DLPaxNal_t$.",
-             align = c("c","c","c","r","c"), booktabs = TRUE, escape = FALSE)
+
+df_ciarma <- malla_arma(DLPax_Nal, xreg_base)
+opt_p <- df_ciarma$AR[1]
+opt_q <- df_ciarma$MA[1]
+df_ciarma$Optimo <- ifelse(seq_len(nrow(df_ciarma)) == 1, "*", "")
+
+knitr::kable(head(df_ciarma[, c("AR", "MA", "AIC", "SC", "Optimo")], 10),
+             col.names = c("$AR(p)$", "$MA(q)$", "Akaike (AIC)",
+                           "Schwarz (SC)", "Óptimo"),
+             digits = 2, row.names = FALSE,
+             caption = "Los diez modelos $ARMA(p, q)$ con menor criterio de Akaike para la serie $DLPaxNal_t$.",
+             align = c("c","c","r","r","c"), booktabs = TRUE, escape = FALSE)
 ```
 
-El cuadro anterior reporta un resumen de los resultados para 36
-diferentes modelos, todos incluyen variables exógenas. Como resultado
-del análisis concluimos que el modelo más adecuado es el
-`r opt_idx`, el cual considera un $ARMA(`r opt_p`, `r opt_q`)$, con
-variables dummies para controlar la estacionalidad de los meses de
-enero, febrero, julio y diciembre. Más adelante mostramos los
-resultados del modelo.
+Como resultado del análisis, el modelo con el menor AIC es un
+$ARMA(`r opt_p`, `r opt_q`)$, con variables dummies para controlar la
+estacionalidad de los meses de enero, febrero, julio y diciembre.
+Observe que varios modelos del cuadro tienen valores muy parecidos: una
+diferencia de menos de 2 unidades en el AIC no es evidencia sólida a
+favor de uno sobre otro.
 
 No obstante, una inspección de los residuales del modelo nos permite
-sospechar que se requiere incluir un par de variables dicotómicas más,
-ambas asociadas con la caída del transporte aéreo de mayo y junio de
-2009: en esos meses coincidieron la epidemia de influenza A(H1N1) en
-México --que llevó a la suspensión de actividades y a restricciones de
-viaje-- y la crisis financiera mundial. La Figura \@ref(fig:fig415)
+sospechar que se requieren más variables dicotómicas. El conjunto de
+residuales más grandes corresponde a la pandemia de 2020, que trataremos
+enseguida. Antes de ella destaca la caída del transporte aéreo de mayo y
+junio de 2009: en esos meses coincidieron la epidemia de influenza
+A(H1N1) en México --que llevó a la suspensión de actividades y a
+restricciones de viaje-- y la crisis financiera mundial. La Figura \@ref(fig:fig415)
 muestra los residuales mencionados.
 
 ```{r fig415, fig.cap = paste0("Residuales del ARMA(", opt_p, ", ", opt_q, ") de una serie $DLPaxNal_t$"), fig.align='center'}
@@ -2666,10 +3018,7 @@ plot(residuals(mod1), col = "darkred",
 
 Una vez incluidas dos dummies más para mayo y junio de 2009,
 reestimamos el modelo con el orden óptimo antes seleccionado. El
-siguiente cuadro muestra los resultados de ambas especificaciones. No lo
-mostramos en esta sección, pero ambos modelos reportados tienen raíces
-de sus respectivos polinomios característicos menores a 1 en valor
-absoluto. En la Figura \@ref(fig:fig416) mostramos los residuales ahora
+siguiente cuadro muestra los resultados de ambas especificaciones. En la Figura \@ref(fig:fig416) mostramos los residuales ahora
 ajustados por las dummies de mayo y junio de 2009.
 
 ```{r ARMApq, warning=FALSE, message=FALSE}
@@ -2719,7 +3068,390 @@ plot(residuals(mod2), col = "darkblue",
 
 ```
 
+Falta la pandemia. Estimamos un tercer modelo que agrega las variables
+`COVID` y aplicamos a los tres el mismo diagnóstico, que se reporta en el
+Cuadro \@ref(tab:ARMAdiag). Con las nuevas variables repetimos además la
+búsqueda del orden, cuyos mejores resultados están en el Cuadro
+\@ref(tab:CIARMAcovid).
+
+```{r ARMAdiag, warning=FALSE, message=FALSE}
+xreg_todo <- cbind(xreg_base, D_May2009, D_Jun2009, COVID)
+
+mod3 <- arima(DLPax_Nal, order = c(opt_p, 0, opt_q), xreg = xreg_todo,
+              method = "ML")
+
+tabla_diagnostico(
+  list("M1: estacionales" = mod1,
+       "M2: M1 y 2009" = mod2,
+       "M3: M2 y pandemia" = mod3),
+  cap = paste0("Diagnóstico del $ARMA(", opt_p, ", ", opt_q, ")$ de $DLPaxNal_t$ con distintas variables dicotómicas. Se reportan valores $p$, salvo en la raíz máxima y el AIC."))
+```
+
+```{r CIARMAcovid, warning=FALSE, message=FALSE}
+df_covid <- malla_arma(DLPax_Nal, xreg_todo)
+
+# El texto que sigue descansa en estos resultados
+stopifnot(ljung_box(mod1, 24) > 0.05, ljung_box(mod3, 24) < 0.001,
+          df_covid$AR[1] == 6, df_covid$MA[1] == 6, df_covid$conv[1] == 0)
+
+df_covid$Conv <- ifelse(df_covid$conv == 1, "Sí", "No")
+knitr::kable(head(df_covid[, c("AR", "MA", "AIC", "SC", "Conv")], 5),
+             col.names = c("$AR(p)$", "$MA(q)$", "Akaike (AIC)",
+                           "Schwarz (SC)", "¿Convergió?"),
+             digits = 2, row.names = FALSE,
+             caption = "Los cinco modelos $ARMA(p, q)$ con menor AIC para $DLPaxNal_t$ cuando se controlan 2009 y la pandemia.",
+             align = c("c","c","r","r","c"), booktabs = TRUE, escape = FALSE)
+```
+
+**Conclusión del ejemplo.** Empecemos por la primera columna del Cuadro
+\@ref(tab:ARMAdiag): la mayor raíz inversa es prácticamente 1 en los tres
+modelos. Están en la frontera de la región admisible, lo que ya es un
+aviso de que algo anda mal en la especificación. El resto del cuadro
+merece detenerse, porque es el inverso del esperado. El modelo M1, que ignora la pandemia, *supera* la
+prueba de Ljung-Box (valor $p$ de `r round(ljung_box(mod1, 24), 2)`), y al
+controlarla el modelo M3 *la reprueba*. ¿Empeoró el modelo? No: su
+desviación estándar residual bajó de `r round(sqrt(mod1$sigma2), 3)` a
+`r round(sqrt(mod3$sigma2), 3)`. Lo que ocurre es un
+**enmascaramiento**. Un residual gigantesco infla $\hat{\gamma}(0)$, que
+está en el denominador de $\hat{\rho}(\tau)$, y empuja todas las
+autocorrelaciones hacia cero. M1 no carecía de autocorrelación; la
+prueba no podía verla. Por eso siempre hay que graficar los residuales
+además de probarlos.
+
+La nueva búsqueda del orden da una segunda señal de alarma: elige un
+$ARMA(6, 6)$, el modelo más grande de los permitidos, y el algoritmo de
+estimación no convergió. Cuando el óptimo cae en la orilla de la malla,
+lo prudente no es ampliarla sino preguntarse qué le falta al modelo. En
+este caso, doce parámetros intentan imitar una dependencia que ocurre a
+doce meses de distancia. La sección siguiente la modela directamente.
+
+## Modelos ARIMA estacionales: SARIMA {#sec-sarima}
+
+Los ejemplos anteriores dejaron una misma huella: autocorrelación en el
+rezago 12 que no desaparece al aumentar $p$ y $q$. En esta sección
+extendemos el modelo ARIMA para incorporarla, siguiendo la propuesta de
+Box y Jenkins [-@boxjenkins1970].
+
+### Diferencia estacional y modelo multiplicativo
+
+Sea $s$ el número de periodos en un año: $s = 12$ con datos mensuales y
+$s = 4$ con trimestrales. Definimos la **diferencia estacional** como la
+comparación con el mismo periodo del año anterior:
+
+\begin{equation}
+    (1 - L^s) X_t = X_t - X_{t-s}
+    (\#eq:DifEst)
+\end{equation}
+
+Si $X_t$ está en logaritmos, esta expresión es aproximadamente la tasa de
+crecimiento anual. Cuando la serie tiene además una tendencia
+estocástica, ambas diferencias se combinan. Para datos mensuales:
+
+\begin{equation}
+    (1 - L)(1 - L^{12}) X_t = (X_t - X_{t-1}) - (X_{t-12} - X_{t-13})
+    (\#eq:DobleDif)
+\end{equation}
+
+La ecuación \@ref(eq:DobleDif) tiene una lectura sencilla: compara el
+crecimiento de este mes con el crecimiento que tuvo el mismo mes hace un
+año. Si diciembre siempre crece igual respecto de noviembre, el resultado
+es cero y la estacionalidad desaparece.
+
+El modelo **ARIMA estacional**, denotado
+$ARIMA(p, d, q)(P, D, Q)_s$ o SARIMA, aplica polinomios a los rezagos
+cortos y a los rezagos múltiplos de $s$:
+
+\begin{equation}
+    \Theta_P(L^s) \theta_p(L) (1 - L^s)^D (1 - L)^d X_t = \Psi_Q(L^s) \psi_q(L) U_t
+    (\#eq:ARIMAseas)
+\end{equation}
+
+Donde $\Theta_P(\cdot)$, $\theta_p(\cdot)$, $\Psi_Q(\cdot)$ y
+$\psi_q(\cdot)$ son polinomios de orden $P$, $p$, $Q$ y $q$,
+respectivamente; $d$ es el número de diferencias ordinarias y $D$ el de
+diferencias estacionales. Si $d$ o $D$ son positivos, la serie original
+no es estacionaria, pero sí lo es la serie diferenciada, siempre que las
+raíces de $\Theta_P(L^s) = 0$ y $\theta_p(L) = 0$ sean mayores que 1 en
+valor absoluto. La invertibilidad exige lo mismo de $\Psi_Q(L^s)$ y
+$\psi_q(L)$.
+
+El modelo se llama *multiplicativo* porque los polinomios se multiplican.
+Veamos qué implica con el caso más conocido, el
+$ARIMA(0,1,1)(0,1,1)_{12}$ que Box y Jenkins usaron para estudiar el
+número de pasajeros de líneas aéreas. Si
+$W_t = (1 - L)(1 - L^{12}) X_t$, entonces:
+
+\begin{eqnarray}
+    W_t & = & (1 - b_1 L)(1 - B_1 L^{12}) U_t \nonumber \\
+    & = & U_t - b_1 U_{t-1} - B_1 U_{t-12} + b_1 B_1 U_{t-13}
+    (\#eq:Airline)
+\end{eqnarray}
+
+Con sólo dos parámetros obtenemos un $MA(13)$ cuyos coeficientes están
+restringidos. Procediendo como en el caso del $MA(q)$, su función de
+autocorrelación es:
+
+\begin{equation}
+    \rho(1) = \frac{-b_1}{1 + b_1^2}, \quad
+    \rho(12) = \frac{-B_1}{1 + B_1^2}, \quad
+    \rho(11) = \rho(13) = \rho(1) \rho(12)
+    (\#eq:AirlineACF)
+\end{equation}
+
+y cero en cualquier otro rezago $\tau > 0$. Ésta es la firma que hay que
+buscar en un correlograma: un pico en el rezago 1, otro en el 12 y dos
+pequeños a los lados de este último. En general, los rezagos cortos
+sirven para identificar $p$ y $q$, y los múltiplos de $s$ para
+identificar $P$ y $Q$ con las mismas reglas del Cuadro
+\@ref(tab:AcAcp).
+
+Dos precauciones. La primera es no diferenciar de más: rara vez se
+necesita $D > 1$, y una diferencia innecesaria introduce una raíz
+unitaria en el polinomio MA. Un $\hat{B}_1$ muy cercano a 1 es la señal
+de que la estacionalidad es casi fija y de que bastarían variables
+dicotómicas. La segunda es la convención de signos: como en el resto del
+capítulo, la función `arima()` de R reporta $-b_1$ y $-B_1$.
+
+### Datos atípicos: pulsos y escalones
+
+La forma en que se incluye una variable dicotómica depende de si el
+modelo está en niveles o en diferencias. Sea $D_t$ una variable que vale
+1 sólo en el periodo $t_0$. Si se agrega a la serie *en niveles*,
+$X_t = \omega D_t + N_t$, su efecto dura un periodo: es un **pulso**. Si
+se agrega a la serie *en diferencias*,
+$\Delta X_t = \omega D_t + \Delta N_t$, el nivel cambia en $\omega$ a
+partir de $t_0$ y no regresa: es un **escalón**.
+
+Hasta ahora trabajamos con la serie en diferencias, por lo que cada
+variable dicotómica era un escalón. En un modelo SARIMA estimado con
+`arima()` la serie entra en niveles, y la función diferencia tanto la
+serie como los regresores; las mismas variables son ahora pulsos. Para
+la pandemia esto es más natural, pues permite que cada mes de 2020 se
+desvíe de su nivel normal sin suponer un cambio permanente.
+
+### Ejemplo: pasajeros en vuelos nacionales
+
+**Paso 1. Identificación.** Retomamos el logaritmo de los pasajeros en
+vuelos nacionales, $LPaxNal_t$, e incluimos pulsos para mayo y junio de
+2009 y para cada mes del primer año de la pandemia, de marzo de 2020 a
+marzo de 2021. Más adelante justificamos esa ventana. Para que esos meses no
+distorsionen el correlograma, la Figura \@ref(fig:SARIMAacf) usa la serie
+hasta diciembre de 2019.
+
+```{r SARIMAacf, fig.cap = "Funciones de autocorrelación y de autocorrelación parcial de $(1-L)(1-L^{12})LPaxNal_t$, enero de 2000 a diciembre de 2019", fig.align='center', fig.height=6}
+W_nal <- diff(diff(window(LPax_Nal, end = c(2019, 12))), lag = 12)
+
+par(mfrow = c(2, 1))
+r_w <- acf(as.numeric(W_nal), lag.max = 36, plot = FALSE)
+plot(r_w[1:36], xlab = "Rezagos en meses", ylab = "ACF", main = "")
+title("Función de autocorrelación")
+pacf(as.numeric(W_nal), lag.max = 36, xlab = "Rezagos en meses",
+     ylab = "PACF", main = "Función de autocorrelación parcial")
+par(mfrow = c(1, 1))
+```
+
+El pico más claro está en el rezago 12 y es negativo
+(`r round(r_w$acf[13], 2)`), sin que se repita con la misma fuerza en el
+24, lo que sugiere un componente $MA$ estacional con $Q = 1$. También es
+negativo el rezago 1 (`r round(r_w$acf[2], 2)`), y a los lados del 12, en
+los rezagos 11 y 13, aparecen dos picos positivos más pequeños. Es casi
+exactamente la firma de la ecuación \@ref(eq:AirlineACF), por lo que el
+$ARIMA(0,1,1)(0,1,1)_{12}$ es el candidato natural.
+
+**Paso 2. Estimación.** Para no depender sólo de la inspección visual,
+que además se hizo con datos hasta 2019,
+comparamos las combinaciones con $p, q \leq 2$ y $P, Q \leq 1$, siempre
+con $d = D = 1$. Todas usan los mismos datos y las mismas diferencias;
+de otro modo, sus criterios de información no serían comparables.
+
+```{r SARIMAsel, cache=TRUE, cache.extra=tools::md5sum(c("BD/Base_Transporte.xlsx", "Diagnostico.R")), warning=FALSE, message=FALSE}
+PULSOS <- cbind(P_2009_05 = pulso(2009, 5, LPax_Nal),
+                P_2009_06 = pulso(2009, 6, LPax_Nal),
+                P_2020_03 = pulso(2020, 3, LPax_Nal),
+                P_2020_04 = pulso(2020, 4, LPax_Nal),
+                P_2020_05 = pulso(2020, 5, LPax_Nal),
+                P_2020_06 = pulso(2020, 6, LPax_Nal),
+                P_2020_07 = pulso(2020, 7, LPax_Nal),
+                P_2020_08 = pulso(2020, 8, LPax_Nal),
+                P_2020_09 = pulso(2020, 9, LPax_Nal),
+                P_2020_10 = pulso(2020, 10, LPax_Nal),
+                P_2020_11 = pulso(2020, 11, LPax_Nal),
+                P_2020_12 = pulso(2020, 12, LPax_Nal),
+                P_2021_01 = pulso(2021, 1, LPax_Nal),
+                P_2021_02 = pulso(2021, 2, LPax_Nal),
+                P_2021_03 = pulso(2021, 3, LPax_Nal))
+
+# do.call() guarda en el modelo los regresores mismos, y no el nombre `X`, que
+# predict() no encontraría fuera de esta función.
+est_sarima <- function(y, orden, est, X) {
+  do.call(arima, list(x = y, order = orden,
+                      seasonal = list(order = est, period = 12),
+                      xreg = X, method = "ML"))
+}
+
+g_s <- expand.grid(p = 0:2, q = 0:2, P = 0:1, Q = 0:1)
+r_s <- lapply(seq_len(nrow(g_s)), function(i) {
+  tryCatch({
+    fit <- est_sarima(LPax_Nal, c(g_s$p[i], 1, g_s$q[i]),
+                  c(g_s$P[i], 1, g_s$Q[i]), PULSOS)
+    c(AIC(fit), BIC(fit), ljung_box(fit, 24))
+  }, error = function(e) rep(NA_real_, 3))
+})
+g_s[, c("AIC", "SC", "LB")] <- do.call(rbind, r_s)
+g_s <- g_s[order(g_s$SC), ]
+
+ord_s <- c(g_s$p[1], 1, g_s$q[1])
+est_s <- c(g_s$P[1], 1, g_s$Q[1])
+nom_s <- paste0("ARIMA(", paste(ord_s, collapse = ","), ")(",
+                paste(est_s, collapse = ","), ")")
+
+tab_s <- head(g_s, 5)
+tab_s$LB <- fmt_p(tab_s$LB)
+knitr::kable(tab_s, row.names = FALSE, digits = 1,
+             col.names = c("$p$", "$q$", "$P$", "$Q$", "AIC", "SC",
+                           "$Q(24)$, valor $p$"),
+             caption = "Los cinco modelos $ARIMA(p,1,q)(P,1,Q)_{12}$ con menor criterio de Schwarz para $LPaxNal_t$.",
+             align = c(rep("c", 4), rep("r", 3)), booktabs = TRUE,
+             escape = FALSE)
+```
+
+El modelo seleccionado es un
+$ARIMA(`r paste(ord_s, collapse=",")`)(`r paste(est_s, collapse=",")`)_{12}$.
+En este caso los dos criterios de información coinciden, y el modelo es
+también el que tiene el mayor valor $p$ en la prueba de Ljung-Box entre
+los del cuadro. Sus coeficientes están en el Cuadro
+\@ref(tab:SARIMAest).
+
+```{r SARIMAest, warning=FALSE, message=FALSE}
+SAR_Nal <- est_sarima(LPax_Nal, ord_s, est_s, PULSOS)
+arima_kable(SAR_Nal, "ARIMA estacional para la variable $LPaxNal_t$")
+
+# Por ambos criterios se elige el mismo modelo, con el mayor valor p de LB
+stopifnot(which.min(g_s$AIC) == 1, which.max(head(g_s$LB, 5)) == 1)
+```
+
+**Pasos 3 y 4. Admisibilidad y diagnóstico.** El Cuadro
+\@ref(tab:SARIMAdiag) reporta el diagnóstico del modelo y, como
+referencia, el de otros tres: el $ARMA(6, 6)$ que eligió el AIC en la
+sección anterior; un SARIMA con una ventana corta de pulsos, sólo de
+marzo a julio de 2020; y el mismo modelo seleccionado, pero estimado con
+datos hasta diciembre de 2019. La Figura \@ref(fig:SARIMAres) muestra los
+residuales del modelo seleccionado.
+
+```{r SARIMAdiag, warning=FALSE, message=FALSE}
+ARMA66 <- arima(DLPax_Nal, order = c(6, 0, 6), xreg = xreg_todo,
+                method = "ML")
+
+# Ventana corta: 2009 y marzo a julio de 2020 (primeras siete columnas)
+SAR_corto <- est_sarima(LPax_Nal, c(1, 1, 0), c(0, 1, 1), PULSOS[, 1:7])
+
+# Mismo modelo sin la pandemia: enero de 2000 a diciembre de 2019
+LPax_pre <- window(LPax_Nal, end = c(2019, 12))
+SAR_pre  <- est_sarima(LPax_pre, ord_s, est_s,
+                       PULSOS[seq_along(LPax_pre), 1:2])
+
+lista_s <- list(ARMA66, SAR_corto, SAR_Nal, SAR_pre)
+names(lista_s) <- c("ARMA(6,6)", "SARIMA, ventana corta",
+                    "SARIMA seleccionado", "Seleccionado, hasta 2019")
+tabla_diagnostico(lista_s,
+  cap = "Diagnóstico de los modelos para pasajeros en vuelos nacionales. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
+```
+
+```{r SARIMAcheck, include=FALSE}
+# Las conclusiones del ejemplo descansan en estos resultados
+pruebas <- function(m) c(ljung_box(m, 24), ljung_box(m, 36),
+                         jarque_bera(residuales(m))[["p"]], arch_lm(m))
+stopifnot(all(pruebas(SAR_Nal) > 0.05), all(pruebas(SAR_pre) > 0.05),
+          pruebas(SAR_corto)[1] > 0.05, all(pruebas(SAR_corto)[3:4] < 0.001),
+          all(pruebas(ARMA66) < 0.05), SAR_corto$coef["ar1"] > 0)
+r1_pre <- acf(as.numeric(W_nal), plot = FALSE)$acf[2]
+air_pre <- est_sarima(LPax_pre, c(0, 1, 1), c(0, 1, 1),
+                      PULSOS[seq_along(LPax_pre), 1:2])
+air_tot <- est_sarima(LPax_Nal, c(0, 1, 1), c(0, 1, 1), PULSOS)
+stopifnot(r1_pre < 0, ljung_box(air_pre, 24) > 0.05,
+          ljung_box(air_tot, 24) < 0.01)
+```
+
+```{r SARIMAres, fig.cap = "Diagnóstico de los residuales del modelo ARIMA estacional para $LPaxNal_t$", fig.align='center', fig.height=5.5}
+grafica_diagnostico(SAR_Nal)
+```
+
+¿Qué pasó con el candidato natural? El $ARIMA(0,1,1)(0,1,1)_{12}$ pasa la
+prueba de Ljung-Box a 24 rezagos con los datos hasta 2019 (valor $p$ de
+`r round(ljung_box(air_pre, 24), 2)`), pero no con la muestra completa
+(`r formatC(ljung_box(air_tot, 24), digits = 3, format = "f")`). El
+correlograma nos llevó cerca, y la comparación sistemática con el
+diagnóstico terminó el trabajo.
+
+¿Por qué trece meses de pulsos y no cinco? El renglón de la ventana corta
+lo explica. Ese modelo pasa la prueba de Ljung-Box y podríamos habernos
+detenido ahí, pero dos indicios lo delatan. Rechaza la normalidad y la
+ausencia de efectos ARCH, y su coeficiente autorregresivo es positivo
+(`r round(SAR_corto$coef["ar1"], 2)`), cuando en los datos anteriores a la
+pandemia la primera autocorrelación es negativa (`r round(r1_pre, 2)`).
+Entre sus residuales más grandes están los de la recuperación, como el de
+septiembre de 2020: el modelo confundía la recuperación con la dinámica
+normal de la serie. Una vez más, los atípicos enmascaraban el problema.
+
+```{r PulsosPand, echo=FALSE, fig.cap = "Pasajeros en vuelos nacionales durante el primer año de la pandemia: diferencia porcentual respecto de lo que habría ocurrido según el modelo ARIMA estacional", fig.align='center', fig.height=3.5}
+b_p <- SAR_Nal$coef[grep("^P_202", names(SAR_Nal$coef))]
+df_p <- data.frame(
+  mes = as.Date(paste0(gsub("_", "-", sub("^P_", "", names(b_p))), "-01")),
+  ef  = 100*(exp(b_p) - 1))
+ggplot(df_p, aes(x = mes, y = ef)) +
+  geom_col(fill = "darkred", alpha = 0.8) +
+  geom_hline(yintercept = 0, linewidth = 0.3) +
+  scale_x_date(breaks = df_p$mes[c(TRUE, FALSE)],
+               labels = function(d) paste0(meses_abr[as.integer(format(d, "%m"))],
+                                           "-", format(d, "%y"))) +
+  xlab("") + ylab("Diferencia porcentual")
+```
+
+**Paso 5. Conclusión del ejemplo.** Llegamos al primer modelo del capítulo
+que supera las tres pruebas. Sus residuales no muestran autocorrelación
+(valores $p$ de `r round(ljung_box(SAR_Nal, 24), 2)` y
+`r round(ljung_box(SAR_Nal, 36), 2)`), la normalidad no se rechaza
+(`r round(jarque_bera(residuales(SAR_Nal))[["p"]], 2)`) y tampoco la
+ausencia de efectos ARCH (`r round(arch_lm(SAR_Nal), 2)`). Lo logra con
+`r n_arma(SAR_Nal)` parámetros ARMA, contra los 12 del $ARMA(6, 6)$, que
+reprueba las tres. De él aprendemos lo siguiente:
+
+- *El patrón estacional es estable, pero no fijo.* El componente $MA$
+  estacional estimado, $\hat{B}_1 = `r round(-SAR_Nal$coef["sma1"], 2)`$,
+  es alto pero menor que 1, así que las temporadas evolucionan
+  lentamente. Las variables dicotómicas mensuales no podían captarlo.
+
+- *La dinámica sobrevivió a la pandemia.* Con datos hasta 2019 el primer
+  coeficiente autorregresivo es `r round(SAR_pre$coef["ar1"], 2)` y con la
+  muestra completa, `r round(SAR_Nal$coef["ar1"], 2)`; los de la parte
+  estacional son `r round(-SAR_pre$coef["sma1"], 2)` y
+  `r round(-SAR_Nal$coef["sma1"], 2)`. El segundo coeficiente
+  autorregresivo cambia más, de `r round(SAR_pre$coef["ar2"], 2)` a
+  `r round(SAR_Nal$coef["ar2"], 2)`, una diferencia similar a su error
+  estándar con datos hasta 2019
+  (`r round(sqrt(SAR_pre$var.coef["ar2", "ar2"]), 2)`). Que los
+  coeficientes se conserven de una muestra a otra es una evidencia a favor
+  del modelo tan importante como las pruebas.
+
+- *El modelo permite medir el choque.* La Figura \@ref(fig:PulsosPand)
+  traduce los pulsos a porcentajes con la expresión
+  $100(e^{\hat{\omega}} - 1)$. En mayo de 2020 viajó
+  `r round(-df_p$ef[3])`\% menos personas de las que habrían viajado en
+  condiciones normales, y un año después del inicio de la pandemia la
+  brecha era todavía de `r round(-df_p$ef[13])`\%.
+
+Dos cautelas. Las raíces inversas de las partes AR y MA tienen módulos
+parecidos, por lo que sus efectos se compensan en parte y sus
+coeficientes no conviene interpretarlos por separado. Y los AIC del
+cuadro no sirven para comparar estos cuatro renglones, porque cambian la
+variable dependiente, los datos o los meses que absorben los pulsos; el
+argumento a favor del SARIMA es el diagnóstico. Que el modelo describa
+bien la serie no garantiza que la *pronostique* bien: es la pregunta de la
+sección siguiente.
+
 ## Pronósticos
+
+### Pronóstico óptimo e intervalos de predicción
 
 Para pronosticar el valor de la serie es necesario determinar cuál es el
 valor esperado de la serie en un momento $t + \tau$ condicional en que
@@ -2795,14 +3527,14 @@ función `predict()` de R devuelve tanto el pronóstico puntual (`$pred`)
 como los errores estándar de la ecuación \@ref(eq:VarPron) (`$se`), con
 los que se construyen estos intervalos.
 
-Continuando con el ejemplo, en la Figura \@ref(fig:fig417) mostramos el
-resultado del pronóstico de la serie a `r h_f` meses. Para este ejercicio
-estimamos un $ARMA(6, 6)$ sobre la serie en diferencias logarítmicas
-que, además de las dummies estacionales, incorpora variables dummy para
-los meses atípicos de la pandemia de COVID-19 (marzo, abril, junio y
-julio de 2020, y marzo de 2021); el pronóstico de la tasa de
-crecimiento se acumula después sobre el último nivel observado de la
-serie.
+**Ejemplo**. Continuando con la serie de vuelos nacionales, en la Figura
+\@ref(fig:fig417) mostramos el resultado del pronóstico de la serie a
+`r h_f` meses. Para este ejercicio estimamos un $ARMA(6, 6)$ --el orden que
+eligió el AIC-- sobre la serie en diferencias logarítmicas que, además de
+las dummies estacionales, incorpora variables dummy para los meses
+atípicos de la pandemia de COVID-19 (marzo, abril, junio y julio de 2020,
+y marzo de 2021); el pronóstico de la tasa de crecimiento se acumula
+después sobre el último nivel observado de la serie.
 
 ```{r fig417, warning=FALSE, message=FALSE, fig.cap = "Pronóstico de la serie $PaxNal_t$ a partir de un ARMA(6,6) en diferencias logarítmicas", fig.align='center'}
 
@@ -2959,6 +3691,261 @@ ggplot(data = Pronostico_Arima, aes(x = Periodo)) +
 
 ```
 
+La figura es incompleta en un sentido importante: muestra una trayectoria
+sin decir qué tan incierta es. Repetimos el ejercicio con el modelo
+SARIMA y agregamos el intervalo de predicción al 95\%. Como el modelo
+está en logaritmos, el pronóstico y los límites se transforman con la
+función exponencial. Dos detalles de esa transformación suelen
+olvidarse. El intervalo en niveles es asimétrico, con más espacio hacia
+arriba que hacia abajo. Además, $exp(\mathbb{E}_t[log X_{t+\tau}])$ no es
+la media de $X_{t+\tau}$ sino su **mediana**; si se requiere la media y
+los errores son normales, hay que multiplicar por
+$exp(Var[e_t(\tau)]/2)$.
+
+```{r PronSARIMA, warning=FALSE, message=FALSE, fig.cap = "Pronóstico de la serie $PaxNal_t$ con el modelo ARIMA estacional e intervalo de predicción al 95\\%", fig.align='center'}
+ceros <- matrix(0, h_f, ncol(PULSOS), dimnames = list(NULL, colnames(PULSOS)))
+f_s   <- predict(SAR_Nal, n.ahead = h_f, newxreg = ceros)
+
+# Se recorta la muestra a partir de 2015 para apreciar mejor el pronóstico
+obs_s <- data.frame(t = as.numeric(time(Pax_Nal)), y = as.numeric(Pax_Nal))
+obs_s <- obs_s[obs_s$t >= 2015, ]
+pro_s <- data.frame(t   = as.numeric(time(f_s$pred)),
+                    med = exp(as.numeric(f_s$pred)),
+                    inf = exp(as.numeric(f_s$pred - 1.96*f_s$se)),
+                    sup = exp(as.numeric(f_s$pred + 1.96*f_s$se)))
+
+ggplot() +
+  geom_ribbon(data = pro_s, aes(x = t, ymin = inf/1e6, ymax = sup/1e6),
+              fill = "darkred", alpha = 0.2) +
+  geom_line(data = obs_s, aes(x = t, y = y/1e6, color = "Observado")) +
+  geom_line(data = pro_s, aes(x = t, y = med/1e6, color = "Pronóstico")) +
+  scale_color_manual(values = c("Observado" = "darkblue",
+                                "Pronóstico" = "darkred")) +
+  theme(legend.position = "bottom", legend.title = element_blank()) +
+  xlab("Tiempo") + ylab("Millones de pasajeros")
+
+amp <- function(h) round(100*(pro_s$sup[h] - pro_s$inf[h])/pro_s$med[h])
+```
+
+**Conclusión del ejemplo.** El pronóstico reproduce el patrón estacional
+y permite cuantificar la confianza que merece. A un mes, la amplitud del
+intervalo equivale a `r amp(1)`\% del pronóstico; a doce meses, a
+`r amp(12)`\%, y a `r h_f` meses, a `r amp(h_f)`\%. La ampliación no se
+detiene, a diferencia del caso estacionario, porque el modelo tiene
+$d = D = 1$ y los choques son permanentes. En términos prácticos, el
+modelo es informativo para planear los próximos meses, mientras que a dos
+años ofrece sobre todo un rango de escenarios.
+
+### Evaluación de pronósticos {#sec-evaluacion}
+
+¿Cuál de los modelos pronostica mejor? El ajuste dentro de la muestra no
+puede responderlo: al agregar parámetros el ajuste siempre mejora,
+aunque lo que se esté capturando sea ruido. La única evaluación honesta
+es **fuera de muestra**, esto es, comparar el pronóstico con datos que el
+modelo no vio al estimarse.
+
+El procedimiento se llama evaluación con **origen móvil** y consiste en
+simular lo que habría hecho el analista en el pasado:
+
+1.  Elegir un periodo $t$ de la muestra, al que llamamos origen.
+
+2.  Estimar el modelo usando *sólo* los datos hasta $t$.
+
+3.  Pronosticar $X_{t+1}, \ldots, X_{t+H}$ y guardar los errores
+    $e_t(\tau) = X_{t+\tau} - \hat{X}_{t}(\tau)$.
+
+4.  Avanzar el origen un periodo y repetir hasta agotar la muestra.
+
+Con los errores de los $N$ orígenes se calculan, para cada horizonte
+$\tau$, medidas de precisión. Las más usadas son la raíz del error
+cuadrático medio (RECM), el error absoluto medio (EAM) y el error
+porcentual absoluto medio (EPAM):
+
+\begin{equation}
+    RECM(\tau) = \sqrt{\frac{1}{N} \sum_{t} e_t(\tau)^2}
+    (\#eq:RECM)
+\end{equation}
+
+\begin{equation}
+    EAM(\tau) = \frac{1}{N} \sum_{t} |e_t(\tau)|, \quad
+    EPAM(\tau) = \frac{100}{N} \sum_{t} \left| \frac{e_t(\tau)}{X_{t+\tau}} \right|
+    (\#eq:EAM)
+\end{equation}
+
+La RECM castiga más los errores grandes; el EAM es menos sensible a
+datos atípicos; el EPAM no tiene unidades, pero carece de sentido cuando
+la serie toma valores cercanos a cero o negativos. Hyndman y Koehler
+[-@hyndmankoehler2006] discuten sus ventajas y sus defectos.
+
+Ninguna de estas cifras dice por sí sola si un modelo es bueno. Hace
+falta un **punto de referencia**: una regla tan simple que cualquier
+modelo debería superarla. Usaremos la regla *ingenua estacional*, que
+pronostica para cada mes el valor observado en el mismo mes del año
+anterior:
+
+\begin{equation}
+    \hat{X}_t(\tau) = X_{t+\tau-12} \mbox{, para } \tau = 1, \ldots, 12
+    (\#eq:Ingenuo)
+\end{equation}
+
+Por último, una diferencia de RECM entre dos modelos puede deberse al
+azar. Diebold y Mariano [-@dieboldmariano1995] propusieron una prueba
+basada en el diferencial de pérdida, que con pérdida cuadrática es
+$d_t = e_{1t}(\tau)^2 - e_{2t}(\tau)^2$. La hipótesis nula es que ambos
+pronósticos son igual de precisos, $H_0: \mathbb{E}[d_t] = 0$, y la
+estadística es:
+
+\begin{equation}
+    DM = \frac{\bar{d}}{\sqrt{\widehat{Var}(\bar{d})}}
+    (\#eq:DM)
+\end{equation}
+
+Donde $\bar{d}$ es el promedio de $d_t$. La varianza de $\bar{d}$ debe
+tomar en cuenta la autocorrelación, porque los errores a $\tau$ periodos
+de orígenes consecutivos comparten choques: se comportan como un
+$MA(\tau - 1)$, según la ecuación \@ref(eq:ErrorPron). En muestras
+grandes $DM$ se distribuye como una normal estándar. Para muestras
+pequeñas, Harvey, Leybourne y Newbold [-@harveyetal1997] propusieron una
+corrección que se compara con una distribución $t$ con $N - 1$ grados de
+libertad, y es la que calcula la función `dm.test()` del paquete
+`forecast`.
+
+**Ejemplo**. Evaluemos tres métodos para los vuelos nacionales: el
+$ARMA(6, 6)$ en diferencias, el modelo SARIMA y la regla ingenua
+estacional. El primer origen es diciembre de 2021, de modo que los
+modelos ya hayan observado la pandemia, y el horizonte es de 12 meses.
+En cada origen se vuelven a estimar todos los coeficientes. Los errores
+se miden en logaritmos, por lo que, multiplicados por 100, se leen
+aproximadamente como porcentajes.
+
+Un detalle técnico agiliza el cálculo. Un pulso ajusta sin error el mes
+al que corresponde, de modo que ese mes no aporta información sobre los
+demás coeficientes. Es casi lo mismo que declararlo como **dato
+faltante**, algo que `arima()` acepta porque calcula la verosimilitud con
+el filtro de Kalman, que veremos en el Capítulo \@ref(cap-var). Al
+evaluar el SARIMA sustituimos, entonces, los 15 meses con pulso por `NA`:
+los resultados son prácticamente iguales y hay 15 parámetros menos que
+estimar en cada origen.
+
+```{r evaluacion, cache=TRUE, cache.extra=tools::md5sum(c("BD/Base_Transporte_ARIMA.xlsx", "BD/Base_Transporte.xlsx")), warning=FALSE, message=FALSE}
+H    <- 12
+y_n  <- as.numeric(LPax_Nal)
+dy_n <- as.numeric(DLPax_Nal)
+Tn   <- length(y_n)
+
+# Regresores del ARMA(6, 6), los mismos de la Figura anterior
+X_66 <- cbind(D_Ene, D_Feb, D_Jul, D_Dic, D_Mar2020, D_Abr2020, D_Jun2020,
+              D_Jul2020, D_Mar2021)
+
+# Los meses con pulso se declaran como faltantes
+y_na <- ifelse(rowSums(PULSOS) > 0, NA, y_n)
+
+origenes <- which(abs(time(LPax_Nal) - (2021 + 11/12)) < 0.01):(Tn - H)
+
+evalua <- function(o) {
+  fut <- (o + 1):(o + H)
+
+  m1 <- arima(dy_n[1:o], order = c(6, 0, 6), xreg = X_66[1:o, ],
+              method = "ML")
+  f1 <- y_n[o] + cumsum(predict(m1, n.ahead = H, newxreg = X_66[fut, ])$pred)
+
+  m2 <- arima(ts(y_na[1:o], frequency = 12), order = ord_s,
+              seasonal = list(order = est_s, period = 12), method = "ML")
+  p2 <- predict(m2, n.ahead = H)
+
+  rbind(ARMA    = y_n[fut] - f1,
+        SARIMA  = y_n[fut] - as.numeric(p2$pred),
+        Ingenuo = y_n[fut] - y_n[fut - 12],
+        se      = as.numeric(p2$se))
+}
+
+# Arreglo de dimensión: método x horizonte x origen
+E <- simplify2array(lapply(origenes, evalua))
+N_o <- length(origenes)
+```
+
+```{r tablaEval, warning=FALSE, message=FALSE}
+hs       <- c(1, 3, 6, 12)
+raiz_ecm <- function(m, h) 100*sqrt(mean(E[m, h, ]^2))
+# e = log(X) - log(F), de modo que (X - F)/X = 1 - exp(-e)
+epam     <- function(m, h) 100*mean(abs(1 - exp(-E[m, h, ])))
+p_dm     <- function(m, h) {
+  forecast::dm.test(E["SARIMA", h, ], E[m, h, ], h = h, power = 2,
+                    varestimator = "bartlett")$p.value
+}
+
+ev <- data.frame(
+  h  = hs,
+  r1 = sapply(hs, raiz_ecm, m = "ARMA"),
+  r2 = sapply(hs, raiz_ecm, m = "SARIMA"),
+  r3 = sapply(hs, raiz_ecm, m = "Ingenuo"),
+  e2 = sapply(hs, epam, m = "SARIMA"),
+  p1 = sapply(hs, p_dm, m = "ARMA"),
+  p3 = sapply(hs, p_dm, m = "Ingenuo"))
+
+ev_t <- ev
+ev_t[, 2:5] <- lapply(ev[, 2:5], function(x) formatC(x, digits = 1, format = "f"))
+ev_t[, 6:7] <- lapply(ev[, 6:7], fmt_p)
+
+ajusta_ancho(knitr::kable(ev_t, booktabs = TRUE, escape = FALSE, row.names = FALSE,
+  align = c("c", rep("r", 6)),
+  col.names = c("$\\tau$", "ARMA", "SARIMA", "Ingenuo", "EPAM SARIMA",
+                "DM: ARMA", "DM: Ingenuo"),
+  caption = paste0("Evaluación fuera de muestra con ", N_o, " orígenes. Las columnas ARMA, SARIMA e Ingenuo reportan la RECM (logaritmos por 100); las columnas DM, el valor $p$ de la prueba de Diebold y Mariano del SARIMA contra cada alternativa.")))
+```
+
+```{r cobertura, include=FALSE}
+cob <- sapply(hs, function(h)
+  round(100*mean(abs(E["SARIMA", h, ]) <= 1.96*E["se", h, ])))
+
+# La conclusión que sigue descansa en estos resultados
+stopifnot(ev$r2[1] < ev$r3[1], ev$p3[1] < 0.05, ev$p3[2] < 0.05,
+          ev$r3[4] < ev$r2[4], ev$p3[4] > 0.05,
+          all(ev$r2 < ev$r1), all(ev$p1[1:2] < 0.05),
+          all(cob >= 88), all(cob <= 97))
+```
+
+**Conclusión del ejemplo.** Del Cuadro \@ref(tab:tablaEval) se desprenden
+cuatro resultados:
+
+1.  *A corto plazo, modelar rinde.* A un mes, la RECM del SARIMA es de
+    `r round(ev$r2[1], 1)` contra `r round(ev$r3[1], 1)` de la regla
+    ingenua, y la prueba de Diebold y Mariano confirma que la diferencia
+    no se debe al azar. Lo mismo ocurre a tres meses.
+
+2.  *A largo plazo, la ventaja desaparece.* A doce meses la regla ingenua
+    tiene incluso una RECM menor (`r round(ev$r3[4], 1)` contra
+    `r round(ev$r2[4], 1)`), aunque la diferencia no es significativa. No
+    es un defecto del cálculo: la información del presente se diluye con
+    el horizonte, y la varianza que se agrega al estimar parámetros puede
+    pesar más que lo que éstos aportan.
+
+3.  *Un modelo más grande no pronostica mejor.* El $ARMA(6, 6)$, con más
+    del doble de parámetros ARMA, tiene una RECM mayor que la del SARIMA
+    en todos los horizontes, y la diferencia es significativa al 5\% a uno
+    y a tres meses. El diagnóstico no era un requisito burocrático: el
+    modelo que lo reprueba también es el que pronostica peor a corto
+    plazo.
+
+4.  *Los intervalos son creíbles.* Un intervalo al 95\% debería contener
+    95\% de las observaciones. Los del SARIMA contuvieron `r cob[1]`\%,
+    `r cob[2]`\%, `r cob[3]`\% y `r cob[4]`\% a 1, 3, 6 y 12 meses. La
+    cobertura es cercana a la nominal, ligeramente menor en algunos
+    horizontes, como corresponde a unos intervalos que no incorporan la
+    incertidumbre de estimar los parámetros.
+
+La recomendación práctica es usar el SARIMA para horizontes de hasta un
+trimestre y, para planear a un año, contrastarlo siempre con la regla
+ingenua o promediar ambos. También conviene ser prudentes con la
+evidencia: son `r N_o` orígenes consecutivos cuyos errores se traslapan,
+por lo que contienen menos información que `r N_o` observaciones
+independientes. Además, los órdenes de los modelos se eligieron con la
+muestra completa, lo que da a los dos una ligera ventaja que un analista
+no habría tenido en su momento, y el $ARMA(6, 6)$ se evaluó con las
+variables dicotómicas de la Figura \@ref(fig:fig417), que cubren menos
+meses de la pandemia que los pulsos del SARIMA. Parte de la diferencia
+entre ambos puede deberse a ello.
+
 ## Desestacionalización y filtrado de Series
 
 ### Motivación
@@ -2974,31 +3961,17 @@ El modelo X13-ARIMA-SEATS es, como su nombre lo indica, la combinación
 de un modelo ARIMA con componentes estacionales (por la traducción
 literal de la palabra: seasonal).
 
-Un modelo ARIMA estacional emplea la serie en diferencias y como
-regresores los valores rezagados de las diferencias de la serie tantas
-veces como procesos estacionales $s$ existan en ésta, con el objeto de
-remover los efectos aditivos de la estacionalidad. Sólo para entender
-qué significa este mecanismo, recordemos que cuando se utiliza la
-primera diferencia de la serie respecto del periodo inmediato anterior
-se remueve la tendencia. Por su parte, cuando se incluye la diferencia
-respecto del mes $s$ se está en el caso en que se modela la serie como
-una media móvil en términos del rezago $s$.
-
-El modelo ARIMA estacional incluye como componentes autorregresivos y de
-medias móviles a los valores rezagados de la serie en el periodo $s$ en
-diferencias. El ARIMA(p, d, q)(P, D, Q) estacional puede ser expresado
-de la siguiente manera utilizando el operador rezago $L$:
-\begin{equation}
-    \Theta_P(L^s) \theta_p(L) (1 - L^s)^D (1 - L)^d X_t = \Psi_Q(L^s) \psi_q(L) U_t
-    (\#eq:ARIMAseas)
-\end{equation}
-
-Donde $\Theta_P(.)$, $\theta_p(.)$, $\Psi_Q(.)$ y $\psi_q(.)$ son
-polinomios de $L$ de orden $P$, $p$, $Q$ y $q$ respectivamente. En
-general, la representación es de una serie no estacionaria; no
-obstante, si $D = d = 0$ y todas las raíces de los polinomios del lado
-izquierdo de la ecuación \@ref(eq:ARIMAseas) son mayores que 1 en valor
-absoluto, el proceso modelado será estacionario.
+Los modelos ARIMA estacionales son los que estudiamos en la Sección
+\@ref(sec-sarima), y su forma general es la ecuación
+\@ref(eq:ARIMAseas). El objetivo es ahora distinto. En aquella sección
+incorporamos la estacionalidad al modelo para pronosticar la serie
+observada. Aquí buscamos *separarla*, para obtener una serie cuyos
+movimientos de un mes a otro puedan interpretarse sin que los confunda
+la época del año. El modelo ARIMA cumple un papel auxiliar en el
+procedimiento: detecta datos atípicos y efectos de calendario, y
+pronostica la serie más allá de sus extremos para que los filtros que
+extraen el componente estacional puedan aplicarse también al principio y
+al final de la muestra.
 
 Si bien es cierto que existen otras formas de modelar la
 desestacionalización, como la modelación en diferencias con dummies para
@@ -3570,10 +4543,27 @@ del modelo con el principio de parsimonia. El patrón de la ACF y la PACF
 —corte abrupto vs. decaimiento gradual— orienta la selección inicial del
 orden $(p,q)$.
 
+Los criterios de información comparan modelos entre sí, pero no
+garantizan que el mejor sea adecuado: eso lo establece el diagnóstico de
+los residuales.
+
+**Modelos estacionales.** El $ARIMA(p,d,q)(P,D,Q)_s$ agrega polinomios en
+los rezagos múltiplos de $s$ y la diferencia estacional $(1 - L^s)$. En
+los datos del capítulo, unos cuantos parámetros estacionales lograron lo
+que no pudo un $ARMA(6,6)$: residuales sin autocorrelación.
+
+**Datos atípicos.** Unas pocas observaciones extremas pueden cambiar el
+signo de los coeficientes y enmascarar la autocorrelación de los
+residuales; conviene verificar que las conclusiones se sostengan en
+submuestras. En una serie en niveles una variable dicotómica es un pulso;
+en diferencias, un escalón.
+
 **Pronósticos.** En el horizonte $h$, el pronóstico óptimo (mínimo error
 cuadrático medio) es la esperanza condicional
 $\mathbb{E}[X_{t+h} | \mathcal{F}_t]$. El intervalo de predicción se
-amplía con $h$ porque la incertidumbre se acumula.
+amplía con $h$ porque la incertidumbre se acumula. La calidad de un
+pronóstico se evalúa fuera de muestra, con origen móvil, contra una regla
+ingenua y con una prueba como la de Diebold y Mariano.
 
 **Desestacionalización y filtrado.** El filtro Hodrick-Prescott separa
 la tendencia de largo plazo ($\tau_t$) del ciclo de corto plazo; la
@@ -3631,3 +4621,16 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     b. Explique por qué el intervalo de predicción se amplía conforme crece el horizonte $h$.
     c. Por separado, aplique el filtro Hodrick-Prescott a la serie en logaritmos con la función `hpfilter()` del paquete `mFilter`, usando $\lambda = 14400$ por tratarse de datos mensuales. Grafique la tendencia y el ciclo resultantes.
     d. Comente qué limitación presenta el filtro HP en los extremos de la muestra y cómo la aborda la variante de St-Amant y van Norden discutida en este capítulo.
+
+7. **(Teórico)** Considere el modelo $ARIMA(0,1,1)(0,1,1)_{12}$ de la ecuación \@ref(eq:Airline) y sea $W_t = (1-L)(1-L^{12})X_t$.
+
+    a. Demuestre que $\gamma(0) = (1 + b_1^2)(1 + B_1^2)\sigma^2$.
+    b. Obtenga $\gamma(1)$, $\gamma(11)$, $\gamma(12)$ y $\gamma(13)$, y verifique las autocorrelaciones de la ecuación \@ref(eq:AirlineACF).
+    c. Suponga que $X_t$ tiene una estacionalidad fija, $X_t = \delta t + \sum_{m=1}^{12} \mu_m D_{mt} + U_t$. Aplique $(1 - L^{12})$ a la serie y muestre que el error resultante es un $MA$ estacional con $B_1 = 1$. ¿Qué dice este resultado sobre los riesgos de diferenciar de más?
+
+8. **(Computacional)** Aplique la ruta de trabajo de la Sección \@ref(sec-ruta) a los pasajeros en vuelos internacionales (columna `Pax_Int`).
+
+    a. Construya pulsos para mayo y junio de 2009 y para cada mes de marzo de 2020 a marzo de 2021, y seleccione un $ARIMA(p,1,q)(P,1,Q)_{12}$ con $p, q \leq 2$ y $P, Q \leq 1$.
+    b. Diagnostique los residuales con las funciones de `Diagnostico.R`. ¿Supera el modelo la prueba de Ljung-Box? ¿Quedan meses atípicos sin controlar?
+    c. Evalúe el modelo fuera de muestra con origen móvil desde diciembre de 2021 y compárelo con la regla ingenua estacional a 1, 3, 6 y 12 meses. Aplique la prueba de Diebold y Mariano.
+    d. Escriba una conclusión de un párrafo dirigida a una persona que administra un aeropuerto y no sabe econometría: qué puede esperar, con cuánta confianza y hasta qué horizonte.

@@ -11,12 +11,8 @@ Caminata <- function(R, Time){
   #
   Tiempo <- c(1:Time)
   #
-  SU_t <- replicate(Time, 0)
-  #
-  
-  for(i in 1:Time){
-    SU_t[i] <- sum(U_t[1:i])
-  }
+  # Suma acumulada: SU_t[i] = U_t[1] + ... + U_t[i]
+  SU_t <- cumsum(U_t)
   #
   return(list(Tiempo, SU_t))
 }
