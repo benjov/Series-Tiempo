@@ -102,8 +102,10 @@ embargo, lo que suele reportarse es la prueba de precedencia temporal
 del Cuadro \@ref(tab:GrangerCasos), que es la que desarrollamos a
 continuación.
 
-Por lo anterior, representaremos mediante un $AR(p)$ con variables
-exógenas lo siguiente: 
+Por lo anterior, representaremos a ambas series, las dos endógenas, mediante un
+sistema autorregresivo (un $VAR(p)$, que formalizaremos en la siguiente sección):
+
+
 \begin{equation}
     A(L) 
     \begin{bmatrix}
@@ -123,7 +125,9 @@ exógenas lo siguiente:
     (\#eq:GrangerEq)
 \end{equation}
 
-O en su versión $MA(q)$ con variables exógenas: \begin{equation}
+O en su versión de medias móviles:
+
+\begin{equation}
     \begin{bmatrix}
     Y_t \\ X_t
     \end{bmatrix}
@@ -557,8 +561,11 @@ $\boldsymbol{\mu} = \mathbf{0}$. De esta forma las matrices de
 autocovarianza resultan de: \begin{eqnarray*}
     \Gamma_{\mathbf{X}}(\tau) & = & E[(\mathbf{X}_t)(\mathbf{X}_{t-\tau})'] \\
     & = & \mathbf{A_1} E[(\mathbf{X}_{t-1})(\mathbf{X}_{t-\tau})'] + \mathbf{A_2} E[(\mathbf{X}_{t-2})(\mathbf{X}_{t-\tau})'] \\
-    &   & + \ldots + \mathbf{A_p} E[(\mathbf{X}_{t-p})(\mathbf{X}_{t-\tau})'] + E[(\mathbf{U}_t(\mathbf{X}_{t-\tau})']
+    &   & + \ldots + \mathbf{A_p} E[(\mathbf{X}_{t-p})(\mathbf{X}_{t-\tau})'] + E[(\mathbf{U}_t)(\mathbf{X}_{t-\tau})']
 \end{eqnarray*}
+
+El último término es cero para $\tau > 0$, porque los choques no están
+correlacionados con el pasado, e igual a $\mathbf{\Sigma}_{UU}$ para $\tau = 0$.
 
 Finalmente, al igual que en el caso $AR(p)$, requerimos de una métrica
 que nos permita determinar el número de rezagos óptimo $p$ en el
@@ -581,9 +588,11 @@ $AR(p)$ dados por:
          SC(p) = ln|\mathbf{\Sigma}_{\hat{U}\hat{U}}(p)| + (k + p k^2) \frac{ln(T)}{T}
          \end{equation}
 
-Donde la matriz de varianzas y covarianzas contemporáneas estará dada
-por: \begin{equation*}
-            \mathbf{\Sigma}_{\hat{U}\hat{U}}(p) = \mathbb{E} \left[
+Donde la matriz de varianzas y covarianzas contemporáneas se estima con los
+residuales mediante:
+
+\begin{equation*}
+            \mathbf{\Sigma}_{\hat{U}\hat{U}}(p) = \frac{1}{T} \sum_{t=1}^{T} \left[
             \begin{bmatrix}
             U^{(t)}_{1} \\ U^{(t)}_{2} \\ \vdots \\ U^{(t)}_{k}
             \end{bmatrix}
@@ -995,13 +1004,23 @@ IR_DLINPC <- irf(VAR_p, n.ahead = 12, boot = TRUE,
 
 ```
 
-```{r fig64, warning=FALSE, message=FALSE,fig.cap="Impulso - Respuesta en $DLTC_t$", fig.align='center'}
+```{r fig64, warning=FALSE, message=FALSE, fig.cap="Respuesta de $DLTC_t$ a un choque ortogonalizado de una desviación estándar en cada variable, con bandas al 95\\%", fig.align='center', fig.height=7}
 
 set.seed(1234)   # las bandas se obtienen por bootstrap
 IR_DLTC <- irf(VAR_p, n.ahead = 12, boot = TRUE, 
                ci = 0.95, response = "DLTC")
 
-plot(IR_DLTC)
+par(mfrow = c(3, 2), mar = c(4, 4, 2, 1))
+lim_ir <- range(unlist(IR_DLTC$Lower), unlist(IR_DLTC$Upper))
+for (k in names(IR_DLTC$irf)) {
+  plot(0:12, IR_DLTC$irf[[k]], type = "l", col = "darkblue", lwd = 1.5,
+       ylim = lim_ir, xlab = "Meses después del choque", ylab = "Respuesta",
+       main = paste("Choque en", k))
+  lines(0:12, IR_DLTC$Lower[[k]], lty = 2, col = "darkred")
+  lines(0:12, IR_DLTC$Upper[[k]], lty = 2, col = "darkred")
+  abline(h = 0, col = "gray50")
+}
+par(mfrow = c(1, 1))
 
 ```
 
@@ -1193,7 +1212,7 @@ donde $B(L) \equiv B_0 - B_1 L - B_2 L^2 - \ldots - B_p L^p$ es el polinomio aut
 \mathbb{E}(w_t w_t') \equiv \Sigma_w = I_K.
 \end{equation}
 
-Con esto, sabemos que existen tantos shocks estructurales como variables en el modelo. Asimismo, los shocks estructurales, por definición, son mutuamente no correlacionados lo que implica que $\Sigma_w$ es diagonal. Por último, también sabemos que si normalizamos la varianza de todos los shocks estructurales a uno, no implica una pérdida de generalidad siempre y cuando los elementos diagonales $B_0$ permanezcan sin restricciones. 
+Con esto suponemos que existen tantos shocks estructurales como variables en el modelo; es un supuesto habitual y no algo que los datos demuestren. Asimismo, los shocks estructurales, por definición, son mutuamente no correlacionados lo que implica que $\Sigma_w$ es diagonal. Por último, también sabemos que si normalizamos la varianza de todos los shocks estructurales a uno, no implica una pérdida de generalidad siempre y cuando los elementos diagonales $B_0$ permanezcan sin restricciones. 
 
 Sin embargo, para que el modelo $B_0 y_t = B_1 y_{t-1} + \ldots + B_p y_{t-p} + w_t$ sea considerado como un VAR estructural no es suficiente con que los elementos de $w_t$ no se encuentren correlacionados, sino que los choques también deben ser económicamente interpretables. Para esto, derivamos la forma reducida de este modelo VAR estructural de tal modo que $y_t$ es una función de los rezagos de $y_t$ únicamente. Si multiplicamos ambos lados de la representación estructural del VAR por $B_0^{-1}$
 \begin{equation}
@@ -1205,7 +1224,7 @@ de tal modo que puede ser representado como
 y_t = A_1 y_{t-1} + ... + A_p y_{t-p} + u_t 
 \end{equation}
 
-donde $A_i = B_0^{-1} B_i$, $i = 1,...,p$, y $u_t = B_0^{-1} w_t$. Así, las innovaciones en forma reducida de $u_t$ son un promedio ponderado de los shocks estructurales $w_t$. De manera compacta, el modelo puede ser expresado como:
+donde $A_i = B_0^{-1} B_i$, $i = 1,...,p$, y $u_t = B_0^{-1} w_t$. Así, las innovaciones en forma reducida de $u_t$ son una combinación lineal de los shocks estructurales $w_t$. De manera compacta, el modelo puede ser expresado como:
 \begin{equation}
 A(L) y_t = u_t 
 \end{equation}
@@ -1222,7 +1241,7 @@ El método para recuperar dicha matriz ha generado gran debate en el análisis m
 
 *3. Imposición de restricciones de signo*
 
-***Nota: Los paquetes disponibles en R son un poco limitados en cuanto a los métodos de identificación de las innovaciones estructurales relacionados con la teoría económica. En los trabajos actuales de macroeconometría suele ocuparse, mayoritariamente, el método de Identificación Recursiva. Para los métodos de Restricción de largo plazo y de Imposición de restricciones de signo, el repositorio del proyecto incluye un script de Matlab complementario.***
+***Nota: En R, la identificación recursiva y la de largo plazo están disponibles en paquetes como `vars` y `svars`. Para las restricciones de signo programaremos el algoritmo directamente, lo que además permite ver cada uno de sus pasos.***
 
 ### VAR Recursivo - Identificación Recursiva {#sec-recursivo}
 
@@ -1653,7 +1672,7 @@ u_t = \begin{bmatrix} u_t^q \\ u_t^p \end{bmatrix} = B_0^{-1} w_t
 w_t = \begin{bmatrix} w_t^{oferta} \\ w_t^{demanda} \end{bmatrix}
 \end{equation}
 
-Es sencillo: la interpretación económica es que los efectos de los choques $u_t$ dependen de la pendiente de las curvas de demanda y oferta.
+Es sencillo: la interpretación económica es que los efectos de los choques estructurales $w_t$ sobre la cantidad y el precio dependen de la pendiente de las curvas de demanda y oferta.
 
 En un método tradicional -restricción de exclusión-, se asume que la oferta es vertical en el corto plazo, lo cual implica que los choques de demanda no afectan la cantidad contemporáneamente:
 
@@ -1838,7 +1857,8 @@ elementos en $\mathbf{Y}$ están cointegrados en un orden (d, c), es
 decir, $\mathbf{Y} \sim CI(d, c)$, si todos los elementos de
 $\mathbf{Y}$ son series integradas de orden d, I(d), y si existe al
 menos una combinación lineal no trivial $\mathbf{Z}$ de esas variables
-que es de orden I(d - c), donde $d \geq c > 0$, si y sólo si:
+que es de orden I(d - c), donde $d \geq c > 0$. Es decir:
+
 \begin{equation}
     \boldsymbol{\beta}_i' \mathbf{Y}_t = \mathbf{Z}_{it} \sim I(d-c)
 \end{equation}
@@ -2006,11 +2026,10 @@ Unidos, para el mismo periodo de enero de 2000 a `r fin_txt`. Quizá el marco te
 del todo correcto, pero dejando de lado ese problema, estimaremos si las
 5 series cointegran.
 
-Por principio, probaremos que todas las series son I(1), lo cual es
-cierto (ver Script para mayores detalles). En las Figuras
+Por principio, hay que verificar que todas las series son I(1). En las Figuras
 \@ref(fig:fig81), \@ref(fig:fig82) y \@ref(fig:fig83) se muestran las
-series en niveles y en diferencias, con lo cual ilustramos como es
-viable que las series sean I(1).
+series en niveles y en diferencias, y el Cuadro \@ref(tab:IntegraCinco), las
+pruebas ADF y KPSS.
 
 ```{r warning=FALSE, message=FALSE}
 
@@ -2041,6 +2060,46 @@ DLDatos <- diff(log(Datos, base = exp(1)),
                 differences = 1)
 
 ```
+
+```{r IntegraCinco, warning=FALSE, message=FALSE}
+prueba_I <- function(x) {
+  adf <- function(z, tipo) {
+    a <- ur.df(z, type = tipo, lags = 12, selectlags = "AIC")
+    c(a@teststat[1], a@cval[1, 2])
+  }
+  kps <- function(z, tipo) {
+    k <- ur.kpss(z, type = tipo, lags = "long")
+    c(k@teststat, k@cval[2])
+  }
+  c(adf(x, "trend"), kps(x, "tau"), adf(diff(x), "drift"), kps(diff(x), "mu"))
+}
+int_5 <- t(apply(LDatos, 2, prueba_I))
+rownames(int_5) <- c("INPC", "TC", "CETE28", "IGAE", "IPI")
+v_cr <- int_5[1, c(2, 4, 6, 8)]      # valores críticos al 5%, comunes a todas
+
+# La lectura del cuadro descansa en estos resultados
+stopifnot(all(int_5[, 5] < int_5[, 6]), all(int_5[, 7] < int_5[, 8]),
+          all(int_5[1:3, 1] > int_5[1:3, 2]), all(int_5[1:3, 3] > int_5[1:3, 4]),
+          all(int_5[4:5, 1] < int_5[4:5, 2]), all(int_5[4:5, 3] < int_5[4:5, 4]))
+
+ajusta_ancho(knitr::kable(
+  data.frame(s = c(paste0("$L", rownames(int_5), "_t$"), "Valor crítico (5\\%)"),
+             rbind(int_5[, c(1, 3, 5, 7)], v_cr)),
+  col.names = c("Serie", "ADF, nivel", "KPSS, nivel", "ADF, diferencia",
+                "KPSS, diferencia"),
+  caption = "Pruebas de raíz unitaria para las cinco series en logaritmos: con constante y tendencia en niveles, y con constante en diferencias.",
+  digits = 3, align = "lrrrr", row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+En diferencias, las cinco series son estacionarias según ambas pruebas. En
+niveles, las dos pruebas coinciden en que el INPC, el tipo de cambio y los Cetes
+tienen raíz unitaria. Con el IGAE y el IPI ocurre lo contrario: al incluir una
+tendencia, ambas pruebas los describen como estacionarios alrededor de ella. No es un
+detalle menor, porque una serie estacionaria alrededor de una tendencia no necesita
+de otras para regresar a su trayectoria, y el procedimiento puede contarla como
+una relación de cointegración. Seguimos adelante para ilustrar el método, con esa
+reserva.
 
 ```{r fig81, warning=FALSE, fig.cap="Series en niveles (logaritmos) para la prueba de Cointegración", fig.align='center'}
 
@@ -2333,7 +2392,8 @@ cointegración, pero cuatro verificaciones lo ponen en duda:
     `r round(adf_U, 2)`, lejos de $-4.42$, el valor crítico asintótico al
     5\% para cinco variables. Ese valor es más exigente que el de una
     prueba ADF ordinaria porque los residuales provienen de una relación
-    estimada [@mackinnon1996].
+    estimada [@mackinnon1996]. Es sólo una referencia: se calculó para
+    relaciones estimadas por MCO y no por el método de Johansen.
 
 3.  *Casi no hay corrección de error.* En la ecuación del INPC el coeficiente
     de ajuste es positivo y significativo ($t = `r round(alfa_5[2, 1], 1)`$),
@@ -3287,7 +3347,7 @@ i_t = g_1 i_{t-1} + (1 - g_1) \left\{ i_t^n + g_2 \left( \mathbb{E}_t [\pi_{t+N}
 
   - $\hat{y}_t =$ Brecha del Producto Doméstica y
 
-  - $\varepsilon_t =$ Choque de política monetaria no sistémico.
+  - $\varepsilon_t =$ Choque de política monetaria, es decir, el componente no sistemático de la tasa.
 
 - **Bloque externo**
 
@@ -3319,7 +3379,7 @@ Y_t = C X_t + v_t
 (\#eq:Obs)
 \end{equation}
 
-donde $C$ es una matriz de parámetros conocidos y $v_t$ es un vector de errores observados (si los hay), los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza $R$, es decir, $v_t \sim iid(0, R)$. De este modo, la ecuación \@ref(eq:Obs) describe la relación estática entre las variables observables y no observables.
+donde $C$ es una matriz de parámetros conocidos y $v_t$ es un vector de errores de medición (si los hay), los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza $R$, es decir, $v_t \sim iid(0, R)$. De este modo, la ecuación \@ref(eq:Obs) describe la relación estática entre las variables observables y no observables.
 
 La ecuación que describe la dinámica de las variables de estado, también conocida como **Ecuación de Transición**, es definida como
 
@@ -3662,7 +3722,8 @@ es decir, la corrección es mayor cuanto más incierta es la estimación filtrad
 Cerremos el capítulo aplicando la recursión que acabamos de derivar. El
 problema es el que motivó toda la sección: separar una serie observada
 en una tendencia y un ciclo, ninguno de los cuales se observa
-directamente. Tomemos el modelo de **tendencia local lineal**, que
+directamente. Tomemos el modelo de **tendencia suave**, que es el caso de la
+**tendencia local lineal** en el que sólo la pendiente recibe choques. El modelo
 escribe el nivel de la serie como una tendencia $\mu_t$ con pendiente
 $\beta_t$ más un componente transitorio:
 
@@ -3789,16 +3850,18 @@ plot(brecha, col = "darkred", lwd = 1.2, xlab = "Tiempo",
 abline(h = 0, lty = 2, col = "gray40")
 ```
 
-La lectura económica es inmediata. La brecha recoge las dos recesiones
-del periodo: la de 2008-2009 y, sobre todo, el desplome de la pandemia,
+La lectura económica es inmediata. La brecha recoge las tres recesiones
+del periodo: la de 2001-2002, menos profunda; la de 2008-2009 y, sobre todo, el
+desplome de la pandemia,
 con un mínimo de `r round(min(brecha), 1)`\% en
 `r paste0(c("enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre")[round((time(brecha)[which.min(brecha)] %% 1)*12) + 1], " de ", floor(time(brecha)[which.min(brecha)]))`.
 Conviene cerrar con la advertencia que ya conocemos del Capítulo
 \@ref(cap-estacionarios) y que aquí reaparece: como el suavizador usa
 toda la muestra, las estimaciones del final se revisan cuando llegan
 datos nuevos. Es el mismo problema de fin de muestra del filtro HP, y es
-la razón por la que los bancos centrales estiman la brecha con modelos
-multivariados --como el QPM-- en lugar de con un filtro univariado.
+una de las razones por las que los bancos centrales estiman la brecha con modelos
+multivariados --como el QPM--. Éstos agregan información y suelen reducir las
+revisiones, pero no las eliminan.
 
 
 Hasta aquí fijamos la razón señal-ruido. En la Sección \@ref(sec-brecha-mv)
@@ -4105,6 +4168,8 @@ $A_1 = \begin{bmatrix} 0.5 & 0.3 \\ 0.2 & 0.4 \end{bmatrix}$ y $\boldsymbol{\del
     b. Aplique la prueba de límites (*bounds test*) con `bounds_f_test()` y concluya si existe una relación de largo plazo entre las dos series.
     c. En caso afirmativo, calcule los multiplicadores de largo plazo e interprete la elasticidad estimada.
     d. Explique qué ventaja tiene el enfoque ARDL sobre el procedimiento de Johansen cuando no se tiene certeza de que todas las series sean $I(1)$.
+
+    *Advertencia:* la caída de 2020 domina las variaciones de ambas series. Repita los incisos a) y b) con datos hasta diciembre de 2019 y compare sus conclusiones.
 
 7. **(Computacional)** Retome los precios del petróleo de la Sección \@ref(sec-petroleo) (`BD/Petroleo.csv`).
 

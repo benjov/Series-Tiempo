@@ -71,7 +71,7 @@ bases <- list(
   abdata   = "arrellanobond1991", denmark = "johansenjuselius1990",
   Produc   = "munnell1990", flu = "shumwaystoffer2017",
   USA      = "R-svars",            # base distribuida con el paquete svars
-  EmplUK   = NA, Wages = NA
+  EmplUK   = "arrellanobond1991", Wages = NA
 )
 todo <- paste(unlist(lapply(caps, function(f)
   paste(readLines(f, warn = FALSE), collapse = "\n"))), collapse = "\n")

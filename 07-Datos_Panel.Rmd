@@ -393,7 +393,7 @@ Partamos de la siguiente ecuación:
     (\#eq:eqDiD)
 \end{equation}
 
-Donde $y_{it}$ es la variable sobre la cual queremos evaluar el efecto de un tratamiento, $\mathbf{X}_{it}$ es un conjunto de variables de control, que incluye a las variables de efectos fijos (temporales, de individuos o del tipo que se decida) y, en su caso, una tendencia, entre otras. Finalmente, las variables $T_t$ y $D_i$ son variables dicotómicas que identifican con el valor de 1 el momento a partir del cual se observa el tratamiento y con 0 en cualquier otro caso, y con 1 los individuos que fueron tratados y con 0 en cualquier otro caso, respectivamente. 
+Donde $y_{it}$ es la variable sobre la cual queremos evaluar el efecto de un tratamiento, $\mathbf{X}_{it}$ es un conjunto de variables de control, que incluye a las variables de efectos fijos (temporales, de individuos o del tipo que se decida) y, en su caso, una tendencia, entre otras. Si se incluyen efectos fijos por individuo y por periodo, éstos absorben a $D_i$ y a $T_t$, respectivamente, y sólo queda la interacción. Finalmente, las variables $T_t$ y $D_i$ son variables dicotómicas que identifican con el valor de 1 el momento a partir del cual se observa el tratamiento y con 0 en cualquier otro caso, y con 1 los individuos que fueron tratados y con 0 en cualquier otro caso, respectivamente. 
 
 De esta forma, el producto $T_t \times D_i$ sería una variable dicotómica que indicaría con un 1 a aquellos individuos que fueron tratados a partir del momento en que se implementó el tratamiento y con 0 en cualquier otro caso. Bajo este escenario, $\theta$ es un coeficiente que captura el efecto del tratamiento, condicional a que se ha controlado por una serie de factores.
 
@@ -790,7 +790,8 @@ sean cero (valor $p$ de `r fmt_p(p_prev)`), así que no hay evidencia clara
 contra el supuesto. Tampoco es una confirmación: en la Figura
 \@ref(fig:DiDevento) los intervalos son amplios y una diferencia previa
 moderada podría pasar inadvertida. Después de la adquisición, ningún
-coeficiente es distinto de cero al 5\%.
+coeficiente es distinto de cero al 5\%. Este ejercicio tiene la misma limitación
+que veremos enseguida, porque también usa como control a ciudades ya tratadas.
 
 **Adopción escalonada.** Queda un problema. Las adquisiciones ocurrieron en
 fechas distintas, y entonces el estimador de efectos fijos también usa como
@@ -844,7 +845,7 @@ si el tratamiento es escalonado, un estimador que lo tome en cuenta.
 
 ### Panel VAR
 
-En esta sección extenderemos el caso del modelo VAR(p) a uno en forma panel. En este caso asumimos que las variables exógenas son los $p$ rezagos de las $k$ variables endógenas. Consideremos el siguiente caso de un modelo panel VAR con efectos fijos --ciertamente es posible hacer estimaciones con efectos aleatorios, no obstante, requiere de supuestos adicionales que no contemplamos en este libro--, el cual es la forma más común de estimación:
+En esta sección extenderemos el caso del modelo VAR(p) a uno en forma panel. En este caso las variables explicativas son los $p$ rezagos de las $k$ variables endógenas. Consideremos el siguiente caso de un modelo panel VAR con efectos fijos --ciertamente es posible hacer estimaciones con efectos aleatorios, no obstante, requiere de supuestos adicionales que no contemplamos en este libro--, el cual es la forma más común de estimación:
 \begin{equation}
     \mathbf{Y}_{it} = \mu_i + \sum_{l = 1}^p \mathbf{A}_l \mathbf{Y}_{i t - l} + \mathbf{B} \mathbf{X}_{it} + \varepsilon_{it}
    (\#eq:eqPVAR)
@@ -883,7 +884,7 @@ Como solo usa información futura, la transformación no introduce autocorrelaci
 
 #### Estimación GMM: en diferencias y en sistema
 
-Una vez transformado el modelo, el estimador **GMM en diferencias** de Arellano y Bond [-@arrellanobond1991] explota como instrumentos los *niveles rezagados* de las variables: bajo el supuesto de que los errores no están autocorrelacionados, los niveles $\mathbf{Y}_{i,t-s}$ con $s \geq 2$ no están correlacionados con $\Delta \varepsilon_{it}$, lo que genera las condiciones de momentos
+Una vez transformado el modelo, el estimador **GMM en diferencias** de Arellano y Bond [-@arrellanobond1991] explota como instrumentos los *niveles rezagados* de las variables: bajo el supuesto de que los errores no están autocorrelacionados, los niveles $\mathbf{Y}_{i,t-s}$ con $s \geq 2$ no están correlacionados con $\Delta \varepsilon_{it}$, lo que genera las condiciones de momentos siguientes (con desviaciones ortogonales, los niveles son válidos desde $s = 1$):
 \begin{equation}
     \mathbb{E}\left[ \mathbf{Y}_{i,t-s} \, \Delta \varepsilon_{it}' \right] = 0, \quad s = 2, 3, \ldots, t-1.
     (\#eq:eqMomentosPVAR)
@@ -977,7 +978,7 @@ prueba.
 Falta la segunda prueba que explicamos: la autocorrelación de los errores en
 diferencias. El paquete `panelvar` no la incluye, pero podemos obtenerla
 estimando el mismo modelo con `pgmm()` del paquete `plm`, que incluye los mismos datos
-de Arellano y Bond [-@arellanobond1991] con el nombre `EmplUK`.
+de Arellano y Bond [-@arrellanobond1991] con el nombre `EmplUK`.
 
 ```{r ab-autocorr, warning=FALSE, message=FALSE}
 data("EmplUK", package = "plm")
@@ -1245,9 +1246,9 @@ Para cada individuo $i = 1, \ldots, N$ se estima la regresión de cointegración
     (\#eq:eqCointPanel)
 \end{equation}
 
-donde $\mathbf{X}_{it}$ es un vector $m \times 1$ de regresores $I(1)$, $\alpha_i$ es un efecto fijo individual y $\delta_i t$ es una tendencia determinista individual (que puede omitirse). La hipótesis nula es que los residuales $\hat{e}_{it}$ tienen raíz unitaria, es decir, no existe cointegración para ningún individuo del panel:
+donde $\mathbf{X}_{it}$ es un vector $m \times 1$ de regresores $I(1)$, $\alpha_i$ es un efecto fijo individual y $\delta_i t$ es una tendencia determinista individual (que puede omitirse). La hipótesis nula es que los errores $e_{it}$ tienen raíz unitaria, es decir, no existe cointegración para ningún individuo del panel:
 \begin{equation}
-    H_0 : \hat{e}_{it} = \hat{e}_{i,t-1} + v_{it} \quad \forall \, i
+    H_0 : e_{it} = e_{i,t-1} + v_{it} \quad \forall \, i
 \end{equation}
 
 Para construir los estadísticos se estima, para cada $i$, la regresión auxiliar aumentada sobre los residuales:
@@ -1264,10 +1265,10 @@ A partir de los residuales $\hat{v}_{it}$ y de las varianzas de largo plazo $\ha
 
 Bajo la hipótesis nula de no cointegración, todos los estadísticos estandarizados convergen en distribución a una normal estándar:
 \begin{equation}
-    \frac{\text{Estadístico} - \mu_{NT}}{\sigma_{NT}} \xrightarrow{d} N(0, 1)
+    \frac{\kappa_{NT} - \mu \sqrt{N}}{\sqrt{\nu}} \xrightarrow{d} N(0, 1)
 \end{equation}
 
-donde $\mu_{NT}$ y $\sigma_{NT}$ son momentos que dependen del número de regresores $m$ y se tabulan en Pedroni [-@pedroni1999]. Los estadísticos Panel-$\nu$ divergen hacia la derecha bajo la alternativa; los demás seis divergen hacia la izquierda, de modo que valores muy negativos llevan a rechazar $H_0$.
+donde $\kappa_{NT}$ es el estadístico, con el escalamiento en $N$ y $T$ que corresponda, y $\mu$ y $\nu$ son momentos que dependen del número de regresores $m$ y se tabulan en Pedroni [-@pedroni1999]. Los estadísticos Panel-$\nu$ divergen hacia la derecha bajo la alternativa; los demás seis divergen hacia la izquierda, de modo que valores muy negativos llevan a rechazar $H_0$.
 
 La ventaja de los estadísticos between-dimension sobre los within-dimension es que permiten que el coeficiente autorregresivo de los residuales, $\rho_i$, difiera entre individuos bajo la hipótesis alternativa, lo que los hace más adecuados cuando la velocidad de ajuste varía entre individuos. Los vectores de cointegración $\boldsymbol{\beta}_i$ pueden ser heterogéneos en ambos grupos, porque la ecuación \@ref(eq:eqCointPanel) se estima por separado para cada individuo.
 
@@ -1277,7 +1278,7 @@ Kao [-@kao1999] propone pruebas más restrictivas que imponen el mismo vector de
 
 ### Prueba de Westerlund
 
-Westerlund [-@westerlund2007] propone cuatro estadísticos basados en la corrección de errores: en lugar de probar raíz unitaria en los residuales, se estima un modelo de corrección de errores para cada individuo y se prueba si el coeficiente de ajuste $\alpha_i$ es significativamente negativo. Este enfoque tiene mayor potencia que las pruebas residuales cuando la dinámica de corto plazo varía entre individuos, y permite controlar la dependencia transversal mediante remuestreo (*bootstrap*).
+Westerlund [-@westerlund2007] propone cuatro estadísticos basados en la corrección de errores: en lugar de probar raíz unitaria en los residuales, se estima un modelo de corrección de errores para cada individuo y se prueba si el coeficiente de ajuste $\alpha_i$ es significativamente negativo. Las pruebas residuales suponen implícitamente que los efectos de corto y de largo plazo son iguales (la *restricción de factor común*). Este enfoque no la impone y por eso tiene mayor potencia cuando no se cumple, y permite controlar la dependencia transversal mediante remuestreo (*bootstrap*).
 
 ### Ejemplo: inversión y valor de la empresa en el panel de Grunfeld
 
@@ -1512,6 +1513,8 @@ Donde $G(y_{t-1}; \gamma, c)$ es una función continua que suaviza la transició
     G(y_{t-1}; \gamma, c) = \frac{1}{1 + e^{-\gamma (y_{t-1} - c)}}
 \end{equation}
 
+Donde $\gamma > 0$ controla la velocidad de la transición: cuanto mayor es, más se parece al cambio abrupto del modelo TAR.
+
 Es posible hacer extensiones de lo anterior a modelos de orden superior; dando como resultado:
 \begin{equation}
     y_t = 
@@ -1551,7 +1554,7 @@ Finalmente, en ocasiones podemos estar interesados en modelos con más de dos re
 
 Así, tendríamos ecuaciones:
 \begin{equation}
-    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } c_{j-1} < y_{t-1} < c_j
+    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } c_{j-1} < y_{t-1} \leq c_j
 \end{equation}
 
 Para $j = 1, 2, \ldots, m$. De forma similar, podemos recomponer el modelo STAR.

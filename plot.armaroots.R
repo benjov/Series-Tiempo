@@ -7,9 +7,9 @@
 # comentarios traducidos al español, únicamente con fines didácticos.
 # -----------------------------------------------------------------------------
 # Plot de las raices del polinomio caracteristico 
-plot.armaroots <- function(x, xlab="Real", ylab="Imaginary",
-                           main = paste("Inverse roots of", x$type, 
-                                        "characteristic polynomial"), 
+plot.armaroots <- function(x, xlab="Real", ylab="Imaginario",
+                           main = paste("Raíces inversas del polinomio",
+                                        x$type), 
                            ...)
 {
     oldpar <- par(pty = 's')

@@ -498,8 +498,9 @@ una suma geométrica que acumula el efecto de la constante. Ambos
 dependen de potencias de $a_1$, y de ahí que la condición
 $\lvert a_1 \rvert < 1$ --que detallaremos más adelante-- gobierne por sí
 sola la convergencia: si se cumple, el peso del valor inicial se
-desvanece y la suma converge; si no, ninguno de los dos términos se
-estabiliza.
+desvanece y la suma converge; si $\lvert a_1 \rvert > 1$, ninguno de los dos términos se
+estabiliza. En el caso límite $a_1 = 1$ el valor inicial persiste sin cambio y la
+suma crece linealmente, a razón de $a_0$ por periodo.
 
 Vale la pena fijar la terminología que usaremos. La ecuación
 \@ref(eq:EDPO) es **lineal** porque $Z$ aparece siempre elevada a la
@@ -1170,7 +1171,8 @@ Por el Teorema Fundamental del Álgebra^[El Teorema Fundamental del Álgebra est
 \end{eqnarray}
 
 Utilizando la ecuación \@ref(eq:EDOP2) y la ecuación \@ref(eq:EDOP3)
-tenemos que la solución general de una ecuación como la descrita en
+tenemos que, si las raíces $g_1, g_2, \ldots, g_p$ son distintas entre sí y
+ninguna es igual a 1, la solución general de una ecuación como la descrita en
 \@ref(eq:EDOP) se puede escribir como:
 
 \begin{equation}
@@ -1284,7 +1286,7 @@ son las ecuaciones \@ref(eq:COND1) y \@ref(eq:COND2):
     (\#eq:COND2)
 \end{equation}
 
-Si alguna de ellas falla, el proceso es divergente; sin embargo, su
+Si alguna de ellas falla, el proceso no converge; sin embargo, su
 cumplimiento no garantiza la convergencia, por lo que la verificación
 definitiva requiere calcular las raíces. Por otra parte, una condición
 **suficiente** (aunque no necesaria) es que
@@ -1383,8 +1385,8 @@ De lo anterior, podemos inferir el siguiente resultado:
     (\#eq:Lag5)
 \end{equation}
 
-En el caso de la diferencia de orden cuatro o cuarta diferencia se puede
-expresar como:
+La diferencia respecto de cuatro periodos antes, que con datos trimestrales es la
+diferencia anual, se puede expresar como:
 
 \begin{equation}
     \Delta_{4} Z_{t} = Z_{t} - Z_{t-4} = (1 - L^4) Z_{t}
@@ -1508,7 +1510,8 @@ La conexión con las ecuaciones deterministas es directa: las
 **condiciones de convergencia** que estudiamos en las secciones
 anteriores se convierten en las **condiciones de estacionariedad** del
 proceso estocástico. En concreto, el proceso $AR(p)$ descrito en la
-ecuación \@ref(eq:AR-p) será **estacionario** si y solo si todas las
+ecuación \@ref(eq:AR-p) tendrá una solución **estacionaria** que
+depende sólo de choques presentes y pasados (estacionariedad *causal*) si y solo si todas las
 raíces del polinomio característico $\alpha(x) = 0$ se ubican **fuera
 del círculo unitario**, o equivalentemente, si todos los valores
 $|g_i| < 1$ para $i = 1, 2, \ldots, p$.
@@ -1525,7 +1528,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
 
 1. **(Teórico)** Considere la ecuación en diferencia de primer orden $Z_t = 2 + 0.5 Z_{t-1}$, con condición inicial $Z_0 = 10$.
 
-    a. Encuentre la solución general de la ecuación mediante el método iterativo (sustitución recursiva hacia atrás).
+    a. Encuentre la solución general de la ecuación mediante el método iterativo (sustitución recursiva a partir de $Z_0$).
     b. Determine el punto de equilibrio de largo plazo $Z^*$.
     c. Describa la trayectoria de $Z_t$ desde la condición inicial: ¿es monótona u oscilatoria?, ¿converge al equilibrio?
     d. Repita los incisos anteriores para la ecuación $Z_t = 2 - 0.5 Z_{t-1}$ (mismo $a_0$, pero $a_1 = -0.5$) y explique en qué cambia la forma de la trayectoria.

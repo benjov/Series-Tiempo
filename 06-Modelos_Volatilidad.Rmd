@@ -216,7 +216,7 @@ No obstante, en este caso podemos suponer que existe autocorrelación en el tér
     U_t^2 = \omega + \alpha_1 U_{t-1}^2 + \alpha_2 U_{t-2}^2 + \ldots + \alpha_q U_{t-q}^2 + \nu_t
 \end{equation}
 
-Donde $\nu_t$ es un ruido blanco y $U_{t-i} = X_{t-i} - \mathbf{Z}_{t-i} \boldsymbol{\beta}$, $i = 1, 2 ,\ldots $. Si bien los procesos son estacionarios por los supuestos antes enunciados, la varianza condicional estará dada por:
+Donde $\nu_t$ es una diferencia de martingala, es decir, su media condicional al pasado es cero (su varianza condicional, en cambio, no es constante), y $U_{t-i} = X_{t-i} - \mathbf{Z}_{t-i} \boldsymbol{\beta}$, $i = 1, 2 ,\ldots $. Si bien los procesos son estacionarios por los supuestos antes enunciados, la varianza condicional estará dada por:
 \begin{eqnarray*}
     \sigma^2_{t | t-1} & = & Var[ U_t | \Omega_{t-1} ] \\
     & = & \mathbb{E}[ U^2_t | \Omega_{t-1} ]
@@ -233,7 +233,7 @@ Así, podemos decir que la varianza condicional tendrá efectos ARCH de orden $q
     (\#eq:ARCHEffect)
 \end{equation}
 
-Donde $\mathbb{E}[\nu_t] = 0$, $\omega > 0$ y $\alpha_i \geq 0$, para $i = 1, 2, \ldots, q$. Estas condiciones son necesarias para garantizar que la varianza sea positiva. En general, la varianza condicional se expresa de la forma $\sigma^2_{t | t-1}$, no obstante, para facilitar la notación, nos referiremos en cada caso a esta simplemente como $\sigma^2_{t}$.
+Donde $\mathbb{E}[\nu_t] = 0$, $\omega > 0$ y $\alpha_i \geq 0$, para $i = 1, 2, \ldots, q$. Estas condiciones garantizan que la varianza sea positiva. En general, la varianza condicional se expresa de la forma $\sigma^2_{t | t-1}$, no obstante, para facilitar la notación, nos referiremos en cada caso a esta simplemente como $\sigma^2_{t}$.
 
 Podemos generalizar esta situación si asumimos a la varianza condicional como dependiente de los valores de la varianza rezagados, es decir, como si fuera un proceso AR de orden $p$ para la varianza y juntándolo con la ecuación \@ref(eq:ARCHEffect). Bollerslev [-@bollerslev1986] y Taylor [-@taylor1986] generalizaron el problema de heterocedasticidad condicional. El modelo se conoce como GARCH(p, q), el cual se especifica como:
 \begin{eqnarray}
@@ -242,7 +242,7 @@ Podemos generalizar esta situación si asumimos a la varianza condicional como d
     (\#eq:GARCHEffect)
 \end{eqnarray}
 
-Donde las condiciones de no negatividad son que $\omega > 0$, $\alpha_i \geq 0$ para $i = 1, 2, \ldots, q$, y $\beta_j \geq 0$ para $j = 1, 2, \ldots, p$. Además, otra condición de convergencia es que:
+Donde las condiciones de no negatividad son que $\omega > 0$, $\alpha_i \geq 0$ para $i = 1, 2, \ldots, q$, y $\beta_j \geq 0$ para $j = 1, 2, \ldots, p$. Son condiciones suficientes; Nelson y Cao [-@nelsoncao1992] muestran que en modelos de orden mayor algunos coeficientes pueden ser negativos sin que la varianza lo sea. Además, otra condición de convergencia es que:
 \begin{equation*}
     \alpha_1 + \ldots + \alpha_q + \beta_1 + \ldots + \beta_p < 1
 \end{equation*}
@@ -300,7 +300,7 @@ Los modelos GARCH no pueden estimarse por mínimos cuadrados ordinarios, pues la
 
 donde $\theta$ agrupa los parámetros de la media condicional ($\boldsymbol{\beta}$) y de la varianza condicional ($\omega, \alpha_i, \beta_j$). Para cada valor candidato de $\theta$, la recursión de la ecuación \@ref(eq:GARCHEffect) genera la trayectoria completa de $\sigma^2_t$, con lo que se evalúa \@ref(eq:VeroGARCH); un optimizador numérico busca el máximo. Éste es el procedimiento que ejecuta internamente la función `ugarchfit()` del paquete `rugarch` que utilizaremos en los ejemplos.
 
-Dos observaciones prácticas. Primera: si la distribución condicional verdadera no es normal, el estimador anterior se interpreta como de **cuasi-máxima verosimilitud** (QML); sigue siendo consistente, aunque los errores estándar deben corregirse. Segunda: dado que las series financieras suelen exhibir colas pesadas incluso condicionalmente, es común especificar una distribución $t$ de Student para las innovaciones (en `rugarch`, con el argumento `distribution.model = "std"`).
+Dos observaciones prácticas. Primera: si la distribución condicional verdadera no es normal, el estimador anterior se interpreta como de **cuasi-máxima verosimilitud** (QML); sigue siendo consistente si la media y la varianza condicionales están bien especificadas, aunque los errores estándar deben corregirse. Esa garantía es propia de la verosimilitud normal: si se supone otra distribución, como la $t$, y es incorrecta, la consistencia no está asegurada. Segunda: dado que las series financieras suelen exhibir colas pesadas incluso condicionalmente, es común especificar una distribución $t$ de Student para las innovaciones (en `rugarch`, con el argumento `distribution.model = "std"`).
 
 ### Ejemplo ARCH(1)
 
@@ -485,11 +485,13 @@ ocurre en el mercado: todo $GARCH$ útil necesita al menos uno.
 
 ¿Cómo seleccionamos el orden adecuado para un GARCH(p,q)? Una respuesta la ofrecen los criterios de información, partiendo de la especificación general:
 
-$Y_t = \mu + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t$
+$Y_t = \mu_t + U_t, \quad U_t = \sqrt{h_t}\,\varepsilon_t$
 
 $h_t = \omega + \sum_{i=1}^p \beta_i h_{t-i} + \sum_{j=1}^q \alpha_j U^2_{t-j}$
 
 $\varepsilon_t \sim iid(0,1)$
+
+Donde $\mu_t$ es la media condicional, que en nuestro caso es un $AR(2)$.
 
 #### Criterios de información 
 
@@ -640,7 +642,7 @@ de volatilidad del Bitcoin se disipan muy lentamente.
 
 #### Pronósticos con el modelo GARCH óptimo
 
-Antes de pasar al código, conviene precisar qué pronostica un GARCH. Para un GARCH(1,1), la varianza condicional esperada a $h$ periodos satisface la recursión $\mathbb{E}_t[\sigma^2_{t+h}] = \omega + (\alpha_1 + \beta_1) \, \mathbb{E}_t[\sigma^2_{t+h-1}]$, cuya solución es:
+Antes de pasar al código, conviene precisar qué pronostica un GARCH. Para un GARCH(1,1), la varianza condicional esperada a $h \geq 2$ periodos satisface la recursión $\mathbb{E}_t[\sigma^2_{t+h}] = \omega + (\alpha_1 + \beta_1) \, \mathbb{E}_t[\sigma^2_{t+h-1}]$, cuya solución es:
 
 \begin{equation}
     \mathbb{E}_t[\sigma^2_{t+h}] = \bar{\sigma}^2 + (\alpha_1 + \beta_1)^{h-1} \left( \sigma^2_{t+1} - \bar{\sigma}^2 \right),
@@ -818,14 +820,14 @@ Sección \@ref(sec-evaluacion).
 
 El GARCH(p, q) trata de forma simétrica a los choques: en la ecuación \@ref(eq:GARCHEffect) solo importa la magnitud $U^2_{t-1}$, no su signo. Sin embargo, un hecho estilizado adicional de los mercados financieros es el **efecto apalancamiento** (*leverage effect*): las caídas de precios suelen incrementar la volatilidad más que las alzas de la misma magnitud. Existen dos extensiones clásicas para capturar esta asimetría.
 
-El modelo **TGARCH** o **GJR-GARCH** de Glosten, Jagannathan y Runkle [-@glostenjagannathanrunkle1993] añade un término que solo se activa cuando el choque es negativo:
+El modelo **GJR-GARCH** de Glosten, Jagannathan y Runkle [-@glostenjagannathanrunkle1993], al que a veces se llama TGARCH, añade un término que solo se activa cuando el choque es negativo:
 
 \begin{equation}
     \sigma^2_t = \omega + \alpha_1 U^2_{t-1} + \gamma \, U^2_{t-1} \, \mathbb{I}(U_{t-1} < 0) + \beta_1 \sigma^2_{t-1},
     (\#eq:TGARCH)
 \end{equation}
 
-donde $\mathbb{I}(\cdot)$ es la función indicadora. Si $\gamma > 0$, un choque negativo incrementa la varianza condicional en $\alpha_1 + \gamma$, mientras que uno positivo solo en $\alpha_1$.
+donde $\mathbb{I}(\cdot)$ es la función indicadora. Si $\gamma > 0$, un choque negativo incrementa la varianza condicional en $\alpha_1 + \gamma$, mientras que uno positivo solo en $\alpha_1$. El **TGARCH** de Zakoian [-@zakoian1994] sigue la misma idea, pero modela la desviación estándar en lugar de la varianza.
 
 El modelo **EGARCH** de Nelson [-@nelson1991] especifica el logaritmo de la varianza condicional en función de los choques estandarizados $z_t = U_t / \sigma_t$:
 
@@ -930,7 +932,7 @@ De forma similar a los modelos univariados, los modelos multivariados de heteroc
     \mathbf{X}_t = \boldsymbol{\delta} + \mathbf{A_1} \mathbf{X}_{t-1} + \mathbf{A_2} \mathbf{X}_{t-2} + \ldots + \mathbf{A_p} \mathbf{X}_{t-p} + \mathbf{U}_{t}
 \end{equation}
 
-Donde cada uno de las $\mathbf{A_i}$, $i = 1, 2, \ldots, p$, son matrices cuadradas de dimensión $k$ y $\mathbf{U}_t$ representa un vector de dimensión $k \times 1$ con los residuales en el momento del tiempo $t$ que son un proceso puramente aleatorio. También se incorpora un vector de términos constantes denominado como $\boldsymbol{\delta}$, el cual es de dimensión $k \times 1$ --en este caso también es posible incorporar procesos determinísticos adicionales--.
+Donde cada uno de las $\mathbf{A_i}$, $i = 1, 2, \ldots, p$, son matrices cuadradas de dimensión $k$ y $\mathbf{U}_t$ representa un vector de dimensión $k \times 1$ con los errores en el momento del tiempo $t$, que no están autocorrelacionados, aunque su varianza condicional puede cambiar. También se incorpora un vector de términos constantes denominado como $\boldsymbol{\delta}$, el cual es de dimensión $k \times 1$ --en este caso también es posible incorporar procesos determinísticos adicionales--.
 
 Así, suponemos que el término de error tendrá estructura de vector:
 \begin{equation*}
@@ -1042,7 +1044,7 @@ Donde cada una de las $\mathbf{G}_m$ es una matriz de coeficientes. Para ilustra
 
 La formulación $Vech$ anterior es la más general, pero también la menos
 práctica: con $K$ series y un modelo de orden $(1,1)$ se deben estimar
-del orden de $K^4/2$ parámetros --para $K = 5$, más de trescientos--,
+$m + 2 m^2$ parámetros, con $m = K (K + 1) / 2$ --para $K = 5$, un total de 465--,
 además de que hay que garantizar que la matriz $\Sigma_{t|t-1}$ resulte
 definida positiva en cada periodo. Por ello, en el trabajo aplicado se
 utilizan versiones restringidas. Las tres familias más comunes son:
@@ -1054,7 +1056,7 @@ ilustrado arriba--. La parametrización BEKK de Engle y Kroner
 [-@englekroner1995] escribe en cambio
 $\Sigma_t = \mathbf{C}'\mathbf{C} + \mathbf{A}' \mathbf{U}_{t-1} \mathbf{U}_{t-1}' \mathbf{A} + \mathbf{B}' \Sigma_{t-1} \mathbf{B}$,
 forma cuadrática que garantiza por construcción que $\Sigma_t$ sea
-definida positiva.
+semidefinida positiva, y definida positiva si $\mathbf{C}$ es de rango completo.
 
 - **Correlación condicional constante (CCC).** Bollerslev
 [-@bollerslev1990] propone estimar un GARCH univariado para cada serie y
@@ -1290,7 +1292,7 @@ El modelo GARCH($p,q$) de Bollerslev [-@bollerslev1986] añade términos de vari
 $$h_t = \omega + \sum_{i=1}^q \alpha_i U_{t-i}^2 + \sum_{j=1}^p \beta_j h_{t-j}$$
 La condición de estacionariedad débil requiere $\sum_{i} \alpha_i + \sum_{j} \beta_j < 1$; bajo ella el proceso tiene varianza no condicional constante $\bar{\sigma}^2 = \omega / (1 - \sum_i \alpha_i - \sum_j \beta_j)$ y colas más pesadas que la normal, y los pronósticos de varianza convergen a $\bar{\sigma}^2$. En el GARCH(1,1) lo hacen geométricamente, a la tasa $\alpha_1 + \beta_1$; en órdenes mayores, la velocidad depende de la raíz dominante. La estimación se realiza por máxima verosimilitud (o cuasi-máxima verosimilitud) evaluando recursivamente la varianza condicional. La selección del orden $(p,q)$ se realiza con los criterios AIC, BIC, Shibata y Hannan-Quinn disponibles en la función `infocriteria()` del paquete `rugarch`. En la práctica, el GARCH(1,1) es suficiente para la mayoría de las series financieras.
 
-**Extensiones.** El TGARCH/GJR-GARCH y el EGARCH capturan el efecto apalancamiento (los choques negativos elevan la volatilidad más que los positivos), mientras que el GARCH-M incorpora la varianza condicional en la ecuación de la media como premio al riesgo.
+**Extensiones.** El GJR-GARCH (o TGARCH) y el EGARCH capturan el efecto apalancamiento (los choques negativos elevan la volatilidad más que los positivos), mientras que el GARCH-M incorpora la varianza condicional en la ecuación de la media como premio al riesgo.
 
 **Valor en Riesgo (VaR).** El VaR al nivel $\alpha$ se obtiene como el cuantil $\alpha$ de la distribución de rendimientos. Los modelos GARCH permiten un VaR dinámico al actualizar la varianza condicional periodo a periodo. Su utilidad se evalúa fuera de muestra con las pruebas de Kupiec [-@kupiec1995] y Christoffersen [-@christoffersen1998]: en el ejemplo superan con claridad al VaR fijo, pero no siempre a una ventana móvil.
 
@@ -1343,7 +1345,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
 
 7. **(Computacional)** Extienda el ejemplo multivariado del capítulo, que estimó un DCC-GARCH(1,1) para el par Bitcoin-Ethereum.
 
-    a. Estime, sobre los mismos datos, un modelo de correlación condicional **constante** (CCC): basta con fijar `dccOrder = c(0, 0)` o, equivalentemente, comparar contra la correlación no condicional. Contraste ambos modelos con los criterios de información de `infocriteria()` y verifique que la evidencia favorece al DCC.
+    a. Estime, sobre los mismos datos, un modelo de correlación condicional **constante** (CCC): basta con fijar `dccOrder = c(0, 0)`. (La correlación constante que estima el CCC no coincide con la correlación simple de los rendimientos, porque se calcula con los residuales estandarizados.) Contraste ambos modelos con los criterios de información de `infocriteria()` y verifique que la evidencia favorece al DCC.
     b. Grafique, junto con la correlación condicional, las dos volatilidades condicionales marginales (`sigma(dcc_fit)`). ¿Los episodios de correlación alta coinciden con los de volatilidad alta?
     c. Calcule la varianza condicional de una cartera con pesos iguales, $\sigma^2_{p,t} = 0.25(\sigma^2_{1,t} + \sigma^2_{2,t} + 2\sigma_{12,t})$, y compárela con la que se obtendría suponiendo correlación constante. ¿En qué periodos el supuesto de correlación constante subestima el riesgo de la cartera?
     d. Repita el ejercicio con un par de activos de naturaleza distinta --por ejemplo, un criptoactivo y un índice accionario como el S&P 500 (`^GSPC`)-- y compare el nivel y la estabilidad de la correlación con los del par Bitcoin-Ethereum.

@@ -327,8 +327,8 @@ Este planteamiento cumple con las propiedades enunciadas ya que:
 3.  $Cov[U_t,U_s] = \mathbb{E}[(U_t - 0)(U_s - 0)] = \mathbb{E}[U_t \cdot U_s] = 0$,
     $\forall t \neq s$.
 
-Retomando a nuestro proceso $X_t$, supondremos que $X_0 = 0$ en
-$t = 0$. Si verificamos cuáles son sus primeros y segundos momentos
+Retomando a nuestro proceso $X_t$, supondremos que $U_0 = 0$, de modo que
+$X_0 = 0$. Si verificamos cuáles son sus primeros y segundos momentos
 de $\{X_t\}$, tenemos:
 
 \begin{equation}
@@ -535,7 +535,9 @@ Pierce [-@boxpierce1970] desarrollaron la siguiente estadística:
 
 Bajo la hipótesis nula esta estadística se distribuye asintóticamente
 como una chi cuadrado ($\chi^2$) con $m-k$ grados de libertad y con $k$
-que representa al número de parámetros estimados.
+que representa al número de coeficientes dinámicos estimados: $k = p + q$ si se
+aplica a los residuales de un modelo $ARMA(p, q)$, sin contar la constante ni la
+varianza, y $k = 0$ si se aplica directamente a una serie.
 
 La distribución de esta estadística sólo se sostiene asintóticamente.
 Por ello, Ljung y Box [-@ljungbox1978] propusieron la siguiente
@@ -751,8 +753,10 @@ se destaca que se muestra la función de autocorrelación para los tres
 primeros rezagos. Para mayor detalle, en la Figura \@ref(fig:fig33) se
 muestra la función de autocorrelación, en donde las bandas descritas por
 las líneas azules son el intervalo de confianza dentro de las cuales no
-se puede rechazar la hipótesis nula de que $H_0: \rho(\tau) = 0$,
-para todo $\tau = 1, 2, \ldots, T-1$.
+se puede rechazar la hipótesis nula de que $H_0: \rho(\tau) = 0$. Las bandas
+valen para cada rezago por separado: al 95\%, es normal que uno de cada veinte
+rezagos quede fuera por azar. Para probar varios rezagos a la vez se usan las
+estadísticas $Q$ y $LM$.
 
 ```{r foo, echo = FALSE}
 
@@ -831,8 +835,8 @@ ajusta_ancho(knitr::kable(
 **Conclusión del ejemplo.** Las dos pruebas de autocorrelación rechazan
 con holgura la hipótesis nula: el número de pasajeros de un mes contiene
 información sobre el de los meses siguientes. Esto es una buena noticia
-para el análisis, porque una serie sin autocorrelación no se podría
-pronosticar con su propio pasado. La Figura \@ref(fig:fig33) añade dos
+para el análisis, porque una serie sin autocorrelación no se puede
+pronosticar con una combinación lineal de su propio pasado. La Figura \@ref(fig:fig33) añade dos
 matices que la prueba por sí sola no revela. Primero, la autocorrelación
 decae con mucha lentitud, lo cual es un síntoma de que la serie en
 niveles podría no ser estacionaria; en ese caso
@@ -904,7 +908,7 @@ de la Sección \@ref(sec-sarima) tendremos uno que sí lo supera.
 ## Procesos Autorregresivos (AR)
 
 Los procesos autorregresivos tienen su origen en los trabajos de Yule
-[-@yule1927] y Slutsky, quienes mostraron que series aparentemente
+[-@yule1927] y Slutsky [-@slutsky1937], quienes mostraron que series aparentemente
 cíclicas pueden generarse acumulando choques puramente aleatorios. Su
 incorporación al análisis de regresión se debe a Cochrane y Orcutt
 [-@cochraneorcutt1949], quienes modelaron los residuales de una
@@ -1540,7 +1544,7 @@ que:
 
 Así, podemos escribir la solución a la ecuación \@ref(eq:AR2Eq) como:
 \begin{equation*}
-    X_t = \alpha^{-1}(L) \delta + \alpha^{-1}(L) U_t
+    X_t = \alpha^{-1}(L) a_0 + \alpha^{-1}(L) U_t
 \end{equation*}
 
 Si utilizamos el hecho que $\alpha^{-1}(L)$ se puede descomponer a
@@ -1596,8 +1600,8 @@ AR(2) de la ecuación \@ref(eq:AR2Eq) mediante una expresión como sigue:
     (\#eq:AR2EqSol)
 \end{equation}
 
-Donde todos los parámetros $\psi_i$ están determinados por los
-parámetros $a_0$, $a_1$ y $a_2$. En particular, $\psi_0 = 1$ y
+Donde todos los parámetros $\psi_j$ están determinados por los
+parámetros $a_1$ y $a_2$; la constante $a_0$ sólo afecta a la media. En particular, $\psi_0 = 1$ y
 $\psi_1 = a_1$, como describimos anteriormente. Al igual que en el caso
 del $AR(1)$, en la ecuación \@ref(eq:AR2EqSol) las condiciones de
 estabilidad estarán dadas por las soluciones del siguiente polinomio
@@ -1776,11 +1780,11 @@ base de la función `plot.Arima()` del paquete `forecast`.^[Disponible en <https
 par(mfrow=c(1,2))
 
 plot.armaroots(arroots(AR_LPax_Nal), 
-               main="Inverse AR roots of \nAR(2): LN Pax Nal")
+               main="Raíces inversas AR del modelo\nAR(2): LN Pax Nal")
 
 #
 plot.armaroots(arroots(AR_DLPax_Nal), 
-               main="Inverse AR roots of \nAR(2): Diff LN Pax Nal")
+               main="Raíces inversas AR del modelo\nAR(2): Diff LN Pax Nal")
 
 par(mfrow=c(1,1))
 
@@ -1909,7 +1913,7 @@ mediante sustituciones de los valores de $\tau$:
     \gamma(p) & = & a_1 \gamma(p-1) + a_2 \gamma(p-2) + \ldots + a_p \gamma(0) \nonumber
 \end{eqnarray}
 
-De esta forma, es fácil observar que la ecuación general para $p > 0$
+De esta forma, es fácil observar que la ecuación general para $\tau > 0$
 estará dada por:
 
 \begin{equation}
@@ -2064,11 +2068,11 @@ solución convergente y estable.
 par(mfrow=c(1,2))
 
 plot.armaroots(arroots(AR_LPax_Int),
-               main="Inverse AR roots of \nAR(4): LN Pax Int")
+               main="Raíces inversas AR del modelo\nAR(4): LN Pax Int")
 
 #
 plot.armaroots(arroots(AR_DLPax_Int),
-               main="Inverse AR roots of \nAR(4): Diff LN Pax Int")
+               main="Raíces inversas AR del modelo\nAR(4): Diff LN Pax Int")
 
 par(mfrow=c(1,1))
 
@@ -2164,8 +2168,8 @@ O como:
 
 Donde $U_t$ es un proceso puramente aleatorio, es decir, con
 $\mathbb{E}[U_t] = 0$, $Var[U_t] = \sigma^2$, y $Cov[U_t, U_s] = 0$.
-Así, un proceso $MA(1)$ puede verse como un proceso AR con una
-descomposición de Wold en la que $\psi_0 = 1$, $\psi_1 = - b_1$ y
+Así, un proceso $MA(1)$ ya está escrito en su
+descomposición de Wold, en la que $\psi_0 = 1$, $\psi_1 = - b_1$ y
 $\psi_j = 0$ para todo $j > 1$.
 
 Al igual que los procesos autorregresivos, determinaremos los momentos de
@@ -2228,8 +2232,8 @@ expresar como:
 
 Donde la condición para que se cumpla esta ecuación es que $|b_1| < 1$. La manera de interpretar esta condición es como una condición
 de estabilidad de la solución y como una condición de invertibilidad.
-Notemos que un $MA(1)$ (y en general un $MA(q)$) es equivalente a un
-$AR(\infty)$, es decir, cuando se invierte un MA se genera un AR con
+Notemos que un $MA(1)$ (y en general un $MA(q)$) invertible es equivalente a un
+$AR(\infty)$ de $X_t$, es decir, cuando se invierte un MA se genera un AR con
 infinitos rezagos.
 
 En esta sección no desarrollaremos un ejemplo, primero explicaremos en
@@ -2275,9 +2279,9 @@ En el caso de la varianza tenemos que se puede expresar como:
     Var[X_t] & = & \mathbb{E}[(X_t - \mu)^2] \nonumber \\
     & = & \mathbb{E}[(U_t - b_1 U_{t-1} - b_2 U_{t-2} - \ldots - b_q U_{t-q})^2] \nonumber \\
     & = & \mathbb{E}[U_t^2 + b_1^2 U_{t-1}^2 + b_2^2 U_{t-2}^2 + \ldots + b_q^2 U_{t-q}^2 \nonumber \\
-    &   & - 2 b_1 U_t U_{t - 1} - \ldots - 2 b_{q - 1} b_q U_{t - q + 1} U_{t - q}] \nonumber \\
+    &   & - 2 b_1 U_t U_{t - 1} - \ldots + 2 b_{q - 1} b_q U_{t - q + 1} U_{t - q}] \nonumber \\
     & = & \mathbb{E}[U_t^2] + b_1^2 \mathbb{E}[U_{t-1}^2] + b_2^2 \mathbb{E}[U_{t-2}^2] + \ldots + b_q^2 \mathbb{E}[U_{t-q}^2] \nonumber \\
-    &   & - 2 b_1 \mathbb{E}[U_t U_{t - 1}] - \ldots - 2 b_{q - 1} b_q \mathbb{E}[U_{t - q + 1} U_{t - q}] \nonumber \\
+    &   & - 2 b_1 \mathbb{E}[U_t U_{t - 1}] - \ldots + 2 b_{q - 1} b_q \mathbb{E}[U_{t - q + 1} U_{t - q}] \nonumber \\
     & = & \sigma^2 + b^2_1 \sigma^2 + b^2_2 \sigma^2 + \ldots + b^2_q \sigma^2 \nonumber \\
     & = & (1 + b^2_1 + b^2_2 + \ldots + b^2_q) \sigma^2
 \end{eqnarray}
@@ -2310,7 +2314,7 @@ significativa.
 
 Regresando al problema original que es el de determinar una solución
 para la ecuación \@ref(eq:MAqEQ), tenemos que dicha solución estará dada
-por un $AR(\infty)$ en términos de $U_t$:
+por un $AR(\infty)$ de $X_t$, siempre que el proceso sea invertible:
 
 \begin{eqnarray}
     U_t & = & - \frac{\mu}{1 - b_1 - b_2 - \ldots - b_q} + \beta(L)^{-1} X_t \nonumber \\
@@ -2481,7 +2485,7 @@ que sucedió hace un año.
 
 Hemos establecido algunas relaciones de los procesos AR y los procesos
 MA, es decir, cómo un $MA(q)$ de la serie $X_t$ puede ser reexpresado
-como un $AR(\infty)$ de la serie $U_t$ y, viceversa, un $AR(p)$ de la
+como un $AR(\infty)$ de la serie $X_t$ (si es invertible) y, viceversa, un $AR(p)$ de la
 serie $X_t$ puede ser reexpresado como un $MA(\infty)$.
 
 En este sentido, para cerrar esta sección veamos el caso de la
@@ -2771,10 +2775,10 @@ source("maroots.R")
 par(mfrow=c(1,2))
 
 plot.armaroots(arroots(ARMA_DLPax_Nal),
-               main="Inverse AR roots of \nARMA(1,1): Diff LN Pax Nal")
+               main="Raíces inversas AR del modelo\nARMA(1,1): Diff LN Pax Nal")
 
 plot.armaroots(maroots(ARMA_DLPax_Nal),
-               main="Inverse MA roots of \nARMA(1,1): Diff LN Pax Nal")
+               main="Raíces inversas MA del modelo\nARMA(1,1): Diff LN Pax Nal")
 
 par(mfrow=c(1,1))
 
@@ -2919,9 +2923,10 @@ formal, más adelante implementaremos uno más formal y que puede ser más
 claro de cómo determinar el número de parámetros.
 
 | Modelo | Función de Autocorrelación | Función de Autocorrelación Parcial |
-|:------:|:--------------------------:|:----------------------------------:|
+|:-----------:|:--------------------------:|:----------------------------------:|
 | MA(q)  | Se corta después del rezago $q$ | Decae gradualmente |
 | AR(p)  | Decae gradualmente | Se corta después del rezago $p$ |
+| ARMA(p, q) | Decae gradualmente | Decae gradualmente |
 
 : (#tab:AcAcp) Relación entre la Función de Autocorrelación y la Función
 de Autocorrelación Parcial de una serie $X_t$.
@@ -3026,7 +3031,7 @@ vista es que los criterios de información cumplen la siguiente relación:
     orden(SC) \leq orden(HQ) \leq orden(AIC)
 \end{equation}
 
-Es decir, el criterio de Schwarz selecciona órdenes menores o iguales
+La relación se cumple a partir de $T = 16$ observaciones. Es decir, el criterio de Schwarz selecciona órdenes menores o iguales
 que los del criterio de Hannan-Quinn y éste, a su vez, menores o iguales
 que los del criterio de Akaike (el criterio SC también se conoce como
 BIC, por *Bayesian Information Criterion*). En este libro utilizaremos
@@ -3263,18 +3268,18 @@ $ARIMA(p, d, q)(P, D, Q)_s$ o SARIMA, aplica polinomios a los rezagos
 cortos y a los rezagos múltiplos de $s$:
 
 \begin{equation}
-    \Theta_P(L^s) \theta_p(L) (1 - L^s)^D (1 - L)^d X_t = \Psi_Q(L^s) \psi_q(L) U_t
+    A_P(L^s) \alpha_p(L) (1 - L^s)^D (1 - L)^d X_t = B_Q(L^s) \beta_q(L) U_t
     (\#eq:ARIMAseas)
 \end{equation}
 
-Donde $\Theta_P(\cdot)$, $\theta_p(\cdot)$, $\Psi_Q(\cdot)$ y
-$\psi_q(\cdot)$ son polinomios de orden $P$, $p$, $Q$ y $q$,
+Donde $A_P(\cdot)$, $\alpha_p(\cdot)$, $B_Q(\cdot)$ y
+$\beta_q(\cdot)$ son polinomios de orden $P$, $p$, $Q$ y $q$,
 respectivamente; $d$ es el número de diferencias ordinarias y $D$ el de
 diferencias estacionales. Si $d$ o $D$ son positivos, la serie original
 no es estacionaria, pero sí lo es la serie diferenciada, siempre que las
-raíces de $\Theta_P(L^s) = 0$ y $\theta_p(L) = 0$ sean mayores que 1 en
-valor absoluto. La invertibilidad exige lo mismo de $\Psi_Q(L^s)$ y
-$\psi_q(L)$.
+raíces de $A_P(L^s) = 0$ y $\alpha_p(L) = 0$ sean mayores que 1 en
+valor absoluto. La invertibilidad exige lo mismo de $B_Q(L^s)$ y
+$\beta_q(L)$.
 
 El modelo se llama *multiplicativo* porque los polinomios se multiplican.
 Veamos qué implica con el caso más conocido, el
@@ -3633,8 +3638,8 @@ Por lo que su varianza es:
     (\#eq:VarPron)
 \end{equation}
 
-La ecuación \@ref(eq:VarPron) es creciente en $\tau$: la incertidumbre
-del pronóstico se acumula con el horizonte. Además, en un proceso
+La ecuación \@ref(eq:VarPron) nunca decrece con $\tau$: la incertidumbre
+del pronóstico se acumula con el horizonte (en un $MA(q)$ deja de crecer a partir de $\tau = q + 1$). Además, en un proceso
 estacionario la suma converge a $\gamma(0)$, de modo que para horizontes
 largos el intervalo de predicción se estabiliza en torno a la media
 $\mu$ con una amplitud dada por la desviación estándar no condicional de
@@ -4329,18 +4334,21 @@ que la elección de $\lambda$ no es inocua: un valor mayor produce una
 tendencia más suave y, por lo tanto, un ciclo de mayor amplitud.
 
 En resumen, podemos decir que el filtro de Hodrick y Prescott [-@hodrickprescott1997] es
-un algoritmo que minimiza las distancias o variaciones de la trayectoria
-de largo plazo. De esta forma, determina una trayectoria estable de
+un algoritmo que busca un equilibrio entre dos objetivos: que la tendencia se
+mantenga cerca de la serie y que su tasa de crecimiento cambie poco de un periodo a
+otro. El peso del segundo objetivo es $\lambda$. De esta forma, determina una trayectoria estable de
 largo plazo, por lo que las desviaciones respecto de esta trayectoria
 serán componentes de ciclos de negocio o cambios transitorios (tanto
 positivos como negativos).
 
 A continuación, ilustraremos el filtro de Hodrick y Prescott [-@hodrickprescott1997] para
-dos series desestacionalizadas: $INPC_t$ y $TC_t$. Las Figura
-\@ref(fig:fig52) y Figura \@ref(fig:fig53) muestran los resultados de la
-implementación del filtro.
+dos series desestacionalizadas: $INPC_t$ y $TC_t$. Aplicamos el filtro a
+$100 \, ln(X_t)$ y no a los niveles. Así el ciclo se lee como una desviación
+porcentual respecto de la tendencia, comparable a lo largo del tiempo aunque el nivel
+de la serie se haya multiplicado. Las Figuras \@ref(fig:fig52) y
+\@ref(fig:fig53) muestran los resultados de la implementación del filtro.
 
-```{r fig52, out.width='95%', fig.cap = "Descomposición del Índice Nacional de Precios al Consumidor ($INPC_t$) en su tendencia o trayectoria de largo plazo y su ciclo de corto plazo utilizando un filtro Hodrick y Prescott [-@hodrickprescott1997]", fig.align='center'}
+```{r fig52, out.width='95%', fig.cap = "Descomposición del Índice Nacional de Precios al Consumidor, $100 \\, ln(INPC_t)$, en su tendencia o trayectoria de largo plazo y su ciclo de corto plazo utilizando un filtro Hodrick y Prescott [-@hodrickprescott1997]", fig.align='center'}
 library(ggplot2)
 library(dplyr)
 library(readxl)
@@ -4354,7 +4362,7 @@ INPC <- ts(Datos_Ad$INPC_Ad, start = c(2000, 1), freq = 12)
 
 TC <- ts(Datos_Ad$TC_Ad, start = c(2000, 1), freq = 12)
 
-INPC_hpf <- hpfilter(INPC, freq = 14400)
+INPC_hpf <- hpfilter(100 * log(INPC), freq = 14400)
 
 # ask = FALSE dibuja los dos paneles de corrido; sin él, el método de
 # mFilter pide un Enter entre gráficas cuando se ejecuta en la consola.
@@ -4362,9 +4370,9 @@ plot(INPC_hpf, ask = FALSE)
 
 ```
 
-```{r fig53, out.width='95%', fig.cap = "Descomposición del Tipo de Cambio FIX ($TC_t$) en su tendencia o trayectoria de largo plazo y su ciclo de corto plazo utilizando un filtro Hodrick y Prescott [-@hodrickprescott1997]", fig.align='center'}
+```{r fig53, out.width='95%', fig.cap = "Descomposición del Tipo de Cambio FIX, $100 \\, ln(TC_t)$, en su tendencia o trayectoria de largo plazo y su ciclo de corto plazo utilizando un filtro Hodrick y Prescott [-@hodrickprescott1997]", fig.align='center'}
 
-TC_hpf <- hpfilter(TC, freq = 14400)
+TC_hpf <- hpfilter(100 * log(TC), freq = 14400)
 
 plot(TC_hpf, ask = FALSE)
 
@@ -4850,7 +4858,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
 
     a. Grafique la serie en niveles y en logaritmos. ¿Considera necesaria la transformación logarítmica?
     b. Calcule la diferencia logarítmica mensual y grafique su ACF y PACF. ¿Qué órdenes $p$ y $q$ sugieren los correlogramas?
-    c. Estime al menos cuatro especificaciones ARMA($p$, $q$) alternativas con `arima()` y compare sus criterios AIC y BIC. Considere incluir una variable dummy para la caída asociada a la pandemia por COVID-19 (abril y mayo de 2020), construyéndola usted mismo como se hizo en este capítulo con `D_Abr2020` y `D_May2020`.
+    c. Estime al menos cuatro especificaciones ARMA($p$, $q$) alternativas con `arima()` y compare sus criterios AIC y BIC. Considere incluir variables dicotómicas para la caída asociada a la pandemia por COVID-19, una por cada mes afectado (al menos abril y mayo de 2020), del mismo tipo que `D_Abr2020`.
     d. Para el modelo seleccionado, aplique a los residuales la prueba de Ljung-Box y la prueba de normalidad de Jarque-Bera, e interprete los resultados.
 
 6. **(Computacional)** Continúe con el modelo seleccionado en el ejercicio anterior.

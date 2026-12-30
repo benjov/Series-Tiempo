@@ -2,7 +2,7 @@
 
 ## Definición y formas de No Estacionariedad
 
-Hasta ahora hemos planteado una serie de técnicas de regresión (AR, MA, ARMA, ARIMA, ARIMAX, etc.) que aplican sólo a procesos o series estacionarias. Sin embargo, no hemos proporcionado una prueba estadística para determinar si una serie es estacionaria. Ese es uno de los objetivos de esta sección. 
+Hasta ahora hemos planteado una serie de técnicas de regresión (AR, MA, ARMA, etc.) que aplican sólo a procesos o series estacionarias, o a series que se vuelven estacionarias al diferenciarlas (ARIMA). Sin embargo, no hemos proporcionado una prueba estadística para determinar si una serie es estacionaria. Ese es uno de los objetivos de esta sección. 
 
 Adicionalmente, en esta sección relajaremos la definición de estacionariedad y plantearemos pruebas para determinar cuándo una serie es estacionaria bajo tres diferentes especificaciones: 
 
@@ -44,7 +44,7 @@ Utilizando el resultado de la ecuación \@ref(eq:CovTrend) podemos establecer qu
     (\#eq:VarTrend)
 \end{equation}
 
-Así, las ecuaciones \@ref(eq:ETrend) y \@ref(eq:VarTrend) significan que el proceso descrito por la ecuación \@ref(eq:YTrend) es estacionario en varianza, aunque no en media. De esta forma, a partir de este momento diremos que una serie será estacionaria alrededor de una tendencia determinística si cumple con las condiciones establecidas en las ecuaciones  \@ref(eq:YTrend), \@ref(eq:ETrend) y \@ref(eq:VarTrend).
+Así, las ecuaciones \@ref(eq:ETrend) y \@ref(eq:VarTrend) significan que el proceso descrito por la ecuación \@ref(eq:YTrend) es estacionario en varianza, aunque no en media. De esta forma, a partir de este momento diremos que una serie será estacionaria alrededor de una tendencia determinística si cumple con las condiciones establecidas en las ecuaciones  \@ref(eq:YTrend), \@ref(eq:ETrend) y \@ref(eq:VarTrend), y si además las autocovarianzas de $Y_t - \mu_t$ dependen sólo de la distancia entre periodos y no del tiempo.
 
 Dicho lo anterior, estudiaremos el concepto de raíz unitaria de un proceso estocástico o de una serie de tiempo. Partamos de plantear que un proceso AR(1) tiene raíz unitaria cuando el coeficiente $a_1 = 1$, es decir:
 \begin{equation}
@@ -141,7 +141,7 @@ abline(h = 0, col = "red", lty = 2)
 par(mfrow = c(1, 1))
 ```
 
-La figura ilustra dos características clave. Primero, el $AR(1)$ estacionario regresa continuamente a su media (línea roja punteada), mientras que la caminata aleatoria se aleja de ella de forma permanente. Segundo, los choques en el proceso estacionario tienen un efecto transitorio —que se disipa con el tiempo—, en tanto que los choques en la caminata aleatoria se acumulan y tienen un efecto permanente sobre el nivel de la serie.
+La figura ilustra dos características clave. Primero, el $AR(1)$ estacionario regresa continuamente a su media (línea roja punteada), mientras que la caminata aleatoria no tiende a regresar a ningún valor: puede cruzar su punto de partida, pero pasa periodos cada vez más largos lejos de él. Segundo, los choques en el proceso estacionario tienen un efecto transitorio —que se disipa con el tiempo—, en tanto que los choques en la caminata aleatoria se acumulan y tienen un efecto permanente sobre el nivel de la serie.
 
 En términos de sus momentos, la caminata aleatoria $Y_t = Y_{t-1} + U_t$ con valor inicial $Y_0 = 0$ satisface:
 \begin{eqnarray*}
@@ -404,7 +404,7 @@ Donde $\rho = \theta_0 = \sum_{j = 1}^p a_j$, $\theta_i = - \sum_{j = i + 1}^p a
 
 De donde podemos establecer que el modelo general de una prueba ADF será:
 \begin{equation}
-    \Delta Y_t = \alpha + \beta t + (\rho - 1) Y_{t-1} + \theta_1 \Delta Y_{t-1} + \theta_2 \Delta Y_{t-2} + \ldots + \theta_k \Delta Y_{t-k} + U_t
+    \Delta Y_t = \alpha + \delta t + (\rho - 1) Y_{t-1} + \theta_1 \Delta Y_{t-1} + \theta_2 \Delta Y_{t-2} + \ldots + \theta_k \Delta Y_{t-k} + U_t
 \end{equation}
 
 Donde $U_t$ es un proceso puramente aleatorio y $k$ es elegido de tal manera que los residuales sean un proceso puramente aleatorio. En resumen, la prueba ADF consiste en asumir un modelo general dado por la ecuación \@ref(eq:URADF), que incluya constante y tendencia, y probar tres especificaciones distintas que serían válidas bajo $H_0 : \rho = 1$:
@@ -1159,7 +1159,7 @@ La convención en la práctica econométrica es aplicar las pruebas siguiendo el
 
 1. **Inspección visual**: graficar la serie en niveles y en diferencias para tener una primera impresión sobre su comportamiento.
 
-2. **Aplicar ADF, PP y KPSS en niveles**: si ADF y PP rechazan $H_0$ (raíz unitaria) *y* KPSS no rechaza su $H_0$ (estacionariedad), la serie es estacionaria en niveles, $I(0)$.
+2. **Aplicar ADF, PP y KPSS en niveles** (si se sospecha que la serie puede ser $I(2)$, hay que empezar por las diferencias, como se explica más abajo): si ADF y PP rechazan $H_0$ (raíz unitaria) *y* KPSS no rechaza su $H_0$ (estacionariedad), la serie es estacionaria en niveles, $I(0)$.
 
 3. **Si no se rechaza la raíz unitaria en niveles**: tomar primeras diferencias y repetir las pruebas. Si las pruebas sobre las diferencias indican estacionariedad, la serie es integrada de orden uno, $I(1)$.
 
@@ -1169,7 +1169,7 @@ La convención en la práctica econométrica es aplicar las pruebas siguiendo el
 
 Cuatro advertencias finales son indispensables para el trabajo aplicado:
 
-- **Evitar la sobrediferenciación.** Diferenciar una serie que ya es estacionaria --o que es estacionaria alrededor de una tendencia determinística-- introduce un componente de medias móviles no invertible con raíz unitaria en el polinomio $\beta(L)$ (véase el Ejercicio 2 de este capítulo), puede aumentar la varianza de la serie y deteriora los pronósticos. La decisión de diferenciar debe apoyarse en las pruebas y no aplicarse por rutina.
+- **Evitar la sobrediferenciación.** Diferenciar una serie que ya es estacionaria --o que es estacionaria alrededor de una tendencia determinística-- introduce un componente de medias móviles no invertible con raíz unitaria en el polinomio $\beta(L)$ (véase el Ejercicio 2 de este capítulo), aumenta la varianza cuando la primera autocorrelación es menor que $1/2$, pues $Var[\Delta Y_t] = 2 \gamma(0) (1 - \rho(1))$, y deteriora los pronósticos. La decisión de diferenciar debe apoyarse en las pruebas y no aplicarse por rutina.
 
 - **No estimar regresiones en niveles entre series $I(1)$ sin verificar los residuales.** Si éstos tienen raíz unitaria, la regresión es espuria (Sección \@ref(sec-espuria)).
 
