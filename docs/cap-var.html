@@ -623,7 +623,7 @@ prueba F, en la cual se prueba la siguiente hipótesis nula:
 Nacional de Precios al Consumidor (<span class="math inline">\(INPC_t\)</span>), al Tipo de Cambio
 (<span class="math inline">\(TDC_t\)</span>) y al rendimiento anual de los Cetes a 28 días (<span class="math inline">\(CETE28_t\)</span>),
 todas desestacionalizadas para el periodo de enero de 2000 a
-mayo de 2026. Dado que la metodología de Granger supone que las series son
+octubre de 2026. Dado que la metodología de Granger supone que las series son
 estacionarias, utilizaremos las diferencias logarítmicas de cada una de
 las tres series (es decir, utilizaremos una transformación del tipo
 <span class="math inline">\(ln(X_t) - ln(X_{t-1})\)</span>). La Figura <a href="cap-var.html#fig:fig61">5.1</a> muestra las series
@@ -705,10 +705,10 @@ Signif.
 4
 </td>
 <td style="text-align:center;">
-0.9404
+0.7742
 </td>
 <td style="text-align:center;">
-0.44080
+0.54265
 </td>
 <td style="text-align:center;">
 </td>
@@ -718,10 +718,10 @@ Signif.
 8
 </td>
 <td style="text-align:center;">
-0.6918
+0.5601
 </td>
 <td style="text-align:center;">
-0.69877
+0.81021
 </td>
 <td style="text-align:center;">
 </td>
@@ -731,10 +731,10 @@ Signif.
 12
 </td>
 <td style="text-align:center;">
-0.6752
+0.5886
 </td>
 <td style="text-align:center;">
-0.77498
+0.85102
 </td>
 <td style="text-align:center;">
 </td>
@@ -744,10 +744,10 @@ Signif.
 16
 </td>
 <td style="text-align:center;">
-0.6344
+0.5692
 </td>
 <td style="text-align:center;">
-0.85484
+0.90552
 </td>
 <td style="text-align:center;">
 </td>
@@ -756,7 +756,7 @@ Signif.
 </table>
 <p>De acuerdo con el Cuadro <a href="cap-var.html#tab:Granger">5.2</a>, con esta muestra <strong>no</strong> se
 rechaza la hipótesis nula en ninguna de las cuatro especificaciones: los
-valores <span class="math inline">\(p\)</span> van de 0.441 a 0.855, muy
+valores <span class="math inline">\(p\)</span> van de 0.543 a 0.906, muy
 por encima de cualquier nivel de significancia convencional. Es decir, la
 inflación no aporta información para predecir la tasa de depreciación
 cambiaria más allá de lo que ya aporta la propia historia del tipo de
@@ -794,7 +794,7 @@ pares posibles.</p>
 <span id="cb116-18"><a href="cap-var.html#cb116-18" tabindex="-1"></a>  pares<span class="sc">$</span>causa, pares<span class="sc">$</span>efecto))</span>
 <span id="cb116-19"><a href="cap-var.html#cb116-19" tabindex="-1"></a></span>
 <span id="cb116-20"><a href="cap-var.html#cb116-20" tabindex="-1"></a><span class="co"># La lectura que sigue descansa en estos resultados</span></span>
-<span id="cb116-21"><a href="cap-var.html#cb116-21" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(gr_p[<span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="dv">3</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>),</span>
+<span id="cb116-21"><a href="cap-var.html#cb116-21" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(gr_p[<span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="dv">3</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
 <span id="cb116-22"><a href="cap-var.html#cb116-22" tabindex="-1"></a>          <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>), <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&lt;</span> <span class="fl">0.10</span>),</span>
 <span id="cb116-23"><a href="cap-var.html#cb116-23" tabindex="-1"></a>          <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
 <span id="cb116-24"><a href="cap-var.html#cb116-24" tabindex="-1"></a>          gr_p[<span class="dv">5</span>, <span class="dv">4</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">all</span>(gr_p[<span class="dv">5</span>, <span class="sc">-</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>), <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">5</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">3</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
@@ -842,22 +842,22 @@ Dirección
 <span class="math inline">\(DLINPC \rightarrow DLTC\)</span>
 </td>
 <td style="text-align:right;">
-0.441
+0.543
 </td>
 <td style="text-align:right;">
-0.775
+0.851
 </td>
 <td style="text-align:right;">
-0.399
+0.486
 </td>
 <td style="text-align:right;">
-0.623
+0.705
 </td>
 <td style="text-align:right;">
-0.060
+0.057
 </td>
 <td style="text-align:right;">
-0.063
+0.058
 </td>
 </tr>
 <tr>
@@ -865,22 +865,22 @@ Dirección
 <span class="math inline">\(DLTC \rightarrow DLINPC\)</span>
 </td>
 <td style="text-align:right;">
-0.167
+0.154
 </td>
 <td style="text-align:right;">
-0.265
+0.263
 </td>
 <td style="text-align:right;">
-0.736
+0.717
 </td>
 <td style="text-align:right;">
-0.697
+0.721
 </td>
 <td style="text-align:right;">
-0.208
+0.210
 </td>
 <td style="text-align:right;">
-0.117
+0.114
 </td>
 </tr>
 <tr>
@@ -888,19 +888,19 @@ Dirección
 <span class="math inline">\(DLINPC \rightarrow DLCETE28\)</span>
 </td>
 <td style="text-align:right;">
-0.015
+0.006
 </td>
 <td style="text-align:right;">
-0.004
+0.001
 </td>
 <td style="text-align:right;">
-0.159
+0.064
 </td>
 <td style="text-align:right;">
-0.374
+0.124
 </td>
 <td style="text-align:right;">
-0.053
+0.054
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -911,22 +911,22 @@ Dirección
 <span class="math inline">\(DLCETE28 \rightarrow DLINPC\)</span>
 </td>
 <td style="text-align:right;">
-0.069
+0.055
 </td>
 <td style="text-align:right;">
-0.470
+0.466
 </td>
 <td style="text-align:right;">
-0.096
+0.061
 </td>
 <td style="text-align:right;">
-0.663
+0.770
 </td>
 <td style="text-align:right;">
-0.204
+0.145
 </td>
 <td style="text-align:right;">
-0.651
+0.647
 </td>
 </tr>
 <tr>
@@ -934,22 +934,22 @@ Dirección
 <span class="math inline">\(DLCETE28 \rightarrow DLTC\)</span>
 </td>
 <td style="text-align:right;">
-0.359
+0.421
 </td>
 <td style="text-align:right;">
-0.550
+0.617
 </td>
 <td style="text-align:right;">
-0.133
+0.208
 </td>
 <td style="text-align:right;">
-0.006
+0.043
 </td>
 <td style="text-align:right;">
-0.289
+0.296
 </td>
 <td style="text-align:right;">
-0.499
+0.518
 </td>
 </tr>
 <tr>
@@ -957,34 +957,35 @@ Dirección
 <span class="math inline">\(DLTC \rightarrow DLCETE28\)</span>
 </td>
 <td style="text-align:right;">
-0.455
+0.377
 </td>
 <td style="text-align:right;">
-0.970
+0.947
 </td>
 <td style="text-align:right;">
-0.284
+0.110
 </td>
 <td style="text-align:right;">
-0.416
+0.619
 </td>
 <td style="text-align:right;">
-0.362
+0.253
 </td>
 <td style="text-align:right;">
-0.952
+0.882
 </td>
 </tr>
 </tbody>
 </table>
 <p>Con la prueba usual, el único rechazo consistente es el de la inflación hacia los
 Cetes, un resultado con sentido económico: el banco central ajusta la tasa cuando
-los precios se aceleran. Sin embargo, desaparece al usar errores estándar
-robustos, señal de que descansa en unos cuantos meses muy volátiles. Tampoco es
+los precios se aceleran. Sin embargo, deja de ser significativo al 5% al usar
+errores estándar robustos (0.064 con 4 rezagos y
+0.124 con 12), señal de que descansa en unos cuantos meses muy volátiles. Tampoco es
 tan firme el no rechazo de la inflación hacia el tipo de cambio: con datos hasta
-2019 los valores <span class="math inline">\(p\)</span> bajan a 0.060 y 0.063,
+2019 los valores <span class="math inline">\(p\)</span> bajan a 0.057 y 0.058,
 significativos al 10%. Por último, los Cetes parecen preceder al tipo de cambio con
-la versión robusta y 12 rezagos (0.006), pero no con 4 rezagos ni con
+la versión robusta y 12 rezagos (0.043), pero no con 4 rezagos ni con
 la prueba usual.</p>
 <p><strong>Conclusión del ejemplo.</strong> En esta muestra ninguna de las tres variables ayuda
 a predecir a otra de una manera que resista los cambios de rezagos, de muestra y de
@@ -1219,7 +1220,7 @@ residuales mediante:</p>
 Para el ejemplo utilizaremos las series de INPC, Tipo de Cambio,
 rendimiento de los Cetes a 28 días, el IGAE y el Índice de Producción
 Industrial de los Estados Unidos, todas desestacionalizadas y para el
-período de enero de 2000 a mayo de 2026. Dado que el supuesto de
+período de enero de 2000 a octubre de 2026. Dado que el supuesto de
 estacionariedad sigue presente en nuestro análisis, emplearemos cada una
 de las series en su versión de diferencias logarítmicas. Las Figuras
 <a href="cap-var.html#fig:fig62">5.2</a> y <a href="cap-var.html#fig:fig63">5.3</a> muestran las series referidas.</p>
@@ -1298,15 +1299,16 @@ residuales y distorsiona las funciones de impulso-respuesta, mientras que
 un rezago adicional sólo cuesta eficiencia. La decisión debe validarse
 después con las pruebas de diagnóstico de los residuales.</p>
 <div class="sourceCode" id="cb120"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb120-1"><a href="cap-var.html#cb120-1" tabindex="-1"></a>vs <span class="ot">&lt;-</span> vars<span class="sc">::</span><span class="fu">VARselect</span>(Datos, <span class="at">lag.max =</span> <span class="dv">12</span>, <span class="at">type =</span> <span class="st">&quot;const&quot;</span>)</span>
-<span id="cb120-2"><a href="cap-var.html#cb120-2" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb120-3"><a href="cap-var.html#cb120-3" tabindex="-1"></a>  <span class="fu">as.data.frame</span>(<span class="fu">t</span>(vs<span class="sc">$</span>selection)),</span>
-<span id="cb120-4"><a href="cap-var.html#cb120-4" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;HQ&quot;</span>, <span class="st">&quot;SC&quot;</span>, <span class="st">&quot;FPE&quot;</span>),</span>
-<span id="cb120-5"><a href="cap-var.html#cb120-5" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="fu">paste</span>(<span class="st">&quot;Número de rezagos según cada criterio de información para&quot;</span>,</span>
-<span id="cb120-6"><a href="cap-var.html#cb120-6" tabindex="-1"></a>                    <span class="st">&quot;modelos VAR($p$) con constante: series $DLINPC_t$, $DLTC_t$,&quot;</span>,</span>
-<span id="cb120-7"><a href="cap-var.html#cb120-7" tabindex="-1"></a>                    <span class="st">&quot;$DLCETE28_t$, $DLIGAE_t$ y $DLIPI_t$.&quot;</span>),</span>
-<span id="cb120-8"><a href="cap-var.html#cb120-8" tabindex="-1"></a>  <span class="at">align     =</span> <span class="fu">rep</span>(<span class="st">&quot;c&quot;</span>, <span class="dv">4</span>),</span>
-<span id="cb120-9"><a href="cap-var.html#cb120-9" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span></span>
-<span id="cb120-10"><a href="cap-var.html#cb120-10" tabindex="-1"></a>)</span></code></pre></div>
+<span id="cb120-2"><a href="cap-var.html#cb120-2" tabindex="-1"></a><span class="fu">stopifnot</span>(vs<span class="sc">$</span>selection <span class="sc">==</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">2</span>))      <span class="co"># AIC, HQ, SC y FPE</span></span>
+<span id="cb120-3"><a href="cap-var.html#cb120-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb120-4"><a href="cap-var.html#cb120-4" tabindex="-1"></a>  <span class="fu">as.data.frame</span>(<span class="fu">t</span>(vs<span class="sc">$</span>selection)),</span>
+<span id="cb120-5"><a href="cap-var.html#cb120-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;HQ&quot;</span>, <span class="st">&quot;SC&quot;</span>, <span class="st">&quot;FPE&quot;</span>),</span>
+<span id="cb120-6"><a href="cap-var.html#cb120-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="fu">paste</span>(<span class="st">&quot;Número de rezagos según cada criterio de información para&quot;</span>,</span>
+<span id="cb120-7"><a href="cap-var.html#cb120-7" tabindex="-1"></a>                    <span class="st">&quot;modelos VAR($p$) con constante: series $DLINPC_t$, $DLTC_t$,&quot;</span>,</span>
+<span id="cb120-8"><a href="cap-var.html#cb120-8" tabindex="-1"></a>                    <span class="st">&quot;$DLCETE28_t$, $DLIGAE_t$ y $DLIPI_t$.&quot;</span>),</span>
+<span id="cb120-9"><a href="cap-var.html#cb120-9" tabindex="-1"></a>  <span class="at">align     =</span> <span class="fu">rep</span>(<span class="st">&quot;c&quot;</span>, <span class="dv">4</span>),</span>
+<span id="cb120-10"><a href="cap-var.html#cb120-10" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span></span>
+<span id="cb120-11"><a href="cap-var.html#cb120-11" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:NumSelectVAR">Cuadro 5.4: </span>Número de rezagos según cada criterio de información para modelos VAR(<span class="math inline">\(p\)</span>) con constante: series <span class="math inline">\(DLINPC_t\)</span>, <span class="math inline">\(DLTC_t\)</span>, <span class="math inline">\(DLCETE28_t\)</span>, <span class="math inline">\(DLIGAE_t\)</span> y <span class="math inline">\(DLIPI_t\)</span>.
@@ -1384,13 +1386,13 @@ FPE
 1
 </td>
 <td style="text-align:right;">
--44.1233
+-43.8112
 </td>
 <td style="text-align:right;">
--43.9766
+-43.6663
 </td>
 <td style="text-align:right;">
--43.7565
+-43.4487
 </td>
 <td style="text-align:right;">
 0
@@ -1401,13 +1403,13 @@ FPE
 2
 </td>
 <td style="text-align:right;">
--44.2162
+-43.8263
 </td>
 <td style="text-align:right;">
--43.9472
+-43.5606
 </td>
 <td style="text-align:right;">
--43.5437
+-43.1617
 </td>
 <td style="text-align:right;">
 0
@@ -1418,13 +1420,13 @@ FPE
 3
 </td>
 <td style="text-align:right;">
--44.1813
+-43.7662
 </td>
 <td style="text-align:right;">
--43.7900
+-43.3798
 </td>
 <td style="text-align:right;">
--43.2032
+-42.7997
 </td>
 <td style="text-align:right;">
 0
@@ -1435,13 +1437,13 @@ FPE
 4
 </td>
 <td style="text-align:right;">
--44.1290
+-43.7363
 </td>
 <td style="text-align:right;">
--43.6154
+-43.2291
 </td>
 <td style="text-align:right;">
--42.8451
+-42.4677
 </td>
 <td style="text-align:right;">
 0
@@ -1452,13 +1454,13 @@ FPE
 5
 </td>
 <td style="text-align:right;">
--44.0397
+-43.6507
 </td>
 <td style="text-align:right;">
--43.4038
+-43.0227
 </td>
 <td style="text-align:right;">
--42.4502
+-42.0800
 </td>
 <td style="text-align:right;">
 0
@@ -1469,13 +1471,13 @@ FPE
 6
 </td>
 <td style="text-align:right;">
--43.9921
+-43.6050
 </td>
 <td style="text-align:right;">
--43.2339
+-42.8563
 </td>
 <td style="text-align:right;">
--42.0969
+-41.7323
 </td>
 <td style="text-align:right;">
 0
@@ -1486,13 +1488,13 @@ FPE
 7
 </td>
 <td style="text-align:right;">
--44.0111
+-43.6129
 </td>
 <td style="text-align:right;">
--43.1307
+-42.7434
 </td>
 <td style="text-align:right;">
--41.8102
+-41.4381
 </td>
 <td style="text-align:right;">
 0
@@ -1503,13 +1505,13 @@ FPE
 8
 </td>
 <td style="text-align:right;">
--43.9984
+-43.5832
 </td>
 <td style="text-align:right;">
--42.9957
+-42.5930
 </td>
 <td style="text-align:right;">
--41.4919
+-41.1064
 </td>
 <td style="text-align:right;">
 0
@@ -1520,13 +1522,13 @@ FPE
 9
 </td>
 <td style="text-align:right;">
--43.9569
+-43.5358
 </td>
 <td style="text-align:right;">
--42.8320
+-42.4248
 </td>
 <td style="text-align:right;">
--41.1447
+-40.7569
 </td>
 <td style="text-align:right;">
 0
@@ -1537,13 +1539,13 @@ FPE
 10
 </td>
 <td style="text-align:right;">
--43.9477
+-43.5202
 </td>
 <td style="text-align:right;">
--42.7004
+-42.2885
 </td>
 <td style="text-align:right;">
--40.8298
+-40.4393
 </td>
 <td style="text-align:right;">
 0
@@ -1554,13 +1556,13 @@ FPE
 11
 </td>
 <td style="text-align:right;">
--43.8614
+-43.4326
 </td>
 <td style="text-align:right;">
--42.4919
+-42.0801
 </td>
 <td style="text-align:right;">
--40.4378
+-40.0497
 </td>
 <td style="text-align:right;">
 0
@@ -1571,13 +1573,13 @@ FPE
 12
 </td>
 <td style="text-align:right;">
--43.8141
+-43.3782
 </td>
 <td style="text-align:right;">
--42.3223
+-41.9049
 </td>
 <td style="text-align:right;">
--40.0849
+-39.6932
 </td>
 <td style="text-align:right;">
 0
@@ -1634,36 +1636,36 @@ ecuaciones del VAR(2)), y del Cuadro <a href="cap-var.html#tab:SigmaVARp">5.8</a
 <tbody>
 <tr>
 <td style="text-align:right;">
-0.5208
+0.5174
 </td>
 <td style="text-align:right;">
-0.5208
+0.5174
 </td>
 <td style="text-align:right;">
-0.5114
+0.4283
 </td>
 <td style="text-align:right;">
-0.4713
+0.4283
 </td>
 <td style="text-align:right;">
-0.4169
+0.3828
 </td>
 </tr>
 <tr>
 <td style="text-align:right;">
-0.3541
+0.3828
 </td>
 <td style="text-align:right;">
-0.3541
+0.2065
 </td>
 <td style="text-align:right;">
-0.1639
+0.2065
 </td>
 <td style="text-align:right;">
-0.0946
+0.1235
 </td>
 <td style="text-align:right;">
-0.0946
+0.1235
 </td>
 </tr>
 </tbody>
@@ -1723,16 +1725,16 @@ Signif.
 <span class="math inline">\(DLINPC_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-0.7285
+0.6855
 </td>
 <td style="text-align:right;">
-0.3534
+0.3447
 </td>
 <td style="text-align:right;">
-2.0614
+1.9887
 </td>
 <td style="text-align:right;">
-0.0401
+0.0476
 </td>
 <td style="text-align:center;">
 <ul>
@@ -1743,13 +1745,13 @@ Signif.
 <span class="math inline">\(DLTC_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
--0.1788
+-0.1775
 </td>
 <td style="text-align:right;">
-0.0296
+0.0293
 </td>
 <td style="text-align:right;">
--6.0303
+-6.0502
 </td>
 <td style="text-align:right;">
 0.0000
@@ -1763,16 +1765,16 @@ Signif.
 <span class="math inline">\(DLCETE28_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-0.0086
+0.0041
 </td>
 <td style="text-align:right;">
-0.0148
+0.0122
 </td>
 <td style="text-align:right;">
-0.5823
+0.3337
 </td>
 <td style="text-align:right;">
-0.5608
+0.7389
 </td>
 <td style="text-align:center;">
 </td>
@@ -1782,16 +1784,16 @@ Signif.
 <span class="math inline">\(DLIGAE_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
--0.0144
+-0.0248
 </td>
 <td style="text-align:right;">
-0.0876
+0.0871
 </td>
 <td style="text-align:right;">
--0.1640
+-0.2847
 </td>
 <td style="text-align:right;">
-0.8698
+0.7761
 </td>
 <td style="text-align:center;">
 </td>
@@ -1801,16 +1803,16 @@ Signif.
 <span class="math inline">\(DLIPI_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-0.4252
+0.4409
 </td>
 <td style="text-align:right;">
-0.1127
+0.1117
 </td>
 <td style="text-align:right;">
-3.7741
+3.9466
 </td>
 <td style="text-align:right;">
-0.0002
+0.0001
 </td>
 <td style="text-align:center;">
 ***
@@ -1821,36 +1823,36 @@ Signif.
 <span class="math inline">\(DLINPC_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.7362
+-0.6674
 </td>
 <td style="text-align:right;">
-0.3560
+0.3452
 </td>
 <td style="text-align:right;">
--2.0678
+-1.9332
 </td>
 <td style="text-align:right;">
-0.0395
+0.0541
 </td>
 <td style="text-align:center;">
-<ul>
-<li></td>
+.
+</td>
 </tr>
 <tr>
 <td style="text-align:left;">
 <span class="math inline">\(DLTC_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
-0.0434
+0.0463
 </td>
 <td style="text-align:right;">
-0.0308
+0.0305
 </td>
 <td style="text-align:right;">
-1.4075
+1.5190
 </td>
 <td style="text-align:right;">
-0.1603
+0.1298
 </td>
 <td style="text-align:center;">
 </td>
@@ -1860,16 +1862,16 @@ Signif.
 <span class="math inline">\(DLCETE28_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.0050
+-0.0093
 </td>
 <td style="text-align:right;">
-0.0147
+0.0121
 </td>
 <td style="text-align:right;">
--0.3390
+-0.7715
 </td>
 <td style="text-align:right;">
-0.7349
+0.4410
 </td>
 <td style="text-align:center;">
 </td>
@@ -1879,36 +1881,36 @@ Signif.
 <span class="math inline">\(DLIGAE_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.1606
+-0.1712
 </td>
 <td style="text-align:right;">
-0.0834
+0.0833
 </td>
 <td style="text-align:right;">
--1.9268
+-2.0550
 </td>
 <td style="text-align:right;">
-0.0549
+0.0407
 </td>
 <td style="text-align:center;">
-.
-</td>
+<ul>
+<li></td>
 </tr>
 <tr>
 <td style="text-align:left;">
 <span class="math inline">\(DLIPI_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.1025
+-0.0863
 </td>
 <td style="text-align:right;">
-0.1143
+0.1139
 </td>
 <td style="text-align:right;">
--0.8966
+-0.7572
 </td>
 <td style="text-align:right;">
-0.3707
+0.4495
 </td>
 <td style="text-align:center;">
 </td>
@@ -1918,16 +1920,16 @@ Signif.
 <span class="math inline">\(\delta_4\)</span>
 </td>
 <td style="text-align:right;">
+0.0015
+</td>
+<td style="text-align:right;">
 0.0016
 </td>
 <td style="text-align:right;">
-0.0017
+0.9382
 </td>
 <td style="text-align:right;">
-0.9377
-</td>
-<td style="text-align:right;">
-0.3491
+0.3489
 </td>
 <td style="text-align:center;">
 </td>
@@ -2005,7 +2007,7 @@ Signif.
 7e-04
 </td>
 <td style="text-align:right;">
-2.0e-04
+3.0e-04
 </td>
 <td style="text-align:right;">
 0e+00
@@ -2022,13 +2024,13 @@ Signif.
 0e+00
 </td>
 <td style="text-align:right;">
-2e-04
+3e-04
 </td>
 <td style="text-align:right;">
-2.4e-03
+3.7e-03
 </td>
 <td style="text-align:right;">
-0e+00
+1e-04
 </td>
 <td style="text-align:right;">
 1e-04
@@ -2045,7 +2047,7 @@ Signif.
 0e+00
 </td>
 <td style="text-align:right;">
-0.0e+00
+1.0e-04
 </td>
 <td style="text-align:right;">
 2e-04
@@ -2148,10 +2150,10 @@ Conclusión (<span class="math inline">\(H_0\)</span>)
 Breusch-Godfrey, 2 rezagos
 </td>
 <td style="text-align:right;">
-71.226
+72.660
 </td>
 <td style="text-align:right;">
-0.0259
+0.0198
 </td>
 <td style="text-align:left;">
 Se rechaza
@@ -2162,10 +2164,10 @@ Se rechaza
 Breusch-Godfrey, 4 rezagos
 </td>
 <td style="text-align:right;">
-130.790
+135.735
 </td>
 <td style="text-align:right;">
-0.0210
+0.0101
 </td>
 <td style="text-align:left;">
 Se rechaza
@@ -2176,10 +2178,10 @@ Se rechaza
 Breusch-Godfrey, 6 rezagos
 </td>
 <td style="text-align:right;">
-226.172
+197.755
 </td>
 <td style="text-align:right;">
-0.0001
+0.0054
 </td>
 <td style="text-align:left;">
 Se rechaza
@@ -2190,7 +2192,7 @@ Se rechaza
 Jarque-Bera multivariada
 </td>
 <td style="text-align:right;">
-58055.139
+61102.156
 </td>
 <td style="text-align:right;">
 0.0000
@@ -2204,7 +2206,7 @@ Se rechaza
 ARCH multivariada, 6 rezagos
 </td>
 <td style="text-align:right;">
-2195.659
+2294.272
 </td>
 <td style="text-align:right;">
 0.0000
@@ -2270,19 +2272,19 @@ cada ecuación, con distintos órdenes del VAR.</p>
 1
 </td>
 <td style="text-align:right;">
-0.139
+0.118
 </td>
 <td style="text-align:right;">
-0.447
+0.380
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.027
+0.023
 </td>
 <td style="text-align:right;">
-0.154
+0.144
 </td>
 </tr>
 <tr>
@@ -2293,16 +2295,16 @@ cada ecuación, con distintos órdenes del VAR.</p>
 0.174
 </td>
 <td style="text-align:right;">
-0.686
+0.661
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.735
+0.712
 </td>
 <td style="text-align:right;">
-0.674
+0.604
 </td>
 </tr>
 <tr>
@@ -2310,19 +2312,19 @@ cada ecuación, con distintos órdenes del VAR.</p>
 3
 </td>
 <td style="text-align:right;">
-0.237
+0.204
 </td>
 <td style="text-align:right;">
-0.686
+0.648
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.794
+0.756
 </td>
 <td style="text-align:right;">
-0.714
+0.614
 </td>
 </tr>
 <tr>
@@ -2330,19 +2332,19 @@ cada ecuación, con distintos órdenes del VAR.</p>
 4
 </td>
 <td style="text-align:right;">
-0.265
+0.226
 </td>
 <td style="text-align:right;">
-0.760
+0.725
 </td>
 <td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.004
 </td>
 <td style="text-align:right;">
-0.816
+0.788
 </td>
 <td style="text-align:right;">
-0.766
+0.671
 </td>
 </tr>
 <tr>
@@ -2350,19 +2352,19 @@ cada ecuación, con distintos órdenes del VAR.</p>
 5
 </td>
 <td style="text-align:right;">
-0.304
+0.266
 </td>
 <td style="text-align:right;">
-0.723
+0.660
 </td>
 <td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.020
 </td>
 <td style="text-align:right;">
-0.913
+0.909
 </td>
 <td style="text-align:right;">
-0.781
+0.697
 </td>
 </tr>
 <tr>
@@ -2370,19 +2372,19 @@ cada ecuación, con distintos órdenes del VAR.</p>
 6
 </td>
 <td style="text-align:right;">
-0.302
+0.245
 </td>
 <td style="text-align:right;">
-0.691
+0.523
 </td>
 <td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.047
 </td>
 <td style="text-align:right;">
-0.949
+0.948
 </td>
 <td style="text-align:right;">
-0.953
+0.915
 </td>
 </tr>
 </tbody>
@@ -2423,7 +2425,7 @@ regresores exógenos; y con datos hasta diciembre de 2019.</p>
 <span id="cb128-23"><a href="cap-var.html#cb128-23" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">identical</span>(<span class="fu">unname</span>(sg[<span class="st">&quot;DLTC.l1&quot;</span>, ]), <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>)),</span>
 <span id="cb128-24"><a href="cap-var.html#cb128-24" tabindex="-1"></a>          <span class="fu">identical</span>(<span class="fu">unname</span>(sg[<span class="st">&quot;DLTC.l2&quot;</span>, ]), <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>)),</span>
 <span id="cb128-25"><a href="cap-var.html#cb128-25" tabindex="-1"></a>          <span class="fu">identical</span>(<span class="fu">unname</span>(sg[<span class="st">&quot;DLINPC.l1&quot;</span>, ]), <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>)),</span>
-<span id="cb128-26"><a href="cap-var.html#cb128-26" tabindex="-1"></a>          <span class="fu">identical</span>(<span class="fu">unname</span>(sg[<span class="st">&quot;DLINPC.l2&quot;</span>, ]), <span class="fu">c</span>(<span class="cn">TRUE</span>, <span class="cn">FALSE</span>, <span class="cn">FALSE</span>)),</span>
+<span id="cb128-26"><a href="cap-var.html#cb128-26" tabindex="-1"></a>          <span class="sc">!</span><span class="fu">any</span>(sg[<span class="st">&quot;DLINPC.l2&quot;</span>, ]),</span>
 <span id="cb128-27"><a href="cap-var.html#cb128-27" tabindex="-1"></a>          <span class="fu">identical</span>(<span class="fu">unname</span>(sg[<span class="st">&quot;DLIGAE.l1&quot;</span>, ]), <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>)),</span>
 <span id="cb128-28"><a href="cap-var.html#cb128-28" tabindex="-1"></a>          <span class="fu">identical</span>(<span class="fu">unname</span>(sg[<span class="st">&quot;DLIPI.l2&quot;</span>, ]), <span class="fu">c</span>(<span class="cn">FALSE</span>, <span class="cn">TRUE</span>, <span class="cn">TRUE</span>)),</span>
 <span id="cb128-29"><a href="cap-var.html#cb128-29" tabindex="-1"></a>          <span class="fu">all</span>(sg[<span class="st">&quot;DLIPI.l1&quot;</span>, ]), lb_v[<span class="st">&quot;DLIPI&quot;</span>, <span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
@@ -2463,13 +2465,13 @@ Hasta 2019
 <span class="math inline">\(DLINPC_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-0.729*
+0.685*
 </td>
 <td style="text-align:right;">
-0.025
+-0.015
 </td>
 <td style="text-align:right;">
--0.158
+-0.156
 </td>
 </tr>
 <tr>
@@ -2477,13 +2479,13 @@ Hasta 2019
 <span class="math inline">\(DLTC_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
--0.179**
+-0.177**
 </td>
 <td style="text-align:right;">
 0.017
 </td>
 <td style="text-align:right;">
-0.014
+0.012
 </td>
 </tr>
 <tr>
@@ -2491,13 +2493,13 @@ Hasta 2019
 <span class="math inline">\(DLCETE28_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-0.009
+0.004
 </td>
 <td style="text-align:right;">
 -0.003
 </td>
 <td style="text-align:right;">
--0.006
+-0.004
 </td>
 </tr>
 <tr>
@@ -2505,13 +2507,13 @@ Hasta 2019
 <span class="math inline">\(DLIGAE_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
--0.014
+-0.025
 </td>
 <td style="text-align:right;">
--0.185**
+-0.188**
 </td>
 <td style="text-align:right;">
--0.225**
+-0.230**
 </td>
 </tr>
 <tr>
@@ -2519,13 +2521,13 @@ Hasta 2019
 <span class="math inline">\(DLIPI_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-0.425**
+0.441**
 </td>
 <td style="text-align:right;">
-0.166**
+0.178**
 </td>
 <td style="text-align:right;">
-0.260**
+0.266**
 </td>
 </tr>
 <tr>
@@ -2533,13 +2535,13 @@ Hasta 2019
 <span class="math inline">\(DLINPC_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.736*
+-0.667
 </td>
 <td style="text-align:right;">
--0.034
+-0.035
 </td>
 <td style="text-align:right;">
--0.020
+-0.043
 </td>
 </tr>
 <tr>
@@ -2547,13 +2549,13 @@ Hasta 2019
 <span class="math inline">\(DLTC_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
-0.043
-</td>
-<td style="text-align:right;">
--0.051**
+0.046
 </td>
 <td style="text-align:right;">
 -0.049**
+</td>
+<td style="text-align:right;">
+-0.047**
 </td>
 </tr>
 <tr>
@@ -2561,13 +2563,13 @@ Hasta 2019
 <span class="math inline">\(DLCETE28_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.005
+-0.009
 </td>
 <td style="text-align:right;">
-0.009
+0.007
 </td>
 <td style="text-align:right;">
-0.006
+0.005
 </td>
 </tr>
 <tr>
@@ -2575,13 +2577,13 @@ Hasta 2019
 <span class="math inline">\(DLIGAE_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.161
+-0.171*
 </td>
 <td style="text-align:right;">
-0.002
+-0.014
 </td>
 <td style="text-align:right;">
--0.046
+-0.045
 </td>
 </tr>
 <tr>
@@ -2589,13 +2591,13 @@ Hasta 2019
 <span class="math inline">\(DLIPI_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.102
+-0.086
 </td>
 <td style="text-align:right;">
-0.186**
+0.190**
 </td>
 <td style="text-align:right;">
-0.221**
+0.214**
 </td>
 </tr>
 <tr>
@@ -2603,13 +2605,13 @@ Hasta 2019
 <span class="math inline">\(Q(24)\)</span>, ecuación <span class="math inline">\(DLIGAE_t\)</span>
 </td>
 <td style="text-align:right;">
-0.735
+0.712
 </td>
 <td style="text-align:right;">
-0.302
+0.213
 </td>
 <td style="text-align:right;">
-0.505
+0.537
 </td>
 </tr>
 <tr>
@@ -2617,13 +2619,13 @@ Hasta 2019
 <span class="math inline">\(Q(24)\)</span>, ecuación <span class="math inline">\(DLIPI_t\)</span>
 </td>
 <td style="text-align:right;">
-0.674
+0.604
 </td>
 <td style="text-align:right;">
-0.023
+0.012
 </td>
 <td style="text-align:right;">
-0.127
+0.112
 </td>
 </tr>
 </tbody>
@@ -2637,7 +2639,7 @@ y del tipo de cambio, este último pequeño y negativo.
 El único resultado común a las tres versiones es que la industria
 estadounidense del mes anterior ayuda a predecir el IGAE. Además, al incluir
 las dicotómicas aparece autocorrelación en la ecuación del IPI
-(valor <span class="math inline">\(p\)</span> de 0.023), que los meses extremos
+(valor <span class="math inline">\(p\)</span> de 0.012), que los meses extremos
 disimulaban.</p>
 <p><strong>Conclusión del ejemplo.</strong> El VAR(2) es estable, pues todas las raíces
 del Cuadro <a href="cap-var.html#tab:RootsVAR">5.6</a> son menores que 1 en módulo, pero <strong>no
@@ -2833,19 +2835,19 @@ IPI al final
 <span class="math inline">\(DLINPC\)</span>
 </td>
 <td style="text-align:right;">
-95.6
+96.0
 </td>
 <td style="text-align:right;">
 1.6
 </td>
 <td style="text-align:right;">
-1.0
+0.6
 </td>
 <td style="text-align:right;">
 1.6
 </td>
 <td style="text-align:right;">
-0.1
+0.2
 </td>
 </tr>
 <tr>
@@ -2856,19 +2858,19 @@ IPI al final
 <span class="math inline">\(DLTC\)</span>
 </td>
 <td style="text-align:right;">
+1.0
+</td>
+<td style="text-align:right;">
+96.8
+</td>
+<td style="text-align:right;">
+0.8
+</td>
+<td style="text-align:right;">
+0.1
+</td>
+<td style="text-align:right;">
 1.2
-</td>
-<td style="text-align:right;">
-96.3
-</td>
-<td style="text-align:right;">
-0.9
-</td>
-<td style="text-align:right;">
-0.2
-</td>
-<td style="text-align:right;">
-1.4
 </td>
 </tr>
 <tr>
@@ -2879,19 +2881,19 @@ IPI al final
 <span class="math inline">\(DLIGAE\)</span>
 </td>
 <td style="text-align:right;">
-7.6
+7.4
 </td>
 <td style="text-align:right;">
-14.0
+14.2
 </td>
 <td style="text-align:right;">
-0.8
+0.9
 </td>
 <td style="text-align:right;">
-74.2
+73.9
 </td>
 <td style="text-align:right;">
-3.3
+3.6
 </td>
 </tr>
 <tr>
@@ -2902,19 +2904,19 @@ IPI al principio
 <span class="math inline">\(DLINPC\)</span>
 </td>
 <td style="text-align:right;">
-90.6
+90.9
 </td>
 <td style="text-align:right;">
 1.1
 </td>
 <td style="text-align:right;">
-1.5
+1.1
 </td>
 <td style="text-align:right;">
 1.0
 </td>
 <td style="text-align:right;">
-5.8
+5.9
 </td>
 </tr>
 <tr>
@@ -2925,19 +2927,19 @@ IPI al principio
 <span class="math inline">\(DLTC\)</span>
 </td>
 <td style="text-align:right;">
-0.7
+0.6
 </td>
 <td style="text-align:right;">
-90.8
+91.0
 </td>
 <td style="text-align:right;">
-3.8
+4.2
 </td>
 <td style="text-align:right;">
-1.4
+1.2
 </td>
 <td style="text-align:right;">
-3.3
+3.1
 </td>
 </tr>
 <tr>
@@ -2954,13 +2956,13 @@ IPI al principio
 10.7
 </td>
 <td style="text-align:right;">
-0.1
+0.3
 </td>
 <td style="text-align:right;">
-31.1
+30.8
 </td>
 <td style="text-align:right;">
-56.7
+56.8
 </td>
 </tr>
 </tbody>
@@ -2970,16 +2972,16 @@ se explican sobre todo por sus propios choques: más de 85% en ambos casos.
 Conocer las demás variables ayuda poco a pronosticarlas.</p>
 <p>El resultado del IGAE, en cambio, depende por completo del orden. Los
 choques a la industria estadounidense explican
-3.3% de su varianza si el IPI va al
-final y 56.7% si va al principio. La causa
+3.6% de su varianza si el IPI va al
+final y 56.8% si va al principio. La causa
 es que los residuales de ambas ecuaciones tienen una correlación de
 0.77: hay un movimiento común dentro del mes que los datos no
 pueden asignar por sí solos, y Cholesky se lo entrega a la variable que
 aparece primero.</p>
 <p>Falta una comprobación. Esa correlación podría deberse a la pandemia, que
 detuvo ambas economías a la vez. Con datos hasta 2019 baja a
-0.3, y la participación del IPI en el IGAE, aun colocado al
-principio, es de 14.9%.</p>
+0.31, y la participación del IPI en el IGAE, aun colocado al
+principio, es de 15.1%.</p>
 <p><strong>Conclusión del ejemplo.</strong> Decir que “Estados Unidos explica más de la
 mitad de las fluctuaciones de la actividad en México” sería técnicamente
 correcto y engañoso: la cifra depende de un supuesto sobre el orden y, en

@@ -602,28 +602,28 @@ M = I\]</span></p>
 lo que sugiere un algoritmo sencillo: partir de <span class="math inline">\(A = 0\)</span> y repetir la operación
 hasta que <span class="math inline">\(A\)</span> deje de cambiar. Después, <span class="math inline">\(P = -(F A + G)^{-1} M\)</span>. Usamos valores
 ilustrativos, no estimados: <span class="math inline">\(a_1 = 0.4\)</span>, <span class="math inline">\(a_2 = 0.1\)</span> y <span class="math inline">\(b_1 = 0.7\)</span>.</p>
-<div class="sourceCode" id="cb352"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb352-1"><a href="cap-qpm.html#cb352-1" tabindex="-1"></a>a1 <span class="ot">&lt;-</span> <span class="fl">0.4</span>; a2 <span class="ot">&lt;-</span> <span class="fl">0.1</span>; b1 <span class="ot">&lt;-</span> <span class="fl">0.7</span></span>
-<span id="cb352-2"><a href="cap-qpm.html#cb352-2" tabindex="-1"></a></span>
-<span id="cb352-3"><a href="cap-qpm.html#cb352-3" tabindex="-1"></a>F_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> a1, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb352-4"><a href="cap-qpm.html#cb352-4" tabindex="-1"></a>G_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, a2, <span class="sc">-</span><span class="dv">1</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb352-5"><a href="cap-qpm.html#cb352-5" tabindex="-1"></a>H_q <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(a1, b1))</span>
-<span id="cb352-6"><a href="cap-qpm.html#cb352-6" tabindex="-1"></a></span>
-<span id="cb352-7"><a href="cap-qpm.html#cb352-7" tabindex="-1"></a>A_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb352-8"><a href="cap-qpm.html#cb352-8" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>) A_q <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">solve</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q, H_q)</span>
-<span id="cb352-9"><a href="cap-qpm.html#cb352-9" tabindex="-1"></a>P_q <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">solve</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q)</span>
-<span id="cb352-10"><a href="cap-qpm.html#cb352-10" tabindex="-1"></a></span>
-<span id="cb352-11"><a href="cap-qpm.html#cb352-11" tabindex="-1"></a><span class="fu">round</span>(A_q, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb353"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb353-1"><a href="cap-qpm.html#cb353-1" tabindex="-1"></a>a1 <span class="ot">&lt;-</span> <span class="fl">0.4</span>; a2 <span class="ot">&lt;-</span> <span class="fl">0.1</span>; b1 <span class="ot">&lt;-</span> <span class="fl">0.7</span></span>
+<span id="cb353-2"><a href="cap-qpm.html#cb353-2" tabindex="-1"></a></span>
+<span id="cb353-3"><a href="cap-qpm.html#cb353-3" tabindex="-1"></a>F_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> a1, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb353-4"><a href="cap-qpm.html#cb353-4" tabindex="-1"></a>G_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, a2, <span class="sc">-</span><span class="dv">1</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb353-5"><a href="cap-qpm.html#cb353-5" tabindex="-1"></a>H_q <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(a1, b1))</span>
+<span id="cb353-6"><a href="cap-qpm.html#cb353-6" tabindex="-1"></a></span>
+<span id="cb353-7"><a href="cap-qpm.html#cb353-7" tabindex="-1"></a>A_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb353-8"><a href="cap-qpm.html#cb353-8" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>) A_q <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">solve</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q, H_q)</span>
+<span id="cb353-9"><a href="cap-qpm.html#cb353-9" tabindex="-1"></a>P_q <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">solve</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q)</span>
+<span id="cb353-10"><a href="cap-qpm.html#cb353-10" tabindex="-1"></a></span>
+<span id="cb353-11"><a href="cap-qpm.html#cb353-11" tabindex="-1"></a><span class="fu">round</span>(A_q, <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>##        [,1]   [,2]
 ## [1,] 0.6667 0.3889
 ## [2,] 0.0000 0.7000</code></pre>
-<div class="sourceCode" id="cb354"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb354-1"><a href="cap-qpm.html#cb354-1" tabindex="-1"></a><span class="fu">round</span>(P_q, <span class="dv">4</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb355"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb355-1"><a href="cap-qpm.html#cb355-1" tabindex="-1"></a><span class="fu">round</span>(P_q, <span class="dv">4</span>)</span></code></pre></div>
 <pre><code>##        [,1]   [,2]
 ## [1,] 1.6667 0.5556
 ## [2,] 0.0000 1.0000</code></pre>
-<div class="sourceCode" id="cb356"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb356-1"><a href="cap-qpm.html#cb356-1" tabindex="-1"></a><span class="co"># Las matrices deben cumplir las dos ecuaciones de la solución</span></span>
-<span id="cb356-2"><a href="cap-qpm.html#cb356-2" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q <span class="sc">%*%</span> A_q <span class="sc">+</span> H_q))</span></code></pre></div>
+<div class="sourceCode" id="cb357"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb357-1"><a href="cap-qpm.html#cb357-1" tabindex="-1"></a><span class="co"># Las matrices deben cumplir las dos ecuaciones de la solución</span></span>
+<span id="cb357-2"><a href="cap-qpm.html#cb357-2" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q <span class="sc">%*%</span> A_q <span class="sc">+</span> H_q))</span></code></pre></div>
 <pre><code>## [1] 5.551115e-17</code></pre>
-<div class="sourceCode" id="cb358"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb358-1"><a href="cap-qpm.html#cb358-1" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">%*%</span> P_q <span class="sc">+</span> G_q <span class="sc">%*%</span> P_q <span class="sc">+</span> <span class="fu">diag</span>(<span class="dv">2</span>)))</span></code></pre></div>
+<div class="sourceCode" id="cb359"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb359-1"><a href="cap-qpm.html#cb359-1" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">%*%</span> P_q <span class="sc">+</span> G_q <span class="sc">%*%</span> P_q <span class="sc">+</span> <span class="fu">diag</span>(<span class="dv">2</span>)))</span></code></pre></div>
 <pre><code>## [1] 0</code></pre>
 <p>El resultado se puede verificar a mano. El elemento <span class="math inline">\(A_{11}\)</span>, la persistencia de la
 inflación, resuelve <span class="math inline">\((1 - a_1) A_{11}^2 - A_{11} + a_1 = 0\)</span>, cuyas raíces son <span class="math inline">\(1\)</span> y

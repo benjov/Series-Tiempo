@@ -689,7 +689,7 @@ Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</spa
   \end{equation*}\]</span>
 Buscamos probar si <span class="math inline">\(H_0 : \beta = \rho - 1 = 0\)</span> contra <span class="math inline">\(H_a : \beta &lt; 0\)</span>, por lo que es una prueba de una cola. Otra forma de decirlo es: probamos si el proceso tiene raíz unitaria contra si el proceso es estacionario con media cero, sin constante ni tendencia determinística. Esto no significa que sea ruido blanco: bajo la alternativa puede conservar autocorrelación.</p></li>
 </ol>
-<p><strong>Ejemplo</strong>. A continuación mostramos los resultados de aplicar las pruebas de raíces unitarias a la serie <span class="math inline">\(LTC_t\)</span> (317 observaciones mensuales, de enero de 2000 a mayo de 2026), considerando <span class="math inline">\(p = int \{ 4 (317/100)^{(1/4)} \} = 5\)</span> para aquellas pruebas que requieren de rezagos: ADF, PP y KPSS. La convención es implementar las pruebas de raíces unitarias iniciando con el modelo más general hasta llegar al más restringido. Es decir, iniciar con el Modelo A, pasar al Modelo B y cerrar con el Modelo C.</p>
+<p><strong>Ejemplo</strong>. A continuación mostramos los resultados de aplicar las pruebas de raíces unitarias a la serie <span class="math inline">\(LTC_t\)</span> (322 observaciones mensuales, de enero de 2000 a octubre de 2026), considerando <span class="math inline">\(p = int \{ 4 (322/100)^{(1/4)} \} = 5\)</span> para aquellas pruebas que requieren de rezagos: ADF, PP y KPSS. La convención es implementar las pruebas de raíces unitarias iniciando con el modelo más general hasta llegar al más restringido. Es decir, iniciar con el Modelo A, pasar al Modelo B y cerrar con el Modelo C.</p>
 <p>Iniciaremos implementando una prueba de DF simple (o una ADF sin rezagos). En este caso obtenemos los resultados mostrados en la siguiente Tabla. En esta se reportan los resultados de la prueba para cada uno de los 3 modelos (A, B y C) y los valores críticos (CV, por sus siglas en inglés) de la prueba para los niveles 1%, 5% y 10%–estos valores son los que incluye la función <code>ur.df()</code>, tomados de las tablas de Dickey y Fuller, para una prueba de una cola (izquierda). MacKinnon <span class="citation">(<a href="bibliografía.html#ref-mackinnon1996">1996</a>)</span> ofrece un método para calcularlos con mayor precisión para cualquier tamaño de muestra; las diferencias son pequeñas. La convención es utilizar el nivel del 5% de significancia.</p>
 <p>Los resultados se presentan en el Cuadro <a href="cap-noestacionarios.html#tab:tab-DF-summary">4.1</a>, donde se reportan los estadísticos <span class="math inline">\(\tau\)</span> y los valores críticos para los tres modelos, tanto en niveles (<span class="math inline">\(LTC_t\)</span>) como en primeras diferencias (<span class="math inline">\(\Delta LTC_t\)</span>). Rechazaremos la hipótesis nula cuando el estadístico <span class="math inline">\(t\)</span> sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.</p>
 <div class="sourceCode" id="cb100"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb100-1"><a href="cap-noestacionarios.html#cb100-1" tabindex="-1"></a><span class="do">## Dickey-Fuller — Niveles</span></span>
@@ -757,7 +757,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--1.7597
+-1.9911
 </td>
 <td style="text-align:right;">
 -3.98
@@ -774,7 +774,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--1.3356
+-1.2497
 </td>
 <td style="text-align:right;">
 -3.44
@@ -791,7 +791,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
-1.1109
+1.2377
 </td>
 <td style="text-align:right;">
 -2.58
@@ -808,7 +808,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--13.7394
+-13.7020
 </td>
 <td style="text-align:right;">
 -3.98
@@ -825,7 +825,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--13.7398
+-13.7167
 </td>
 <td style="text-align:right;">
 -3.44
@@ -842,7 +842,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
--13.7055
+-13.6676
 </td>
 <td style="text-align:right;">
 -2.58
@@ -858,15 +858,15 @@ CV 10%
 </table>
 <p>Los resultados son claros. En niveles, ninguno de los tres modelos
 rechaza la hipótesis nula al 5%: los estadísticos
-(-1.76, -1.336 y
-1.111 para los modelos A, B y C,
+(-1.991, -1.25 y
+1.238 para los modelos A, B y C,
 respectivamente) son mayores que sus valores críticos, por lo que no hay
 evidencia contra la presencia de una raíz unitaria en <span class="math inline">\(LTC_t\)</span>. Nótese
 además que en el Modelo C el estadístico es positivo, lo que refleja que
 la serie tiene una media distinta de cero y que esa especificación no es
 la adecuada. En cambio, al aplicar la prueba sobre la primera diferencia,
 los tres modelos rechazan la nula de manera contundente (por ejemplo,
--13.74 contra un valor crítico de
+-13.717 contra un valor crítico de
 -2.87 al 5% en el Modelo B). Concluimos que
 <span class="math inline">\(LTC_t\)</span> es <span class="math inline">\(I(1)\)</span>: la serie no es estacionaria en niveles, pero sí lo es
 en su primera diferencia.</p>
@@ -963,7 +963,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--2.2133
+-2.4146
 </td>
 <td style="text-align:right;">
 -3.98
@@ -980,7 +980,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--1.3112
+-1.2190
 </td>
 <td style="text-align:right;">
 -3.44
@@ -997,7 +997,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
-0.9090
+1.0493
 </td>
 <td style="text-align:right;">
 -2.58
@@ -1014,7 +1014,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--7.8400
+-7.8717
 </td>
 <td style="text-align:right;">
 -3.98
@@ -1031,7 +1031,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--7.8051
+-7.8571
 </td>
 <td style="text-align:right;">
 -3.44
@@ -1048,7 +1048,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — C (sin det.)
 </td>
 <td style="text-align:right;">
--7.6961
+-7.7268
 </td>
 <td style="text-align:right;">
 -2.58
@@ -1063,9 +1063,9 @@ CV 10%
 </tbody>
 </table>
 <p>La conclusión coincide con la de la prueba DF simple: en niveles el
-estadístico del Modelo A es -2.213 –frente a
+estadístico del Modelo A es -2.415 –frente a
 un valor crítico de -3.42 al 5%– y en
-primeras diferencias es -7.84, muy por debajo
+primeras diferencias es -7.872, muy por debajo
 del valor crítico. La coincidencia entre DF y ADF no es automática:
 cuando los residuales de la regresión de prueba están autocorrelacionados,
 la prueba DF sin rezagos tiene un tamaño distorsionado y puede llevar a
@@ -1123,10 +1123,10 @@ DF, modelo A
 0
 </td>
 <td style="text-align:right;">
-0.012
+0.013
 </td>
 <td style="text-align:right;">
-0.016
+0.018
 </td>
 </tr>
 <tr>
@@ -1179,10 +1179,10 @@ ADF, modelo B
 5
 </td>
 <td style="text-align:right;">
-0.992
+0.990
 </td>
 <td style="text-align:right;">
-0.850
+0.820
 </td>
 </tr>
 <tr>
@@ -1193,10 +1193,10 @@ ADF, modelo C
 5
 </td>
 <td style="text-align:right;">
-0.991
+0.988
 </td>
 <td style="text-align:right;">
-0.837
+0.808
 </td>
 </tr>
 </tbody>
@@ -1287,7 +1287,7 @@ CV 10%
 <span class="math inline">\(\phi_1\)</span> (Modelo B)
 </td>
 <td style="text-align:right;">
-1.4114
+1.4403
 </td>
 <td style="text-align:right;">
 6.47
@@ -1304,7 +1304,7 @@ CV 10%
 <span class="math inline">\(\phi_2\)</span> (Modelo A)
 </td>
 <td style="text-align:right;">
-2.1149
+2.4593
 </td>
 <td style="text-align:right;">
 6.15
@@ -1321,7 +1321,7 @@ CV 10%
 <span class="math inline">\(\phi_3\)</span> (Modelo A)
 </td>
 <td style="text-align:right;">
-2.6161
+2.9837
 </td>
 <td style="text-align:right;">
 8.34
@@ -1439,16 +1439,16 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--2.1862
+-2.3702
 </td>
 <td style="text-align:right;">
--3.9907
+-3.9903
 </td>
 <td style="text-align:right;">
--3.4256
+-3.4254
 </td>
 <td style="text-align:right;">
--3.1356
+-3.1355
 </td>
 </tr>
 <tr>
@@ -1456,16 +1456,16 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--1.3951
+-1.3186
 </td>
 <td style="text-align:right;">
--3.4528
+-3.4525
 </td>
 <td style="text-align:right;">
--2.8708
+-2.8707
 </td>
 <td style="text-align:right;">
--2.5717
+-2.5716
 </td>
 </tr>
 <tr>
@@ -1473,16 +1473,16 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (tendencia)
 </td>
 <td style="text-align:right;">
--13.5126
+-13.4589
 </td>
 <td style="text-align:right;">
--3.9908
+-3.9904
 </td>
 <td style="text-align:right;">
--3.4256
+-3.4254
 </td>
 <td style="text-align:right;">
--3.1357
+-3.1355
 </td>
 </tr>
 <tr>
@@ -1490,26 +1490,26 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (intercepto)
 </td>
 <td style="text-align:right;">
--13.5185
+-13.4788
 </td>
 <td style="text-align:right;">
--3.4528
+-3.4525
 </td>
 <td style="text-align:right;">
--2.8709
+-2.8707
 </td>
 <td style="text-align:right;">
--2.5717
+-2.5716
 </td>
 </tr>
 </tbody>
 </table>
 <p>Nuevamente, los estadísticos en niveles
-(-2.186 en el modelo con tendencia y
--1.395 en el modelo con constante) no
+(-2.37 en el modelo con tendencia y
+-1.319 en el modelo con constante) no
 permiten rechazar la raíz unitaria, mientras que en primeras diferencias
 la rechazan con holgura
-(-13.519 en el modelo con constante). El
+(-13.479 en el modelo con constante). El
 valor agregado de la prueba PP es que llega a la misma conclusión sin
 imponer una estructura paramétrica al término de error: la corrección por
 autocorrelación y heterocedasticidad se hace de forma no paramétrica al
@@ -1591,7 +1591,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — A (<span class="math inline">\(\tau\)</span>, tendencia)
 </td>
 <td style="text-align:right;">
-0.3655
+0.4052
 </td>
 <td style="text-align:right;">
 0.216
@@ -1608,7 +1608,7 @@ CV 10%
 <span class="math inline">\(LTC_t\)</span> — B (<span class="math inline">\(\mu\)</span>, intercepto)
 </td>
 <td style="text-align:right;">
-4.9038
+4.9518
 </td>
 <td style="text-align:right;">
 0.739
@@ -1625,7 +1625,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — A (<span class="math inline">\(\tau\)</span>, tendencia)
 </td>
 <td style="text-align:right;">
-0.0595
+0.0480
 </td>
 <td style="text-align:right;">
 0.216
@@ -1642,7 +1642,7 @@ CV 10%
 <span class="math inline">\(\Delta LTC_t\)</span> — B (<span class="math inline">\(\mu\)</span>, intercepto)
 </td>
 <td style="text-align:right;">
-0.0940
+0.0686
 </td>
 <td style="text-align:right;">
 0.739
@@ -1658,13 +1658,13 @@ CV 10%
 </table>
 <p>La lectura de este cuadro es la imagen espejo de las anteriores. En
 niveles, el estadístico del modelo con constante es
-4.904, muy por encima del valor
+4.952, muy por encima del valor
 crítico de 0.463 al 5%, por lo que se <strong>rechaza</strong> la estacionariedad;
 en el modelo con tendencia el estadístico es
-0.365 y también supera su valor
+0.405 y también supera su valor
 crítico de 0.146. En primeras diferencias, en cambio, los estadísticos
-(0.059 y
-0.094) quedan muy por debajo de los
+(0.048 y
+0.069) quedan muy por debajo de los
 valores críticos y no se rechaza la estacionariedad. Las cuatro pruebas
 –DF, ADF, PP y KPSS– apuntan entonces en la misma dirección:
 <span class="math inline">\(LTC_t \sim I(1)\)</span>.</p>
@@ -1782,7 +1782,7 @@ Quiebre est.
 A (intercepto)
 </td>
 <td style="text-align:right;">
--3.6032
+-3.8006
 </td>
 <td style="text-align:right;">
 -5.34
@@ -1802,7 +1802,7 @@ A (intercepto)
 B (tendencia)
 </td>
 <td style="text-align:right;">
--3.5780
+-3.6840
 </td>
 <td style="text-align:right;">
 -4.93
@@ -1822,7 +1822,7 @@ B (tendencia)
 C (ambos)
 </td>
 <td style="text-align:right;">
--4.5648
+-4.7660
 </td>
 <td style="text-align:right;">
 -5.57
@@ -2354,7 +2354,7 @@ Reunir más datos no corrige el problema: lo agrava.</p>
 <p><strong>Paso 1. Los datos.</strong> Relacionemos el INPC de México con la concentración
 de dióxido de carbono medida en el observatorio de Mauna Loa, Hawái,
 ambos en logaritmos y sin estacionalidad, de enero de 2000 a
-mayo de 2026. Ninguna teoría dice que el CO<span class="math inline">\(_2\)</span> medido en una isla del
+octubre de 2026. Ninguna teoría dice que el CO<span class="math inline">\(_2\)</span> medido en una isla del
 Pacífico determine los precios mexicanos.</p>
 <div class="sourceCode" id="cb109"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb109-1"><a href="cap-noestacionarios.html#cb109-1" tabindex="-1"></a><span class="co"># Fuente: Xin Lan, NOAA/GML (gml.noaa.gov/ccgg/trends/) y Ralph Keeling,</span></span>
 <span id="cb109-2"><a href="cap-noestacionarios.html#cb109-2" tabindex="-1"></a><span class="co"># Scripps Institution of Oceanography</span></span>
@@ -2431,13 +2431,13 @@ Conclusión
 <span class="math inline">\(log(INPC_t)\)</span>
 </td>
 <td style="text-align:right;">
--1.52
+-1.71
 </td>
 <td style="text-align:right;">
 -3.42
 </td>
 <td style="text-align:right;">
-0.59
+0.62
 </td>
 <td style="text-align:right;">
 0.146
@@ -2451,13 +2451,13 @@ I(1)
 <span class="math inline">\(log(CO2_t)\)</span>
 </td>
 <td style="text-align:right;">
--1.89
+-2.03
 </td>
 <td style="text-align:right;">
 -3.42
 </td>
 <td style="text-align:right;">
-1.03
+1.05
 </td>
 <td style="text-align:right;">
 0.146
@@ -2471,13 +2471,13 @@ I(1)
 <span class="math inline">\(\Delta log(INPC_t)\)</span>
 </td>
 <td style="text-align:right;">
--6.26
+-6.35
 </td>
 <td style="text-align:right;">
 -2.87
 </td>
 <td style="text-align:right;">
-0.22
+0.20
 </td>
 <td style="text-align:right;">
 0.463
@@ -2491,13 +2491,13 @@ I(0)
 <span class="math inline">\(\Delta log(CO2_t)\)</span>
 </td>
 <td style="text-align:right;">
--9.64
+-9.66
 </td>
 <td style="text-align:right;">
 -2.87
 </td>
 <td style="text-align:right;">
-0.18
+0.16
 </td>
 <td style="text-align:right;">
 0.463
@@ -2573,16 +2573,16 @@ DW
 Niveles
 </td>
 <td style="text-align:right;">
-7.37
+7.38
 </td>
 <td style="text-align:right;">
-276.32
+285.22
 </td>
 <td style="text-align:right;">
 0.996
 </td>
 <td style="text-align:right;">
-0.1
+0.10
 </td>
 </tr>
 <tr>
@@ -2590,37 +2590,37 @@ Niveles
 Primeras diferencias
 </td>
 <td style="text-align:right;">
--0.02
+0.02
 </td>
 <td style="text-align:right;">
--0.13
+0.14
 </td>
 <td style="text-align:right;">
 0.000
 </td>
 <td style="text-align:right;">
-1.3
+1.28
 </td>
 </tr>
 </tbody>
 </table>
 <p>El Cuadro <a href="cap-noestacionarios.html#tab:espReg">4.11</a> parece mostrar un hallazgo extraordinario: el
 CO<span class="math inline">\(_2\)</span> “explica” 99.6% de la variación del INPC,
-con un estadístico <span class="math inline">\(t\)</span> de 276. Pocos modelos económicos
+con un estadístico <span class="math inline">\(t\)</span> de 285. Pocos modelos económicos
 logran un ajuste así.</p>
 <p><strong>Paso 4. Diagnóstico.</strong> Tres comprobaciones deshacen el hallazgo:</p>
 <ul>
 <li><p><em>El DW es 0.1</em>, muy cercano a cero y menor que el
 <span class="math inline">\(R^2\)</span>: la señal de alerta de Granger y Newbold.</p></li>
 <li><p><em>No se rechaza que los residuales tengan raíz unitaria.</em> La estadística ADF es
--2.46 con 5 rezagos y -3.22
+-2.51 con 5 rezagos y -3.27
 si se eligen con el criterio de Akaike. Ninguna es menor que <span class="math inline">\(-3.34\)</span>, el
 valor crítico al 5% para residuales de una regresión con dos variables
 <span class="citation">(<a href="bibliografía.html#ref-mackinnon1996">MacKinnon 1996</a>)</span>. No hay evidencia de que las series compartan una
 relación estable de largo plazo.</p></li>
 <li><p><em>La relación desaparece en diferencias.</em> El <span class="math inline">\(R^2\)</span> cae a
 0.000 y el coeficiente deja de
-ser significativo (valor <span class="math inline">\(p\)</span> de 0.895). Los meses en que
+ser significativo (valor <span class="math inline">\(p\)</span> de 0.890). Los meses en que
 el CO<span class="math inline">\(_2\)</span> crece más no son meses de mayor inflación.</p></li>
 </ul>
 <p><strong>¿De dónde viene la relación espuria?</strong> Este ejemplo se parece al
@@ -2631,7 +2631,7 @@ sostenida. Una línea recta en el tiempo basta para explicar
 99.7% de la variación del INPC, sin necesidad del CO<span class="math inline">\(_2\)</span>.
 Por eso, al agregar una tendencia lineal a la regresión en niveles, el
 coeficiente del CO<span class="math inline">\(_2\)</span> deja de ser significativo (estadístico <span class="math inline">\(t\)</span> de
-1.06 con errores estándar de Newey-West). Cualquier par de
+1.16 con errores estándar de Newey-West). Cualquier par de
 series con tendencia, desde la población hasta el número de películas
 estrenadas, produciría algo semejante.</p>
 <p><strong>Conclusión del ejemplo.</strong> La regresión en niveles es espuria. Las dos

@@ -597,70 +597,70 @@ R = \sigma^2_\varepsilon\]</span></p>
 ecuaciones <a href="cap-kalman.html#eq:P1">(7.14)</a> a <a href="cap-kalman.html#eq:A3">(7.18)</a>, seguida del suavizador de la
 ecuación <a href="cap-kalman.html#eq:Sua">(7.19)</a>. Son unas cuantas líneas, y vale la pena leerlas
 junto a las fórmulas: cada renglón corresponde a un paso del algoritmo.</p>
-<div class="sourceCode" id="cb182"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb182-1"><a href="cap-kalman.html#cb182-1" tabindex="-1"></a>filtro_kalman <span class="ot">&lt;-</span> <span class="cf">function</span>(y, A, C, Q, R, X0, P0) {</span>
-<span id="cb182-2"><a href="cap-kalman.html#cb182-2" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); k <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
-<span id="cb182-3"><a href="cap-kalman.html#cb182-3" tabindex="-1"></a>  Xf <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, k, n); Pf <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA</span>, <span class="fu">c</span>(k, k, n))   <span class="co"># filtrado</span></span>
-<span id="cb182-4"><a href="cap-kalman.html#cb182-4" tabindex="-1"></a>  Xp <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, k, n); Pp <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA</span>, <span class="fu">c</span>(k, k, n))   <span class="co"># predicción</span></span>
-<span id="cb182-5"><a href="cap-kalman.html#cb182-5" tabindex="-1"></a>  u  <span class="ot">&lt;-</span> Fu <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>, n)                          <span class="co"># innovación y varianza</span></span>
-<span id="cb182-6"><a href="cap-kalman.html#cb182-6" tabindex="-1"></a>  X <span class="ot">&lt;-</span> X0; P <span class="ot">&lt;-</span> P0</span>
-<span id="cb182-7"><a href="cap-kalman.html#cb182-7" tabindex="-1"></a></span>
-<span id="cb182-8"><a href="cap-kalman.html#cb182-8" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">seq_len</span>(n)) {</span>
-<span id="cb182-9"><a href="cap-kalman.html#cb182-9" tabindex="-1"></a>    <span class="co"># Paso 1: predicción</span></span>
-<span id="cb182-10"><a href="cap-kalman.html#cb182-10" tabindex="-1"></a>    X <span class="ot">&lt;-</span> A <span class="sc">%*%</span> X</span>
-<span id="cb182-11"><a href="cap-kalman.html#cb182-11" tabindex="-1"></a>    P <span class="ot">&lt;-</span> A <span class="sc">%*%</span> P <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">+</span> Q</span>
-<span id="cb182-12"><a href="cap-kalman.html#cb182-12" tabindex="-1"></a>    Xp[, t] <span class="ot">&lt;-</span> X; Pp[, , t] <span class="ot">&lt;-</span> P</span>
-<span id="cb182-13"><a href="cap-kalman.html#cb182-13" tabindex="-1"></a></span>
-<span id="cb182-14"><a href="cap-kalman.html#cb182-14" tabindex="-1"></a>    <span class="co"># Paso 2: actualización con la nueva observación (se omite si falta)</span></span>
-<span id="cb182-15"><a href="cap-kalman.html#cb182-15" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(y[t])) {</span>
-<span id="cb182-16"><a href="cap-kalman.html#cb182-16" tabindex="-1"></a>      Fu[t] <span class="ot">&lt;-</span> C <span class="sc">%*%</span> P <span class="sc">%*%</span> <span class="fu">t</span>(C) <span class="sc">+</span> R      <span class="co"># varianza del error de predicción</span></span>
-<span id="cb182-17"><a href="cap-kalman.html#cb182-17" tabindex="-1"></a>      K <span class="ot">&lt;-</span> P <span class="sc">%*%</span> <span class="fu">t</span>(C) <span class="sc">/</span> Fu[t]            <span class="co"># ganancia de Kalman</span></span>
-<span id="cb182-18"><a href="cap-kalman.html#cb182-18" tabindex="-1"></a>      u[t] <span class="ot">&lt;-</span> y[t] <span class="sc">-</span> C <span class="sc">%*%</span> X             <span class="co"># innovación</span></span>
-<span id="cb182-19"><a href="cap-kalman.html#cb182-19" tabindex="-1"></a>      X <span class="ot">&lt;-</span> X <span class="sc">+</span> K <span class="sc">*</span> u[t]                  <span class="co"># corrección del estado</span></span>
-<span id="cb182-20"><a href="cap-kalman.html#cb182-20" tabindex="-1"></a>      P <span class="ot">&lt;-</span> P <span class="sc">-</span> K <span class="sc">%*%</span> C <span class="sc">%*%</span> P</span>
-<span id="cb182-21"><a href="cap-kalman.html#cb182-21" tabindex="-1"></a>    }</span>
-<span id="cb182-22"><a href="cap-kalman.html#cb182-22" tabindex="-1"></a>    Xf[, t] <span class="ot">&lt;-</span> X; Pf[, , t] <span class="ot">&lt;-</span> P</span>
-<span id="cb182-23"><a href="cap-kalman.html#cb182-23" tabindex="-1"></a>  }</span>
-<span id="cb182-24"><a href="cap-kalman.html#cb182-24" tabindex="-1"></a></span>
-<span id="cb182-25"><a href="cap-kalman.html#cb182-25" tabindex="-1"></a>  <span class="co"># Suavizador: recursión hacia atrás</span></span>
-<span id="cb182-26"><a href="cap-kalman.html#cb182-26" tabindex="-1"></a>  Xs <span class="ot">&lt;-</span> Xf</span>
-<span id="cb182-27"><a href="cap-kalman.html#cb182-27" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> (n <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">:</span><span class="dv">1</span>) {</span>
-<span id="cb182-28"><a href="cap-kalman.html#cb182-28" tabindex="-1"></a>    J <span class="ot">&lt;-</span> Pf[, , t] <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">%*%</span> <span class="fu">solve</span>(Pp[, , t <span class="sc">+</span> <span class="dv">1</span>])</span>
-<span id="cb182-29"><a href="cap-kalman.html#cb182-29" tabindex="-1"></a>    Xs[, t] <span class="ot">&lt;-</span> Xf[, t] <span class="sc">+</span> J <span class="sc">%*%</span> (Xs[, t <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> Xp[, t <span class="sc">+</span> <span class="dv">1</span>])</span>
-<span id="cb182-30"><a href="cap-kalman.html#cb182-30" tabindex="-1"></a>  }</span>
-<span id="cb182-31"><a href="cap-kalman.html#cb182-31" tabindex="-1"></a></span>
-<span id="cb182-32"><a href="cap-kalman.html#cb182-32" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">filtrado =</span> Xf, <span class="at">suavizado =</span> Xs, <span class="at">u =</span> u, <span class="at">Fu =</span> Fu)</span>
-<span id="cb182-33"><a href="cap-kalman.html#cb182-33" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb183"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb183-1"><a href="cap-kalman.html#cb183-1" tabindex="-1"></a>filtro_kalman <span class="ot">&lt;-</span> <span class="cf">function</span>(y, A, C, Q, R, X0, P0) {</span>
+<span id="cb183-2"><a href="cap-kalman.html#cb183-2" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); k <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
+<span id="cb183-3"><a href="cap-kalman.html#cb183-3" tabindex="-1"></a>  Xf <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, k, n); Pf <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA</span>, <span class="fu">c</span>(k, k, n))   <span class="co"># filtrado</span></span>
+<span id="cb183-4"><a href="cap-kalman.html#cb183-4" tabindex="-1"></a>  Xp <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, k, n); Pp <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA</span>, <span class="fu">c</span>(k, k, n))   <span class="co"># predicción</span></span>
+<span id="cb183-5"><a href="cap-kalman.html#cb183-5" tabindex="-1"></a>  u  <span class="ot">&lt;-</span> Fu <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>, n)                          <span class="co"># innovación y varianza</span></span>
+<span id="cb183-6"><a href="cap-kalman.html#cb183-6" tabindex="-1"></a>  X <span class="ot">&lt;-</span> X0; P <span class="ot">&lt;-</span> P0</span>
+<span id="cb183-7"><a href="cap-kalman.html#cb183-7" tabindex="-1"></a></span>
+<span id="cb183-8"><a href="cap-kalman.html#cb183-8" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">seq_len</span>(n)) {</span>
+<span id="cb183-9"><a href="cap-kalman.html#cb183-9" tabindex="-1"></a>    <span class="co"># Paso 1: predicción</span></span>
+<span id="cb183-10"><a href="cap-kalman.html#cb183-10" tabindex="-1"></a>    X <span class="ot">&lt;-</span> A <span class="sc">%*%</span> X</span>
+<span id="cb183-11"><a href="cap-kalman.html#cb183-11" tabindex="-1"></a>    P <span class="ot">&lt;-</span> A <span class="sc">%*%</span> P <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">+</span> Q</span>
+<span id="cb183-12"><a href="cap-kalman.html#cb183-12" tabindex="-1"></a>    Xp[, t] <span class="ot">&lt;-</span> X; Pp[, , t] <span class="ot">&lt;-</span> P</span>
+<span id="cb183-13"><a href="cap-kalman.html#cb183-13" tabindex="-1"></a></span>
+<span id="cb183-14"><a href="cap-kalman.html#cb183-14" tabindex="-1"></a>    <span class="co"># Paso 2: actualización con la nueva observación (se omite si falta)</span></span>
+<span id="cb183-15"><a href="cap-kalman.html#cb183-15" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(y[t])) {</span>
+<span id="cb183-16"><a href="cap-kalman.html#cb183-16" tabindex="-1"></a>      Fu[t] <span class="ot">&lt;-</span> C <span class="sc">%*%</span> P <span class="sc">%*%</span> <span class="fu">t</span>(C) <span class="sc">+</span> R      <span class="co"># varianza del error de predicción</span></span>
+<span id="cb183-17"><a href="cap-kalman.html#cb183-17" tabindex="-1"></a>      K <span class="ot">&lt;-</span> P <span class="sc">%*%</span> <span class="fu">t</span>(C) <span class="sc">/</span> Fu[t]            <span class="co"># ganancia de Kalman</span></span>
+<span id="cb183-18"><a href="cap-kalman.html#cb183-18" tabindex="-1"></a>      u[t] <span class="ot">&lt;-</span> y[t] <span class="sc">-</span> C <span class="sc">%*%</span> X             <span class="co"># innovación</span></span>
+<span id="cb183-19"><a href="cap-kalman.html#cb183-19" tabindex="-1"></a>      X <span class="ot">&lt;-</span> X <span class="sc">+</span> K <span class="sc">*</span> u[t]                  <span class="co"># corrección del estado</span></span>
+<span id="cb183-20"><a href="cap-kalman.html#cb183-20" tabindex="-1"></a>      P <span class="ot">&lt;-</span> P <span class="sc">-</span> K <span class="sc">%*%</span> C <span class="sc">%*%</span> P</span>
+<span id="cb183-21"><a href="cap-kalman.html#cb183-21" tabindex="-1"></a>    }</span>
+<span id="cb183-22"><a href="cap-kalman.html#cb183-22" tabindex="-1"></a>    Xf[, t] <span class="ot">&lt;-</span> X; Pf[, , t] <span class="ot">&lt;-</span> P</span>
+<span id="cb183-23"><a href="cap-kalman.html#cb183-23" tabindex="-1"></a>  }</span>
+<span id="cb183-24"><a href="cap-kalman.html#cb183-24" tabindex="-1"></a></span>
+<span id="cb183-25"><a href="cap-kalman.html#cb183-25" tabindex="-1"></a>  <span class="co"># Suavizador: recursión hacia atrás</span></span>
+<span id="cb183-26"><a href="cap-kalman.html#cb183-26" tabindex="-1"></a>  Xs <span class="ot">&lt;-</span> Xf</span>
+<span id="cb183-27"><a href="cap-kalman.html#cb183-27" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> (n <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">:</span><span class="dv">1</span>) {</span>
+<span id="cb183-28"><a href="cap-kalman.html#cb183-28" tabindex="-1"></a>    J <span class="ot">&lt;-</span> Pf[, , t] <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">%*%</span> <span class="fu">solve</span>(Pp[, , t <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb183-29"><a href="cap-kalman.html#cb183-29" tabindex="-1"></a>    Xs[, t] <span class="ot">&lt;-</span> Xf[, t] <span class="sc">+</span> J <span class="sc">%*%</span> (Xs[, t <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> Xp[, t <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb183-30"><a href="cap-kalman.html#cb183-30" tabindex="-1"></a>  }</span>
+<span id="cb183-31"><a href="cap-kalman.html#cb183-31" tabindex="-1"></a></span>
+<span id="cb183-32"><a href="cap-kalman.html#cb183-32" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">filtrado =</span> Xf, <span class="at">suavizado =</span> Xs, <span class="at">u =</span> u, <span class="at">Fu =</span> Fu)</span>
+<span id="cb183-33"><a href="cap-kalman.html#cb183-33" tabindex="-1"></a>}</span></code></pre></div>
 <p>Aplicamos el filtro al logaritmo del IGAE desestacionalizado (escalado
 por 100, de modo que las desviaciones se leen en por ciento). El único
 parámetro por fijar es la razón señal-ruido
 <span class="math inline">\(q = \sigma^2_\zeta / \sigma^2_\varepsilon\)</span>, que determina qué tan
 flexible es la tendencia.</p>
-<div class="sourceCode" id="cb183"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb183-1"><a href="cap-kalman.html#cb183-1" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;BD/Datos_Ad.RData&quot;</span>)</span>
-<span id="cb183-2"><a href="cap-kalman.html#cb183-2" tabindex="-1"></a></span>
-<span id="cb183-3"><a href="cap-kalman.html#cb183-3" tabindex="-1"></a>y_igae <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">ts</span>(Datos_Ad<span class="sc">$</span>IGAE_Ad, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>))</span>
-<span id="cb183-4"><a href="cap-kalman.html#cb183-4" tabindex="-1"></a></span>
-<span id="cb183-5"><a href="cap-kalman.html#cb183-5" tabindex="-1"></a>lambda <span class="ot">&lt;-</span> <span class="dv">14400</span>          <span class="co"># mismo valor que usamos con el filtro HP mensual</span></span>
-<span id="cb183-6"><a href="cap-kalman.html#cb183-6" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb183-7"><a href="cap-kalman.html#cb183-7" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">1</span>, <span class="dv">2</span>)</span>
-<span id="cb183-8"><a href="cap-kalman.html#cb183-8" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span><span class="sc">/</span>lambda), <span class="dv">2</span>, <span class="dv">2</span>)</span>
-<span id="cb183-9"><a href="cap-kalman.html#cb183-9" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb183-10"><a href="cap-kalman.html#cb183-10" tabindex="-1"></a></span>
-<span id="cb183-11"><a href="cap-kalman.html#cb183-11" tabindex="-1"></a>kf <span class="ot">&lt;-</span> <span class="fu">filtro_kalman</span>(y_igae, A, C, Q, R,</span>
-<span id="cb183-12"><a href="cap-kalman.html#cb183-12" tabindex="-1"></a>                    <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y_igae[<span class="dv">1</span>], <span class="dv">0</span>), <span class="dv">2</span>, <span class="dv">1</span>),</span>
-<span id="cb183-13"><a href="cap-kalman.html#cb183-13" tabindex="-1"></a>                    <span class="at">P0 =</span> <span class="fu">diag</span>(<span class="dv">1</span>e6, <span class="dv">2</span>))</span>
-<span id="cb183-14"><a href="cap-kalman.html#cb183-14" tabindex="-1"></a></span>
-<span id="cb183-15"><a href="cap-kalman.html#cb183-15" tabindex="-1"></a>tendencia <span class="ot">&lt;-</span> <span class="fu">ts</span>(kf<span class="sc">$</span>suavizado[<span class="dv">1</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
-<span id="cb183-16"><a href="cap-kalman.html#cb183-16" tabindex="-1"></a>brecha    <span class="ot">&lt;-</span> y_igae <span class="sc">-</span> tendencia</span></code></pre></div>
+<div class="sourceCode" id="cb184"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb184-1"><a href="cap-kalman.html#cb184-1" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;BD/Datos_Ad.RData&quot;</span>)</span>
+<span id="cb184-2"><a href="cap-kalman.html#cb184-2" tabindex="-1"></a></span>
+<span id="cb184-3"><a href="cap-kalman.html#cb184-3" tabindex="-1"></a>y_igae <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">ts</span>(Datos_Ad<span class="sc">$</span>IGAE_Ad, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>))</span>
+<span id="cb184-4"><a href="cap-kalman.html#cb184-4" tabindex="-1"></a></span>
+<span id="cb184-5"><a href="cap-kalman.html#cb184-5" tabindex="-1"></a>lambda <span class="ot">&lt;-</span> <span class="dv">14400</span>          <span class="co"># mismo valor que usamos con el filtro HP mensual</span></span>
+<span id="cb184-6"><a href="cap-kalman.html#cb184-6" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb184-7"><a href="cap-kalman.html#cb184-7" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb184-8"><a href="cap-kalman.html#cb184-8" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span><span class="sc">/</span>lambda), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb184-9"><a href="cap-kalman.html#cb184-9" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb184-10"><a href="cap-kalman.html#cb184-10" tabindex="-1"></a></span>
+<span id="cb184-11"><a href="cap-kalman.html#cb184-11" tabindex="-1"></a>kf <span class="ot">&lt;-</span> <span class="fu">filtro_kalman</span>(y_igae, A, C, Q, R,</span>
+<span id="cb184-12"><a href="cap-kalman.html#cb184-12" tabindex="-1"></a>                    <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y_igae[<span class="dv">1</span>], <span class="dv">0</span>), <span class="dv">2</span>, <span class="dv">1</span>),</span>
+<span id="cb184-13"><a href="cap-kalman.html#cb184-13" tabindex="-1"></a>                    <span class="at">P0 =</span> <span class="fu">diag</span>(<span class="dv">1</span>e6, <span class="dv">2</span>))</span>
+<span id="cb184-14"><a href="cap-kalman.html#cb184-14" tabindex="-1"></a></span>
+<span id="cb184-15"><a href="cap-kalman.html#cb184-15" tabindex="-1"></a>tendencia <span class="ot">&lt;-</span> <span class="fu">ts</span>(kf<span class="sc">$</span>suavizado[<span class="dv">1</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb184-16"><a href="cap-kalman.html#cb184-16" tabindex="-1"></a>brecha    <span class="ot">&lt;-</span> y_igae <span class="sc">-</span> tendencia</span></code></pre></div>
 <p>El resultado conecta este capítulo con el Capítulo
 <a href="cap-estacionarios.html#cap-estacionarios">3</a> de una manera que conviene subrayar: <strong>el filtro
 de Hodrick-Prescott es el suavizador de Kalman de este modelo</strong>, con la
 correspondencia <span class="math inline">\(\lambda = 1/q\)</span>. No es una analogía, es una identidad;
 podemos comprobarla numéricamente comparando la tendencia que acabamos de
 suavizar con la que produce <code>hpfilter()</code>:</p>
-<div class="sourceCode" id="cb184"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb184-1"><a href="cap-kalman.html#cb184-1" tabindex="-1"></a>tendencia_hp <span class="ot">&lt;-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(y_igae, <span class="at">freq =</span> lambda)<span class="sc">$</span>trend</span>
-<span id="cb184-2"><a href="cap-kalman.html#cb184-2" tabindex="-1"></a></span>
-<span id="cb184-3"><a href="cap-kalman.html#cb184-3" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(tendencia <span class="sc">-</span> tendencia_hp))</span></code></pre></div>
-<pre><code>## [1] 0.00000005402188</code></pre>
+<div class="sourceCode" id="cb185"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb185-1"><a href="cap-kalman.html#cb185-1" tabindex="-1"></a>tendencia_hp <span class="ot">&lt;-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(y_igae, <span class="at">freq =</span> lambda)<span class="sc">$</span>trend</span>
+<span id="cb185-2"><a href="cap-kalman.html#cb185-2" tabindex="-1"></a></span>
+<span id="cb185-3"><a href="cap-kalman.html#cb185-3" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(tendencia <span class="sc">-</span> tendencia_hp))</span></code></pre></div>
+<pre><code>## [1] 0.00000004917945</code></pre>
 <p>La diferencia entre ambas es del orden de <span class="math inline">\(10^{-8}\)</span>, es decir, error de
 redondeo. Visto así, el filtro HP deja de ser una receta y se vuelve un
 caso particular de un marco mucho más general: cambiando <span class="math inline">\(A\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(Q\)</span> y
@@ -670,19 +670,19 @@ agregar ecuaciones de comportamiento como las del QPM (Apéndice
 <a href="cap-qpm.html#cap-qpm">A</a>).</p>
 <p>La Figura <a href="cap-kalman.html#fig:fig-brecha-kalman">7.2</a> muestra la descomposición
 resultante.</p>
-<div class="sourceCode" id="cb186"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb186-1"><a href="cap-kalman.html#cb186-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
-<span id="cb186-2"><a href="cap-kalman.html#cb186-2" tabindex="-1"></a></span>
-<span id="cb186-3"><a href="cap-kalman.html#cb186-3" tabindex="-1"></a><span class="fu">plot</span>(y_igae, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
-<span id="cb186-4"><a href="cap-kalman.html#cb186-4" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;100 x log(IGAE)&quot;</span>,</span>
-<span id="cb186-5"><a href="cap-kalman.html#cb186-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;IGAE desestacionalizado y tendencia estimada&quot;</span>)</span>
-<span id="cb186-6"><a href="cap-kalman.html#cb186-6" tabindex="-1"></a><span class="fu">lines</span>(tendencia, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
-<span id="cb186-7"><a href="cap-kalman.html#cb186-7" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Observado&quot;</span>, <span class="st">&quot;Tendencia (suavizador de Kalman)&quot;</span>),</span>
-<span id="cb186-8"><a href="cap-kalman.html#cb186-8" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;gray40&quot;</span>, <span class="st">&quot;darkblue&quot;</span>), <span class="at">lwd =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span>
-<span id="cb186-9"><a href="cap-kalman.html#cb186-9" tabindex="-1"></a></span>
-<span id="cb186-10"><a href="cap-kalman.html#cb186-10" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.2</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
-<span id="cb186-11"><a href="cap-kalman.html#cb186-11" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;Desviación (%)&quot;</span>,</span>
-<span id="cb186-12"><a href="cap-kalman.html#cb186-12" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Brecha del producto estimada&quot;</span>)</span>
-<span id="cb186-13"><a href="cap-kalman.html#cb186-13" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb187"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb187-1"><a href="cap-kalman.html#cb187-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb187-2"><a href="cap-kalman.html#cb187-2" tabindex="-1"></a></span>
+<span id="cb187-3"><a href="cap-kalman.html#cb187-3" tabindex="-1"></a><span class="fu">plot</span>(y_igae, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb187-4"><a href="cap-kalman.html#cb187-4" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;100 x log(IGAE)&quot;</span>,</span>
+<span id="cb187-5"><a href="cap-kalman.html#cb187-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;IGAE desestacionalizado y tendencia estimada&quot;</span>)</span>
+<span id="cb187-6"><a href="cap-kalman.html#cb187-6" tabindex="-1"></a><span class="fu">lines</span>(tendencia, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb187-7"><a href="cap-kalman.html#cb187-7" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Observado&quot;</span>, <span class="st">&quot;Tendencia (suavizador de Kalman)&quot;</span>),</span>
+<span id="cb187-8"><a href="cap-kalman.html#cb187-8" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;gray40&quot;</span>, <span class="st">&quot;darkblue&quot;</span>), <span class="at">lwd =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span>
+<span id="cb187-9"><a href="cap-kalman.html#cb187-9" tabindex="-1"></a></span>
+<span id="cb187-10"><a href="cap-kalman.html#cb187-10" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.2</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb187-11"><a href="cap-kalman.html#cb187-11" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;Desviación (%)&quot;</span>,</span>
+<span id="cb187-12"><a href="cap-kalman.html#cb187-12" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Brecha del producto estimada&quot;</span>)</span>
+<span id="cb187-13"><a href="cap-kalman.html#cb187-13" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-brecha-kalman"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig-brecha-kalman-1.png" alt="Descomposición del IGAE desestacionalizado en tendencia y brecha mediante el suavizador de Kalman aplicado al modelo de tendencia local lineal de la ecuación \@ref(eq:TendenciaLocal)" width="672" />
 <p class="caption">
@@ -770,77 +770,77 @@ deriva <span class="math inline">\(\beta\)</span> se mantiene constante, a difer
 tratando los meses de marzo de 2020 a diciembre de 2021 como
 <strong>observaciones faltantes</strong>, lo que el filtro resuelve omitiendo el paso
 de actualización.</p>
-<div class="sourceCode" id="cb187"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb187-1"><a href="cap-kalman.html#cb187-1" tabindex="-1"></a>mv_sin <span class="ot">&lt;-</span> y_igae</span>
-<span id="cb187-2"><a href="cap-kalman.html#cb187-2" tabindex="-1"></a><span class="fu">window</span>(mv_sin, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2020</span>, <span class="dv">3</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2021</span>, <span class="dv">12</span>)) <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
-<span id="cb187-3"><a href="cap-kalman.html#cb187-3" tabindex="-1"></a></span>
-<span id="cb187-4"><a href="cap-kalman.html#cb187-4" tabindex="-1"></a><span class="co"># Log-verosimilitud; se omiten las primeras 4 innovaciones (inicio difuso)</span></span>
-<span id="cb187-5"><a href="cap-kalman.html#cb187-5" tabindex="-1"></a>mv_ll <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
-<span id="cb187-6"><a href="cap-kalman.html#cb187-6" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">which</span>(<span class="sc">!</span><span class="fu">is.na</span>(k<span class="sc">$</span>u)), <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
-<span id="cb187-7"><a href="cap-kalman.html#cb187-7" tabindex="-1"></a>  <span class="sc">-</span><span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">log</span>(<span class="dv">2</span><span class="sc">*</span>pi) <span class="sc">+</span> <span class="fu">log</span>(k<span class="sc">$</span>Fu[i]) <span class="sc">+</span> k<span class="sc">$</span>u[i]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> k<span class="sc">$</span>Fu[i])</span>
-<span id="cb187-8"><a href="cap-kalman.html#cb187-8" tabindex="-1"></a>}</span>
-<span id="cb187-9"><a href="cap-kalman.html#cb187-9" tabindex="-1"></a></span>
-<span id="cb187-10"><a href="cap-kalman.html#cb187-10" tabindex="-1"></a><span class="co"># Modelos 1 y 2: th = log de la varianza de la brecha y log de lambda</span></span>
-<span id="cb187-11"><a href="cap-kalman.html#cb187-11" tabindex="-1"></a>mv_hp <span class="ot">&lt;-</span> <span class="cf">function</span>(y, th) <span class="fu">filtro_kalman</span>(</span>
-<span id="cb187-12"><a href="cap-kalman.html#cb187-12" tabindex="-1"></a>  y, A, C, <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">exp</span>(th[<span class="dv">1</span>] <span class="sc">-</span> th[<span class="dv">2</span>]))), <span class="fu">matrix</span>(<span class="fu">exp</span>(th[<span class="dv">1</span>])),</span>
-<span id="cb187-13"><a href="cap-kalman.html#cb187-13" tabindex="-1"></a>  <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y[<span class="dv">1</span>], <span class="dv">0</span>)), <span class="at">P0 =</span> <span class="fu">diag</span>(<span class="dv">1</span>e6, <span class="dv">2</span>))</span>
-<span id="cb187-14"><a href="cap-kalman.html#cb187-14" tabindex="-1"></a></span>
-<span id="cb187-15"><a href="cap-kalman.html#cb187-15" tabindex="-1"></a><span class="co"># Modelo 3: tanh() mantiene al AR(2) dentro de la región estacionaria</span></span>
-<span id="cb187-16"><a href="cap-kalman.html#cb187-16" tabindex="-1"></a>mv_clark <span class="ot">&lt;-</span> <span class="cf">function</span>(y, th) {</span>
-<span id="cb187-17"><a href="cap-kalman.html#cb187-17" tabindex="-1"></a>  r1 <span class="ot">&lt;-</span> <span class="fu">tanh</span>(th[<span class="dv">1</span>]); r2 <span class="ot">&lt;-</span> <span class="fu">tanh</span>(th[<span class="dv">2</span>])</span>
-<span id="cb187-18"><a href="cap-kalman.html#cb187-18" tabindex="-1"></a>  At <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
-<span id="cb187-19"><a href="cap-kalman.html#cb187-19" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, r1<span class="sc">*</span>(<span class="dv">1</span> <span class="sc">-</span> r2), r2), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
-<span id="cb187-20"><a href="cap-kalman.html#cb187-20" tabindex="-1"></a>  <span class="co"># El ciclo inicia con su varianza estacionaria: vec(P) = (I - A x A)^{-1} vec(Q)</span></span>
-<span id="cb187-21"><a href="cap-kalman.html#cb187-21" tabindex="-1"></a>  a2 <span class="ot">&lt;-</span> At[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
-<span id="cb187-22"><a href="cap-kalman.html#cb187-22" tabindex="-1"></a>  Pc <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">solve</span>(<span class="fu">diag</span>(<span class="dv">4</span>) <span class="sc">-</span> a2 <span class="sc">%x%</span> a2, <span class="fu">c</span>(<span class="fu">exp</span>(th[<span class="dv">4</span>]), <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)), <span class="dv">2</span>)</span>
-<span id="cb187-23"><a href="cap-kalman.html#cb187-23" tabindex="-1"></a>  P0 <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">1</span>e6, <span class="dv">10</span>, <span class="dv">0</span>, <span class="dv">0</span>)); P0[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="ot">&lt;-</span> Pc</span>
-<span id="cb187-24"><a href="cap-kalman.html#cb187-24" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">filtro_kalman</span>(y, At, <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">1</span>),</span>
-<span id="cb187-25"><a href="cap-kalman.html#cb187-25" tabindex="-1"></a>                     <span class="fu">diag</span>(<span class="fu">c</span>(<span class="fu">exp</span>(th[<span class="dv">3</span>]), <span class="dv">0</span>, <span class="fu">exp</span>(th[<span class="dv">4</span>]), <span class="dv">0</span>)), <span class="fu">matrix</span>(<span class="dv">0</span>),</span>
-<span id="cb187-26"><a href="cap-kalman.html#cb187-26" tabindex="-1"></a>                     <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y[<span class="dv">1</span>], <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)), <span class="at">P0 =</span> P0)</span>
-<span id="cb187-27"><a href="cap-kalman.html#cb187-27" tabindex="-1"></a>  <span class="fu">c</span>(k, <span class="fu">list</span>(<span class="at">a =</span> At[<span class="dv">3</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>], <span class="at">sd_mu =</span> <span class="fu">exp</span>(th[<span class="dv">3</span>]<span class="sc">/</span><span class="dv">2</span>), <span class="at">sd_c =</span> <span class="fu">exp</span>(th[<span class="dv">4</span>]<span class="sc">/</span><span class="dv">2</span>)))</span>
-<span id="cb187-28"><a href="cap-kalman.html#cb187-28" tabindex="-1"></a>}</span>
-<span id="cb187-29"><a href="cap-kalman.html#cb187-29" tabindex="-1"></a></span>
-<span id="cb187-30"><a href="cap-kalman.html#cb187-30" tabindex="-1"></a>mv_max <span class="ot">&lt;-</span> <span class="cf">function</span>(modelo, y, inicios) {</span>
-<span id="cb187-31"><a href="cap-kalman.html#cb187-31" tabindex="-1"></a>  obj <span class="ot">&lt;-</span> <span class="cf">function</span>(th) {</span>
-<span id="cb187-32"><a href="cap-kalman.html#cb187-32" tabindex="-1"></a>    v <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="sc">-</span><span class="fu">mv_ll</span>(<span class="fu">modelo</span>(y, th)), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="dv">1</span>e6)</span>
-<span id="cb187-33"><a href="cap-kalman.html#cb187-33" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.finite</span>(v)) v <span class="cf">else</span> <span class="dv">1</span>e6</span>
-<span id="cb187-34"><a href="cap-kalman.html#cb187-34" tabindex="-1"></a>  }</span>
-<span id="cb187-35"><a href="cap-kalman.html#cb187-35" tabindex="-1"></a>  <span class="co"># Varios puntos iniciales: la verosimilitud puede tener máximos locales</span></span>
-<span id="cb187-36"><a href="cap-kalman.html#cb187-36" tabindex="-1"></a>  sol <span class="ot">&lt;-</span> <span class="fu">lapply</span>(inicios, optim, <span class="at">fn =</span> obj, <span class="at">control =</span> <span class="fu">list</span>(<span class="at">maxit =</span> <span class="dv">800</span>))</span>
-<span id="cb187-37"><a href="cap-kalman.html#cb187-37" tabindex="-1"></a>  sol <span class="ot">&lt;-</span> sol[[<span class="fu">which.min</span>(<span class="fu">sapply</span>(sol, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;value&quot;</span>))]]</span>
-<span id="cb187-38"><a href="cap-kalman.html#cb187-38" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">modelo</span>(y, sol<span class="sc">$</span>par), <span class="fu">list</span>(<span class="at">ll =</span> <span class="sc">-</span>sol<span class="sc">$</span>value, <span class="at">th =</span> sol<span class="sc">$</span>par))</span>
-<span id="cb187-39"><a href="cap-kalman.html#cb187-39" tabindex="-1"></a>}</span>
-<span id="cb187-40"><a href="cap-kalman.html#cb187-40" tabindex="-1"></a></span>
-<span id="cb187-41"><a href="cap-kalman.html#cb187-41" tabindex="-1"></a>mv_estima <span class="ot">&lt;-</span> <span class="cf">function</span>(y) <span class="fu">list</span>(</span>
-<span id="cb187-42"><a href="cap-kalman.html#cb187-42" tabindex="-1"></a>  <span class="at">hp    =</span> <span class="fu">mv_max</span>(<span class="cf">function</span>(y, th) <span class="fu">mv_hp</span>(y, <span class="fu">c</span>(th[<span class="dv">1</span>], <span class="fu">log</span>(<span class="dv">14400</span>))), y,</span>
-<span id="cb187-43"><a href="cap-kalman.html#cb187-43" tabindex="-1"></a>                 <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))),</span>
-<span id="cb187-44"><a href="cap-kalman.html#cb187-44" tabindex="-1"></a>  <span class="at">libre =</span> <span class="fu">mv_max</span>(mv_hp, y, <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>))),</span>
-<span id="cb187-45"><a href="cap-kalman.html#cb187-45" tabindex="-1"></a>  <span class="at">clark =</span> <span class="fu">mv_max</span>(mv_clark, y, <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="sc">-</span><span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="sc">-</span><span class="dv">2</span>))))</span>
-<span id="cb187-46"><a href="cap-kalman.html#cb187-46" tabindex="-1"></a></span>
-<span id="cb187-47"><a href="cap-kalman.html#cb187-47" tabindex="-1"></a>mv_t <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mv_estima</span>(y_igae))</span>
-<span id="cb187-48"><a href="cap-kalman.html#cb187-48" tabindex="-1"></a>mv_s <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mv_estima</span>(mv_sin))</span></code></pre></div>
+<div class="sourceCode" id="cb188"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb188-1"><a href="cap-kalman.html#cb188-1" tabindex="-1"></a>mv_sin <span class="ot">&lt;-</span> y_igae</span>
+<span id="cb188-2"><a href="cap-kalman.html#cb188-2" tabindex="-1"></a><span class="fu">window</span>(mv_sin, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2020</span>, <span class="dv">3</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2021</span>, <span class="dv">12</span>)) <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb188-3"><a href="cap-kalman.html#cb188-3" tabindex="-1"></a></span>
+<span id="cb188-4"><a href="cap-kalman.html#cb188-4" tabindex="-1"></a><span class="co"># Log-verosimilitud; se omiten las primeras 4 innovaciones (inicio difuso)</span></span>
+<span id="cb188-5"><a href="cap-kalman.html#cb188-5" tabindex="-1"></a>mv_ll <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
+<span id="cb188-6"><a href="cap-kalman.html#cb188-6" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">which</span>(<span class="sc">!</span><span class="fu">is.na</span>(k<span class="sc">$</span>u)), <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb188-7"><a href="cap-kalman.html#cb188-7" tabindex="-1"></a>  <span class="sc">-</span><span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">log</span>(<span class="dv">2</span><span class="sc">*</span>pi) <span class="sc">+</span> <span class="fu">log</span>(k<span class="sc">$</span>Fu[i]) <span class="sc">+</span> k<span class="sc">$</span>u[i]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> k<span class="sc">$</span>Fu[i])</span>
+<span id="cb188-8"><a href="cap-kalman.html#cb188-8" tabindex="-1"></a>}</span>
+<span id="cb188-9"><a href="cap-kalman.html#cb188-9" tabindex="-1"></a></span>
+<span id="cb188-10"><a href="cap-kalman.html#cb188-10" tabindex="-1"></a><span class="co"># Modelos 1 y 2: th = log de la varianza de la brecha y log de lambda</span></span>
+<span id="cb188-11"><a href="cap-kalman.html#cb188-11" tabindex="-1"></a>mv_hp <span class="ot">&lt;-</span> <span class="cf">function</span>(y, th) <span class="fu">filtro_kalman</span>(</span>
+<span id="cb188-12"><a href="cap-kalman.html#cb188-12" tabindex="-1"></a>  y, A, C, <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">exp</span>(th[<span class="dv">1</span>] <span class="sc">-</span> th[<span class="dv">2</span>]))), <span class="fu">matrix</span>(<span class="fu">exp</span>(th[<span class="dv">1</span>])),</span>
+<span id="cb188-13"><a href="cap-kalman.html#cb188-13" tabindex="-1"></a>  <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y[<span class="dv">1</span>], <span class="dv">0</span>)), <span class="at">P0 =</span> <span class="fu">diag</span>(<span class="dv">1</span>e6, <span class="dv">2</span>))</span>
+<span id="cb188-14"><a href="cap-kalman.html#cb188-14" tabindex="-1"></a></span>
+<span id="cb188-15"><a href="cap-kalman.html#cb188-15" tabindex="-1"></a><span class="co"># Modelo 3: tanh() mantiene al AR(2) dentro de la región estacionaria</span></span>
+<span id="cb188-16"><a href="cap-kalman.html#cb188-16" tabindex="-1"></a>mv_clark <span class="ot">&lt;-</span> <span class="cf">function</span>(y, th) {</span>
+<span id="cb188-17"><a href="cap-kalman.html#cb188-17" tabindex="-1"></a>  r1 <span class="ot">&lt;-</span> <span class="fu">tanh</span>(th[<span class="dv">1</span>]); r2 <span class="ot">&lt;-</span> <span class="fu">tanh</span>(th[<span class="dv">2</span>])</span>
+<span id="cb188-18"><a href="cap-kalman.html#cb188-18" tabindex="-1"></a>  At <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb188-19"><a href="cap-kalman.html#cb188-19" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, r1<span class="sc">*</span>(<span class="dv">1</span> <span class="sc">-</span> r2), r2), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb188-20"><a href="cap-kalman.html#cb188-20" tabindex="-1"></a>  <span class="co"># El ciclo inicia con su varianza estacionaria: vec(P) = (I - A x A)^{-1} vec(Q)</span></span>
+<span id="cb188-21"><a href="cap-kalman.html#cb188-21" tabindex="-1"></a>  a2 <span class="ot">&lt;-</span> At[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb188-22"><a href="cap-kalman.html#cb188-22" tabindex="-1"></a>  Pc <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">solve</span>(<span class="fu">diag</span>(<span class="dv">4</span>) <span class="sc">-</span> a2 <span class="sc">%x%</span> a2, <span class="fu">c</span>(<span class="fu">exp</span>(th[<span class="dv">4</span>]), <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)), <span class="dv">2</span>)</span>
+<span id="cb188-23"><a href="cap-kalman.html#cb188-23" tabindex="-1"></a>  P0 <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">1</span>e6, <span class="dv">10</span>, <span class="dv">0</span>, <span class="dv">0</span>)); P0[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="ot">&lt;-</span> Pc</span>
+<span id="cb188-24"><a href="cap-kalman.html#cb188-24" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">filtro_kalman</span>(y, At, <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">1</span>),</span>
+<span id="cb188-25"><a href="cap-kalman.html#cb188-25" tabindex="-1"></a>                     <span class="fu">diag</span>(<span class="fu">c</span>(<span class="fu">exp</span>(th[<span class="dv">3</span>]), <span class="dv">0</span>, <span class="fu">exp</span>(th[<span class="dv">4</span>]), <span class="dv">0</span>)), <span class="fu">matrix</span>(<span class="dv">0</span>),</span>
+<span id="cb188-26"><a href="cap-kalman.html#cb188-26" tabindex="-1"></a>                     <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y[<span class="dv">1</span>], <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)), <span class="at">P0 =</span> P0)</span>
+<span id="cb188-27"><a href="cap-kalman.html#cb188-27" tabindex="-1"></a>  <span class="fu">c</span>(k, <span class="fu">list</span>(<span class="at">a =</span> At[<span class="dv">3</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>], <span class="at">sd_mu =</span> <span class="fu">exp</span>(th[<span class="dv">3</span>]<span class="sc">/</span><span class="dv">2</span>), <span class="at">sd_c =</span> <span class="fu">exp</span>(th[<span class="dv">4</span>]<span class="sc">/</span><span class="dv">2</span>)))</span>
+<span id="cb188-28"><a href="cap-kalman.html#cb188-28" tabindex="-1"></a>}</span>
+<span id="cb188-29"><a href="cap-kalman.html#cb188-29" tabindex="-1"></a></span>
+<span id="cb188-30"><a href="cap-kalman.html#cb188-30" tabindex="-1"></a>mv_max <span class="ot">&lt;-</span> <span class="cf">function</span>(modelo, y, inicios) {</span>
+<span id="cb188-31"><a href="cap-kalman.html#cb188-31" tabindex="-1"></a>  obj <span class="ot">&lt;-</span> <span class="cf">function</span>(th) {</span>
+<span id="cb188-32"><a href="cap-kalman.html#cb188-32" tabindex="-1"></a>    v <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="sc">-</span><span class="fu">mv_ll</span>(<span class="fu">modelo</span>(y, th)), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="dv">1</span>e6)</span>
+<span id="cb188-33"><a href="cap-kalman.html#cb188-33" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.finite</span>(v)) v <span class="cf">else</span> <span class="dv">1</span>e6</span>
+<span id="cb188-34"><a href="cap-kalman.html#cb188-34" tabindex="-1"></a>  }</span>
+<span id="cb188-35"><a href="cap-kalman.html#cb188-35" tabindex="-1"></a>  <span class="co"># Varios puntos iniciales: la verosimilitud puede tener máximos locales</span></span>
+<span id="cb188-36"><a href="cap-kalman.html#cb188-36" tabindex="-1"></a>  sol <span class="ot">&lt;-</span> <span class="fu">lapply</span>(inicios, optim, <span class="at">fn =</span> obj, <span class="at">control =</span> <span class="fu">list</span>(<span class="at">maxit =</span> <span class="dv">800</span>))</span>
+<span id="cb188-37"><a href="cap-kalman.html#cb188-37" tabindex="-1"></a>  sol <span class="ot">&lt;-</span> sol[[<span class="fu">which.min</span>(<span class="fu">sapply</span>(sol, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;value&quot;</span>))]]</span>
+<span id="cb188-38"><a href="cap-kalman.html#cb188-38" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">modelo</span>(y, sol<span class="sc">$</span>par), <span class="fu">list</span>(<span class="at">ll =</span> <span class="sc">-</span>sol<span class="sc">$</span>value, <span class="at">th =</span> sol<span class="sc">$</span>par))</span>
+<span id="cb188-39"><a href="cap-kalman.html#cb188-39" tabindex="-1"></a>}</span>
+<span id="cb188-40"><a href="cap-kalman.html#cb188-40" tabindex="-1"></a></span>
+<span id="cb188-41"><a href="cap-kalman.html#cb188-41" tabindex="-1"></a>mv_estima <span class="ot">&lt;-</span> <span class="cf">function</span>(y) <span class="fu">list</span>(</span>
+<span id="cb188-42"><a href="cap-kalman.html#cb188-42" tabindex="-1"></a>  <span class="at">hp    =</span> <span class="fu">mv_max</span>(<span class="cf">function</span>(y, th) <span class="fu">mv_hp</span>(y, <span class="fu">c</span>(th[<span class="dv">1</span>], <span class="fu">log</span>(<span class="dv">14400</span>))), y,</span>
+<span id="cb188-43"><a href="cap-kalman.html#cb188-43" tabindex="-1"></a>                 <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))),</span>
+<span id="cb188-44"><a href="cap-kalman.html#cb188-44" tabindex="-1"></a>  <span class="at">libre =</span> <span class="fu">mv_max</span>(mv_hp, y, <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>))),</span>
+<span id="cb188-45"><a href="cap-kalman.html#cb188-45" tabindex="-1"></a>  <span class="at">clark =</span> <span class="fu">mv_max</span>(mv_clark, y, <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="sc">-</span><span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="sc">-</span><span class="dv">2</span>))))</span>
+<span id="cb188-46"><a href="cap-kalman.html#cb188-46" tabindex="-1"></a></span>
+<span id="cb188-47"><a href="cap-kalman.html#cb188-47" tabindex="-1"></a>mv_t <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mv_estima</span>(y_igae))</span>
+<span id="cb188-48"><a href="cap-kalman.html#cb188-48" tabindex="-1"></a>mv_s <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mv_estima</span>(mv_sin))</span></code></pre></div>
 <p>Si un modelo es adecuado, sus innovaciones estandarizadas
 <span class="math inline">\(u_t / \sqrt{F_{t/t-1}}\)</span> deben comportarse como ruido blanco. El Cuadro
 <a href="cap-kalman.html#tab:mvTab">7.1</a> reporta la log-verosimilitud y el diagnóstico.</p>
-<div class="sourceCode" id="cb188"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb188-1"><a href="cap-kalman.html#cb188-1" tabindex="-1"></a>mv_e  <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">as.numeric</span>(<span class="fu">na.omit</span>((m<span class="sc">$</span>u <span class="sc">/</span> <span class="fu">sqrt</span>(m<span class="sc">$</span>Fu))[<span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)]))</span>
-<span id="cb188-2"><a href="cap-kalman.html#cb188-2" tabindex="-1"></a>mv_lb <span class="ot">&lt;-</span> <span class="cf">function</span>(m, <span class="at">h =</span> <span class="dv">12</span>) <span class="fu">Box.test</span>(<span class="fu">mv_e</span>(m), <span class="at">lag =</span> h, <span class="at">type =</span> <span class="st">&quot;Ljung-Box&quot;</span>)<span class="sc">$</span>p.value</span>
-<span id="cb188-3"><a href="cap-kalman.html#cb188-3" tabindex="-1"></a></span>
-<span id="cb188-4"><a href="cap-kalman.html#cb188-4" tabindex="-1"></a>mv_fila <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">c</span>(</span>
-<span id="cb188-5"><a href="cap-kalman.html#cb188-5" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, m<span class="sc">$</span>ll), <span class="fu">fmt_p</span>(<span class="fu">mv_lb</span>(m)), <span class="fu">fmt_p</span>(<span class="fu">mv_lb</span>(m, <span class="dv">24</span>)),</span>
-<span id="cb188-6"><a href="cap-kalman.html#cb188-6" tabindex="-1"></a>  <span class="fu">fmt_p</span>(FinTS<span class="sc">::</span><span class="fu">ArchTest</span>(<span class="fu">mv_e</span>(m), <span class="at">lags =</span> <span class="dv">12</span>)<span class="sc">$</span>p.value[[<span class="dv">1</span>]]),</span>
-<span id="cb188-7"><a href="cap-kalman.html#cb188-7" tabindex="-1"></a>  <span class="fu">fmt_p</span>(tseries<span class="sc">::</span><span class="fu">jarque.bera.test</span>(<span class="fu">mv_e</span>(m))<span class="sc">$</span>p.value),</span>
-<span id="cb188-8"><a href="cap-kalman.html#cb188-8" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">mv_e</span>(m)))))</span>
-<span id="cb188-9"><a href="cap-kalman.html#cb188-9" tabindex="-1"></a></span>
-<span id="cb188-10"><a href="cap-kalman.html#cb188-10" tabindex="-1"></a>mv_todos <span class="ot">&lt;-</span> <span class="fu">c</span>(mv_t, mv_s)</span>
-<span id="cb188-11"><a href="cap-kalman.html#cb188-11" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb188-12"><a href="cap-kalman.html#cb188-12" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Toda&quot;</span>, <span class="st">&quot;Sin pandemia&quot;</span>), <span class="at">each =</span> <span class="dv">3</span>),</span>
-<span id="cb188-13"><a href="cap-kalman.html#cb188-13" tabindex="-1"></a>        <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;HP&quot;</span>, <span class="st">&quot;HP, $</span><span class="sc">\\</span><span class="st">lambda$ estimada&quot;</span>, <span class="st">&quot;Tendencia y ciclo&quot;</span>), <span class="dv">2</span>),</span>
-<span id="cb188-14"><a href="cap-kalman.html#cb188-14" tabindex="-1"></a>        <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">unname</span>(mv_todos), mv_fila))),</span>
-<span id="cb188-15"><a href="cap-kalman.html#cb188-15" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Muestra&quot;</span>, <span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Log-ver.&quot;</span>, <span class="st">&quot;$Q(12)$&quot;</span>, <span class="st">&quot;$Q(24)$&quot;</span>,</span>
-<span id="cb188-16"><a href="cap-kalman.html#cb188-16" tabindex="-1"></a>                <span class="st">&quot;ARCH(12)&quot;</span>, <span class="st">&quot;JB&quot;</span>, <span class="st">&quot;Máx.&quot;</span>),</span>
-<span id="cb188-17"><a href="cap-kalman.html#cb188-17" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Modelos de tendencia y brecha del IGAE: log-verosimilitud,&quot;</span>,</span>
-<span id="cb188-18"><a href="cap-kalman.html#cb188-18" tabindex="-1"></a>                  <span class="st">&quot;valores $p$ del diagnóstico de las innovaciones e&quot;</span>,</span>
-<span id="cb188-19"><a href="cap-kalman.html#cb188-19" tabindex="-1"></a>                  <span class="st">&quot;innovación estandarizada máxima en valor absoluto.&quot;</span>),</span>
-<span id="cb188-20"><a href="cap-kalman.html#cb188-20" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;llrrrrrr&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb189"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb189-1"><a href="cap-kalman.html#cb189-1" tabindex="-1"></a>mv_e  <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">as.numeric</span>(<span class="fu">na.omit</span>((m<span class="sc">$</span>u <span class="sc">/</span> <span class="fu">sqrt</span>(m<span class="sc">$</span>Fu))[<span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)]))</span>
+<span id="cb189-2"><a href="cap-kalman.html#cb189-2" tabindex="-1"></a>mv_lb <span class="ot">&lt;-</span> <span class="cf">function</span>(m, <span class="at">h =</span> <span class="dv">12</span>) <span class="fu">Box.test</span>(<span class="fu">mv_e</span>(m), <span class="at">lag =</span> h, <span class="at">type =</span> <span class="st">&quot;Ljung-Box&quot;</span>)<span class="sc">$</span>p.value</span>
+<span id="cb189-3"><a href="cap-kalman.html#cb189-3" tabindex="-1"></a></span>
+<span id="cb189-4"><a href="cap-kalman.html#cb189-4" tabindex="-1"></a>mv_fila <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">c</span>(</span>
+<span id="cb189-5"><a href="cap-kalman.html#cb189-5" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, m<span class="sc">$</span>ll), <span class="fu">fmt_p</span>(<span class="fu">mv_lb</span>(m)), <span class="fu">fmt_p</span>(<span class="fu">mv_lb</span>(m, <span class="dv">24</span>)),</span>
+<span id="cb189-6"><a href="cap-kalman.html#cb189-6" tabindex="-1"></a>  <span class="fu">fmt_p</span>(FinTS<span class="sc">::</span><span class="fu">ArchTest</span>(<span class="fu">mv_e</span>(m), <span class="at">lags =</span> <span class="dv">12</span>)<span class="sc">$</span>p.value[[<span class="dv">1</span>]]),</span>
+<span id="cb189-7"><a href="cap-kalman.html#cb189-7" tabindex="-1"></a>  <span class="fu">fmt_p</span>(tseries<span class="sc">::</span><span class="fu">jarque.bera.test</span>(<span class="fu">mv_e</span>(m))<span class="sc">$</span>p.value),</span>
+<span id="cb189-8"><a href="cap-kalman.html#cb189-8" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">mv_e</span>(m)))))</span>
+<span id="cb189-9"><a href="cap-kalman.html#cb189-9" tabindex="-1"></a></span>
+<span id="cb189-10"><a href="cap-kalman.html#cb189-10" tabindex="-1"></a>mv_todos <span class="ot">&lt;-</span> <span class="fu">c</span>(mv_t, mv_s)</span>
+<span id="cb189-11"><a href="cap-kalman.html#cb189-11" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb189-12"><a href="cap-kalman.html#cb189-12" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Toda&quot;</span>, <span class="st">&quot;Sin pandemia&quot;</span>), <span class="at">each =</span> <span class="dv">3</span>),</span>
+<span id="cb189-13"><a href="cap-kalman.html#cb189-13" tabindex="-1"></a>        <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;HP&quot;</span>, <span class="st">&quot;HP, $</span><span class="sc">\\</span><span class="st">lambda$ estimada&quot;</span>, <span class="st">&quot;Tendencia y ciclo&quot;</span>), <span class="dv">2</span>),</span>
+<span id="cb189-14"><a href="cap-kalman.html#cb189-14" tabindex="-1"></a>        <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">unname</span>(mv_todos), mv_fila))),</span>
+<span id="cb189-15"><a href="cap-kalman.html#cb189-15" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Muestra&quot;</span>, <span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Log-ver.&quot;</span>, <span class="st">&quot;$Q(12)$&quot;</span>, <span class="st">&quot;$Q(24)$&quot;</span>,</span>
+<span id="cb189-16"><a href="cap-kalman.html#cb189-16" tabindex="-1"></a>                <span class="st">&quot;ARCH(12)&quot;</span>, <span class="st">&quot;JB&quot;</span>, <span class="st">&quot;Máx.&quot;</span>),</span>
+<span id="cb189-17"><a href="cap-kalman.html#cb189-17" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Modelos de tendencia y brecha del IGAE: log-verosimilitud,&quot;</span>,</span>
+<span id="cb189-18"><a href="cap-kalman.html#cb189-18" tabindex="-1"></a>                  <span class="st">&quot;valores $p$ del diagnóstico de las innovaciones e&quot;</span>,</span>
+<span id="cb189-19"><a href="cap-kalman.html#cb189-19" tabindex="-1"></a>                  <span class="st">&quot;innovación estandarizada máxima en valor absoluto.&quot;</span>),</span>
+<span id="cb189-20"><a href="cap-kalman.html#cb189-20" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;llrrrrrr&quot;</span>))</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:mvTab">Cuadro 7.1: </span>Modelos de tendencia y brecha del IGAE: log-verosimilitud, valores <span class="math inline">\(p\)</span> del diagnóstico de las innovaciones e innovación estandarizada máxima en valor absoluto.
@@ -882,7 +882,7 @@ Toda
 HP
 </td>
 <td style="text-align:right;">
--757.3
+-766.5
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -897,7 +897,7 @@ HP
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-9.3
+9.4
 </td>
 </tr>
 <tr>
@@ -908,7 +908,7 @@ Toda
 HP, <span class="math inline">\(\lambda\)</span> estimada
 </td>
 <td style="text-align:right;">
--638.6
+-645.7
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -934,22 +934,22 @@ Toda
 Tendencia y ciclo
 </td>
 <td style="text-align:right;">
--558.6
+-564.5
 </td>
 <td style="text-align:right;">
-0.563
+0.503
 </td>
 <td style="text-align:right;">
-0.945
+0.921
 </td>
 <td style="text-align:right;">
-0.989
+0.988
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-14.4
+14.6
 </td>
 </tr>
 <tr>
@@ -960,7 +960,7 @@ Sin pandemia
 HP
 </td>
 <td style="text-align:right;">
--538.5
+-545.7
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -986,22 +986,22 @@ Sin pandemia
 HP, <span class="math inline">\(\lambda\)</span> estimada
 </td>
 <td style="text-align:right;">
--281.3
+-280.2
 </td>
 <td style="text-align:right;">
-0.010
+0.008
 </td>
 <td style="text-align:right;">
-0.040
-</td>
-<td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.021
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-6.2
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+6.4
 </td>
 </tr>
 <tr>
@@ -1012,69 +1012,69 @@ Sin pandemia
 Tendencia y ciclo
 </td>
 <td style="text-align:right;">
--269.3
+-269.2
 </td>
 <td style="text-align:right;">
-0.021
+0.013
 </td>
 <td style="text-align:right;">
-0.078
+0.033
 </td>
 <td style="text-align:right;">
-0.913
+0.945
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-7.3
+7.5
 </td>
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb189"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb189-1"><a href="cap-kalman.html#cb189-1" tabindex="-1"></a>mv_ct <span class="ot">&lt;-</span> <span class="fu">ts</span>(mv_t<span class="sc">$</span>clark<span class="sc">$</span>suavizado[<span class="dv">3</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
-<span id="cb189-2"><a href="cap-kalman.html#cb189-2" tabindex="-1"></a>mv_cs <span class="ot">&lt;-</span> <span class="fu">ts</span>(mv_s<span class="sc">$</span>clark<span class="sc">$</span>suavizado[<span class="dv">3</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
-<span id="cb189-3"><a href="cap-kalman.html#cb189-3" tabindex="-1"></a></span>
-<span id="cb189-4"><a href="cap-kalman.html#cb189-4" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
-<span id="cb189-5"><a href="cap-kalman.html#cb189-5" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">col =</span> <span class="st">&quot;gray50&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>, <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
-<span id="cb189-6"><a href="cap-kalman.html#cb189-6" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Toda la muestra&quot;</span>)</span>
-<span id="cb189-7"><a href="cap-kalman.html#cb189-7" tabindex="-1"></a><span class="fu">lines</span>(mv_ct, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>); <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
-<span id="cb189-8"><a href="cap-kalman.html#cb189-8" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;HP&quot;</span>, <span class="st">&quot;Tendencia y ciclo&quot;</span>), <span class="at">lwd =</span> <span class="fl">1.5</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>,</span>
-<span id="cb189-9"><a href="cap-kalman.html#cb189-9" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;gray50&quot;</span>, <span class="st">&quot;darkblue&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>)</span>
-<span id="cb189-10"><a href="cap-kalman.html#cb189-10" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">type =</span> <span class="st">&quot;n&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">4</span>), <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
-<span id="cb189-11"><a href="cap-kalman.html#cb189-11" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Sin la pandemia&quot;</span>)</span>
-<span id="cb189-12"><a href="cap-kalman.html#cb189-12" tabindex="-1"></a><span class="fu">rect</span>(<span class="dv">2020</span> <span class="sc">+</span> <span class="dv">2</span><span class="sc">/</span><span class="dv">12</span>, <span class="sc">-</span><span class="dv">10</span>, <span class="dv">2022</span>, <span class="dv">10</span>, <span class="at">col =</span> <span class="st">&quot;gray90&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>)</span>
-<span id="cb189-13"><a href="cap-kalman.html#cb189-13" tabindex="-1"></a><span class="fu">lines</span>(brecha, <span class="at">col =</span> <span class="st">&quot;gray50&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>)</span>
-<span id="cb189-14"><a href="cap-kalman.html#cb189-14" tabindex="-1"></a><span class="fu">lines</span>(mv_cs, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>); <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb190"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb190-1"><a href="cap-kalman.html#cb190-1" tabindex="-1"></a>mv_ct <span class="ot">&lt;-</span> <span class="fu">ts</span>(mv_t<span class="sc">$</span>clark<span class="sc">$</span>suavizado[<span class="dv">3</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb190-2"><a href="cap-kalman.html#cb190-2" tabindex="-1"></a>mv_cs <span class="ot">&lt;-</span> <span class="fu">ts</span>(mv_s<span class="sc">$</span>clark<span class="sc">$</span>suavizado[<span class="dv">3</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb190-3"><a href="cap-kalman.html#cb190-3" tabindex="-1"></a></span>
+<span id="cb190-4"><a href="cap-kalman.html#cb190-4" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb190-5"><a href="cap-kalman.html#cb190-5" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">col =</span> <span class="st">&quot;gray50&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>, <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
+<span id="cb190-6"><a href="cap-kalman.html#cb190-6" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Toda la muestra&quot;</span>)</span>
+<span id="cb190-7"><a href="cap-kalman.html#cb190-7" tabindex="-1"></a><span class="fu">lines</span>(mv_ct, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>); <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb190-8"><a href="cap-kalman.html#cb190-8" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;HP&quot;</span>, <span class="st">&quot;Tendencia y ciclo&quot;</span>), <span class="at">lwd =</span> <span class="fl">1.5</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb190-9"><a href="cap-kalman.html#cb190-9" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;gray50&quot;</span>, <span class="st">&quot;darkblue&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>)</span>
+<span id="cb190-10"><a href="cap-kalman.html#cb190-10" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">type =</span> <span class="st">&quot;n&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">4</span>), <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
+<span id="cb190-11"><a href="cap-kalman.html#cb190-11" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Sin la pandemia&quot;</span>)</span>
+<span id="cb190-12"><a href="cap-kalman.html#cb190-12" tabindex="-1"></a><span class="fu">rect</span>(<span class="dv">2020</span> <span class="sc">+</span> <span class="dv">2</span><span class="sc">/</span><span class="dv">12</span>, <span class="sc">-</span><span class="dv">10</span>, <span class="dv">2022</span>, <span class="dv">10</span>, <span class="at">col =</span> <span class="st">&quot;gray90&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>)</span>
+<span id="cb190-13"><a href="cap-kalman.html#cb190-13" tabindex="-1"></a><span class="fu">lines</span>(brecha, <span class="at">col =</span> <span class="st">&quot;gray50&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>)</span>
+<span id="cb190-14"><a href="cap-kalman.html#cb190-14" tabindex="-1"></a><span class="fu">lines</span>(mv_cs, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>); <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:figMV"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/figMV-1.png" alt="Brecha del producto según el filtro HP y según el modelo de tendencia y ciclo, con toda la muestra y sin la pandemia (franja gris: observaciones tratadas como faltantes)" width="672" />
 <p class="caption">
 Figura 7.3: Brecha del producto según el filtro HP y según el modelo de tendencia y ciclo, con toda la muestra y sin la pandemia (franja gris: observaciones tratadas como faltantes)
 </p>
 </div>
-<div class="sourceCode" id="cb190"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb190-1"><a href="cap-kalman.html#cb190-1" tabindex="-1"></a><span class="co"># Brecha HP en tiempo real: la que se habría estimado con los datos</span></span>
-<span id="cb190-2"><a href="cap-kalman.html#cb190-2" tabindex="-1"></a><span class="co"># disponibles en cada mes, desde el quinto año de la muestra</span></span>
-<span id="cb190-3"><a href="cap-kalman.html#cb190-3" tabindex="-1"></a>mv_i <span class="ot">&lt;-</span> <span class="dv">60</span><span class="sc">:</span>(<span class="fu">length</span>(y_igae) <span class="sc">-</span> <span class="dv">36</span>)</span>
-<span id="cb190-4"><a href="cap-kalman.html#cb190-4" tabindex="-1"></a>mv_rt <span class="ot">&lt;-</span> <span class="fu">sapply</span>(mv_i, <span class="cf">function</span>(m) {</span>
-<span id="cb190-5"><a href="cap-kalman.html#cb190-5" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">window</span>(y_igae, <span class="at">end =</span> <span class="fu">time</span>(y_igae)[m])</span>
-<span id="cb190-6"><a href="cap-kalman.html#cb190-6" tabindex="-1"></a>  <span class="fu">tail</span>(<span class="fu">as.numeric</span>(z <span class="sc">-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(z, <span class="at">freq =</span> lambda)<span class="sc">$</span>trend), <span class="dv">1</span>)</span>
-<span id="cb190-7"><a href="cap-kalman.html#cb190-7" tabindex="-1"></a>})</span>
-<span id="cb190-8"><a href="cap-kalman.html#cb190-8" tabindex="-1"></a>mv_final <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(brecha)[mv_i]</span>
-<span id="cb190-9"><a href="cap-kalman.html#cb190-9" tabindex="-1"></a></span>
-<span id="cb190-10"><a href="cap-kalman.html#cb190-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">correlacion       =</span> <span class="fu">cor</span>(mv_final, mv_rt),</span>
-<span id="cb190-11"><a href="cap-kalman.html#cb190-11" tabindex="-1"></a>  <span class="at">signo_distinto    =</span> <span class="fu">mean</span>(<span class="fu">sign</span>(mv_final) <span class="sc">!=</span> <span class="fu">sign</span>(mv_rt)),</span>
-<span id="cb190-12"><a href="cap-kalman.html#cb190-12" tabindex="-1"></a>  <span class="at">desv_est_revision =</span> <span class="fu">sd</span>(mv_final <span class="sc">-</span> mv_rt),</span>
-<span id="cb190-13"><a href="cap-kalman.html#cb190-13" tabindex="-1"></a>  <span class="at">desv_est_brecha   =</span> <span class="fu">sd</span>(mv_final))</span></code></pre></div>
+<div class="sourceCode" id="cb191"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb191-1"><a href="cap-kalman.html#cb191-1" tabindex="-1"></a><span class="co"># Brecha HP en tiempo real: la que se habría estimado con los datos</span></span>
+<span id="cb191-2"><a href="cap-kalman.html#cb191-2" tabindex="-1"></a><span class="co"># disponibles en cada mes, desde el quinto año de la muestra</span></span>
+<span id="cb191-3"><a href="cap-kalman.html#cb191-3" tabindex="-1"></a>mv_i <span class="ot">&lt;-</span> <span class="dv">60</span><span class="sc">:</span>(<span class="fu">length</span>(y_igae) <span class="sc">-</span> <span class="dv">36</span>)</span>
+<span id="cb191-4"><a href="cap-kalman.html#cb191-4" tabindex="-1"></a>mv_rt <span class="ot">&lt;-</span> <span class="fu">sapply</span>(mv_i, <span class="cf">function</span>(m) {</span>
+<span id="cb191-5"><a href="cap-kalman.html#cb191-5" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">window</span>(y_igae, <span class="at">end =</span> <span class="fu">time</span>(y_igae)[m])</span>
+<span id="cb191-6"><a href="cap-kalman.html#cb191-6" tabindex="-1"></a>  <span class="fu">tail</span>(<span class="fu">as.numeric</span>(z <span class="sc">-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(z, <span class="at">freq =</span> lambda)<span class="sc">$</span>trend), <span class="dv">1</span>)</span>
+<span id="cb191-7"><a href="cap-kalman.html#cb191-7" tabindex="-1"></a>})</span>
+<span id="cb191-8"><a href="cap-kalman.html#cb191-8" tabindex="-1"></a>mv_final <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(brecha)[mv_i]</span>
+<span id="cb191-9"><a href="cap-kalman.html#cb191-9" tabindex="-1"></a></span>
+<span id="cb191-10"><a href="cap-kalman.html#cb191-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">correlacion       =</span> <span class="fu">cor</span>(mv_final, mv_rt),</span>
+<span id="cb191-11"><a href="cap-kalman.html#cb191-11" tabindex="-1"></a>  <span class="at">signo_distinto    =</span> <span class="fu">mean</span>(<span class="fu">sign</span>(mv_final) <span class="sc">!=</span> <span class="fu">sign</span>(mv_rt)),</span>
+<span id="cb191-12"><a href="cap-kalman.html#cb191-12" tabindex="-1"></a>  <span class="at">desv_est_revision =</span> <span class="fu">sd</span>(mv_final <span class="sc">-</span> mv_rt),</span>
+<span id="cb191-13"><a href="cap-kalman.html#cb191-13" tabindex="-1"></a>  <span class="at">desv_est_brecha   =</span> <span class="fu">sd</span>(mv_final))</span></code></pre></div>
 <pre><code>##       correlacion    signo_distinto desv_est_revision 
-##         0.7191169         0.4054054         2.0484679 
+##         0.7194352         0.4008811         2.0246774 
 ##   desv_est_brecha 
-##         2.7074294</code></pre>
+##         2.6793178</code></pre>
 <p>Los resultados son claros en un punto y ambiguos en otro:</p>
 <ul>
 <li><p><strong>Los datos rechazan <span class="math inline">\(\lambda = 14{,}400\)</span> como estimación.</strong> Al liberar
 el parámetro, la log-verosimilitud aumenta
-119 puntos con toda la muestra y
-257 sin la pandemia, y la <span class="math inline">\(\lambda\)</span>
+121 puntos con toda la muestra y
+265 sin la pandemia, y la <span class="math inline">\(\lambda\)</span>
 estimada es menor que 10. Con el valor habitual, las innovaciones
 están fuertemente autocorrelacionadas. Esto no significa que el filtro
 HP esté mal calculado: su <span class="math inline">\(\lambda\)</span> es una convención sobre qué
@@ -1082,19 +1082,19 @@ llamamos ciclo, no una propiedad estimada de la serie.</p></li>
 <li><p><strong>El modelo de tendencia y ciclo se ajusta mejor, pero no mide una
 brecha confiable.</strong> Con toda la muestra supera las pruebas de
 autocorrelación, aunque con una innovación de
-14 desviaciones estándar: la
+15 desviaciones estándar: la
 pandemia domina la estimación. Sin ella, casi todo el movimiento se
 asigna a la tendencia. La brecha mínima alrededor de 2009 pasa de
 -3% a
--0.3%, y queda algo de autocorrelación a
-12 rezagos.</p></li>
+-0.4%, y queda autocorrelación tanto a 12
+como a 24 rezagos.</p></li>
 </ul>
 <p><strong>Conclusión del ejemplo.</strong> La brecha del producto depende más del modelo
 y de la muestra que del dato observado en cada mes. Con el mismo modelo,
 la recesión de 2009 es una brecha amplia o una caída de la tendencia,
 según se incluya o no la pandemia. A eso se suma la
 revisión de fin de muestra: la brecha HP calculada en tiempo real tenía el
-signo contrario al de la estimación final en 41% de los
+signo contrario al de la estimación final en 40% de los
 meses.</p>
 <p>Lo que aprendimos del <strong>Filtro Kalman</strong> sí es general: permite escribir
 ambos modelos en un mismo marco, estimarlos, compararlos y manejar datos

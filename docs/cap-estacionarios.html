@@ -7242,7 +7242,7 @@ cada serie con el ajuste.</p>
 <span id="cb83-15"><a href="cap-estacionarios.html#cb83-15" tabindex="-1"></a>          est_f[<span class="fu">c</span>(<span class="st">&quot;CETE28&quot;</span>, <span class="st">&quot;IPI&quot;</span>), <span class="fu">c</span>(<span class="st">&quot;p&quot;</span>, <span class="st">&quot;p19&quot;</span>)] <span class="sc">&gt;</span> <span class="fl">0.05</span>,</span>
 <span id="cb83-16"><a href="cap-estacionarios.html#cb83-16" tabindex="-1"></a>          est_f[<span class="st">&quot;TC&quot;</span>, <span class="st">&quot;p&quot;</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>, est_f[<span class="st">&quot;TC&quot;</span>, <span class="st">&quot;p19&quot;</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
 <span id="cb83-17"><a href="cap-estacionarios.html#cb83-17" tabindex="-1"></a>          est_f[<span class="st">&quot;TC&quot;</span>, <span class="st">&quot;aju&quot;</span>] <span class="sc">&lt;</span> <span class="fl">0.01</span>, est_f[<span class="st">&quot;IPI&quot;</span>, <span class="st">&quot;aju&quot;</span>] <span class="sc">&lt;</span> <span class="fl">0.5</span>,</span>
-<span id="cb83-18"><a href="cap-estacionarios.html#cb83-18" tabindex="-1"></a>          est_f[<span class="st">&quot;CETE28&quot;</span>, <span class="st">&quot;aju&quot;</span>] <span class="sc">&gt;</span> <span class="dv">5</span>, est_f[<span class="st">&quot;CETE28&quot;</span>, <span class="st">&quot;s1&quot;</span>] <span class="sc">&lt;</span> est_f[<span class="st">&quot;CETE28&quot;</span>, <span class="st">&quot;s0&quot;</span>])</span>
+<span id="cb83-18"><a href="cap-estacionarios.html#cb83-18" tabindex="-1"></a>          est_f[<span class="st">&quot;CETE28&quot;</span>, <span class="st">&quot;aju&quot;</span>] <span class="sc">&lt;</span> <span class="fl">0.01</span>)</span>
 <span id="cb83-19"><a href="cap-estacionarios.html#cb83-19" tabindex="-1"></a></span>
 <span id="cb83-20"><a href="cap-estacionarios.html#cb83-20" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
 <span id="cb83-21"><a href="cap-estacionarios.html#cb83-21" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">s =</span> <span class="fu">paste0</span>(<span class="st">&quot;$&quot;</span>, v_est, <span class="st">&quot;_t$&quot;</span>), <span class="at">p =</span> <span class="fu">fmt_p</span>(est_f[, <span class="st">&quot;p&quot;</span>]),</span>
@@ -7306,7 +7306,7 @@ Desv. est. ajustada
 <span class="math inline">\(TC_t\)</span>
 </td>
 <td style="text-align:right;">
-0.094
+0.072
 </td>
 <td style="text-align:right;">
 0.005
@@ -7326,19 +7326,19 @@ Desv. est. ajustada
 <span class="math inline">\(CETE28_t\)</span>
 </td>
 <td style="text-align:right;">
-0.297
+0.272
 </td>
 <td style="text-align:right;">
 0.438
 </td>
 <td style="text-align:right;">
-11.5
+0.0
 </td>
 <td style="text-align:right;">
 6.3
 </td>
 <td style="text-align:right;">
-5.2
+6.3
 </td>
 </tr>
 <tr>
@@ -7355,7 +7355,7 @@ Desv. est. ajustada
 6.0
 </td>
 <td style="text-align:right;">
-3.4
+3.3
 </td>
 <td style="text-align:right;">
 1.5
@@ -7366,16 +7366,16 @@ Desv. est. ajustada
 <span class="math inline">\(IPI_t\)</span>
 </td>
 <td style="text-align:right;">
-0.663
+0.647
 </td>
 <td style="text-align:right;">
-0.932
+0.944
 </td>
 <td style="text-align:right;">
-0.2
+0.3
 </td>
 <td style="text-align:right;">
-1.2
+1.1
 </td>
 <td style="text-align:right;">
 1.1
@@ -7388,12 +7388,16 @@ Estados Unidos no se detecta, como corresponde a una serie que ya viene
 ajustada de origen, y el programa prácticamente no la modifica. En el tipo de
 cambio la evidencia depende de la muestra: hay algún patrón mensual hasta 2019,
 pero el modelo que elige el programa no incluye un componente estacional y deja
-la serie intacta. El caso que más llama la atención es el de los Cetes: aunque
-no hay evidencia de un patrón estacional, el ajuste llega a mover la tasa
-12% en algún mes y suaviza sus variaciones. En los
-capítulos siguientes usamos las cinco series ajustadas para darles el mismo
-trato, pero en un trabajo aplicado lo recomendable es ajustar sólo las que lo
-necesitan.</p>
+la serie intacta. Lo mismo ocurre con los Cetes, en los que tampoco hay evidencia
+de un patrón estacional.</p>
+<p>El caso de los Cetes deja, sin embargo, una advertencia. En una versión anterior
+de esta base, cuyos datos de Cetes diferían de los actuales en menos de 0.2%, el
+mismo programa eligió otro modelo y movió la tasa hasta 12% en algún mes, sin que
+hubiera estacionalidad que corregir. La selección automática puede cambiar con
+diferencias mínimas en los datos, así que siempre conviene comparar la serie
+ajustada con la original. En los capítulos siguientes usamos las cinco series que
+entrega el programa para darles el mismo trato, pero en un trabajo aplicado lo
+recomendable es ajustar sólo las que lo necesitan.</p>
 <p>Hay una segunda precaución. Los filtros son <em>bilaterales</em>: el valor ajustado de
 un mes se calcula con observaciones anteriores y posteriores. Esto es adecuado
 para describir la historia, pero significa que una serie ajustada contiene algo
@@ -7711,7 +7715,7 @@ serie.</p>
 <span id="cb86-7"><a href="cap-estacionarios.html#cb86-7" tabindex="-1"></a>referencia <span class="ot">&lt;-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(<span class="fu">log</span>(IGAE_ds), <span class="at">freq =</span> <span class="dv">14400</span>)<span class="sc">$</span>trend</span>
 <span id="cb86-8"><a href="cap-estacionarios.html#cb86-8" tabindex="-1"></a></span>
 <span id="cb86-9"><a href="cap-estacionarios.html#cb86-9" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(propia <span class="sc">-</span> referencia))</span></code></pre></div>
-<pre><code>## [1] 0.000000000009663381</code></pre>
+<pre><code>## [1] 0.000000000005902834</code></pre>
 <p>La diferencia es del orden de <span class="math inline">\(10^{-12}\)</span>: error de redondeo. Con eso
 verificado, lo que sigue es elegir los parámetros y activar el ancla.</p>
 <p>El mismo archivo incluye <code>calibrar_lambda()</code>, que resuelve
@@ -7756,7 +7760,7 @@ Valor
 <span class="math inline">\(F\)</span> del IGAE con el <span class="math inline">\(\lambda\)</span> convencional (1,600)
 </td>
 <td style="text-align:left;">
-8.77e-05
+9.03e-05
 </td>
 </tr>
 <tr>
@@ -7772,12 +7776,12 @@ Valor
 <span class="math inline">\(\lambda\)</span> calibrado para el IGAE
 </td>
 <td style="text-align:left;">
-920.5
+933.5
 </td>
 </tr>
 </tbody>
 </table>
-<p>El resultado, <span class="math inline">\(\lambda \approx 920\)</span>, queda por
+<p>El resultado, <span class="math inline">\(\lambda \approx 934\)</span>, queda por
 debajo del convencional 1,600 y es del mismo orden que el 1,096 que
 reporta Antón <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> con el PIB y con un periodo distinto. La
 lectura económica coincide en ambos casos: el ciclo mexicano es más
@@ -7788,7 +7792,7 @@ convencional –el <span class="math inline">\(\lambda\)</span> calibrado del cu
 la frecuencia trimestral y no puede trasladarse sin más a datos
 mensuales– y seguimos la convención de Antón <span class="citation">(<a href="bibliografía.html#ref-anton2010">2010</a>)</span> de fijar
 <span class="math inline">\(\lambda_{ss} = \lambda\)</span>. Como ancla usamos el crecimiento promedio anual del
-IGAE en el periodo, 1.4%, y se aplica a los últimos
+IGAE en el periodo, 1.5%, y se aplica a los últimos
 <span class="math inline">\(j+1 = 8\)</span> meses. La Figura <a href="cap-estacionarios.html#fig:fig-hp-savn">3.29</a> compara la brecha que
 resulta de ambos filtros.</p>
 <div class="sourceCode" id="cb89"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb89-1"><a href="cap-estacionarios.html#cb89-1" tabindex="-1"></a><span class="co"># HP es el filtro tradicional (lambda_ss = 0, ya verificado arriba); SAVN</span></span>
@@ -7812,7 +7816,7 @@ Figura 3.29: Brecha del IGAE desestacionalizado estimada con el filtro Hodrick-P
 <p>El Cuadro <a href="cap-estacionarios.html#tab:hp-savn-fin">3.30</a> muestra el efecto sobre el tramo que
 interesa. La tendencia del filtro tradicional se ajusta a las últimas
 observaciones y absorbe parte de lo que debería ser ciclo; la del filtro
-modificado crece a una tasa que converge al ancla, 0.116% mensual.</p>
+modificado crece a una tasa que converge al ancla, 0.124% mensual.</p>
 <div class="sourceCode" id="cb90"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb90-1"><a href="cap-estacionarios.html#cb90-1" tabindex="-1"></a>n_igae <span class="ot">&lt;-</span> <span class="fu">length</span>(IGAE_ds)</span>
 <span id="cb90-2"><a href="cap-estacionarios.html#cb90-2" tabindex="-1"></a>ult    <span class="ot">&lt;-</span> (n_igae <span class="sc">-</span> <span class="dv">5</span>)<span class="sc">:</span>n_igae</span>
 <span id="cb90-3"><a href="cap-estacionarios.html#cb90-3" tabindex="-1"></a></span>
@@ -7849,68 +7853,68 @@ Brecha HP-SAVN
 <tbody>
 <tr>
 <td style="text-align:left;">
-dic 2025
-</td>
-<td style="text-align:right;">
-0.069
-</td>
-<td style="text-align:right;">
--0.150
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-ene 2026
-</td>
-<td style="text-align:right;">
--0.862
-</td>
-<td style="text-align:right;">
--1.117
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-feb 2026
-</td>
-<td style="text-align:right;">
--0.760
-</td>
-<td style="text-align:right;">
--1.051
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-mar 2026
-</td>
-<td style="text-align:right;">
--0.271
-</td>
-<td style="text-align:right;">
--0.599
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
-abr 2026
-</td>
-<td style="text-align:right;">
-0.679
-</td>
-<td style="text-align:right;">
-0.315
-</td>
-</tr>
-<tr>
-<td style="text-align:left;">
 may 2026
 </td>
 <td style="text-align:right;">
-0.400
+0.041
 </td>
 <td style="text-align:right;">
--0.001
+0.067
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+jun 2026
+</td>
+<td style="text-align:right;">
+-0.030
+</td>
+<td style="text-align:right;">
+0.003
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+jul 2026
+</td>
+<td style="text-align:right;">
+0.741
+</td>
+<td style="text-align:right;">
+0.781
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+ago 2026
+</td>
+<td style="text-align:right;">
+0.938
+</td>
+<td style="text-align:right;">
+0.986
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+sep 2026
+</td>
+<td style="text-align:right;">
+0.498
+</td>
+<td style="text-align:right;">
+0.553
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+oct 2026
+</td>
+<td style="text-align:right;">
+0.972
+</td>
+<td style="text-align:right;">
+1.035
 </td>
 </tr>
 </tbody>
@@ -7923,15 +7927,16 @@ plausibles.</p>
 <span id="cb91-3"><a href="cap-estacionarios.html#cb91-3" tabindex="-1"></a>  <span class="dv">100</span><span class="sc">*</span><span class="fu">tail</span>(<span class="fu">as.numeric</span>(<span class="fu">HP_tail</span>(IGAE_ds, <span class="at">lambda =</span> <span class="dv">14400</span>, <span class="at">lambda_ss =</span> <span class="dv">14400</span>,</span>
 <span id="cb91-4"><a href="cap-estacionarios.html#cb91-4" tabindex="-1"></a>                              <span class="at">g_ss =</span> g, <span class="at">j =</span> <span class="dv">7</span>, <span class="at">frecuencia =</span> <span class="dv">12</span>)<span class="sc">$</span>ciclo), <span class="dv">1</span>))</span>
 <span id="cb91-5"><a href="cap-estacionarios.html#cb91-5" tabindex="-1"></a>br_hp  <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span><span class="fu">tail</span>(<span class="fu">as.numeric</span>(HP<span class="sc">$</span>ciclo), <span class="dv">1</span>)</span>
-<span id="cb91-6"><a href="cap-estacionarios.html#cb91-6" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">diff</span>(br_fin) <span class="sc">&lt;</span> <span class="dv">0</span>), br_fin[<span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">0</span>, br_fin[<span class="dv">3</span>] <span class="sc">&lt;</span> <span class="dv">0</span>)</span>
-<span id="cb91-7"><a href="cap-estacionarios.html#cb91-7" tabindex="-1"></a></span>
-<span id="cb91-8"><a href="cap-estacionarios.html#cb91-8" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb91-9"><a href="cap-estacionarios.html#cb91-9" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">m =</span> <span class="fu">c</span>(<span class="st">&quot;HP tradicional&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;HP-SAVN&quot;</span>, <span class="fu">length</span>(anclas))),</span>
-<span id="cb91-10"><a href="cap-estacionarios.html#cb91-10" tabindex="-1"></a>             <span class="at">g =</span> <span class="fu">c</span>(<span class="st">&quot;--&quot;</span>, <span class="fu">formatC</span>(anclas, <span class="at">digits =</span> <span class="dv">1</span>, <span class="at">format =</span> <span class="st">&quot;f&quot;</span>)),</span>
-<span id="cb91-11"><a href="cap-estacionarios.html#cb91-11" tabindex="-1"></a>             <span class="at">b =</span> <span class="fu">formatC</span>(<span class="fu">c</span>(br_hp, br_fin), <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">format =</span> <span class="st">&quot;f&quot;</span>)),</span>
-<span id="cb91-12"><a href="cap-estacionarios.html#cb91-12" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Filtro&quot;</span>, <span class="st">&quot;Ancla (</span><span class="sc">\\</span><span class="st">% anual)&quot;</span>, <span class="st">&quot;Última brecha (</span><span class="sc">\\</span><span class="st">%)&quot;</span>),</span>
-<span id="cb91-13"><a href="cap-estacionarios.html#cb91-13" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Brecha del IGAE en el último mes de la muestra según la tasa de crecimiento que se usa como ancla.&quot;</span>,</span>
-<span id="cb91-14"><a href="cap-estacionarios.html#cb91-14" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="st">&quot;c&quot;</span>, <span class="st">&quot;r&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<span id="cb91-6"><a href="cap-estacionarios.html#cb91-6" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">diff</span>(br_fin) <span class="sc">&lt;</span> <span class="dv">0</span>), br_fin[<span class="dv">1</span>] <span class="sc">&gt;</span> <span class="dv">2</span><span class="sc">*</span>br_fin[<span class="dv">3</span>], br_fin[<span class="dv">3</span>] <span class="sc">&gt;</span> <span class="fl">0.3</span>,</span>
+<span id="cb91-7"><a href="cap-estacionarios.html#cb91-7" tabindex="-1"></a>          <span class="fu">abs</span>(br_fin[<span class="dv">4</span>]) <span class="sc">&lt;</span> <span class="fl">0.3</span>)</span>
+<span id="cb91-8"><a href="cap-estacionarios.html#cb91-8" tabindex="-1"></a></span>
+<span id="cb91-9"><a href="cap-estacionarios.html#cb91-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb91-10"><a href="cap-estacionarios.html#cb91-10" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">m =</span> <span class="fu">c</span>(<span class="st">&quot;HP tradicional&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;HP-SAVN&quot;</span>, <span class="fu">length</span>(anclas))),</span>
+<span id="cb91-11"><a href="cap-estacionarios.html#cb91-11" tabindex="-1"></a>             <span class="at">g =</span> <span class="fu">c</span>(<span class="st">&quot;--&quot;</span>, <span class="fu">formatC</span>(anclas, <span class="at">digits =</span> <span class="dv">1</span>, <span class="at">format =</span> <span class="st">&quot;f&quot;</span>)),</span>
+<span id="cb91-12"><a href="cap-estacionarios.html#cb91-12" tabindex="-1"></a>             <span class="at">b =</span> <span class="fu">formatC</span>(<span class="fu">c</span>(br_hp, br_fin), <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">format =</span> <span class="st">&quot;f&quot;</span>)),</span>
+<span id="cb91-13"><a href="cap-estacionarios.html#cb91-13" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Filtro&quot;</span>, <span class="st">&quot;Ancla (</span><span class="sc">\\</span><span class="st">% anual)&quot;</span>, <span class="st">&quot;Última brecha (</span><span class="sc">\\</span><span class="st">%)&quot;</span>),</span>
+<span id="cb91-14"><a href="cap-estacionarios.html#cb91-14" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Brecha del IGAE en el último mes de la muestra según la tasa de crecimiento que se usa como ancla.&quot;</span>,</span>
+<span id="cb91-15"><a href="cap-estacionarios.html#cb91-15" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="st">&quot;c&quot;</span>, <span class="st">&quot;r&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:hp-savn-sens">Cuadro 3.31: </span>Brecha del IGAE en el último mes de la muestra según la tasa de crecimiento que se usa como ancla.
@@ -7958,7 +7963,7 @@ HP tradicional
 –
 </td>
 <td style="text-align:right;">
-0.40
+0.97
 </td>
 </tr>
 <tr>
@@ -7969,7 +7974,7 @@ HP-SAVN
 1.0
 </td>
 <td style="text-align:right;">
-0.36
+1.48
 </td>
 </tr>
 <tr>
@@ -7977,10 +7982,10 @@ HP-SAVN
 HP-SAVN
 </td>
 <td style="text-align:center;">
-1.4
+1.5
 </td>
 <td style="text-align:right;">
--0.00
+1.03
 </td>
 </tr>
 <tr>
@@ -7991,7 +7996,7 @@ HP-SAVN
 2.0
 </td>
 <td style="text-align:right;">
--0.54
+0.59
 </td>
 </tr>
 <tr>
@@ -8002,15 +8007,16 @@ HP-SAVN
 2.5
 </td>
 <td style="text-align:right;">
--0.98
+0.15
 </td>
 </tr>
 </tbody>
 </table>
-<p>El ancla decide incluso el <em>signo</em> de la brecha. Con un crecimiento de largo
-plazo de 1% la economía estaría por arriba de su tendencia; con 2%, por
-debajo. Ninguno de los dos resultados proviene de los datos del último mes, sino
-del supuesto sobre cuánto puede crecer la economía. Por eso, un dato reciente de
+<p>El ancla decide el <em>tamaño</em> de la brecha. Con un crecimiento de largo plazo de
+1% la economía estaría 1.5% por
+arriba de su tendencia, más del doble que con 2%; con 2.5%, prácticamente
+sobre ella. Los datos son los mismos en todos los casos: lo que cambia es el
+supuesto sobre cuánto puede crecer la economía. Por eso, un dato reciente de
 la brecha del producto debería reportarse siempre como un intervalo de valores
 con el supuesto que lo sostiene, y no como una cifra única.</p>
 <p>Conviene cerrar con una advertencia: el resultado depende de los tres

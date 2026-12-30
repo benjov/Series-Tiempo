@@ -579,7 +579,7 @@ hay evidencia de cointegración.</p>
 <p><strong>Ejemplo</strong>. Para ejemplificar el procedimiento de cointegración
 utilizaremos las series de INPC, Tipo de Cambio, rendimiento de los
 Cetes a 28 días, IGAE e Índice de Producción Industrial de Estados
-Unidos, para el mismo periodo de enero de 2000 a mayo de 2026. Quizá el marco teórico de la relación entre las variables no sea
+Unidos, para el mismo periodo de enero de 2000 a octubre de 2026. Quizá el marco teórico de la relación entre las variables no sea
 del todo correcto, pero dejando de lado ese problema, estimaremos si las
 5 series cointegran.</p>
 <p>Por principio, hay que verificar que todas las series son I(1). En las Figuras
@@ -625,17 +625,18 @@ pruebas ADF y KPSS.</p>
 <span id="cb144-15"><a href="cap-cointegracion.html#cb144-15" tabindex="-1"></a></span>
 <span id="cb144-16"><a href="cap-cointegracion.html#cb144-16" tabindex="-1"></a><span class="co"># La lectura del cuadro descansa en estos resultados</span></span>
 <span id="cb144-17"><a href="cap-cointegracion.html#cb144-17" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(int_5[, <span class="dv">5</span>] <span class="sc">&lt;</span> int_5[, <span class="dv">6</span>]), <span class="fu">all</span>(int_5[, <span class="dv">7</span>] <span class="sc">&lt;</span> int_5[, <span class="dv">8</span>]),</span>
-<span id="cb144-18"><a href="cap-cointegracion.html#cb144-18" tabindex="-1"></a>          <span class="fu">all</span>(int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span>] <span class="sc">&gt;</span> int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">2</span>]), <span class="fu">all</span>(int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">&gt;</span> int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">4</span>]),</span>
-<span id="cb144-19"><a href="cap-cointegracion.html#cb144-19" tabindex="-1"></a>          <span class="fu">all</span>(int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">2</span>]), <span class="fu">all</span>(int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">4</span>]))</span>
-<span id="cb144-20"><a href="cap-cointegracion.html#cb144-20" tabindex="-1"></a></span>
-<span id="cb144-21"><a href="cap-cointegracion.html#cb144-21" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb144-22"><a href="cap-cointegracion.html#cb144-22" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">s =</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;$L&quot;</span>, <span class="fu">rownames</span>(int_5), <span class="st">&quot;_t$&quot;</span>), <span class="st">&quot;Valor crítico (5</span><span class="sc">\\</span><span class="st">%)&quot;</span>),</span>
-<span id="cb144-23"><a href="cap-cointegracion.html#cb144-23" tabindex="-1"></a>             <span class="fu">rbind</span>(int_5[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">7</span>)], v_cr)),</span>
-<span id="cb144-24"><a href="cap-cointegracion.html#cb144-24" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serie&quot;</span>, <span class="st">&quot;ADF, nivel&quot;</span>, <span class="st">&quot;KPSS, nivel&quot;</span>, <span class="st">&quot;ADF, diferencia&quot;</span>,</span>
-<span id="cb144-25"><a href="cap-cointegracion.html#cb144-25" tabindex="-1"></a>                <span class="st">&quot;KPSS, diferencia&quot;</span>),</span>
-<span id="cb144-26"><a href="cap-cointegracion.html#cb144-26" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Pruebas de raíz unitaria para las cinco series en logaritmos: con constante y tendencia en niveles, y con constante en diferencias.&quot;</span>,</span>
-<span id="cb144-27"><a href="cap-cointegracion.html#cb144-27" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">align =</span> <span class="st">&quot;lrrrr&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb144-28"><a href="cap-cointegracion.html#cb144-28" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
+<span id="cb144-18"><a href="cap-cointegracion.html#cb144-18" tabindex="-1"></a>          <span class="fu">all</span>(int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span>] <span class="sc">&gt;</span> int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">2</span>]), <span class="fu">all</span>(int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">&gt;</span> int_5[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">4</span>]),</span>
+<span id="cb144-19"><a href="cap-cointegracion.html#cb144-19" tabindex="-1"></a>          int_5[<span class="dv">3</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> int_5[<span class="dv">3</span>, <span class="dv">2</span>],</span>
+<span id="cb144-20"><a href="cap-cointegracion.html#cb144-20" tabindex="-1"></a>          <span class="fu">all</span>(int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">2</span>]), <span class="fu">all</span>(int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> int_5[<span class="dv">4</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">4</span>]))</span>
+<span id="cb144-21"><a href="cap-cointegracion.html#cb144-21" tabindex="-1"></a></span>
+<span id="cb144-22"><a href="cap-cointegracion.html#cb144-22" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb144-23"><a href="cap-cointegracion.html#cb144-23" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">s =</span> <span class="fu">c</span>(<span class="fu">paste0</span>(<span class="st">&quot;$L&quot;</span>, <span class="fu">rownames</span>(int_5), <span class="st">&quot;_t$&quot;</span>), <span class="st">&quot;Valor crítico (5</span><span class="sc">\\</span><span class="st">%)&quot;</span>),</span>
+<span id="cb144-24"><a href="cap-cointegracion.html#cb144-24" tabindex="-1"></a>             <span class="fu">rbind</span>(int_5[, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">7</span>)], v_cr)),</span>
+<span id="cb144-25"><a href="cap-cointegracion.html#cb144-25" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serie&quot;</span>, <span class="st">&quot;ADF, nivel&quot;</span>, <span class="st">&quot;KPSS, nivel&quot;</span>, <span class="st">&quot;ADF, diferencia&quot;</span>,</span>
+<span id="cb144-26"><a href="cap-cointegracion.html#cb144-26" tabindex="-1"></a>                <span class="st">&quot;KPSS, diferencia&quot;</span>),</span>
+<span id="cb144-27"><a href="cap-cointegracion.html#cb144-27" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Pruebas de raíz unitaria para las cinco series en logaritmos: con constante y tendencia en niveles, y con constante en diferencias.&quot;</span>,</span>
+<span id="cb144-28"><a href="cap-cointegracion.html#cb144-28" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">align =</span> <span class="st">&quot;lrrrr&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb144-29"><a href="cap-cointegracion.html#cb144-29" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:IntegraCinco">Cuadro 6.1: </span>Pruebas de raíz unitaria para las cinco series en logaritmos: con constante y tendencia en niveles, y con constante en diferencias.
@@ -665,16 +666,16 @@ KPSS, diferencia
 <span class="math inline">\(LINPC_t\)</span>
 </td>
 <td style="text-align:right;">
--2.138
+-2.366
 </td>
 <td style="text-align:right;">
-0.230
+0.237
 </td>
 <td style="text-align:right;">
--3.924
+-3.544
 </td>
 <td style="text-align:right;">
-0.142
+0.131
 </td>
 </tr>
 <tr>
@@ -682,16 +683,16 @@ KPSS, diferencia
 <span class="math inline">\(LTC_t\)</span>
 </td>
 <td style="text-align:right;">
--2.187
+-2.391
 </td>
 <td style="text-align:right;">
-0.158
+0.174
 </td>
 <td style="text-align:right;">
--11.869
+-11.937
 </td>
 <td style="text-align:right;">
-0.116
+0.088
 </td>
 </tr>
 <tr>
@@ -699,16 +700,16 @@ KPSS, diferencia
 <span class="math inline">\(LCETE28_t\)</span>
 </td>
 <td style="text-align:right;">
--3.009
+-3.752
 </td>
 <td style="text-align:right;">
-0.328
+0.322
 </td>
 <td style="text-align:right;">
--4.094
+-4.764
 </td>
 <td style="text-align:right;">
-0.164
+0.151
 </td>
 </tr>
 <tr>
@@ -716,16 +717,16 @@ KPSS, diferencia
 <span class="math inline">\(LIGAE_t\)</span>
 </td>
 <td style="text-align:right;">
--3.897
+-3.945
 </td>
 <td style="text-align:right;">
-0.133
+0.123
 </td>
 <td style="text-align:right;">
--10.768
+-10.871
 </td>
 <td style="text-align:right;">
-0.039
+0.042
 </td>
 </tr>
 <tr>
@@ -733,13 +734,13 @@ KPSS, diferencia
 <span class="math inline">\(LIPI_t\)</span>
 </td>
 <td style="text-align:right;">
--3.672
+-3.719
 </td>
 <td style="text-align:right;">
-0.073
+0.064
 </td>
 <td style="text-align:right;">
--13.265
+-13.378
 </td>
 <td style="text-align:right;">
 0.030
@@ -765,9 +766,12 @@ Valor crítico (5%)
 </tbody>
 </table>
 <p>En diferencias, las cinco series son estacionarias según ambas pruebas. En
-niveles, las dos pruebas coinciden en que el INPC, el tipo de cambio y los Cetes
-tienen raíz unitaria. Con el IGAE y el IPI ocurre lo contrario: al incluir una
-tendencia, ambas pruebas los describen como estacionarios alrededor de ella. No es un
+niveles, las dos pruebas coinciden en que el INPC y el tipo de cambio tienen raíz
+unitaria. En los Cetes se contradicen: la ADF rechaza la raíz unitaria
+(-3.75) y la KPSS rechaza la estacionariedad
+(0.32), de modo que el resultado no es concluyente. Con el
+IGAE y el IPI, al incluir una tendencia, ambas pruebas los describen como
+estacionarios alrededor de ella. No es un
 detalle menor, porque una serie estacionaria alrededor de una tendencia no necesita
 de otras para regresar a su trayectoria, y el procedimiento puede contarla como
 una relación de cointegración. Seguimos adelante para ilustrar el método, con esa
@@ -808,30 +812,33 @@ Figura 6.3: Comparación de Series en Diferencias para la prueba de Cointegraci�
 <p>Posteriormente, determinamos cuál es el orden adecuado de un VAR(p) en
 niveles. En el Cuadro <a href="cap-cointegracion.html#tab:SelectVARVEC">6.2</a> mostramos los resultados
 de los criterios de información para determinar el número de rezagos
-óptimos, el cual resultó en <span class="math inline">\(p = 3\)</span> para los criterios AIC y FPE, y
-<span class="math inline">\(p = 2\)</span> para los criterios HQ y SC. Por lo tanto, decidiremos utilizar
-un VAR(3) con tendencia y constante. Note que es posible elegir otros
+óptimos, el cual resultó en <span class="math inline">\(p = 2\)</span> para los cuatro criterios. Sin embargo,
+utilizaremos un VAR(3) con tendencia y constante, por congruencia con el Capítulo
+<a href="cap-var.html#cap-var">5</a>: ahí elegimos un VAR(2) para las series en diferencias, y un VAR en
+niveles de orden <span class="math inline">\(p\)</span> equivale a un modelo en diferencias con <span class="math inline">\(p - 1\)</span> rezagos. Más
+adelante veremos qué ocurre con dos rezagos. Note que es posible elegir otros
 modelos de VAR que incluyan: solo tendencia, solo constante o ninguno de
 estos elementos.</p>
 <div class="sourceCode" id="cb148"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb148-1"><a href="cap-cointegracion.html#cb148-1" tabindex="-1"></a>vs_niv   <span class="ot">&lt;-</span> vars<span class="sc">::</span><span class="fu">VARselect</span>(LDatos, <span class="at">lag.max =</span> <span class="dv">10</span>, <span class="at">type =</span> <span class="st">&quot;both&quot;</span>)</span>
-<span id="cb148-2"><a href="cap-cointegracion.html#cb148-2" tabindex="-1"></a>crit_niv <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(vs_niv<span class="sc">$</span>criteria))</span>
-<span id="cb148-3"><a href="cap-cointegracion.html#cb148-3" tabindex="-1"></a>tab_niv  <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
-<span id="cb148-4"><a href="cap-cointegracion.html#cb148-4" tabindex="-1"></a>  <span class="at">Rezagos =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(crit_niv)),</span>
-<span id="cb148-5"><a href="cap-cointegracion.html#cb148-5" tabindex="-1"></a>  <span class="at">AIC     =</span> <span class="fu">round</span>(crit_niv[, <span class="dv">1</span>], <span class="dv">4</span>),</span>
-<span id="cb148-6"><a href="cap-cointegracion.html#cb148-6" tabindex="-1"></a>  <span class="at">HQ      =</span> <span class="fu">round</span>(crit_niv[, <span class="dv">2</span>], <span class="dv">4</span>),</span>
-<span id="cb148-7"><a href="cap-cointegracion.html#cb148-7" tabindex="-1"></a>  <span class="at">SC      =</span> <span class="fu">round</span>(crit_niv[, <span class="dv">3</span>], <span class="dv">4</span>),</span>
-<span id="cb148-8"><a href="cap-cointegracion.html#cb148-8" tabindex="-1"></a>  <span class="at">FPE     =</span> <span class="fu">formatC</span>(crit_niv[, <span class="dv">4</span>], <span class="at">format =</span> <span class="st">&quot;e&quot;</span>, <span class="at">digits =</span> <span class="dv">3</span>))</span>
-<span id="cb148-9"><a href="cap-cointegracion.html#cb148-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb148-10"><a href="cap-cointegracion.html#cb148-10" tabindex="-1"></a>  tab_niv,</span>
-<span id="cb148-11"><a href="cap-cointegracion.html#cb148-11" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Rezagos&quot;</span>, <span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;HQ&quot;</span>, <span class="st">&quot;SC&quot;</span>, <span class="st">&quot;FPE&quot;</span>),</span>
-<span id="cb148-12"><a href="cap-cointegracion.html#cb148-12" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="fu">paste</span>(<span class="st">&quot;Criterios de información para diferentes&quot;</span>,</span>
-<span id="cb148-13"><a href="cap-cointegracion.html#cb148-13" tabindex="-1"></a>                    <span class="st">&quot;especificaciones de modelos VAR(p) con término&quot;</span>,</span>
-<span id="cb148-14"><a href="cap-cointegracion.html#cb148-14" tabindex="-1"></a>                    <span class="st">&quot;constante y tendencia de las series $LINPC_t$,&quot;</span>,</span>
-<span id="cb148-15"><a href="cap-cointegracion.html#cb148-15" tabindex="-1"></a>                    <span class="st">&quot;$LTC_t$, $LCETE28_t$, $LIGAE_t$ y $LIPI_t$.&quot;</span>),</span>
-<span id="cb148-16"><a href="cap-cointegracion.html#cb148-16" tabindex="-1"></a>  <span class="at">align     =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>),</span>
-<span id="cb148-17"><a href="cap-cointegracion.html#cb148-17" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb148-18"><a href="cap-cointegracion.html#cb148-18" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb148-19"><a href="cap-cointegracion.html#cb148-19" tabindex="-1"></a>)</span></code></pre></div>
+<span id="cb148-2"><a href="cap-cointegracion.html#cb148-2" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(vs_niv<span class="sc">$</span>selection <span class="sc">==</span> <span class="dv">2</span>))</span>
+<span id="cb148-3"><a href="cap-cointegracion.html#cb148-3" tabindex="-1"></a>crit_niv <span class="ot">&lt;-</span> <span class="fu">as.data.frame</span>(<span class="fu">t</span>(vs_niv<span class="sc">$</span>criteria))</span>
+<span id="cb148-4"><a href="cap-cointegracion.html#cb148-4" tabindex="-1"></a>tab_niv  <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb148-5"><a href="cap-cointegracion.html#cb148-5" tabindex="-1"></a>  <span class="at">Rezagos =</span> <span class="fu">seq_len</span>(<span class="fu">nrow</span>(crit_niv)),</span>
+<span id="cb148-6"><a href="cap-cointegracion.html#cb148-6" tabindex="-1"></a>  <span class="at">AIC     =</span> <span class="fu">round</span>(crit_niv[, <span class="dv">1</span>], <span class="dv">4</span>),</span>
+<span id="cb148-7"><a href="cap-cointegracion.html#cb148-7" tabindex="-1"></a>  <span class="at">HQ      =</span> <span class="fu">round</span>(crit_niv[, <span class="dv">2</span>], <span class="dv">4</span>),</span>
+<span id="cb148-8"><a href="cap-cointegracion.html#cb148-8" tabindex="-1"></a>  <span class="at">SC      =</span> <span class="fu">round</span>(crit_niv[, <span class="dv">3</span>], <span class="dv">4</span>),</span>
+<span id="cb148-9"><a href="cap-cointegracion.html#cb148-9" tabindex="-1"></a>  <span class="at">FPE     =</span> <span class="fu">formatC</span>(crit_niv[, <span class="dv">4</span>], <span class="at">format =</span> <span class="st">&quot;e&quot;</span>, <span class="at">digits =</span> <span class="dv">3</span>))</span>
+<span id="cb148-10"><a href="cap-cointegracion.html#cb148-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb148-11"><a href="cap-cointegracion.html#cb148-11" tabindex="-1"></a>  tab_niv,</span>
+<span id="cb148-12"><a href="cap-cointegracion.html#cb148-12" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Rezagos&quot;</span>, <span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;HQ&quot;</span>, <span class="st">&quot;SC&quot;</span>, <span class="st">&quot;FPE&quot;</span>),</span>
+<span id="cb148-13"><a href="cap-cointegracion.html#cb148-13" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="fu">paste</span>(<span class="st">&quot;Criterios de información para diferentes&quot;</span>,</span>
+<span id="cb148-14"><a href="cap-cointegracion.html#cb148-14" tabindex="-1"></a>                    <span class="st">&quot;especificaciones de modelos VAR(p) con término&quot;</span>,</span>
+<span id="cb148-15"><a href="cap-cointegracion.html#cb148-15" tabindex="-1"></a>                    <span class="st">&quot;constante y tendencia de las series $LINPC_t$,&quot;</span>,</span>
+<span id="cb148-16"><a href="cap-cointegracion.html#cb148-16" tabindex="-1"></a>                    <span class="st">&quot;$LTC_t$, $LCETE28_t$, $LIGAE_t$ y $LIPI_t$.&quot;</span>),</span>
+<span id="cb148-17"><a href="cap-cointegracion.html#cb148-17" tabindex="-1"></a>  <span class="at">align     =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>),</span>
+<span id="cb148-18"><a href="cap-cointegracion.html#cb148-18" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb148-19"><a href="cap-cointegracion.html#cb148-19" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb148-20"><a href="cap-cointegracion.html#cb148-20" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:SelectVARVEC">Cuadro 6.2: </span>Criterios de información para diferentes especificaciones de modelos VAR(p) con término constante y tendencia de las series <span class="math inline">\(LINPC_t\)</span>, <span class="math inline">\(LTC_t\)</span>, <span class="math inline">\(LCETE28_t\)</span>, <span class="math inline">\(LIGAE_t\)</span> y <span class="math inline">\(LIPI_t\)</span>.
@@ -861,16 +868,16 @@ FPE
 1
 </td>
 <td style="text-align:right;">
--43.9249
+-43.5621
 </td>
 <td style="text-align:right;">
--43.7550
+-43.3943
 </td>
 <td style="text-align:right;">
--43.5000
+-43.1422
 </td>
 <td style="text-align:right;">
-8.389e-20
+1.206e-19
 </td>
 </tr>
 <tr>
@@ -878,16 +885,16 @@ FPE
 2
 </td>
 <td style="text-align:right;">
--44.2918
+-43.9371
 </td>
 <td style="text-align:right;">
--44.0005
+-43.6494
 </td>
 <td style="text-align:right;">
--43.5634
+-43.2173
 </td>
 <td style="text-align:right;">
-5.813e-20
+8.288e-20
 </td>
 </tr>
 <tr>
@@ -895,16 +902,16 @@ FPE
 3
 </td>
 <td style="text-align:right;">
--44.3099
+-43.9110
 </td>
 <td style="text-align:right;">
--43.8972
+-43.5035
 </td>
 <td style="text-align:right;">
--43.2780
+-42.8913
 </td>
 <td style="text-align:right;">
-5.711e-20
+8.510e-20
 </td>
 </tr>
 <tr>
@@ -912,16 +919,16 @@ FPE
 4
 </td>
 <td style="text-align:right;">
--44.2537
+-43.8349
 </td>
 <td style="text-align:right;">
--43.7197
+-43.3074
 </td>
 <td style="text-align:right;">
--42.9183
+-42.5152
 </td>
 <td style="text-align:right;">
-6.045e-20
+9.189e-20
 </td>
 </tr>
 <tr>
@@ -929,16 +936,16 @@ FPE
 5
 </td>
 <td style="text-align:right;">
--44.2256
+-43.8154
 </td>
 <td style="text-align:right;">
--43.5702
+-43.1681
 </td>
 <td style="text-align:right;">
--42.5867
+-42.1959
 </td>
 <td style="text-align:right;">
-6.224e-20
+9.379e-20
 </td>
 </tr>
 <tr>
@@ -946,16 +953,16 @@ FPE
 6
 </td>
 <td style="text-align:right;">
--44.1297
+-43.7221
 </td>
 <td style="text-align:right;">
--43.3530
+-42.9549
 </td>
 <td style="text-align:right;">
--42.1873
+-41.8026
 </td>
 <td style="text-align:right;">
-6.861e-20
+1.031e-19
 </td>
 </tr>
 <tr>
@@ -963,16 +970,16 @@ FPE
 7
 </td>
 <td style="text-align:right;">
--44.1073
+-43.7069
 </td>
 <td style="text-align:right;">
--43.2092
+-42.8199
 </td>
 <td style="text-align:right;">
--41.8614
+-41.4875
 </td>
 <td style="text-align:right;">
-7.031e-20
+1.049e-19
 </td>
 </tr>
 <tr>
@@ -980,16 +987,16 @@ FPE
 8
 </td>
 <td style="text-align:right;">
--44.1614
+-43.7478
 </td>
 <td style="text-align:right;">
--43.1420
+-42.7409
 </td>
 <td style="text-align:right;">
--41.6121
+-41.2284
 </td>
 <td style="text-align:right;">
-6.679e-20
+1.010e-19
 </td>
 </tr>
 <tr>
@@ -997,16 +1004,16 @@ FPE
 9
 </td>
 <td style="text-align:right;">
--44.1168
+-43.6902
 </td>
 <td style="text-align:right;">
--42.9760
+-42.5634
 </td>
 <td style="text-align:right;">
--41.2640
+-40.8709
 </td>
 <td style="text-align:right;">
-7.008e-20
+1.073e-19
 </td>
 </tr>
 <tr>
@@ -1014,16 +1021,16 @@ FPE
 10
 </td>
 <td style="text-align:right;">
--44.0863
+-43.6637
 </td>
 <td style="text-align:right;">
--42.8241
+-42.4171
 </td>
 <td style="text-align:right;">
--40.9300
+-40.5445
 </td>
 <td style="text-align:right;">
-7.257e-20
+1.106e-19
 </td>
 </tr>
 </tbody>
@@ -1080,16 +1087,16 @@ FPE
 Constante y tendencia
 </td>
 <td style="text-align:center;">
-3
-</td>
-<td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
-3
+2
+</td>
+<td style="text-align:center;">
+2
 </td>
 </tr>
 <tr>
@@ -1097,16 +1104,16 @@ Constante y tendencia
 Sólo tendencia
 </td>
 <td style="text-align:center;">
-3
-</td>
-<td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
-3
+2
+</td>
+<td style="text-align:center;">
+2
 </td>
 </tr>
 <tr>
@@ -1114,16 +1121,16 @@ Sólo tendencia
 Sólo constante
 </td>
 <td style="text-align:center;">
-3
-</td>
-<td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
-3
+2
+</td>
+<td style="text-align:center;">
+2
 </td>
 </tr>
 <tr>
@@ -1131,22 +1138,22 @@ Sólo constante
 Ninguno
 </td>
 <td style="text-align:center;">
-3
-</td>
-<td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
 2
 </td>
 <td style="text-align:center;">
-3
+2
+</td>
+<td style="text-align:center;">
+2
 </td>
 </tr>
 </tbody>
 </table>
-<p>El mismo número de rezagos los utilizaremos para probar la
-Cointegración, ya sea por una estadística de la Traza o por una del
+<p>Los mismos 3 rezagos los utilizaremos para probar la
+cointegración, ya sea por una estadística de la Traza o por una del
 máximo valor propio. En el Cuadro <a href="cap-cointegracion.html#tab:TrazaTest">6.4</a> reportamos los
 resultados de la prueba de la traza para un modelo con 3 rezagos y término
 constante en la relación de largo plazo. Es sólo uno de los casos posibles;
@@ -1215,7 +1222,7 @@ Estadística
 <span class="math inline">\(r \leq 4\)</span>
 </td>
 <td style="text-align:center;">
-4.57
+4.76
 </td>
 <td style="text-align:center;">
 7.52
@@ -1232,7 +1239,7 @@ Estadística
 <span class="math inline">\(r \leq 3\)</span>
 </td>
 <td style="text-align:center;">
-13.73
+13.85
 </td>
 <td style="text-align:center;">
 17.85
@@ -1249,7 +1256,7 @@ Estadística
 <span class="math inline">\(r \leq 2\)</span>
 </td>
 <td style="text-align:center;">
-26.02
+26.71
 </td>
 <td style="text-align:center;">
 32.00
@@ -1266,7 +1273,7 @@ Estadística
 <span class="math inline">\(r \leq 1\)</span>
 </td>
 <td style="text-align:center;">
-47.71
+48.51
 </td>
 <td style="text-align:center;">
 49.65
@@ -1283,7 +1290,7 @@ Estadística
 <span class="math inline">\(r = 0\)</span>
 </td>
 <td style="text-align:center;">
-138.43
+138.39
 </td>
 <td style="text-align:center;">
 71.86
@@ -1306,11 +1313,11 @@ normalizado respecto de su primera entrada, es: <span class="math display">\[\be
     \boldsymbol{\beta} = \left[
     \begin{matrix}
     1.0000 \\
-    0.8379 \\
-    1.1526 \\
-    -3.9087 \\
-    -6.7655 \\
-    44.0974 \\
+    3.4311 \\
+    2.4876 \\
+    -9.3000 \\
+    -11.7301 \\
+    86.7047 \\
     \end{matrix} \right]
 \end{equation}\]</span></p>
 <p>Donde las entradas corresponden, en ese orden, a <span class="math inline">\(LINPC_t\)</span>, <span class="math inline">\(LTC_t\)</span>,
@@ -1318,9 +1325,9 @@ normalizado respecto de su primera entrada, es: <span class="math display">\[\be
 <span class="math inline">\(\boldsymbol{\beta}&#39; \mathbf{Y}_t\)</span> debe ser estacionario, al despejar la
 primera variable obtenemos la relación de largo plazo estimada:
 <span class="math display">\[\begin{eqnarray*}
-    LINPC_t &amp; = &amp; - 0.8379 LTC_t - 1.1526 LCETE28_t \\
-    &amp;  &amp; + 3.9087 LIGAE_t + 6.7655 LIPI_t \\
-    &amp;  &amp; - 44.0974
+    LINPC_t &amp; = &amp; - 3.4311 LTC_t - 2.4876 LCETE28_t \\
+    &amp;  &amp; + 9.3000 LIGAE_t + 11.7301 LIPI_t \\
+    &amp;  &amp; - 86.7047
 \end{eqnarray*}\]</span></p>
 <p>Los signos de los coeficientes de largo plazo deben interpretarse con
 cautela: como se advierte más abajo, la evidencia de cointegración de este
@@ -1451,10 +1458,10 @@ Constante fuera de la relación
 0
 </td>
 <td style="text-align:center;">
-1
+0
 </td>
 <td style="text-align:center;">
-1
+0
 </td>
 <td style="text-align:center;">
 1
@@ -1474,10 +1481,10 @@ Constante en la relación
 1
 </td>
 <td style="text-align:center;">
-2
+1
 </td>
 <td style="text-align:center;">
-2
+1
 </td>
 <td style="text-align:center;">
 2
@@ -1491,13 +1498,13 @@ Constante y tendencia en la relación
 1
 </td>
 <td style="text-align:center;">
-1
+0
 </td>
 <td style="text-align:center;">
 0
 </td>
 <td style="text-align:center;">
-1
+0
 </td>
 <td style="text-align:center;">
 1
@@ -1514,14 +1521,170 @@ aquí, porque el INPC y el IGAE crecen durante toda la muestra. Si la
 constante queda fuera de la relación, que es lo razonable para series con
 crecimiento, los mismos tres rezagos y la muestra completa ya no permiten
 rechazar <span class="math inline">\(r = 0\)</span>.</p>
+<p>Tampoco el vector estimado es estable. El Cuadro <a href="cap-cointegracion.html#tab:VecEstable">6.6</a> repite la
+estimación del Cuadro <a href="cap-cointegracion.html#tab:TrazaTest">6.4</a> quitando los últimos meses de la
+muestra.</p>
+<div class="sourceCode" id="cb154"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb154-1"><a href="cap-cointegracion.html#cb154-1" tabindex="-1"></a>n_LD    <span class="ot">&lt;-</span> <span class="fu">nrow</span>(LDatos)</span>
+<span id="cb154-2"><a href="cap-cointegracion.html#cb154-2" tabindex="-1"></a>quita   <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">16</span>, <span class="dv">22</span>)</span>
+<span id="cb154-3"><a href="cap-cointegracion.html#cb154-3" tabindex="-1"></a>beta_ve <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(quita, <span class="cf">function</span>(q) {</span>
+<span id="cb154-4"><a href="cap-cointegracion.html#cb154-4" tabindex="-1"></a>  j <span class="ot">&lt;-</span> <span class="fu">ca.jo</span>(LDatos[<span class="dv">1</span><span class="sc">:</span>(n_LD <span class="sc">-</span> q), ], <span class="at">type =</span> <span class="st">&quot;trace&quot;</span>, <span class="at">ecdet =</span> <span class="st">&quot;const&quot;</span>, <span class="at">K =</span> <span class="dv">3</span>,</span>
+<span id="cb154-5"><a href="cap-cointegracion.html#cb154-5" tabindex="-1"></a>             <span class="at">spec =</span> <span class="st">&quot;longrun&quot;</span>)</span>
+<span id="cb154-6"><a href="cap-cointegracion.html#cb154-6" tabindex="-1"></a>  j<span class="sc">@</span>V[<span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>, <span class="dv">1</span>] <span class="sc">/</span> j<span class="sc">@</span>V[<span class="dv">1</span>, <span class="dv">1</span>]</span>
+<span id="cb154-7"><a href="cap-cointegracion.html#cb154-7" tabindex="-1"></a>}))</span>
+<span id="cb154-8"><a href="cap-cointegracion.html#cb154-8" tabindex="-1"></a><span class="co"># Mismos signos en todos los casos, pero magnitudes muy distintas</span></span>
+<span id="cb154-9"><a href="cap-cointegracion.html#cb154-9" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(beta_ve[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&gt;</span> <span class="dv">0</span>), <span class="fu">all</span>(beta_ve[, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&lt;</span> <span class="dv">0</span>),</span>
+<span id="cb154-10"><a href="cap-cointegracion.html#cb154-10" tabindex="-1"></a>          <span class="fu">max</span>(beta_ve[, <span class="dv">1</span>]) <span class="sc">&gt;</span> <span class="dv">5</span> <span class="sc">*</span> <span class="fu">min</span>(beta_ve[, <span class="dv">1</span>]))</span>
+<span id="cb154-11"><a href="cap-cointegracion.html#cb154-11" tabindex="-1"></a></span>
+<span id="cb154-12"><a href="cap-cointegracion.html#cb154-12" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb154-13"><a href="cap-cointegracion.html#cb154-13" tabindex="-1"></a>  <span class="fu">data.frame</span>(quita, beta_ve),</span>
+<span id="cb154-14"><a href="cap-cointegracion.html#cb154-14" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Meses que se quitan&quot;</span>, <span class="st">&quot;$LTC_t$&quot;</span>, <span class="st">&quot;$LCETE28_t$&quot;</span>, <span class="st">&quot;$LIGAE_t$&quot;</span>,</span>
+<span id="cb154-15"><a href="cap-cointegracion.html#cb154-15" tabindex="-1"></a>                <span class="st">&quot;$LIPI_t$&quot;</span>),</span>
+<span id="cb154-16"><a href="cap-cointegracion.html#cb154-16" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Vector de cointegración, normalizado respecto de $LINPC_t$, según los meses que se quitan al final de la muestra.&quot;</span>,</span>
+<span id="cb154-17"><a href="cap-cointegracion.html#cb154-17" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">align =</span> <span class="st">&quot;crrrr&quot;</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb154-18"><a href="cap-cointegracion.html#cb154-18" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<table>
+<caption>
+<span id="tab:VecEstable">Cuadro 6.6: </span>Vector de cointegración, normalizado respecto de <span class="math inline">\(LINPC_t\)</span>, según los meses que se quitan al final de la muestra.
+</caption>
+<thead>
+<tr>
+<th style="text-align:center;">
+Meses que se quitan
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(LTC_t\)</span>
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(LCETE28_t\)</span>
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(LIGAE_t\)</span>
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(LIPI_t\)</span>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center;">
+0
+</td>
+<td style="text-align:right;">
+3.43
+</td>
+<td style="text-align:right;">
+2.49
+</td>
+<td style="text-align:right;">
+-9.30
+</td>
+<td style="text-align:right;">
+-11.73
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:right;">
+9.99
+</td>
+<td style="text-align:right;">
+6.02
+</td>
+<td style="text-align:right;">
+-24.04
+</td>
+<td style="text-align:right;">
+-27.81
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:right;">
+1.80
+</td>
+<td style="text-align:right;">
+1.64
+</td>
+<td style="text-align:right;">
+-5.65
+</td>
+<td style="text-align:right;">
+-8.23
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+10
+</td>
+<td style="text-align:right;">
+5.23
+</td>
+<td style="text-align:right;">
+3.61
+</td>
+<td style="text-align:right;">
+-13.24
+</td>
+<td style="text-align:right;">
+-17.01
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+16
+</td>
+<td style="text-align:right;">
+1.13
+</td>
+<td style="text-align:right;">
+1.19
+</td>
+<td style="text-align:right;">
+-4.28
+</td>
+<td style="text-align:right;">
+-5.97
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+22
+</td>
+<td style="text-align:right;">
+1.41
+</td>
+<td style="text-align:right;">
+1.41
+</td>
+<td style="text-align:right;">
+-4.67
+</td>
+<td style="text-align:right;">
+-6.99
+</td>
+</tr>
+</tbody>
+</table>
+<p>Unos cuantos meses, en una muestra de 322, bastan para que el coeficiente del
+tipo de cambio pase de 1.1 a
+10.0. La razón está en la
+normalización: dividimos entre el coeficiente del INPC, y si éste se estima cerca
+de cero, cualquier cambio pequeño se amplifica. Es una señal de que el INPC apenas
+participa en la relación que encontró la prueba.</p>
 <p><strong>Conclusión del ejemplo.</strong> La prueba de la traza encontró un vector de
 cointegración, pero cuatro verificaciones lo ponen en duda:</p>
 <ol style="list-style-type: decimal">
 <li><p><em>El resultado depende de la especificación.</em> Cambiar el tratamiento de
 la constante o el número de rezagos basta para que haya cero, una o dos
-relaciones de cointegración.</p></li>
+relaciones de cointegración, y quitar unos meses del final cambia por
+completo los coeficientes.</p></li>
 <li><p><em>Los residuales no son estacionarios.</em> La estadística ADF es
--0.96, lejos de <span class="math inline">\(-4.42\)</span>, el valor crítico asintótico al
+-1.08, lejos de <span class="math inline">\(-4.42\)</span>, el valor crítico asintótico al
 5% para cinco variables. Ese valor es más exigente que el de una
 prueba ADF ordinaria porque los residuales provienen de una relación
 estimada <span class="citation">(<a href="bibliografía.html#ref-mackinnon1996">MacKinnon 1996</a>)</span>. Es sólo una referencia: se calculó para
@@ -1533,13 +1696,13 @@ amplían. Eso no basta para afirmar que el sistema se aleja del
 equilibrio, porque las otras variables también se ajustan. Lo que
 importa es el efecto conjunto: si omitimos la dinámica de corto plazo,
 la fracción del desequilibrio que sobrevive cada mes es
-<span class="math inline">\(1 + \hat{\boldsymbol{\beta}}&#39; \hat{\boldsymbol{\alpha}} = 0.992\)</span>.
-El sistema regresa, pero tarda alrededor de 7 años
+<span class="math inline">\(1 + \hat{\boldsymbol{\beta}}&#39; \hat{\boldsymbol{\alpha}} = 0.993\)</span>.
+El sistema regresa, pero tarda alrededor de 9 años
 en reducir a la mitad una desviación; en la práctica es difícil
 distinguirlo de uno que no regresa.</p></li>
 <li><p><em>El modelo está mal especificado.</em> Los residuales del VEC muestran
 autocorrelación (valor <span class="math inline">\(p\)</span> de la prueba Breusch-Godfrey de
-<span class="math inline">\(&lt;0.001\)</span>), con lo que los valores críticos de Johansen dejan de
+0.007), con lo que los valores críticos de Johansen dejan de
 ser confiables.</p></li>
 </ol>
 <p>La conclusión es que <strong>no hay evidencia creíble de cointegración</strong> entre
@@ -1560,52 +1723,52 @@ Ese arbitraje debería impedir que los precios se separen sin límite,
 aunque cada uno por su lado sea impredecible. Es la <em>ley de un solo
 precio</em>, y en logaritmos sugiere una relación con coeficiente 1:
 <span class="math inline">\(log(WTI_t) - log(Brent_t) = c + Z_t\)</span>, donde <span class="math inline">\(Z_t\)</span> es estacionario.</p>
-<div class="sourceCode" id="cb154"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb154-1"><a href="cap-cointegracion.html#cb154-1" tabindex="-1"></a><span class="co"># Fuente: U.S. Energy Information Administration, a través de FRED (series</span></span>
-<span id="cb154-2"><a href="cap-cointegracion.html#cb154-2" tabindex="-1"></a><span class="co"># MCOILWTICO y MCOILBRENTEU). Promedios mensuales.</span></span>
-<span id="cb154-3"><a href="cap-cointegracion.html#cb154-3" tabindex="-1"></a>Petro  <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;BD/Petroleo.csv&quot;</span>)</span>
-<span id="cb154-4"><a href="cap-cointegracion.html#cb154-4" tabindex="-1"></a>petro  <span class="ot">&lt;-</span> <span class="fu">ts</span>(Petro[, <span class="fu">c</span>(<span class="st">&quot;WTI&quot;</span>, <span class="st">&quot;Brent&quot;</span>)], <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1990</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
-<span id="cb154-5"><a href="cap-cointegracion.html#cb154-5" tabindex="-1"></a>lpetro <span class="ot">&lt;-</span> <span class="fu">log</span>(petro)</span>
-<span id="cb154-6"><a href="cap-cointegracion.html#cb154-6" tabindex="-1"></a>difer  <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (lpetro[, <span class="st">&quot;WTI&quot;</span>] <span class="sc">-</span> lpetro[, <span class="st">&quot;Brent&quot;</span>])</span>
-<span id="cb154-7"><a href="cap-cointegracion.html#cb154-7" tabindex="-1"></a></span>
-<span id="cb154-8"><a href="cap-cointegracion.html#cb154-8" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb154-9"><a href="cap-cointegracion.html#cb154-9" tabindex="-1"></a><span class="fu">ts.plot</span>(petro, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;darkblue&quot;</span>, <span class="st">&quot;darkred&quot;</span>), <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
-<span id="cb154-10"><a href="cap-cointegracion.html#cb154-10" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">&quot;Dólares por barril&quot;</span>)</span>
-<span id="cb154-11"><a href="cap-cointegracion.html#cb154-11" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;WTI&quot;</span>, <span class="st">&quot;Brent&quot;</span>), <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;darkblue&quot;</span>, <span class="st">&quot;darkred&quot;</span>),</span>
-<span id="cb154-12"><a href="cap-cointegracion.html#cb154-12" tabindex="-1"></a>       <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span>
-<span id="cb154-13"><a href="cap-cointegracion.html#cb154-13" tabindex="-1"></a><span class="fu">plot</span>(difer, <span class="at">col =</span> <span class="st">&quot;darkgreen&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Diferencial&quot;</span>)</span>
-<span id="cb154-14"><a href="cap-cointegracion.html#cb154-14" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb155"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb155-1"><a href="cap-cointegracion.html#cb155-1" tabindex="-1"></a><span class="co"># Fuente: U.S. Energy Information Administration, a través de FRED (series</span></span>
+<span id="cb155-2"><a href="cap-cointegracion.html#cb155-2" tabindex="-1"></a><span class="co"># MCOILWTICO y MCOILBRENTEU). Promedios mensuales.</span></span>
+<span id="cb155-3"><a href="cap-cointegracion.html#cb155-3" tabindex="-1"></a>Petro  <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">&quot;BD/Petroleo.csv&quot;</span>)</span>
+<span id="cb155-4"><a href="cap-cointegracion.html#cb155-4" tabindex="-1"></a>petro  <span class="ot">&lt;-</span> <span class="fu">ts</span>(Petro[, <span class="fu">c</span>(<span class="st">&quot;WTI&quot;</span>, <span class="st">&quot;Brent&quot;</span>)], <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1990</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb155-5"><a href="cap-cointegracion.html#cb155-5" tabindex="-1"></a>lpetro <span class="ot">&lt;-</span> <span class="fu">log</span>(petro)</span>
+<span id="cb155-6"><a href="cap-cointegracion.html#cb155-6" tabindex="-1"></a>difer  <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> (lpetro[, <span class="st">&quot;WTI&quot;</span>] <span class="sc">-</span> lpetro[, <span class="st">&quot;Brent&quot;</span>])</span>
+<span id="cb155-7"><a href="cap-cointegracion.html#cb155-7" tabindex="-1"></a></span>
+<span id="cb155-8"><a href="cap-cointegracion.html#cb155-8" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb155-9"><a href="cap-cointegracion.html#cb155-9" tabindex="-1"></a><span class="fu">ts.plot</span>(petro, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;darkblue&quot;</span>, <span class="st">&quot;darkred&quot;</span>), <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
+<span id="cb155-10"><a href="cap-cointegracion.html#cb155-10" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">&quot;Dólares por barril&quot;</span>)</span>
+<span id="cb155-11"><a href="cap-cointegracion.html#cb155-11" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;WTI&quot;</span>, <span class="st">&quot;Brent&quot;</span>), <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;darkblue&quot;</span>, <span class="st">&quot;darkred&quot;</span>),</span>
+<span id="cb155-12"><a href="cap-cointegracion.html#cb155-12" tabindex="-1"></a>       <span class="at">lty =</span> <span class="dv">1</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span>
+<span id="cb155-13"><a href="cap-cointegracion.html#cb155-13" tabindex="-1"></a><span class="fu">plot</span>(difer, <span class="at">col =</span> <span class="st">&quot;darkgreen&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Diferencial&quot;</span>)</span>
+<span id="cb155-14"><a href="cap-cointegracion.html#cb155-14" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:petroDatos"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/petroDatos-1.png" alt="Precios del petróleo WTI y Brent (arriba, dólares por barril) y su diferencial logarítmico multiplicado por 100 (abajo). Fuente: elaboración propia con datos de la U.S. Energy Information Administration, a través de FRED" width="672" />
 <p class="caption">
 Figura 6.5: Precios del petróleo WTI y Brent (arriba, dólares por barril) y su diferencial logarítmico multiplicado por 100 (abajo). Fuente: elaboración propia con datos de la U.S. Energy Information Administration, a través de FRED
 </p>
 </div>
-<div class="sourceCode" id="cb155"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb155-1"><a href="cap-cointegracion.html#cb155-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb156"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb156-1"><a href="cap-cointegracion.html#cb156-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
 <p><strong>Paso 2. Orden de integración.</strong> La cointegración requiere que ambas
-series sean <span class="math inline">\(I(1)\)</span>. El Cuadro <a href="cap-cointegracion.html#tab:petroRU">6.6</a> combina dos pruebas con
+series sean <span class="math inline">\(I(1)\)</span>. El Cuadro <a href="cap-cointegracion.html#tab:petroRU">6.7</a> combina dos pruebas con
 hipótesis nulas opuestas: raíz unitaria en la ADF y estacionariedad en la
 KPSS.</p>
-<div class="sourceCode" id="cb156"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb156-1"><a href="cap-cointegracion.html#cb156-1" tabindex="-1"></a>ru_petro <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
-<span id="cb156-2"><a href="cap-cointegracion.html#cb156-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">ur.df</span>(x, <span class="at">type =</span> <span class="st">&quot;drift&quot;</span>, <span class="at">lags =</span> <span class="dv">12</span>, <span class="at">selectlags =</span> <span class="st">&quot;AIC&quot;</span>)<span class="sc">@</span>teststat[<span class="dv">1</span>],</span>
-<span id="cb156-3"><a href="cap-cointegracion.html#cb156-3" tabindex="-1"></a>    <span class="fu">ur.kpss</span>(x, <span class="at">type =</span> <span class="st">&quot;mu&quot;</span>, <span class="at">lags =</span> <span class="st">&quot;long&quot;</span>)<span class="sc">@</span>teststat)</span>
-<span id="cb156-4"><a href="cap-cointegracion.html#cb156-4" tabindex="-1"></a>}</span>
-<span id="cb156-5"><a href="cap-cointegracion.html#cb156-5" tabindex="-1"></a>tab_ru <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">ru_petro</span>(lpetro[, <span class="st">&quot;WTI&quot;</span>]), <span class="fu">ru_petro</span>(lpetro[, <span class="st">&quot;Brent&quot;</span>]),</span>
-<span id="cb156-6"><a href="cap-cointegracion.html#cb156-6" tabindex="-1"></a>                <span class="fu">ru_petro</span>(<span class="fu">diff</span>(lpetro[, <span class="st">&quot;WTI&quot;</span>])),</span>
-<span id="cb156-7"><a href="cap-cointegracion.html#cb156-7" tabindex="-1"></a>                <span class="fu">ru_petro</span>(<span class="fu">diff</span>(lpetro[, <span class="st">&quot;Brent&quot;</span>])))</span>
-<span id="cb156-8"><a href="cap-cointegracion.html#cb156-8" tabindex="-1"></a></span>
-<span id="cb156-9"><a href="cap-cointegracion.html#cb156-9" tabindex="-1"></a><span class="fu">stopifnot</span>(tab_ru[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">2.87</span>, tab_ru[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.463</span>,</span>
-<span id="cb156-10"><a href="cap-cointegracion.html#cb156-10" tabindex="-1"></a>          tab_ru[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">2.87</span>, tab_ru[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.463</span>)</span>
-<span id="cb156-11"><a href="cap-cointegracion.html#cb156-11" tabindex="-1"></a></span>
-<span id="cb156-12"><a href="cap-cointegracion.html#cb156-12" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb156-13"><a href="cap-cointegracion.html#cb156-13" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">s =</span> <span class="fu">c</span>(<span class="st">&quot;$log(WTI_t)$&quot;</span>, <span class="st">&quot;$log(Brent_t)$&quot;</span>,</span>
-<span id="cb156-14"><a href="cap-cointegracion.html#cb156-14" tabindex="-1"></a>                   <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">Delta log(WTI_t)$&quot;</span>, <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">Delta log(Brent_t)$&quot;</span>),</span>
-<span id="cb156-15"><a href="cap-cointegracion.html#cb156-15" tabindex="-1"></a>             <span class="fu">round</span>(tab_ru, <span class="dv">2</span>), <span class="fu">c</span>(<span class="st">&quot;I(1)&quot;</span>, <span class="st">&quot;I(1)&quot;</span>, <span class="st">&quot;I(0)&quot;</span>, <span class="st">&quot;I(0)&quot;</span>)),</span>
-<span id="cb156-16"><a href="cap-cointegracion.html#cb156-16" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serie&quot;</span>, <span class="st">&quot;ADF&quot;</span>, <span class="st">&quot;KPSS&quot;</span>, <span class="st">&quot;Conclusión&quot;</span>),</span>
-<span id="cb156-17"><a href="cap-cointegracion.html#cb156-17" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Pruebas de raíz unitaria de los precios del petróleo. Valores críticos al 0.05: $-2.87$ para la ADF con constante y $0.463$ para la KPSS.&quot;</span>,</span>
-<span id="cb156-18"><a href="cap-cointegracion.html#cb156-18" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;c&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb157"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb157-1"><a href="cap-cointegracion.html#cb157-1" tabindex="-1"></a>ru_petro <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb157-2"><a href="cap-cointegracion.html#cb157-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">ur.df</span>(x, <span class="at">type =</span> <span class="st">&quot;drift&quot;</span>, <span class="at">lags =</span> <span class="dv">12</span>, <span class="at">selectlags =</span> <span class="st">&quot;AIC&quot;</span>)<span class="sc">@</span>teststat[<span class="dv">1</span>],</span>
+<span id="cb157-3"><a href="cap-cointegracion.html#cb157-3" tabindex="-1"></a>    <span class="fu">ur.kpss</span>(x, <span class="at">type =</span> <span class="st">&quot;mu&quot;</span>, <span class="at">lags =</span> <span class="st">&quot;long&quot;</span>)<span class="sc">@</span>teststat)</span>
+<span id="cb157-4"><a href="cap-cointegracion.html#cb157-4" tabindex="-1"></a>}</span>
+<span id="cb157-5"><a href="cap-cointegracion.html#cb157-5" tabindex="-1"></a>tab_ru <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">ru_petro</span>(lpetro[, <span class="st">&quot;WTI&quot;</span>]), <span class="fu">ru_petro</span>(lpetro[, <span class="st">&quot;Brent&quot;</span>]),</span>
+<span id="cb157-6"><a href="cap-cointegracion.html#cb157-6" tabindex="-1"></a>                <span class="fu">ru_petro</span>(<span class="fu">diff</span>(lpetro[, <span class="st">&quot;WTI&quot;</span>])),</span>
+<span id="cb157-7"><a href="cap-cointegracion.html#cb157-7" tabindex="-1"></a>                <span class="fu">ru_petro</span>(<span class="fu">diff</span>(lpetro[, <span class="st">&quot;Brent&quot;</span>])))</span>
+<span id="cb157-8"><a href="cap-cointegracion.html#cb157-8" tabindex="-1"></a></span>
+<span id="cb157-9"><a href="cap-cointegracion.html#cb157-9" tabindex="-1"></a><span class="fu">stopifnot</span>(tab_ru[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">2.87</span>, tab_ru[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.463</span>,</span>
+<span id="cb157-10"><a href="cap-cointegracion.html#cb157-10" tabindex="-1"></a>          tab_ru[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">2.87</span>, tab_ru[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.463</span>)</span>
+<span id="cb157-11"><a href="cap-cointegracion.html#cb157-11" tabindex="-1"></a></span>
+<span id="cb157-12"><a href="cap-cointegracion.html#cb157-12" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb157-13"><a href="cap-cointegracion.html#cb157-13" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">s =</span> <span class="fu">c</span>(<span class="st">&quot;$log(WTI_t)$&quot;</span>, <span class="st">&quot;$log(Brent_t)$&quot;</span>,</span>
+<span id="cb157-14"><a href="cap-cointegracion.html#cb157-14" tabindex="-1"></a>                   <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">Delta log(WTI_t)$&quot;</span>, <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">Delta log(Brent_t)$&quot;</span>),</span>
+<span id="cb157-15"><a href="cap-cointegracion.html#cb157-15" tabindex="-1"></a>             <span class="fu">round</span>(tab_ru, <span class="dv">2</span>), <span class="fu">c</span>(<span class="st">&quot;I(1)&quot;</span>, <span class="st">&quot;I(1)&quot;</span>, <span class="st">&quot;I(0)&quot;</span>, <span class="st">&quot;I(0)&quot;</span>)),</span>
+<span id="cb157-16"><a href="cap-cointegracion.html#cb157-16" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serie&quot;</span>, <span class="st">&quot;ADF&quot;</span>, <span class="st">&quot;KPSS&quot;</span>, <span class="st">&quot;Conclusión&quot;</span>),</span>
+<span id="cb157-17"><a href="cap-cointegracion.html#cb157-17" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Pruebas de raíz unitaria de los precios del petróleo. Valores críticos al 0.05: $-2.87$ para la ADF con constante y $0.463$ para la KPSS.&quot;</span>,</span>
+<span id="cb157-18"><a href="cap-cointegracion.html#cb157-18" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;r&quot;</span>, <span class="st">&quot;c&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:petroRU">Cuadro 6.6: </span>Pruebas de raíz unitaria de los precios del petróleo. Valores críticos al 0.05: <span class="math inline">\(-2.87\)</span> para la ADF con constante y <span class="math inline">\(0.463\)</span> para la KPSS.
+<span id="tab:petroRU">Cuadro 6.7: </span>Pruebas de raíz unitaria de los precios del petróleo. Valores críticos al 0.05: <span class="math inline">\(-2.87\)</span> para la ADF con constante y <span class="math inline">\(0.463\)</span> para la KPSS.
 </caption>
 <thead>
 <tr>
@@ -1688,10 +1851,10 @@ primeras diferencias son estacionarias.</p>
 relación de cointegración y podemos usar el procedimiento original, que
 consta de dos etapas: estimar por MCO la relación de largo plazo y probar
 si sus residuales tienen raíz unitaria.</p>
-<div class="sourceCode" id="cb157"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb157-1"><a href="cap-cointegracion.html#cb157-1" tabindex="-1"></a>eg_mco <span class="ot">&lt;-</span> <span class="fu">lm</span>(lpetro[, <span class="st">&quot;WTI&quot;</span>] <span class="sc">~</span> lpetro[, <span class="st">&quot;Brent&quot;</span>])</span>
-<span id="cb157-2"><a href="cap-cointegracion.html#cb157-2" tabindex="-1"></a>eg_adf <span class="ot">&lt;-</span> <span class="fu">ur.df</span>(<span class="fu">residuals</span>(eg_mco), <span class="at">type =</span> <span class="st">&quot;none&quot;</span>, <span class="at">lags =</span> <span class="dv">12</span>,</span>
-<span id="cb157-3"><a href="cap-cointegracion.html#cb157-3" tabindex="-1"></a>                <span class="at">selectlags =</span> <span class="st">&quot;AIC&quot;</span>)<span class="sc">@</span>teststat[<span class="dv">1</span>]</span>
-<span id="cb157-4"><a href="cap-cointegracion.html#cb157-4" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">coef</span>(eg_mco), <span class="at">ADF =</span> eg_adf), <span class="dv">3</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb158"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb158-1"><a href="cap-cointegracion.html#cb158-1" tabindex="-1"></a>eg_mco <span class="ot">&lt;-</span> <span class="fu">lm</span>(lpetro[, <span class="st">&quot;WTI&quot;</span>] <span class="sc">~</span> lpetro[, <span class="st">&quot;Brent&quot;</span>])</span>
+<span id="cb158-2"><a href="cap-cointegracion.html#cb158-2" tabindex="-1"></a>eg_adf <span class="ot">&lt;-</span> <span class="fu">ur.df</span>(<span class="fu">residuals</span>(eg_mco), <span class="at">type =</span> <span class="st">&quot;none&quot;</span>, <span class="at">lags =</span> <span class="dv">12</span>,</span>
+<span id="cb158-3"><a href="cap-cointegracion.html#cb158-3" tabindex="-1"></a>                <span class="at">selectlags =</span> <span class="st">&quot;AIC&quot;</span>)<span class="sc">@</span>teststat[<span class="dv">1</span>]</span>
+<span id="cb158-4"><a href="cap-cointegracion.html#cb158-4" tabindex="-1"></a><span class="fu">round</span>(<span class="fu">c</span>(<span class="fu">coef</span>(eg_mco), <span class="at">ADF =</span> eg_adf), <span class="dv">3</span>)</span></code></pre></div>
 <pre><code>##       (Intercept) lpetro[, &quot;Brent&quot;]               ADF 
 ##             0.353             0.906            -5.117</code></pre>
 <p>La estadística es -5.12, menor que el valor crítico de
@@ -1701,32 +1864,32 @@ propósito: con series <span class="math inline">\(I(1)\)</span> no tienen la di
 para probar hipótesis sobre el coeficiente. Para eso recurrimos a
 Johansen.</p>
 <p><strong>Paso 4. Prueba de Johansen.</strong> Los criterios de información eligen el
-número de rezagos del VAR en niveles, y el Cuadro <a href="cap-cointegracion.html#tab:petroJoh">6.7</a>
+número de rezagos del VAR en niveles, y el Cuadro <a href="cap-cointegracion.html#tab:petroJoh">6.8</a>
 reporta las dos pruebas.</p>
-<div class="sourceCode" id="cb159"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb159-1"><a href="cap-cointegracion.html#cb159-1" tabindex="-1"></a>p_petro <span class="ot">&lt;-</span> <span class="fu">unname</span>(vars<span class="sc">::</span><span class="fu">VARselect</span>(lpetro, <span class="at">lag.max =</span> <span class="dv">12</span>,</span>
-<span id="cb159-2"><a href="cap-cointegracion.html#cb159-2" tabindex="-1"></a>                                  <span class="at">type =</span> <span class="st">&quot;const&quot;</span>)<span class="sc">$</span>selection[<span class="st">&quot;AIC(n)&quot;</span>])</span>
-<span id="cb159-3"><a href="cap-cointegracion.html#cb159-3" tabindex="-1"></a>jo_tr <span class="ot">&lt;-</span> <span class="fu">ca.jo</span>(lpetro, <span class="at">type =</span> <span class="st">&quot;trace&quot;</span>, <span class="at">ecdet =</span> <span class="st">&quot;const&quot;</span>, <span class="at">K =</span> p_petro,</span>
-<span id="cb159-4"><a href="cap-cointegracion.html#cb159-4" tabindex="-1"></a>               <span class="at">spec =</span> <span class="st">&quot;longrun&quot;</span>)</span>
-<span id="cb159-5"><a href="cap-cointegracion.html#cb159-5" tabindex="-1"></a>jo_ei <span class="ot">&lt;-</span> <span class="fu">ca.jo</span>(lpetro, <span class="at">type =</span> <span class="st">&quot;eigen&quot;</span>, <span class="at">ecdet =</span> <span class="st">&quot;const&quot;</span>, <span class="at">K =</span> p_petro,</span>
-<span id="cb159-6"><a href="cap-cointegracion.html#cb159-6" tabindex="-1"></a>               <span class="at">spec =</span> <span class="st">&quot;longrun&quot;</span>)</span>
-<span id="cb159-7"><a href="cap-cointegracion.html#cb159-7" tabindex="-1"></a></span>
-<span id="cb159-8"><a href="cap-cointegracion.html#cb159-8" tabindex="-1"></a><span class="fu">stopifnot</span>(jo_tr<span class="sc">@</span>teststat[<span class="dv">2</span>] <span class="sc">&gt;</span> jo_tr<span class="sc">@</span>cval[<span class="dv">2</span>, <span class="dv">3</span>],</span>
-<span id="cb159-9"><a href="cap-cointegracion.html#cb159-9" tabindex="-1"></a>          jo_ei<span class="sc">@</span>teststat[<span class="dv">2</span>] <span class="sc">&gt;</span> jo_ei<span class="sc">@</span>cval[<span class="dv">2</span>, <span class="dv">3</span>],</span>
-<span id="cb159-10"><a href="cap-cointegracion.html#cb159-10" tabindex="-1"></a>          jo_tr<span class="sc">@</span>teststat[<span class="dv">1</span>] <span class="sc">&lt;</span> jo_tr<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="dv">1</span>],</span>
-<span id="cb159-11"><a href="cap-cointegracion.html#cb159-11" tabindex="-1"></a>          jo_ei<span class="sc">@</span>teststat[<span class="dv">1</span>] <span class="sc">&lt;</span> jo_ei<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="dv">1</span>])</span>
-<span id="cb159-12"><a href="cap-cointegracion.html#cb159-12" tabindex="-1"></a></span>
-<span id="cb159-13"><a href="cap-cointegracion.html#cb159-13" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb159-14"><a href="cap-cointegracion.html#cb159-14" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">h =</span> <span class="fu">c</span>(<span class="st">&quot;$r = 0$&quot;</span>, <span class="st">&quot;$r </span><span class="sc">\\</span><span class="st">leq 1$&quot;</span>),</span>
-<span id="cb159-15"><a href="cap-cointegracion.html#cb159-15" tabindex="-1"></a>             <span class="at">t =</span> <span class="fu">round</span>(<span class="fu">rev</span>(jo_tr<span class="sc">@</span>teststat), <span class="dv">1</span>), <span class="at">ct =</span> <span class="fu">rev</span>(jo_tr<span class="sc">@</span>cval[, <span class="dv">2</span>]),</span>
-<span id="cb159-16"><a href="cap-cointegracion.html#cb159-16" tabindex="-1"></a>             <span class="at">e =</span> <span class="fu">round</span>(<span class="fu">rev</span>(jo_ei<span class="sc">@</span>teststat), <span class="dv">1</span>), <span class="at">ce =</span> <span class="fu">rev</span>(jo_ei<span class="sc">@</span>cval[, <span class="dv">2</span>])),</span>
-<span id="cb159-17"><a href="cap-cointegracion.html#cb159-17" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Hipótesis nula&quot;</span>, <span class="st">&quot;Traza&quot;</span>, <span class="st">&quot;Crítico 0.05&quot;</span>,</span>
-<span id="cb159-18"><a href="cap-cointegracion.html#cb159-18" tabindex="-1"></a>                <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">lambda_{max}$&quot;</span>, <span class="st">&quot;Crítico 0.05&quot;</span>),</span>
-<span id="cb159-19"><a href="cap-cointegracion.html#cb159-19" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">&quot;Pruebas de cointegración de Johansen para los precios del petróleo, con &quot;</span>, p_petro, <span class="st">&quot; rezagos y constante en la relación de largo plazo. En la prueba $</span><span class="sc">\\</span><span class="st">lambda_{max}$ la segunda hipótesis nula es $r = 1$.&quot;</span>),</span>
-<span id="cb159-20"><a href="cap-cointegracion.html#cb159-20" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">4</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb159-21"><a href="cap-cointegracion.html#cb159-21" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb160"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb160-1"><a href="cap-cointegracion.html#cb160-1" tabindex="-1"></a>p_petro <span class="ot">&lt;-</span> <span class="fu">unname</span>(vars<span class="sc">::</span><span class="fu">VARselect</span>(lpetro, <span class="at">lag.max =</span> <span class="dv">12</span>,</span>
+<span id="cb160-2"><a href="cap-cointegracion.html#cb160-2" tabindex="-1"></a>                                  <span class="at">type =</span> <span class="st">&quot;const&quot;</span>)<span class="sc">$</span>selection[<span class="st">&quot;AIC(n)&quot;</span>])</span>
+<span id="cb160-3"><a href="cap-cointegracion.html#cb160-3" tabindex="-1"></a>jo_tr <span class="ot">&lt;-</span> <span class="fu">ca.jo</span>(lpetro, <span class="at">type =</span> <span class="st">&quot;trace&quot;</span>, <span class="at">ecdet =</span> <span class="st">&quot;const&quot;</span>, <span class="at">K =</span> p_petro,</span>
+<span id="cb160-4"><a href="cap-cointegracion.html#cb160-4" tabindex="-1"></a>               <span class="at">spec =</span> <span class="st">&quot;longrun&quot;</span>)</span>
+<span id="cb160-5"><a href="cap-cointegracion.html#cb160-5" tabindex="-1"></a>jo_ei <span class="ot">&lt;-</span> <span class="fu">ca.jo</span>(lpetro, <span class="at">type =</span> <span class="st">&quot;eigen&quot;</span>, <span class="at">ecdet =</span> <span class="st">&quot;const&quot;</span>, <span class="at">K =</span> p_petro,</span>
+<span id="cb160-6"><a href="cap-cointegracion.html#cb160-6" tabindex="-1"></a>               <span class="at">spec =</span> <span class="st">&quot;longrun&quot;</span>)</span>
+<span id="cb160-7"><a href="cap-cointegracion.html#cb160-7" tabindex="-1"></a></span>
+<span id="cb160-8"><a href="cap-cointegracion.html#cb160-8" tabindex="-1"></a><span class="fu">stopifnot</span>(jo_tr<span class="sc">@</span>teststat[<span class="dv">2</span>] <span class="sc">&gt;</span> jo_tr<span class="sc">@</span>cval[<span class="dv">2</span>, <span class="dv">3</span>],</span>
+<span id="cb160-9"><a href="cap-cointegracion.html#cb160-9" tabindex="-1"></a>          jo_ei<span class="sc">@</span>teststat[<span class="dv">2</span>] <span class="sc">&gt;</span> jo_ei<span class="sc">@</span>cval[<span class="dv">2</span>, <span class="dv">3</span>],</span>
+<span id="cb160-10"><a href="cap-cointegracion.html#cb160-10" tabindex="-1"></a>          jo_tr<span class="sc">@</span>teststat[<span class="dv">1</span>] <span class="sc">&lt;</span> jo_tr<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="dv">1</span>],</span>
+<span id="cb160-11"><a href="cap-cointegracion.html#cb160-11" tabindex="-1"></a>          jo_ei<span class="sc">@</span>teststat[<span class="dv">1</span>] <span class="sc">&lt;</span> jo_ei<span class="sc">@</span>cval[<span class="dv">1</span>, <span class="dv">1</span>])</span>
+<span id="cb160-12"><a href="cap-cointegracion.html#cb160-12" tabindex="-1"></a></span>
+<span id="cb160-13"><a href="cap-cointegracion.html#cb160-13" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb160-14"><a href="cap-cointegracion.html#cb160-14" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">h =</span> <span class="fu">c</span>(<span class="st">&quot;$r = 0$&quot;</span>, <span class="st">&quot;$r </span><span class="sc">\\</span><span class="st">leq 1$&quot;</span>),</span>
+<span id="cb160-15"><a href="cap-cointegracion.html#cb160-15" tabindex="-1"></a>             <span class="at">t =</span> <span class="fu">round</span>(<span class="fu">rev</span>(jo_tr<span class="sc">@</span>teststat), <span class="dv">1</span>), <span class="at">ct =</span> <span class="fu">rev</span>(jo_tr<span class="sc">@</span>cval[, <span class="dv">2</span>]),</span>
+<span id="cb160-16"><a href="cap-cointegracion.html#cb160-16" tabindex="-1"></a>             <span class="at">e =</span> <span class="fu">round</span>(<span class="fu">rev</span>(jo_ei<span class="sc">@</span>teststat), <span class="dv">1</span>), <span class="at">ce =</span> <span class="fu">rev</span>(jo_ei<span class="sc">@</span>cval[, <span class="dv">2</span>])),</span>
+<span id="cb160-17"><a href="cap-cointegracion.html#cb160-17" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Hipótesis nula&quot;</span>, <span class="st">&quot;Traza&quot;</span>, <span class="st">&quot;Crítico 0.05&quot;</span>,</span>
+<span id="cb160-18"><a href="cap-cointegracion.html#cb160-18" tabindex="-1"></a>                <span class="st">&quot;$</span><span class="sc">\\</span><span class="st">lambda_{max}$&quot;</span>, <span class="st">&quot;Crítico 0.05&quot;</span>),</span>
+<span id="cb160-19"><a href="cap-cointegracion.html#cb160-19" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">&quot;Pruebas de cointegración de Johansen para los precios del petróleo, con &quot;</span>, p_petro, <span class="st">&quot; rezagos y constante en la relación de largo plazo. En la prueba $</span><span class="sc">\\</span><span class="st">lambda_{max}$ la segunda hipótesis nula es $r = 1$.&quot;</span>),</span>
+<span id="cb160-20"><a href="cap-cointegracion.html#cb160-20" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">4</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb160-21"><a href="cap-cointegracion.html#cb160-21" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:petroJoh">Cuadro 6.7: </span>Pruebas de cointegración de Johansen para los precios del petróleo, con 3 rezagos y constante en la relación de largo plazo. En la prueba <span class="math inline">\(\lambda_{max}\)</span> la segunda hipótesis nula es <span class="math inline">\(r = 1\)</span>.
+<span id="tab:petroJoh">Cuadro 6.8: </span>Pruebas de cointegración de Johansen para los precios del petróleo, con 3 rezagos y constante en la relación de largo plazo. En la prueba <span class="math inline">\(\lambda_{max}\)</span> la segunda hipótesis nula es <span class="math inline">\(r = 1\)</span>.
 </caption>
 <thead>
 <tr>
@@ -1789,27 +1952,27 @@ metodologías, Engle-Granger y Johansen, apuntan a lo mismo: hay una
 relación de largo plazo.</p>
 <p><strong>Paso 5. Estimación e interpretación del VEC.</strong> Impuesto <span class="math inline">\(r = 1\)</span>,
 estimamos el modelo de corrección de error. El Cuadro
-<a href="cap-cointegracion.html#tab:petroVEC">6.8</a> muestra sus dos ecuaciones.</p>
-<div class="sourceCode" id="cb160"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb160-1"><a href="cap-cointegracion.html#cb160-1" tabindex="-1"></a>b_petro   <span class="ot">&lt;-</span> jo_tr<span class="sc">@</span>V[, <span class="dv">1</span>] <span class="sc">/</span> jo_tr<span class="sc">@</span>V[<span class="dv">1</span>, <span class="dv">1</span>]</span>
-<span id="cb160-2"><a href="cap-cointegracion.html#cb160-2" tabindex="-1"></a>vec_petro <span class="ot">&lt;-</span> <span class="fu">cajorls</span>(jo_tr, <span class="at">r =</span> <span class="dv">1</span>)</span>
-<span id="cb160-3"><a href="cap-cointegracion.html#cb160-3" tabindex="-1"></a>cf_petro  <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">summary</span>(vec_petro<span class="sc">$</span>rlm))</span>
-<span id="cb160-4"><a href="cap-cointegracion.html#cb160-4" tabindex="-1"></a></span>
-<span id="cb160-5"><a href="cap-cointegracion.html#cb160-5" tabindex="-1"></a>nom_v <span class="ot">&lt;-</span> <span class="fu">rownames</span>(cf_petro[[<span class="dv">1</span>]])</span>
-<span id="cb160-6"><a href="cap-cointegracion.html#cb160-6" tabindex="-1"></a>nom_v <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;^ect1$&quot;</span>, <span class="st">&quot;Corrección de error&quot;</span>, nom_v)</span>
-<span id="cb160-7"><a href="cap-cointegracion.html#cb160-7" tabindex="-1"></a>nom_v <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;^(WTI|Brent)</span><span class="sc">\\</span><span class="st">.dl([0-9]+)$&quot;</span>,</span>
-<span id="cb160-8"><a href="cap-cointegracion.html#cb160-8" tabindex="-1"></a>             <span class="st">&quot;$</span><span class="sc">\\\\</span><span class="st">Delta log(</span><span class="sc">\\</span><span class="st">1_{t-</span><span class="sc">\\</span><span class="st">2})$&quot;</span>, nom_v)</span>
-<span id="cb160-9"><a href="cap-cointegracion.html#cb160-9" tabindex="-1"></a></span>
-<span id="cb160-10"><a href="cap-cointegracion.html#cb160-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb160-11"><a href="cap-cointegracion.html#cb160-11" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">v =</span> nom_v, <span class="fu">round</span>(cf_petro[[<span class="dv">1</span>]][, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)], <span class="dv">3</span>),</span>
-<span id="cb160-12"><a href="cap-cointegracion.html#cb160-12" tabindex="-1"></a>             <span class="fu">round</span>(cf_petro[[<span class="dv">2</span>]][, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)], <span class="dv">3</span>)),</span>
-<span id="cb160-13"><a href="cap-cointegracion.html#cb160-13" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Variable&quot;</span>, <span class="st">&quot;Ec. WTI&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Ec. Brent&quot;</span>,</span>
-<span id="cb160-14"><a href="cap-cointegracion.html#cb160-14" tabindex="-1"></a>                <span class="st">&quot;Estad. $t$&quot;</span>),</span>
-<span id="cb160-15"><a href="cap-cointegracion.html#cb160-15" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Modelo de corrección de error para los precios del petróleo.&quot;</span>,</span>
-<span id="cb160-16"><a href="cap-cointegracion.html#cb160-16" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">4</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb160-17"><a href="cap-cointegracion.html#cb160-17" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<a href="cap-cointegracion.html#tab:petroVEC">6.9</a> muestra sus dos ecuaciones.</p>
+<div class="sourceCode" id="cb161"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb161-1"><a href="cap-cointegracion.html#cb161-1" tabindex="-1"></a>b_petro   <span class="ot">&lt;-</span> jo_tr<span class="sc">@</span>V[, <span class="dv">1</span>] <span class="sc">/</span> jo_tr<span class="sc">@</span>V[<span class="dv">1</span>, <span class="dv">1</span>]</span>
+<span id="cb161-2"><a href="cap-cointegracion.html#cb161-2" tabindex="-1"></a>vec_petro <span class="ot">&lt;-</span> <span class="fu">cajorls</span>(jo_tr, <span class="at">r =</span> <span class="dv">1</span>)</span>
+<span id="cb161-3"><a href="cap-cointegracion.html#cb161-3" tabindex="-1"></a>cf_petro  <span class="ot">&lt;-</span> <span class="fu">coef</span>(<span class="fu">summary</span>(vec_petro<span class="sc">$</span>rlm))</span>
+<span id="cb161-4"><a href="cap-cointegracion.html#cb161-4" tabindex="-1"></a></span>
+<span id="cb161-5"><a href="cap-cointegracion.html#cb161-5" tabindex="-1"></a>nom_v <span class="ot">&lt;-</span> <span class="fu">rownames</span>(cf_petro[[<span class="dv">1</span>]])</span>
+<span id="cb161-6"><a href="cap-cointegracion.html#cb161-6" tabindex="-1"></a>nom_v <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;^ect1$&quot;</span>, <span class="st">&quot;Corrección de error&quot;</span>, nom_v)</span>
+<span id="cb161-7"><a href="cap-cointegracion.html#cb161-7" tabindex="-1"></a>nom_v <span class="ot">&lt;-</span> <span class="fu">sub</span>(<span class="st">&quot;^(WTI|Brent)</span><span class="sc">\\</span><span class="st">.dl([0-9]+)$&quot;</span>,</span>
+<span id="cb161-8"><a href="cap-cointegracion.html#cb161-8" tabindex="-1"></a>             <span class="st">&quot;$</span><span class="sc">\\\\</span><span class="st">Delta log(</span><span class="sc">\\</span><span class="st">1_{t-</span><span class="sc">\\</span><span class="st">2})$&quot;</span>, nom_v)</span>
+<span id="cb161-9"><a href="cap-cointegracion.html#cb161-9" tabindex="-1"></a></span>
+<span id="cb161-10"><a href="cap-cointegracion.html#cb161-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb161-11"><a href="cap-cointegracion.html#cb161-11" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">v =</span> nom_v, <span class="fu">round</span>(cf_petro[[<span class="dv">1</span>]][, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)], <span class="dv">3</span>),</span>
+<span id="cb161-12"><a href="cap-cointegracion.html#cb161-12" tabindex="-1"></a>             <span class="fu">round</span>(cf_petro[[<span class="dv">2</span>]][, <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>)], <span class="dv">3</span>)),</span>
+<span id="cb161-13"><a href="cap-cointegracion.html#cb161-13" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Variable&quot;</span>, <span class="st">&quot;Ec. WTI&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Ec. Brent&quot;</span>,</span>
+<span id="cb161-14"><a href="cap-cointegracion.html#cb161-14" tabindex="-1"></a>                <span class="st">&quot;Estad. $t$&quot;</span>),</span>
+<span id="cb161-15"><a href="cap-cointegracion.html#cb161-15" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Modelo de corrección de error para los precios del petróleo.&quot;</span>,</span>
+<span id="cb161-16"><a href="cap-cointegracion.html#cb161-16" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">4</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb161-17"><a href="cap-cointegracion.html#cb161-17" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:petroVEC">Cuadro 6.8: </span>Modelo de corrección de error para los precios del petróleo.
+<span id="tab:petroVEC">Cuadro 6.9: </span>Modelo de corrección de error para los precios del petróleo.
 </caption>
 <thead>
 <tr>
@@ -1942,22 +2105,22 @@ omitimos la dinámica de corto plazo, la fracción del desequilibrio que
 sobrevive cada mes es <span class="math inline">\(1 + \hat{\boldsymbol{\beta}}&#39; \hat{\boldsymbol{\alpha}} = 0.86\)</span>,
 de modo que una desviación se reduce a la mitad en alrededor de
 4 meses.</p>
-<p><strong>Paso 6. Diagnóstico.</strong> El Cuadro <a href="cap-cointegracion.html#tab:petroDiag">6.9</a> reúne las pruebas
+<p><strong>Paso 6. Diagnóstico.</strong> El Cuadro <a href="cap-cointegracion.html#tab:petroDiag">6.10</a> reúne las pruebas
 sobre los residuales del sistema y la Figura <a href="cap-cointegracion.html#fig:petroZ">6.6</a> muestra el
 desequilibrio estimado.</p>
-<div class="sourceCode" id="cb161"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb161-1"><a href="cap-cointegracion.html#cb161-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb161-2"><a href="cap-cointegracion.html#cb161-2" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">p =</span> <span class="fu">c</span>(<span class="st">&quot;Portmanteau ajustada (24 rezagos)&quot;</span>,</span>
-<span id="cb161-3"><a href="cap-cointegracion.html#cb161-3" tabindex="-1"></a>                   <span class="st">&quot;Breusch-Godfrey (12 rezagos)&quot;</span>,</span>
-<span id="cb161-4"><a href="cap-cointegracion.html#cb161-4" tabindex="-1"></a>                   <span class="st">&quot;Jarque-Bera multivariada&quot;</span>, <span class="st">&quot;ARCH multivariada (6 rezagos)&quot;</span>),</span>
-<span id="cb161-5"><a href="cap-cointegracion.html#cb161-5" tabindex="-1"></a>             <span class="at">h =</span> <span class="fu">c</span>(<span class="st">&quot;Sin autocorrelación&quot;</span>, <span class="st">&quot;Sin autocorrelación&quot;</span>,</span>
-<span id="cb161-6"><a href="cap-cointegracion.html#cb161-6" tabindex="-1"></a>                   <span class="st">&quot;Normalidad&quot;</span>, <span class="st">&quot;Varianza constante&quot;</span>),</span>
-<span id="cb161-7"><a href="cap-cointegracion.html#cb161-7" tabindex="-1"></a>             <span class="at">v =</span> <span class="fu">fmt_p</span>(<span class="fu">c</span>(d_pt, d_bg, d_jb, d_ar))),</span>
-<span id="cb161-8"><a href="cap-cointegracion.html#cb161-8" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Prueba&quot;</span>, <span class="st">&quot;Hipótesis nula&quot;</span>, <span class="st">&quot;Valor $p$&quot;</span>),</span>
-<span id="cb161-9"><a href="cap-cointegracion.html#cb161-9" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Diagnóstico del modelo de corrección de error de los precios del petróleo.&quot;</span>,</span>
-<span id="cb161-10"><a href="cap-cointegracion.html#cb161-10" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="st">&quot;l&quot;</span>, <span class="st">&quot;r&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb162"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb162-1"><a href="cap-cointegracion.html#cb162-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb162-2"><a href="cap-cointegracion.html#cb162-2" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">p =</span> <span class="fu">c</span>(<span class="st">&quot;Portmanteau ajustada (24 rezagos)&quot;</span>,</span>
+<span id="cb162-3"><a href="cap-cointegracion.html#cb162-3" tabindex="-1"></a>                   <span class="st">&quot;Breusch-Godfrey (12 rezagos)&quot;</span>,</span>
+<span id="cb162-4"><a href="cap-cointegracion.html#cb162-4" tabindex="-1"></a>                   <span class="st">&quot;Jarque-Bera multivariada&quot;</span>, <span class="st">&quot;ARCH multivariada (6 rezagos)&quot;</span>),</span>
+<span id="cb162-5"><a href="cap-cointegracion.html#cb162-5" tabindex="-1"></a>             <span class="at">h =</span> <span class="fu">c</span>(<span class="st">&quot;Sin autocorrelación&quot;</span>, <span class="st">&quot;Sin autocorrelación&quot;</span>,</span>
+<span id="cb162-6"><a href="cap-cointegracion.html#cb162-6" tabindex="-1"></a>                   <span class="st">&quot;Normalidad&quot;</span>, <span class="st">&quot;Varianza constante&quot;</span>),</span>
+<span id="cb162-7"><a href="cap-cointegracion.html#cb162-7" tabindex="-1"></a>             <span class="at">v =</span> <span class="fu">fmt_p</span>(<span class="fu">c</span>(d_pt, d_bg, d_jb, d_ar))),</span>
+<span id="cb162-8"><a href="cap-cointegracion.html#cb162-8" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Prueba&quot;</span>, <span class="st">&quot;Hipótesis nula&quot;</span>, <span class="st">&quot;Valor $p$&quot;</span>),</span>
+<span id="cb162-9"><a href="cap-cointegracion.html#cb162-9" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Diagnóstico del modelo de corrección de error de los precios del petróleo.&quot;</span>,</span>
+<span id="cb162-10"><a href="cap-cointegracion.html#cb162-10" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="st">&quot;l&quot;</span>, <span class="st">&quot;r&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:petroDiag">Cuadro 6.9: </span>Diagnóstico del modelo de corrección de error de los precios del petróleo.
+<span id="tab:petroDiag">Cuadro 6.10: </span>Diagnóstico del modelo de corrección de error de los precios del petróleo.
 </caption>
 <thead>
 <tr>
@@ -2019,11 +2182,11 @@ Varianza constante
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb162"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb162-1"><a href="cap-cointegracion.html#cb162-1" tabindex="-1"></a>Z_petro <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(lpetro <span class="sc">%*%</span> b_petro[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">+</span> b_petro[<span class="dv">3</span>]),</span>
-<span id="cb162-2"><a href="cap-cointegracion.html#cb162-2" tabindex="-1"></a>              <span class="at">start =</span> <span class="fu">start</span>(lpetro), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
-<span id="cb162-3"><a href="cap-cointegracion.html#cb162-3" tabindex="-1"></a><span class="fu">plot</span>(Z_petro, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Desequilibrio&quot;</span>)</span>
-<span id="cb162-4"><a href="cap-cointegracion.html#cb162-4" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span>
-<span id="cb162-5"><a href="cap-cointegracion.html#cb162-5" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">2011</span>, <span class="at">lty =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb163"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb163-1"><a href="cap-cointegracion.html#cb163-1" tabindex="-1"></a>Z_petro <span class="ot">&lt;-</span> <span class="fu">ts</span>(<span class="dv">100</span> <span class="sc">*</span> <span class="fu">as.numeric</span>(lpetro <span class="sc">%*%</span> b_petro[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">+</span> b_petro[<span class="dv">3</span>]),</span>
+<span id="cb163-2"><a href="cap-cointegracion.html#cb163-2" tabindex="-1"></a>              <span class="at">start =</span> <span class="fu">start</span>(lpetro), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb163-3"><a href="cap-cointegracion.html#cb163-3" tabindex="-1"></a><span class="fu">plot</span>(Z_petro, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Desequilibrio&quot;</span>)</span>
+<span id="cb163-4"><a href="cap-cointegracion.html#cb163-4" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span>
+<span id="cb163-5"><a href="cap-cointegracion.html#cb163-5" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">v =</span> <span class="dv">2011</span>, <span class="at">lty =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:petroZ"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/petroZ-1.png" alt="Desequilibrio estimado entre los precios del petróleo, $100 \hat{Z}_t$. La línea vertical marca enero de 2011" width="672" />
 <p class="caption">
@@ -2192,14 +2355,14 @@ variables, del primer trimestre de 1974 al tercero de 1987:</p>
 <li><p>IBO: tasa de los bonos</p></li>
 <li><p>IDE: tasa de los depósitos bancarios</p></li>
 </ul>
-<div class="sourceCode" id="cb163"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb163-1"><a href="cap-cointegracion.html#cb163-1" tabindex="-1"></a><span class="fu">library</span>(zoo) </span>
-<span id="cb163-2"><a href="cap-cointegracion.html#cb163-2" tabindex="-1"></a><span class="fu">library</span>(xts) </span>
-<span id="cb163-3"><a href="cap-cointegracion.html#cb163-3" tabindex="-1"></a><span class="fu">library</span>(ARDL)</span>
-<span id="cb163-4"><a href="cap-cointegracion.html#cb163-4" tabindex="-1"></a></span>
-<span id="cb163-5"><a href="cap-cointegracion.html#cb163-5" tabindex="-1"></a><span class="co">#</span></span>
-<span id="cb163-6"><a href="cap-cointegracion.html#cb163-6" tabindex="-1"></a><span class="fu">data</span>(denmark)</span>
-<span id="cb163-7"><a href="cap-cointegracion.html#cb163-7" tabindex="-1"></a></span>
-<span id="cb163-8"><a href="cap-cointegracion.html#cb163-8" tabindex="-1"></a><span class="fu">names</span>(denmark)</span></code></pre></div>
+<div class="sourceCode" id="cb164"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb164-1"><a href="cap-cointegracion.html#cb164-1" tabindex="-1"></a><span class="fu">library</span>(zoo) </span>
+<span id="cb164-2"><a href="cap-cointegracion.html#cb164-2" tabindex="-1"></a><span class="fu">library</span>(xts) </span>
+<span id="cb164-3"><a href="cap-cointegracion.html#cb164-3" tabindex="-1"></a><span class="fu">library</span>(ARDL)</span>
+<span id="cb164-4"><a href="cap-cointegracion.html#cb164-4" tabindex="-1"></a></span>
+<span id="cb164-5"><a href="cap-cointegracion.html#cb164-5" tabindex="-1"></a><span class="co">#</span></span>
+<span id="cb164-6"><a href="cap-cointegracion.html#cb164-6" tabindex="-1"></a><span class="fu">data</span>(denmark)</span>
+<span id="cb164-7"><a href="cap-cointegracion.html#cb164-7" tabindex="-1"></a></span>
+<span id="cb164-8"><a href="cap-cointegracion.html#cb164-8" tabindex="-1"></a><span class="fu">names</span>(denmark)</span></code></pre></div>
 <pre><code>## [1] &quot;LRM&quot; &quot;LRY&quot; &quot;LPY&quot; &quot;IBO&quot; &quot;IDE&quot;</code></pre>
 </div>
 <div id="procedimiento" class="section level4 hasAnchor" number="6.2.2.3">
@@ -2208,24 +2371,24 @@ variables, del primer trimestre de 1974 al tercero de 1987:</p>
 <span class="math inline">\(I(1)\)</span>, pero <strong>no</strong> <span class="math inline">\(I(2)\)</span>: con ellas los valores críticos de la prueba de
 límites dejan de ser válidos. Por eso conviene revisar las series antes de
 estimar.</p>
-<div class="sourceCode" id="cb165"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb165-1"><a href="cap-cointegracion.html#cb165-1" tabindex="-1"></a>ardl_ru <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;LRM&quot;</span>, <span class="st">&quot;LRY&quot;</span>, <span class="st">&quot;IBO&quot;</span>, <span class="st">&quot;IDE&quot;</span>), <span class="cf">function</span>(k) {</span>
-<span id="cb165-2"><a href="cap-cointegracion.html#cb165-2" tabindex="-1"></a>  x  <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(denmark[, k])</span>
-<span id="cb165-3"><a href="cap-cointegracion.html#cb165-3" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="cf">function</span>(z) urca<span class="sc">::</span><span class="fu">ur.df</span>(z, <span class="at">type =</span> <span class="st">&quot;drift&quot;</span>, <span class="at">lags =</span> <span class="dv">4</span>,</span>
-<span id="cb165-4"><a href="cap-cointegracion.html#cb165-4" tabindex="-1"></a>                                <span class="at">selectlags =</span> <span class="st">&quot;AIC&quot;</span>)<span class="sc">@</span>teststat[<span class="dv">1</span>]</span>
-<span id="cb165-5"><a href="cap-cointegracion.html#cb165-5" tabindex="-1"></a>  kp <span class="ot">&lt;-</span> <span class="cf">function</span>(z) urca<span class="sc">::</span><span class="fu">ur.kpss</span>(z, <span class="at">type =</span> <span class="st">&quot;mu&quot;</span>)<span class="sc">@</span>teststat</span>
-<span id="cb165-6"><a href="cap-cointegracion.html#cb165-6" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">df</span>(x), <span class="fu">kp</span>(x), <span class="fu">df</span>(<span class="fu">diff</span>(x)), <span class="fu">kp</span>(<span class="fu">diff</span>(x)))</span>
-<span id="cb165-7"><a href="cap-cointegracion.html#cb165-7" tabindex="-1"></a>}))</span>
-<span id="cb165-8"><a href="cap-cointegracion.html#cb165-8" tabindex="-1"></a></span>
-<span id="cb165-9"><a href="cap-cointegracion.html#cb165-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb165-10"><a href="cap-cointegracion.html#cb165-10" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="fu">rownames</span>(ardl_ru), ardl_ru), <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb165-11"><a href="cap-cointegracion.html#cb165-11" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serie&quot;</span>, <span class="st">&quot;ADF, nivel&quot;</span>, <span class="st">&quot;KPSS, nivel&quot;</span>,</span>
-<span id="cb165-12"><a href="cap-cointegracion.html#cb165-12" tabindex="-1"></a>                <span class="st">&quot;ADF, diferencia&quot;</span>, <span class="st">&quot;KPSS, diferencia&quot;</span>),</span>
-<span id="cb165-13"><a href="cap-cointegracion.html#cb165-13" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Pruebas de raíz unitaria de las series de Dinamarca.&quot;</span>,</span>
-<span id="cb165-14"><a href="cap-cointegracion.html#cb165-14" tabindex="-1"></a>                  <span class="st">&quot;Valores críticos al 5</span><span class="sc">\\</span><span class="st">%: ADF, $-2.93$; KPSS, $0.463$.&quot;</span>),</span>
-<span id="cb165-15"><a href="cap-cointegracion.html#cb165-15" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb166"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb166-1"><a href="cap-cointegracion.html#cb166-1" tabindex="-1"></a>ardl_ru <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">c</span>(<span class="st">&quot;LRM&quot;</span>, <span class="st">&quot;LRY&quot;</span>, <span class="st">&quot;IBO&quot;</span>, <span class="st">&quot;IDE&quot;</span>), <span class="cf">function</span>(k) {</span>
+<span id="cb166-2"><a href="cap-cointegracion.html#cb166-2" tabindex="-1"></a>  x  <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(denmark[, k])</span>
+<span id="cb166-3"><a href="cap-cointegracion.html#cb166-3" tabindex="-1"></a>  df <span class="ot">&lt;-</span> <span class="cf">function</span>(z) urca<span class="sc">::</span><span class="fu">ur.df</span>(z, <span class="at">type =</span> <span class="st">&quot;drift&quot;</span>, <span class="at">lags =</span> <span class="dv">4</span>,</span>
+<span id="cb166-4"><a href="cap-cointegracion.html#cb166-4" tabindex="-1"></a>                                <span class="at">selectlags =</span> <span class="st">&quot;AIC&quot;</span>)<span class="sc">@</span>teststat[<span class="dv">1</span>]</span>
+<span id="cb166-5"><a href="cap-cointegracion.html#cb166-5" tabindex="-1"></a>  kp <span class="ot">&lt;-</span> <span class="cf">function</span>(z) urca<span class="sc">::</span><span class="fu">ur.kpss</span>(z, <span class="at">type =</span> <span class="st">&quot;mu&quot;</span>)<span class="sc">@</span>teststat</span>
+<span id="cb166-6"><a href="cap-cointegracion.html#cb166-6" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">df</span>(x), <span class="fu">kp</span>(x), <span class="fu">df</span>(<span class="fu">diff</span>(x)), <span class="fu">kp</span>(<span class="fu">diff</span>(x)))</span>
+<span id="cb166-7"><a href="cap-cointegracion.html#cb166-7" tabindex="-1"></a>}))</span>
+<span id="cb166-8"><a href="cap-cointegracion.html#cb166-8" tabindex="-1"></a></span>
+<span id="cb166-9"><a href="cap-cointegracion.html#cb166-9" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb166-10"><a href="cap-cointegracion.html#cb166-10" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="fu">rownames</span>(ardl_ru), ardl_ru), <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb166-11"><a href="cap-cointegracion.html#cb166-11" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serie&quot;</span>, <span class="st">&quot;ADF, nivel&quot;</span>, <span class="st">&quot;KPSS, nivel&quot;</span>,</span>
+<span id="cb166-12"><a href="cap-cointegracion.html#cb166-12" tabindex="-1"></a>                <span class="st">&quot;ADF, diferencia&quot;</span>, <span class="st">&quot;KPSS, diferencia&quot;</span>),</span>
+<span id="cb166-13"><a href="cap-cointegracion.html#cb166-13" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Pruebas de raíz unitaria de las series de Dinamarca.&quot;</span>,</span>
+<span id="cb166-14"><a href="cap-cointegracion.html#cb166-14" tabindex="-1"></a>                  <span class="st">&quot;Valores críticos al 5</span><span class="sc">\\</span><span class="st">%: ADF, $-2.93$; KPSS, $0.463$.&quot;</span>),</span>
+<span id="cb166-15"><a href="cap-cointegracion.html#cb166-15" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLorden">Cuadro 6.10: </span>Pruebas de raíz unitaria de las series de Dinamarca. Valores críticos al 5%: ADF, <span class="math inline">\(-2.93\)</span>; KPSS, <span class="math inline">\(0.463\)</span>.
+<span id="tab:ARDLorden">Cuadro 6.11: </span>Pruebas de raíz unitaria de las series de Dinamarca. Valores críticos al 5%: ADF, <span class="math inline">\(-2.93\)</span>; KPSS, <span class="math inline">\(0.463\)</span>.
 </caption>
 <thead>
 <tr>
@@ -2317,9 +2480,9 @@ IDE
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb166"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb166-1"><a href="cap-cointegracion.html#cb166-1" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(ardl_ru[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">2.93</span>), <span class="fu">all</span>(ardl_ru[<span class="sc">-</span><span class="dv">1</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">2.93</span>),</span>
-<span id="cb166-2"><a href="cap-cointegracion.html#cb166-2" tabindex="-1"></a>          ardl_ru[<span class="st">&quot;LRM&quot;</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">2.60</span>, ardl_ru[<span class="st">&quot;LRM&quot;</span>, <span class="dv">3</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">2.93</span>,</span>
-<span id="cb166-3"><a href="cap-cointegracion.html#cb166-3" tabindex="-1"></a>          <span class="fu">all</span>(ardl_ru[, <span class="dv">4</span>] <span class="sc">&lt;</span> <span class="fl">0.463</span>), ardl_ru[<span class="st">&quot;IDE&quot;</span>, <span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.463</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb167"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb167-1"><a href="cap-cointegracion.html#cb167-1" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(ardl_ru[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">2.93</span>), <span class="fu">all</span>(ardl_ru[<span class="sc">-</span><span class="dv">1</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">2.93</span>),</span>
+<span id="cb167-2"><a href="cap-cointegracion.html#cb167-2" tabindex="-1"></a>          ardl_ru[<span class="st">&quot;LRM&quot;</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> <span class="sc">-</span><span class="fl">2.60</span>, ardl_ru[<span class="st">&quot;LRM&quot;</span>, <span class="dv">3</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="fl">2.93</span>,</span>
+<span id="cb167-3"><a href="cap-cointegracion.html#cb167-3" tabindex="-1"></a>          <span class="fu">all</span>(ardl_ru[, <span class="dv">4</span>] <span class="sc">&lt;</span> <span class="fl">0.463</span>), ardl_ru[<span class="st">&quot;IDE&quot;</span>, <span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.463</span>)</span></code></pre></div>
 <p>Ninguna serie parece <span class="math inline">\(I(2)\)</span>. El caso menos claro es el dinero: en
 diferencias, la prueba ADF rechaza la raíz unitaria al 10% pero no al
 5%, mientras que la KPSS no rechaza la estacionariedad. En niveles, las
@@ -2329,21 +2492,21 @@ serie es <span class="math inline">\(I(0)\)</span> o <span class="math inline">\
 <p><strong>2. Selección del orden de rezagos.</strong> La función <code>auto_ardl()</code> estima
 todas las combinaciones de rezagos hasta un orden máximo y devuelve las
 que minimizan el criterio de información (por defecto, el AIC).</p>
-<div class="sourceCode" id="cb167"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb167-1"><a href="cap-cointegracion.html#cb167-1" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">auto_ardl</span>(LRM <span class="sc">~</span> LRY <span class="sc">+</span> IBO <span class="sc">+</span> IDE, <span class="at">data =</span> denmark, <span class="at">max_order =</span> <span class="dv">5</span>)</span>
-<span id="cb167-2"><a href="cap-cointegracion.html#cb167-2" tabindex="-1"></a></span>
-<span id="cb167-3"><a href="cap-cointegracion.html#cb167-3" tabindex="-1"></a><span class="co"># Las 5 mejores combinaciones de rezagos según el criterio AIC</span></span>
-<span id="cb167-4"><a href="cap-cointegracion.html#cb167-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb167-5"><a href="cap-cointegracion.html#cb167-5" tabindex="-1"></a>  <span class="fu">head</span>(models<span class="sc">$</span>top_orders, <span class="dv">5</span>),</span>
-<span id="cb167-6"><a href="cap-cointegracion.html#cb167-6" tabindex="-1"></a>  <span class="at">caption  =</span> <span class="fu">paste</span>(<span class="st">&quot;Cinco especificaciones ARDL con el menor criterio de&quot;</span>,</span>
-<span id="cb167-7"><a href="cap-cointegracion.html#cb167-7" tabindex="-1"></a>                   <span class="st">&quot;información (AIC). Las columnas indican el número de&quot;</span>,</span>
-<span id="cb167-8"><a href="cap-cointegracion.html#cb167-8" tabindex="-1"></a>                   <span class="st">&quot;rezagos de cada variable.&quot;</span>),</span>
-<span id="cb167-9"><a href="cap-cointegracion.html#cb167-9" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb167-10"><a href="cap-cointegracion.html#cb167-10" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">3</span>,</span>
-<span id="cb167-11"><a href="cap-cointegracion.html#cb167-11" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span></span>
-<span id="cb167-12"><a href="cap-cointegracion.html#cb167-12" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb168"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb168-1"><a href="cap-cointegracion.html#cb168-1" tabindex="-1"></a>models <span class="ot">&lt;-</span> <span class="fu">auto_ardl</span>(LRM <span class="sc">~</span> LRY <span class="sc">+</span> IBO <span class="sc">+</span> IDE, <span class="at">data =</span> denmark, <span class="at">max_order =</span> <span class="dv">5</span>)</span>
+<span id="cb168-2"><a href="cap-cointegracion.html#cb168-2" tabindex="-1"></a></span>
+<span id="cb168-3"><a href="cap-cointegracion.html#cb168-3" tabindex="-1"></a><span class="co"># Las 5 mejores combinaciones de rezagos según el criterio AIC</span></span>
+<span id="cb168-4"><a href="cap-cointegracion.html#cb168-4" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb168-5"><a href="cap-cointegracion.html#cb168-5" tabindex="-1"></a>  <span class="fu">head</span>(models<span class="sc">$</span>top_orders, <span class="dv">5</span>),</span>
+<span id="cb168-6"><a href="cap-cointegracion.html#cb168-6" tabindex="-1"></a>  <span class="at">caption  =</span> <span class="fu">paste</span>(<span class="st">&quot;Cinco especificaciones ARDL con el menor criterio de&quot;</span>,</span>
+<span id="cb168-7"><a href="cap-cointegracion.html#cb168-7" tabindex="-1"></a>                   <span class="st">&quot;información (AIC). Las columnas indican el número de&quot;</span>,</span>
+<span id="cb168-8"><a href="cap-cointegracion.html#cb168-8" tabindex="-1"></a>                   <span class="st">&quot;rezagos de cada variable.&quot;</span>),</span>
+<span id="cb168-9"><a href="cap-cointegracion.html#cb168-9" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb168-10"><a href="cap-cointegracion.html#cb168-10" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">3</span>,</span>
+<span id="cb168-11"><a href="cap-cointegracion.html#cb168-11" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span></span>
+<span id="cb168-12"><a href="cap-cointegracion.html#cb168-12" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLsel">Cuadro 6.11: </span>Cinco especificaciones ARDL con el menor criterio de información (AIC). Las columnas indican el número de rezagos de cada variable.
+<span id="tab:ARDLsel">Cuadro 6.12: </span>Cinco especificaciones ARDL con el menor criterio de información (AIC). Las columnas indican el número de rezagos de cada variable.
 </caption>
 <thead>
 <tr>
@@ -2452,23 +2615,23 @@ AIC
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb168"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb168-1"><a href="cap-cointegracion.html#cb168-1" tabindex="-1"></a>BestMod <span class="ot">&lt;-</span> models<span class="sc">$</span>best_model</span></code></pre></div>
+<div class="sourceCode" id="cb169"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb169-1"><a href="cap-cointegracion.html#cb169-1" tabindex="-1"></a>BestMod <span class="ot">&lt;-</span> models<span class="sc">$</span>best_model</span></code></pre></div>
 <p>El orden seleccionado es un
 <span class="math inline">\(ARDL(3, 1, 3, 2)\)</span>, donde los números son, en
 ese orden, los rezagos de <code>LRM</code>, <code>LRY</code>, <code>IBO</code> e <code>IDE</code>. El Cuadro
-<a href="cap-cointegracion.html#tab:ARDLest">6.12</a> reporta los coeficientes estimados de esa
+<a href="cap-cointegracion.html#tab:ARDLest">6.13</a> reporta los coeficientes estimados de esa
 especificación.</p>
-<div class="sourceCode" id="cb169"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb169-1"><a href="cap-cointegracion.html#cb169-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb169-2"><a href="cap-cointegracion.html#cb169-2" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">summary</span>(BestMod)),</span>
-<span id="cb169-3"><a href="cap-cointegracion.html#cb169-3" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Coef.&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
-<span id="cb169-4"><a href="cap-cointegracion.html#cb169-4" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Estimación del modelo $ARDL$ seleccionado para $LRM_t$.&quot;</span>,</span>
-<span id="cb169-5"><a href="cap-cointegracion.html#cb169-5" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
-<span id="cb169-6"><a href="cap-cointegracion.html#cb169-6" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb169-7"><a href="cap-cointegracion.html#cb169-7" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span></span>
-<span id="cb169-8"><a href="cap-cointegracion.html#cb169-8" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb170"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb170-1"><a href="cap-cointegracion.html#cb170-1" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb170-2"><a href="cap-cointegracion.html#cb170-2" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">summary</span>(BestMod)),</span>
+<span id="cb170-3"><a href="cap-cointegracion.html#cb170-3" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Coef.&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
+<span id="cb170-4"><a href="cap-cointegracion.html#cb170-4" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Estimación del modelo $ARDL$ seleccionado para $LRM_t$.&quot;</span>,</span>
+<span id="cb170-5"><a href="cap-cointegracion.html#cb170-5" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
+<span id="cb170-6"><a href="cap-cointegracion.html#cb170-6" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb170-7"><a href="cap-cointegracion.html#cb170-7" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span></span>
+<span id="cb170-8"><a href="cap-cointegracion.html#cb170-8" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLest">Cuadro 6.12: </span>Estimación del modelo <span class="math inline">\(ARDL\)</span> seleccionado para <span class="math inline">\(LRM_t\)</span>.
+<span id="tab:ARDLest">Cuadro 6.13: </span>Estimación del modelo <span class="math inline">\(ARDL\)</span> seleccionado para <span class="math inline">\(LRM_t\)</span>.
 </caption>
 <thead>
 <tr>
@@ -2716,19 +2879,19 @@ L(IDE, 2)
 información puede reordenarse en la forma de corrección de error, que
 separa la dinámica de corto plazo (los términos en diferencias) de la
 relación de largo plazo (los niveles rezagados).</p>
-<div class="sourceCode" id="cb170"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb170-1"><a href="cap-cointegracion.html#cb170-1" tabindex="-1"></a>UECM_BestMod <span class="ot">&lt;-</span> <span class="fu">uecm</span>(BestMod)</span>
-<span id="cb170-2"><a href="cap-cointegracion.html#cb170-2" tabindex="-1"></a></span>
-<span id="cb170-3"><a href="cap-cointegracion.html#cb170-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb170-4"><a href="cap-cointegracion.html#cb170-4" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">summary</span>(UECM_BestMod)),</span>
-<span id="cb170-5"><a href="cap-cointegracion.html#cb170-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Coef.&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
-<span id="cb170-6"><a href="cap-cointegracion.html#cb170-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Modelo de corrección de error no restringido (UECM) del $ARDL$ estimado.&quot;</span>,</span>
-<span id="cb170-7"><a href="cap-cointegracion.html#cb170-7" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
-<span id="cb170-8"><a href="cap-cointegracion.html#cb170-8" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb170-9"><a href="cap-cointegracion.html#cb170-9" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span></span>
-<span id="cb170-10"><a href="cap-cointegracion.html#cb170-10" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb171"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb171-1"><a href="cap-cointegracion.html#cb171-1" tabindex="-1"></a>UECM_BestMod <span class="ot">&lt;-</span> <span class="fu">uecm</span>(BestMod)</span>
+<span id="cb171-2"><a href="cap-cointegracion.html#cb171-2" tabindex="-1"></a></span>
+<span id="cb171-3"><a href="cap-cointegracion.html#cb171-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb171-4"><a href="cap-cointegracion.html#cb171-4" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">summary</span>(UECM_BestMod)),</span>
+<span id="cb171-5"><a href="cap-cointegracion.html#cb171-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Coef.&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
+<span id="cb171-6"><a href="cap-cointegracion.html#cb171-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Modelo de corrección de error no restringido (UECM) del $ARDL$ estimado.&quot;</span>,</span>
+<span id="cb171-7"><a href="cap-cointegracion.html#cb171-7" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
+<span id="cb171-8"><a href="cap-cointegracion.html#cb171-8" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb171-9"><a href="cap-cointegracion.html#cb171-9" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span></span>
+<span id="cb171-10"><a href="cap-cointegracion.html#cb171-10" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLuecm">Cuadro 6.13: </span>Modelo de corrección de error no restringido (UECM) del <span class="math inline">\(ARDL\)</span> estimado.
+<span id="tab:ARDLuecm">Cuadro 6.14: </span>Modelo de corrección de error no restringido (UECM) del <span class="math inline">\(ARDL\)</span> estimado.
 </caption>
 <thead>
 <tr>
@@ -2978,21 +3141,21 @@ restricción de largo plazo se obtiene el término de corrección de error
 equilibrio. Usamos el caso 2 de Pesaran, Shin y Smith
 <span class="citation">(<a href="bibliografía.html#ref-pesaranshinsmith2001">2001</a>)</span>, en el que la constante forma parte de la
 relación de largo plazo; por eso no aparece en el Cuadro
-<a href="cap-cointegracion.html#tab:ARDLrecm">6.14</a>. En el caso 3, en cambio, la constante queda fuera de
+<a href="cap-cointegracion.html#tab:ARDLrecm">6.15</a>. En el caso 3, en cambio, la constante queda fuera de
 esa relación, en la dinámica de corto plazo.</p>
-<div class="sourceCode" id="cb171"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb171-1"><a href="cap-cointegracion.html#cb171-1" tabindex="-1"></a>RECM_BestMod <span class="ot">&lt;-</span> <span class="fu">recm</span>(UECM_BestMod, <span class="at">case =</span> <span class="dv">2</span>)</span>
-<span id="cb171-2"><a href="cap-cointegracion.html#cb171-2" tabindex="-1"></a></span>
-<span id="cb171-3"><a href="cap-cointegracion.html#cb171-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb171-4"><a href="cap-cointegracion.html#cb171-4" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">summary</span>(RECM_BestMod)),</span>
-<span id="cb171-5"><a href="cap-cointegracion.html#cb171-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Coef.&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
-<span id="cb171-6"><a href="cap-cointegracion.html#cb171-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Modelo de corrección de error restringido (RECM) del $ARDL$ estimado.&quot;</span>,</span>
-<span id="cb171-7"><a href="cap-cointegracion.html#cb171-7" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
-<span id="cb171-8"><a href="cap-cointegracion.html#cb171-8" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb171-9"><a href="cap-cointegracion.html#cb171-9" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span></span>
-<span id="cb171-10"><a href="cap-cointegracion.html#cb171-10" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb172"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb172-1"><a href="cap-cointegracion.html#cb172-1" tabindex="-1"></a>RECM_BestMod <span class="ot">&lt;-</span> <span class="fu">recm</span>(UECM_BestMod, <span class="at">case =</span> <span class="dv">2</span>)</span>
+<span id="cb172-2"><a href="cap-cointegracion.html#cb172-2" tabindex="-1"></a></span>
+<span id="cb172-3"><a href="cap-cointegracion.html#cb172-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb172-4"><a href="cap-cointegracion.html#cb172-4" tabindex="-1"></a>  <span class="fu">coef</span>(<span class="fu">summary</span>(RECM_BestMod)),</span>
+<span id="cb172-5"><a href="cap-cointegracion.html#cb172-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Coef.&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
+<span id="cb172-6"><a href="cap-cointegracion.html#cb172-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Modelo de corrección de error restringido (RECM) del $ARDL$ estimado.&quot;</span>,</span>
+<span id="cb172-7"><a href="cap-cointegracion.html#cb172-7" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
+<span id="cb172-8"><a href="cap-cointegracion.html#cb172-8" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb172-9"><a href="cap-cointegracion.html#cb172-9" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span></span>
+<span id="cb172-10"><a href="cap-cointegracion.html#cb172-10" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLrecm">Cuadro 6.14: </span>Modelo de corrección de error restringido (RECM) del <span class="math inline">\(ARDL\)</span> estimado.
+<span id="tab:ARDLrecm">Cuadro 6.15: </span>Modelo de corrección de error restringido (RECM) del <span class="math inline">\(ARDL\)</span> estimado.
 </caption>
 <thead>
 <tr>
@@ -3180,9 +3343,9 @@ calculó con la distribución <span class="math inline">\(t\)</span> usual, que 
 relación de largo plazo. Lo correcto es la prueba <span class="math inline">\(t\)</span> de límites del siguiente paso.</p>
 <p><strong>5. Prueba de límites (<em>bounds test</em>).</strong> Antes de interpretar la
 relación de largo plazo debemos verificar que exista.</p>
-<div class="sourceCode" id="cb172"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb172-1"><a href="cap-cointegracion.html#cb172-1" tabindex="-1"></a>bt <span class="ot">&lt;-</span> <span class="fu">bounds_f_test</span>(BestMod, <span class="at">case =</span> <span class="dv">2</span>)</span>
-<span id="cb172-2"><a href="cap-cointegracion.html#cb172-2" tabindex="-1"></a></span>
-<span id="cb172-3"><a href="cap-cointegracion.html#cb172-3" tabindex="-1"></a>bt</span></code></pre></div>
+<div class="sourceCode" id="cb173"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb173-1"><a href="cap-cointegracion.html#cb173-1" tabindex="-1"></a>bt <span class="ot">&lt;-</span> <span class="fu">bounds_f_test</span>(BestMod, <span class="at">case =</span> <span class="dv">2</span>)</span>
+<span id="cb173-2"><a href="cap-cointegracion.html#cb173-2" tabindex="-1"></a></span>
+<span id="cb173-3"><a href="cap-cointegracion.html#cb173-3" tabindex="-1"></a>bt</span></code></pre></div>
 <pre><code>## 
 ##  Bounds F-test (Wald) for no cointegration
 ## 
@@ -3200,10 +3363,10 @@ los valores críticos de Pesaran, Shin y Smith <span class="citation">(<a href="
 para <span class="math inline">\(k = 3\)</span> regresores.</p>
 <p>Falta descartar el caso degenerado con la prueba <span class="math inline">\(t\)</span>, que está disponible para
 el caso 3:</p>
-<div class="sourceCode" id="cb174"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb174-1"><a href="cap-cointegracion.html#cb174-1" tabindex="-1"></a>bt_t <span class="ot">&lt;-</span> <span class="fu">bounds_t_test</span>(UECM_BestMod, <span class="at">case =</span> <span class="dv">3</span>)</span>
-<span id="cb174-2"><a href="cap-cointegracion.html#cb174-2" tabindex="-1"></a><span class="fu">stopifnot</span>(bt_t<span class="sc">$</span>p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">coef</span>(RECM_BestMod)[<span class="st">&quot;ect&quot;</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="dv">1</span>,</span>
-<span id="cb174-3"><a href="cap-cointegracion.html#cb174-3" tabindex="-1"></a>          <span class="fu">coef</span>(RECM_BestMod)[<span class="st">&quot;ect&quot;</span>] <span class="sc">&lt;</span> <span class="dv">0</span>)</span>
-<span id="cb174-4"><a href="cap-cointegracion.html#cb174-4" tabindex="-1"></a>bt_t</span></code></pre></div>
+<div class="sourceCode" id="cb175"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb175-1"><a href="cap-cointegracion.html#cb175-1" tabindex="-1"></a>bt_t <span class="ot">&lt;-</span> <span class="fu">bounds_t_test</span>(UECM_BestMod, <span class="at">case =</span> <span class="dv">3</span>)</span>
+<span id="cb175-2"><a href="cap-cointegracion.html#cb175-2" tabindex="-1"></a><span class="fu">stopifnot</span>(bt_t<span class="sc">$</span>p.value <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">coef</span>(RECM_BestMod)[<span class="st">&quot;ect&quot;</span>] <span class="sc">&gt;</span> <span class="sc">-</span><span class="dv">1</span>,</span>
+<span id="cb175-3"><a href="cap-cointegracion.html#cb175-3" tabindex="-1"></a>          <span class="fu">coef</span>(RECM_BestMod)[<span class="st">&quot;ect&quot;</span>] <span class="sc">&lt;</span> <span class="dv">0</span>)</span>
+<span id="cb175-4"><a href="cap-cointegracion.html#cb175-4" tabindex="-1"></a>bt_t</span></code></pre></div>
 <pre><code>## 
 ##  Bounds t-test for no cointegration
 ## 
@@ -3222,20 +3385,20 @@ plazo.</p>
 <p><strong>6. Multiplicadores de largo plazo.</strong> Se obtienen como el cociente entre
 la suma de los coeficientes de cada regresor y uno menos la suma de los
 coeficientes autorregresivos.</p>
-<div class="sourceCode" id="cb176"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb176-1"><a href="cap-cointegracion.html#cb176-1" tabindex="-1"></a>mult <span class="ot">&lt;-</span> <span class="fu">multipliers</span>(BestMod)</span>
-<span id="cb176-2"><a href="cap-cointegracion.html#cb176-2" tabindex="-1"></a></span>
-<span id="cb176-3"><a href="cap-cointegracion.html#cb176-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb176-4"><a href="cap-cointegracion.html#cb176-4" tabindex="-1"></a>  mult,</span>
-<span id="cb176-5"><a href="cap-cointegracion.html#cb176-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Término&quot;</span>, <span class="st">&quot;Estimado&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
-<span id="cb176-6"><a href="cap-cointegracion.html#cb176-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Multiplicadores de largo plazo del modelo $ARDL$ estimado.&quot;</span>,</span>
-<span id="cb176-7"><a href="cap-cointegracion.html#cb176-7" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
-<span id="cb176-8"><a href="cap-cointegracion.html#cb176-8" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb176-9"><a href="cap-cointegracion.html#cb176-9" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb176-10"><a href="cap-cointegracion.html#cb176-10" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span></span>
-<span id="cb176-11"><a href="cap-cointegracion.html#cb176-11" tabindex="-1"></a>)</span></code></pre></div>
+<div class="sourceCode" id="cb177"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb177-1"><a href="cap-cointegracion.html#cb177-1" tabindex="-1"></a>mult <span class="ot">&lt;-</span> <span class="fu">multipliers</span>(BestMod)</span>
+<span id="cb177-2"><a href="cap-cointegracion.html#cb177-2" tabindex="-1"></a></span>
+<span id="cb177-3"><a href="cap-cointegracion.html#cb177-3" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb177-4"><a href="cap-cointegracion.html#cb177-4" tabindex="-1"></a>  mult,</span>
+<span id="cb177-5"><a href="cap-cointegracion.html#cb177-5" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Término&quot;</span>, <span class="st">&quot;Estimado&quot;</span>, <span class="st">&quot;Error Est.&quot;</span>, <span class="st">&quot;Estad. $t$&quot;</span>, <span class="st">&quot;Prob. $(&gt;|t|)$&quot;</span>),</span>
+<span id="cb177-6"><a href="cap-cointegracion.html#cb177-6" tabindex="-1"></a>  <span class="at">caption   =</span> <span class="st">&quot;Multiplicadores de largo plazo del modelo $ARDL$ estimado.&quot;</span>,</span>
+<span id="cb177-7"><a href="cap-cointegracion.html#cb177-7" tabindex="-1"></a>  <span class="at">digits    =</span> <span class="dv">4</span>,</span>
+<span id="cb177-8"><a href="cap-cointegracion.html#cb177-8" tabindex="-1"></a>  <span class="at">booktabs  =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb177-9"><a href="cap-cointegracion.html#cb177-9" tabindex="-1"></a>  <span class="at">escape    =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb177-10"><a href="cap-cointegracion.html#cb177-10" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span></span>
+<span id="cb177-11"><a href="cap-cointegracion.html#cb177-11" tabindex="-1"></a>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLmult">Cuadro 6.15: </span>Multiplicadores de largo plazo del modelo <span class="math inline">\(ARDL\)</span> estimado.
+<span id="tab:ARDLmult">Cuadro 6.16: </span>Multiplicadores de largo plazo del modelo <span class="math inline">\(ARDL\)</span> estimado.
 </caption>
 <thead>
 <tr>
@@ -3327,7 +3490,7 @@ IDE
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb177"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb177-1"><a href="cap-cointegracion.html#cb177-1" tabindex="-1"></a>Result <span class="ot">&lt;-</span> <span class="fu">coint_eq</span>(BestMod, <span class="at">case =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="sourceCode" id="cb178"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb178-1"><a href="cap-cointegracion.html#cb178-1" tabindex="-1"></a>Result <span class="ot">&lt;-</span> <span class="fu">coint_eq</span>(BestMod, <span class="at">case =</span> <span class="dv">2</span>)</span></code></pre></div>
 <p>Los tres multiplicadores son significativos y sus signos son los que
 predice la teoría de la demanda de dinero. La elasticidad ingreso de
 largo plazo es prácticamente unitaria
@@ -3350,11 +3513,11 @@ semielasticidades y no elasticidades.</p>
 relación de largo plazo estimada: la distancia entre ambas líneas es
 precisamente el término de corrección de error cuyo coeficiente
 interpretamos arriba.</p>
-<div class="sourceCode" id="cb178"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb178-1"><a href="cap-cointegracion.html#cb178-1" tabindex="-1"></a>Datos <span class="ot">&lt;-</span> <span class="fu">cbind.zoo</span>(<span class="at">LRM =</span> denmark[,<span class="st">&quot;LRM&quot;</span>], Result)</span>
-<span id="cb178-2"><a href="cap-cointegracion.html#cb178-2" tabindex="-1"></a></span>
-<span id="cb178-3"><a href="cap-cointegracion.html#cb178-3" tabindex="-1"></a>Datos <span class="ot">&lt;-</span> <span class="fu">xts</span>(Datos)</span>
-<span id="cb178-4"><a href="cap-cointegracion.html#cb178-4" tabindex="-1"></a></span>
-<span id="cb178-5"><a href="cap-cointegracion.html#cb178-5" tabindex="-1"></a><span class="fu">plot</span>(Datos, <span class="at">legend.loc =</span> <span class="st">&quot;right&quot;</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;black&quot;</span>, <span class="st">&quot;firebrick2&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb179"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb179-1"><a href="cap-cointegracion.html#cb179-1" tabindex="-1"></a>Datos <span class="ot">&lt;-</span> <span class="fu">cbind.zoo</span>(<span class="at">LRM =</span> denmark[,<span class="st">&quot;LRM&quot;</span>], Result)</span>
+<span id="cb179-2"><a href="cap-cointegracion.html#cb179-2" tabindex="-1"></a></span>
+<span id="cb179-3"><a href="cap-cointegracion.html#cb179-3" tabindex="-1"></a>Datos <span class="ot">&lt;-</span> <span class="fu">xts</span>(Datos)</span>
+<span id="cb179-4"><a href="cap-cointegracion.html#cb179-4" tabindex="-1"></a></span>
+<span id="cb179-5"><a href="cap-cointegracion.html#cb179-5" tabindex="-1"></a><span class="fu">plot</span>(Datos, <span class="at">legend.loc =</span> <span class="st">&quot;right&quot;</span>, <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;black&quot;</span>, <span class="st">&quot;firebrick2&quot;</span>))</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig92"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig92-1.png" alt="Demanda real de dinero observada ($LRM_t$) y relación de cointegración estimada por el modelo ARDL" width="95%" />
 <p class="caption">
@@ -3365,49 +3528,49 @@ Figura 6.8: Demanda real de dinero observada (<span class="math inline">\(LRM_t\
 <div id="diagnóstico-y-robustez" class="section level4 hasAnchor" number="6.2.2.5">
 <h4><span class="header-section-number">6.2.2.5</span> Diagnóstico y robustez<a href="cap-cointegracion.html#diagnóstico-y-robustez" class="anchor-section" aria-label="Anchor link to header"></a></h4>
 <p>La prueba de límites supone que los errores no están autocorrelacionados,
-así que el diagnóstico no es un trámite. El Cuadro <a href="cap-cointegracion.html#tab:ARDLdiag">6.16</a>
+así que el diagnóstico no es un trámite. El Cuadro <a href="cap-cointegracion.html#tab:ARDLdiag">6.17</a>
 aplica las pruebas al modelo seleccionado y a una versión con una variable
 indicadora para el único residual atípico.</p>
-<div class="sourceCode" id="cb179"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb179-1"><a href="cap-cointegracion.html#cb179-1" tabindex="-1"></a>ardl_orden <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(models<span class="sc">$</span>best_order)</span>
-<span id="cb179-2"><a href="cap-cointegracion.html#cb179-2" tabindex="-1"></a>ardl_res   <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">rstandard</span>(BestMod))        <span class="co"># residual estandarizado</span></span>
-<span id="cb179-3"><a href="cap-cointegracion.html#cb179-3" tabindex="-1"></a>ardl_obs   <span class="ot">&lt;-</span> <span class="fu">which.max</span>(<span class="fu">abs</span>(ardl_res)) <span class="sc">+</span> <span class="fu">max</span>(ardl_orden)</span>
-<span id="cb179-4"><a href="cap-cointegracion.html#cb179-4" tabindex="-1"></a>ardl_fecha <span class="ot">&lt;-</span> <span class="fu">as.yearqtr</span>(<span class="fu">index</span>(denmark))[ardl_obs]</span>
-<span id="cb179-5"><a href="cap-cointegracion.html#cb179-5" tabindex="-1"></a></span>
-<span id="cb179-6"><a href="cap-cointegracion.html#cb179-6" tabindex="-1"></a>denmark_d <span class="ot">&lt;-</span> denmark</span>
-<span id="cb179-7"><a href="cap-cointegracion.html#cb179-7" tabindex="-1"></a>denmark_d<span class="sc">$</span>atip <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(denmark)) <span class="sc">==</span> ardl_obs)</span>
-<span id="cb179-8"><a href="cap-cointegracion.html#cb179-8" tabindex="-1"></a>ardl_d <span class="ot">&lt;-</span> <span class="fu">ardl</span>(LRM <span class="sc">~</span> LRY <span class="sc">+</span> IBO <span class="sc">+</span> IDE <span class="sc">|</span> atip, <span class="at">data =</span> denmark_d,</span>
-<span id="cb179-9"><a href="cap-cointegracion.html#cb179-9" tabindex="-1"></a>               <span class="at">order =</span> ardl_orden)</span>
-<span id="cb179-10"><a href="cap-cointegracion.html#cb179-10" tabindex="-1"></a></span>
-<span id="cb179-11"><a href="cap-cointegracion.html#cb179-11" tabindex="-1"></a>ardl_prueba <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">c</span>(</span>
-<span id="cb179-12"><a href="cap-cointegracion.html#cb179-12" tabindex="-1"></a>  <span class="at">bg   =</span> lmtest<span class="sc">::</span><span class="fu">bgtest</span>(m, <span class="at">order =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value,</span>
-<span id="cb179-13"><a href="cap-cointegracion.html#cb179-13" tabindex="-1"></a>  <span class="at">bp   =</span> lmtest<span class="sc">::</span><span class="fu">bptest</span>(m)<span class="sc">$</span>p.value,</span>
-<span id="cb179-14"><a href="cap-cointegracion.html#cb179-14" tabindex="-1"></a>  <span class="at">arch =</span> FinTS<span class="sc">::</span><span class="fu">ArchTest</span>(<span class="fu">as.numeric</span>(<span class="fu">residuals</span>(m)), <span class="at">lags =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value[[<span class="dv">1</span>]],</span>
-<span id="cb179-15"><a href="cap-cointegracion.html#cb179-15" tabindex="-1"></a>  <span class="at">jb   =</span> tseries<span class="sc">::</span><span class="fu">jarque.bera.test</span>(<span class="fu">as.numeric</span>(<span class="fu">residuals</span>(m)))<span class="sc">$</span>p.value)</span>
-<span id="cb179-16"><a href="cap-cointegracion.html#cb179-16" tabindex="-1"></a></span>
-<span id="cb179-17"><a href="cap-cointegracion.html#cb179-17" tabindex="-1"></a><span class="co"># Estabilidad de los coeficientes: CUSUM sobre residuales recursivos</span></span>
-<span id="cb179-18"><a href="cap-cointegracion.html#cb179-18" tabindex="-1"></a>ardl_X     <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">y =</span> <span class="fu">as.numeric</span>(BestMod<span class="sc">$</span>model[[<span class="dv">1</span>]]),</span>
-<span id="cb179-19"><a href="cap-cointegracion.html#cb179-19" tabindex="-1"></a>                         <span class="fu">model.matrix</span>(BestMod)[, <span class="sc">-</span><span class="dv">1</span>])</span>
-<span id="cb179-20"><a href="cap-cointegracion.html#cb179-20" tabindex="-1"></a>ardl_cusum <span class="ot">&lt;-</span> strucchange<span class="sc">::</span><span class="fu">sctest</span>(</span>
-<span id="cb179-21"><a href="cap-cointegracion.html#cb179-21" tabindex="-1"></a>  strucchange<span class="sc">::</span><span class="fu">efp</span>(y <span class="sc">~</span> ., <span class="at">data =</span> ardl_X, <span class="at">type =</span> <span class="st">&quot;Rec-CUSUM&quot;</span>))<span class="sc">$</span>p.value</span>
-<span id="cb179-22"><a href="cap-cointegracion.html#cb179-22" tabindex="-1"></a>ardl_reset <span class="ot">&lt;-</span> lmtest<span class="sc">::</span><span class="fu">resettest</span>(y <span class="sc">~</span> ., <span class="at">data =</span> ardl_X)<span class="sc">$</span>p.value</span>
-<span id="cb179-23"><a href="cap-cointegracion.html#cb179-23" tabindex="-1"></a></span>
-<span id="cb179-24"><a href="cap-cointegracion.html#cb179-24" tabindex="-1"></a>ardl_p1 <span class="ot">&lt;-</span> <span class="fu">ardl_prueba</span>(BestMod); ardl_p2 <span class="ot">&lt;-</span> <span class="fu">ardl_prueba</span>(ardl_d)</span>
-<span id="cb179-25"><a href="cap-cointegracion.html#cb179-25" tabindex="-1"></a></span>
-<span id="cb179-26"><a href="cap-cointegracion.html#cb179-26" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb179-27"><a href="cap-cointegracion.html#cb179-27" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
-<span id="cb179-28"><a href="cap-cointegracion.html#cb179-28" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Breusch-Godfrey (4 rezagos)&quot;</span>, <span class="st">&quot;Breusch-Pagan&quot;</span>, <span class="st">&quot;ARCH (4 rezagos)&quot;</span>,</span>
-<span id="cb179-29"><a href="cap-cointegracion.html#cb179-29" tabindex="-1"></a>      <span class="st">&quot;Jarque-Bera&quot;</span>, <span class="st">&quot;RESET de Ramsey&quot;</span>, <span class="st">&quot;CUSUM recursivo&quot;</span>),</span>
-<span id="cb179-30"><a href="cap-cointegracion.html#cb179-30" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Sin autocorrelación&quot;</span>, <span class="st">&quot;Varianza constante&quot;</span>, <span class="st">&quot;Sin efectos ARCH&quot;</span>,</span>
-<span id="cb179-31"><a href="cap-cointegracion.html#cb179-31" tabindex="-1"></a>      <span class="st">&quot;Normalidad&quot;</span>, <span class="st">&quot;Forma funcional correcta&quot;</span>, <span class="st">&quot;Coeficientes estables&quot;</span>),</span>
-<span id="cb179-32"><a href="cap-cointegracion.html#cb179-32" tabindex="-1"></a>    <span class="fu">fmt_p</span>(<span class="fu">c</span>(ardl_p1, ardl_reset, ardl_cusum)),</span>
-<span id="cb179-33"><a href="cap-cointegracion.html#cb179-33" tabindex="-1"></a>    <span class="fu">c</span>(<span class="fu">fmt_p</span>(ardl_p2), <span class="st">&quot;--&quot;</span>, <span class="st">&quot;--&quot;</span>)),</span>
-<span id="cb179-34"><a href="cap-cointegracion.html#cb179-34" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb179-35"><a href="cap-cointegracion.html#cb179-35" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Prueba&quot;</span>, <span class="st">&quot;$H_0$&quot;</span>, <span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Con indicadora&quot;</span>),</span>
-<span id="cb179-36"><a href="cap-cointegracion.html#cb179-36" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Diagnóstico del modelo ARDL (valores $p$).&quot;</span>,</span>
-<span id="cb179-37"><a href="cap-cointegracion.html#cb179-37" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;llrr&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb180"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb180-1"><a href="cap-cointegracion.html#cb180-1" tabindex="-1"></a>ardl_orden <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(models<span class="sc">$</span>best_order)</span>
+<span id="cb180-2"><a href="cap-cointegracion.html#cb180-2" tabindex="-1"></a>ardl_res   <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">rstandard</span>(BestMod))        <span class="co"># residual estandarizado</span></span>
+<span id="cb180-3"><a href="cap-cointegracion.html#cb180-3" tabindex="-1"></a>ardl_obs   <span class="ot">&lt;-</span> <span class="fu">which.max</span>(<span class="fu">abs</span>(ardl_res)) <span class="sc">+</span> <span class="fu">max</span>(ardl_orden)</span>
+<span id="cb180-4"><a href="cap-cointegracion.html#cb180-4" tabindex="-1"></a>ardl_fecha <span class="ot">&lt;-</span> <span class="fu">as.yearqtr</span>(<span class="fu">index</span>(denmark))[ardl_obs]</span>
+<span id="cb180-5"><a href="cap-cointegracion.html#cb180-5" tabindex="-1"></a></span>
+<span id="cb180-6"><a href="cap-cointegracion.html#cb180-6" tabindex="-1"></a>denmark_d <span class="ot">&lt;-</span> denmark</span>
+<span id="cb180-7"><a href="cap-cointegracion.html#cb180-7" tabindex="-1"></a>denmark_d<span class="sc">$</span>atip <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">seq_len</span>(<span class="fu">nrow</span>(denmark)) <span class="sc">==</span> ardl_obs)</span>
+<span id="cb180-8"><a href="cap-cointegracion.html#cb180-8" tabindex="-1"></a>ardl_d <span class="ot">&lt;-</span> <span class="fu">ardl</span>(LRM <span class="sc">~</span> LRY <span class="sc">+</span> IBO <span class="sc">+</span> IDE <span class="sc">|</span> atip, <span class="at">data =</span> denmark_d,</span>
+<span id="cb180-9"><a href="cap-cointegracion.html#cb180-9" tabindex="-1"></a>               <span class="at">order =</span> ardl_orden)</span>
+<span id="cb180-10"><a href="cap-cointegracion.html#cb180-10" tabindex="-1"></a></span>
+<span id="cb180-11"><a href="cap-cointegracion.html#cb180-11" tabindex="-1"></a>ardl_prueba <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">c</span>(</span>
+<span id="cb180-12"><a href="cap-cointegracion.html#cb180-12" tabindex="-1"></a>  <span class="at">bg   =</span> lmtest<span class="sc">::</span><span class="fu">bgtest</span>(m, <span class="at">order =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb180-13"><a href="cap-cointegracion.html#cb180-13" tabindex="-1"></a>  <span class="at">bp   =</span> lmtest<span class="sc">::</span><span class="fu">bptest</span>(m)<span class="sc">$</span>p.value,</span>
+<span id="cb180-14"><a href="cap-cointegracion.html#cb180-14" tabindex="-1"></a>  <span class="at">arch =</span> FinTS<span class="sc">::</span><span class="fu">ArchTest</span>(<span class="fu">as.numeric</span>(<span class="fu">residuals</span>(m)), <span class="at">lags =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value[[<span class="dv">1</span>]],</span>
+<span id="cb180-15"><a href="cap-cointegracion.html#cb180-15" tabindex="-1"></a>  <span class="at">jb   =</span> tseries<span class="sc">::</span><span class="fu">jarque.bera.test</span>(<span class="fu">as.numeric</span>(<span class="fu">residuals</span>(m)))<span class="sc">$</span>p.value)</span>
+<span id="cb180-16"><a href="cap-cointegracion.html#cb180-16" tabindex="-1"></a></span>
+<span id="cb180-17"><a href="cap-cointegracion.html#cb180-17" tabindex="-1"></a><span class="co"># Estabilidad de los coeficientes: CUSUM sobre residuales recursivos</span></span>
+<span id="cb180-18"><a href="cap-cointegracion.html#cb180-18" tabindex="-1"></a>ardl_X     <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(<span class="at">y =</span> <span class="fu">as.numeric</span>(BestMod<span class="sc">$</span>model[[<span class="dv">1</span>]]),</span>
+<span id="cb180-19"><a href="cap-cointegracion.html#cb180-19" tabindex="-1"></a>                         <span class="fu">model.matrix</span>(BestMod)[, <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb180-20"><a href="cap-cointegracion.html#cb180-20" tabindex="-1"></a>ardl_cusum <span class="ot">&lt;-</span> strucchange<span class="sc">::</span><span class="fu">sctest</span>(</span>
+<span id="cb180-21"><a href="cap-cointegracion.html#cb180-21" tabindex="-1"></a>  strucchange<span class="sc">::</span><span class="fu">efp</span>(y <span class="sc">~</span> ., <span class="at">data =</span> ardl_X, <span class="at">type =</span> <span class="st">&quot;Rec-CUSUM&quot;</span>))<span class="sc">$</span>p.value</span>
+<span id="cb180-22"><a href="cap-cointegracion.html#cb180-22" tabindex="-1"></a>ardl_reset <span class="ot">&lt;-</span> lmtest<span class="sc">::</span><span class="fu">resettest</span>(y <span class="sc">~</span> ., <span class="at">data =</span> ardl_X)<span class="sc">$</span>p.value</span>
+<span id="cb180-23"><a href="cap-cointegracion.html#cb180-23" tabindex="-1"></a></span>
+<span id="cb180-24"><a href="cap-cointegracion.html#cb180-24" tabindex="-1"></a>ardl_p1 <span class="ot">&lt;-</span> <span class="fu">ardl_prueba</span>(BestMod); ardl_p2 <span class="ot">&lt;-</span> <span class="fu">ardl_prueba</span>(ardl_d)</span>
+<span id="cb180-25"><a href="cap-cointegracion.html#cb180-25" tabindex="-1"></a></span>
+<span id="cb180-26"><a href="cap-cointegracion.html#cb180-26" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb180-27"><a href="cap-cointegracion.html#cb180-27" tabindex="-1"></a>  <span class="fu">data.frame</span>(</span>
+<span id="cb180-28"><a href="cap-cointegracion.html#cb180-28" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Breusch-Godfrey (4 rezagos)&quot;</span>, <span class="st">&quot;Breusch-Pagan&quot;</span>, <span class="st">&quot;ARCH (4 rezagos)&quot;</span>,</span>
+<span id="cb180-29"><a href="cap-cointegracion.html#cb180-29" tabindex="-1"></a>      <span class="st">&quot;Jarque-Bera&quot;</span>, <span class="st">&quot;RESET de Ramsey&quot;</span>, <span class="st">&quot;CUSUM recursivo&quot;</span>),</span>
+<span id="cb180-30"><a href="cap-cointegracion.html#cb180-30" tabindex="-1"></a>    <span class="fu">c</span>(<span class="st">&quot;Sin autocorrelación&quot;</span>, <span class="st">&quot;Varianza constante&quot;</span>, <span class="st">&quot;Sin efectos ARCH&quot;</span>,</span>
+<span id="cb180-31"><a href="cap-cointegracion.html#cb180-31" tabindex="-1"></a>      <span class="st">&quot;Normalidad&quot;</span>, <span class="st">&quot;Forma funcional correcta&quot;</span>, <span class="st">&quot;Coeficientes estables&quot;</span>),</span>
+<span id="cb180-32"><a href="cap-cointegracion.html#cb180-32" tabindex="-1"></a>    <span class="fu">fmt_p</span>(<span class="fu">c</span>(ardl_p1, ardl_reset, ardl_cusum)),</span>
+<span id="cb180-33"><a href="cap-cointegracion.html#cb180-33" tabindex="-1"></a>    <span class="fu">c</span>(<span class="fu">fmt_p</span>(ardl_p2), <span class="st">&quot;--&quot;</span>, <span class="st">&quot;--&quot;</span>)),</span>
+<span id="cb180-34"><a href="cap-cointegracion.html#cb180-34" tabindex="-1"></a>  <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb180-35"><a href="cap-cointegracion.html#cb180-35" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Prueba&quot;</span>, <span class="st">&quot;$H_0$&quot;</span>, <span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Con indicadora&quot;</span>),</span>
+<span id="cb180-36"><a href="cap-cointegracion.html#cb180-36" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Diagnóstico del modelo ARDL (valores $p$).&quot;</span>,</span>
+<span id="cb180-37"><a href="cap-cointegracion.html#cb180-37" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;llrr&quot;</span>))</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLdiag">Cuadro 6.16: </span>Diagnóstico del modelo ARDL (valores <span class="math inline">\(p\)</span>).
+<span id="tab:ARDLdiag">Cuadro 6.17: </span>Diagnóstico del modelo ARDL (valores <span class="math inline">\(p\)</span>).
 </caption>
 <thead>
 <tr>
@@ -3519,32 +3682,32 @@ Al incluir la variable indicadora, la normalidad ya no se rechaza.</p>
 <p>Queda por ver si las conclusiones dependen de esa observación, del número
 de rezagos o del tamaño de la muestra, que es de sólo
 52 observaciones para 13
-coeficientes. El Cuadro <a href="cap-cointegracion.html#tab:ARDLrob">6.17</a> compara el modelo con el que
+coeficientes. El Cuadro <a href="cap-cointegracion.html#tab:ARDLrob">6.18</a> compara el modelo con el que
 incluye la indicadora y con el que elige el criterio BIC, más austero.</p>
-<div class="sourceCode" id="cb180"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb180-1"><a href="cap-cointegracion.html#cb180-1" tabindex="-1"></a>ardl_b <span class="ot">&lt;-</span> <span class="fu">auto_ardl</span>(LRM <span class="sc">~</span> LRY <span class="sc">+</span> IBO <span class="sc">+</span> IDE, <span class="at">data =</span> denmark, <span class="at">max_order =</span> <span class="dv">5</span>,</span>
-<span id="cb180-2"><a href="cap-cointegracion.html#cb180-2" tabindex="-1"></a>                    <span class="at">selection =</span> <span class="st">&quot;BIC&quot;</span>)<span class="sc">$</span>best_model</span>
-<span id="cb180-3"><a href="cap-cointegracion.html#cb180-3" tabindex="-1"></a></span>
-<span id="cb180-4"><a href="cap-cointegracion.html#cb180-4" tabindex="-1"></a>ardl_fila <span class="ot">&lt;-</span> <span class="cf">function</span>(m) {</span>
-<span id="cb180-5"><a href="cap-cointegracion.html#cb180-5" tabindex="-1"></a>  mu <span class="ot">&lt;-</span> <span class="fu">multipliers</span>(m)</span>
-<span id="cb180-6"><a href="cap-cointegracion.html#cb180-6" tabindex="-1"></a>  k  <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">&quot;LRY&quot;</span>, <span class="st">&quot;IBO&quot;</span>, <span class="st">&quot;IDE&quot;</span>), mu<span class="sc">$</span>Term)</span>
-<span id="cb180-7"><a href="cap-cointegracion.html#cb180-7" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%.2f (%.2f)&quot;</span>, mu<span class="sc">$</span>Estimate[k], mu[[<span class="st">&quot;Std. Error&quot;</span>]][k]),</span>
-<span id="cb180-8"><a href="cap-cointegracion.html#cb180-8" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">&quot;%.2f&quot;</span>, <span class="fu">coef</span>(<span class="fu">recm</span>(m, <span class="at">case =</span> <span class="dv">2</span>))[<span class="st">&quot;ect&quot;</span>]),</span>
-<span id="cb180-9"><a href="cap-cointegracion.html#cb180-9" tabindex="-1"></a>    <span class="fu">fmt_p</span>(<span class="fu">as.numeric</span>(<span class="fu">bounds_f_test</span>(m, <span class="at">case =</span> <span class="dv">2</span>)<span class="sc">$</span>p.value)),</span>
-<span id="cb180-10"><a href="cap-cointegracion.html#cb180-10" tabindex="-1"></a>    <span class="fu">fmt_p</span>(lmtest<span class="sc">::</span><span class="fu">bgtest</span>(m, <span class="at">order =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value))</span>
-<span id="cb180-11"><a href="cap-cointegracion.html#cb180-11" tabindex="-1"></a>}</span>
-<span id="cb180-12"><a href="cap-cointegracion.html#cb180-12" tabindex="-1"></a></span>
-<span id="cb180-13"><a href="cap-cointegracion.html#cb180-13" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb180-14"><a href="cap-cointegracion.html#cb180-14" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">c</span>(<span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;AIC con indicadora&quot;</span>, <span class="st">&quot;BIC&quot;</span>),</span>
-<span id="cb180-15"><a href="cap-cointegracion.html#cb180-15" tabindex="-1"></a>        <span class="fu">rbind</span>(<span class="fu">ardl_fila</span>(BestMod), <span class="fu">ardl_fila</span>(ardl_d), <span class="fu">ardl_fila</span>(ardl_b))),</span>
-<span id="cb180-16"><a href="cap-cointegracion.html#cb180-16" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Ingreso&quot;</span>, <span class="st">&quot;Tasa de bonos&quot;</span>, <span class="st">&quot;Tasa de depósitos&quot;</span>,</span>
-<span id="cb180-17"><a href="cap-cointegracion.html#cb180-17" tabindex="-1"></a>                <span class="st">&quot;Ajuste&quot;</span>, <span class="st">&quot;Límites&quot;</span>, <span class="st">&quot;BG(4)&quot;</span>),</span>
-<span id="cb180-18"><a href="cap-cointegracion.html#cb180-18" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Multiplicadores de largo plazo (error estándar entre&quot;</span>,</span>
-<span id="cb180-19"><a href="cap-cointegracion.html#cb180-19" tabindex="-1"></a>                  <span class="st">&quot;paréntesis), coeficiente de ajuste y valores $p$ de la&quot;</span>,</span>
-<span id="cb180-20"><a href="cap-cointegracion.html#cb180-20" tabindex="-1"></a>                  <span class="st">&quot;prueba de límites y de Breusch-Godfrey.&quot;</span>),</span>
-<span id="cb180-21"><a href="cap-cointegracion.html#cb180-21" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;lrrrrrr&quot;</span>))</span></code></pre></div>
+<div class="sourceCode" id="cb181"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb181-1"><a href="cap-cointegracion.html#cb181-1" tabindex="-1"></a>ardl_b <span class="ot">&lt;-</span> <span class="fu">auto_ardl</span>(LRM <span class="sc">~</span> LRY <span class="sc">+</span> IBO <span class="sc">+</span> IDE, <span class="at">data =</span> denmark, <span class="at">max_order =</span> <span class="dv">5</span>,</span>
+<span id="cb181-2"><a href="cap-cointegracion.html#cb181-2" tabindex="-1"></a>                    <span class="at">selection =</span> <span class="st">&quot;BIC&quot;</span>)<span class="sc">$</span>best_model</span>
+<span id="cb181-3"><a href="cap-cointegracion.html#cb181-3" tabindex="-1"></a></span>
+<span id="cb181-4"><a href="cap-cointegracion.html#cb181-4" tabindex="-1"></a>ardl_fila <span class="ot">&lt;-</span> <span class="cf">function</span>(m) {</span>
+<span id="cb181-5"><a href="cap-cointegracion.html#cb181-5" tabindex="-1"></a>  mu <span class="ot">&lt;-</span> <span class="fu">multipliers</span>(m)</span>
+<span id="cb181-6"><a href="cap-cointegracion.html#cb181-6" tabindex="-1"></a>  k  <span class="ot">&lt;-</span> <span class="fu">match</span>(<span class="fu">c</span>(<span class="st">&quot;LRY&quot;</span>, <span class="st">&quot;IBO&quot;</span>, <span class="st">&quot;IDE&quot;</span>), mu<span class="sc">$</span>Term)</span>
+<span id="cb181-7"><a href="cap-cointegracion.html#cb181-7" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">sprintf</span>(<span class="st">&quot;%.2f (%.2f)&quot;</span>, mu<span class="sc">$</span>Estimate[k], mu[[<span class="st">&quot;Std. Error&quot;</span>]][k]),</span>
+<span id="cb181-8"><a href="cap-cointegracion.html#cb181-8" tabindex="-1"></a>    <span class="fu">sprintf</span>(<span class="st">&quot;%.2f&quot;</span>, <span class="fu">coef</span>(<span class="fu">recm</span>(m, <span class="at">case =</span> <span class="dv">2</span>))[<span class="st">&quot;ect&quot;</span>]),</span>
+<span id="cb181-9"><a href="cap-cointegracion.html#cb181-9" tabindex="-1"></a>    <span class="fu">fmt_p</span>(<span class="fu">as.numeric</span>(<span class="fu">bounds_f_test</span>(m, <span class="at">case =</span> <span class="dv">2</span>)<span class="sc">$</span>p.value)),</span>
+<span id="cb181-10"><a href="cap-cointegracion.html#cb181-10" tabindex="-1"></a>    <span class="fu">fmt_p</span>(lmtest<span class="sc">::</span><span class="fu">bgtest</span>(m, <span class="at">order =</span> <span class="dv">4</span>)<span class="sc">$</span>p.value))</span>
+<span id="cb181-11"><a href="cap-cointegracion.html#cb181-11" tabindex="-1"></a>}</span>
+<span id="cb181-12"><a href="cap-cointegracion.html#cb181-12" tabindex="-1"></a></span>
+<span id="cb181-13"><a href="cap-cointegracion.html#cb181-13" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb181-14"><a href="cap-cointegracion.html#cb181-14" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">c</span>(<span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;AIC con indicadora&quot;</span>, <span class="st">&quot;BIC&quot;</span>),</span>
+<span id="cb181-15"><a href="cap-cointegracion.html#cb181-15" tabindex="-1"></a>        <span class="fu">rbind</span>(<span class="fu">ardl_fila</span>(BestMod), <span class="fu">ardl_fila</span>(ardl_d), <span class="fu">ardl_fila</span>(ardl_b))),</span>
+<span id="cb181-16"><a href="cap-cointegracion.html#cb181-16" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Ingreso&quot;</span>, <span class="st">&quot;Tasa de bonos&quot;</span>, <span class="st">&quot;Tasa de depósitos&quot;</span>,</span>
+<span id="cb181-17"><a href="cap-cointegracion.html#cb181-17" tabindex="-1"></a>                <span class="st">&quot;Ajuste&quot;</span>, <span class="st">&quot;Límites&quot;</span>, <span class="st">&quot;BG(4)&quot;</span>),</span>
+<span id="cb181-18"><a href="cap-cointegracion.html#cb181-18" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Multiplicadores de largo plazo (error estándar entre&quot;</span>,</span>
+<span id="cb181-19"><a href="cap-cointegracion.html#cb181-19" tabindex="-1"></a>                  <span class="st">&quot;paréntesis), coeficiente de ajuste y valores $p$ de la&quot;</span>,</span>
+<span id="cb181-20"><a href="cap-cointegracion.html#cb181-20" tabindex="-1"></a>                  <span class="st">&quot;prueba de límites y de Breusch-Godfrey.&quot;</span>),</span>
+<span id="cb181-21"><a href="cap-cointegracion.html#cb181-21" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;lrrrrrr&quot;</span>))</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARDLrob">Cuadro 6.17: </span>Multiplicadores de largo plazo (error estándar entre paréntesis), coeficiente de ajuste y valores <span class="math inline">\(p\)</span> de la prueba de límites y de Breusch-Godfrey.
+<span id="tab:ARDLrob">Cuadro 6.18: </span>Multiplicadores de largo plazo (error estándar entre paréntesis), coeficiente de ajuste y valores <span class="math inline">\(p\)</span> de la prueba de límites y de Breusch-Godfrey.
 </caption>
 <thead>
 <tr>
@@ -3643,9 +3806,9 @@ BIC
 </tr>
 </tbody>
 </table>
-<div class="sourceCode" id="cb181"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb181-1"><a href="cap-cointegracion.html#cb181-1" tabindex="-1"></a><span class="co"># Valor p de la prueba de límites simulado para el tamaño de esta muestra</span></span>
-<span id="cb181-2"><a href="cap-cointegracion.html#cb181-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
-<span id="cb181-3"><a href="cap-cointegracion.html#cb181-3" tabindex="-1"></a>ardl_exacto <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">bounds_f_test</span>(BestMod, <span class="at">case =</span> <span class="dv">2</span>, <span class="at">exact =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value)</span></code></pre></div>
+<div class="sourceCode" id="cb182"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb182-1"><a href="cap-cointegracion.html#cb182-1" tabindex="-1"></a><span class="co"># Valor p de la prueba de límites simulado para el tamaño de esta muestra</span></span>
+<span id="cb182-2"><a href="cap-cointegracion.html#cb182-2" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb182-3"><a href="cap-cointegracion.html#cb182-3" tabindex="-1"></a>ardl_exacto <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(<span class="fu">bounds_f_test</span>(BestMod, <span class="at">case =</span> <span class="dv">2</span>, <span class="at">exact =</span> <span class="cn">TRUE</span>)<span class="sc">$</span>p.value)</span></code></pre></div>
 <p><strong>Conclusión del ejemplo.</strong> En Dinamarca, entre 1974 y 1987, la demanda
 real de dinero mantuvo una relación de largo plazo con el ingreso y las
 tasas de interés. La evidencia resiste el ajuste por muestra pequeña (el
