@@ -404,7 +404,7 @@ existe el enfoque de la importancia del tiempo, el cual consiste en
 reconocer cómo lo que sucede hoy es afectado por lo que pasó ayer o, en
 general, en períodos pasados, o cómo lo que pasa hoy afectará los
 eventos futuros. Por otro lado, existe el enfoque del análisis
-frecuentista o de frecuencia, mediante el cual se busca reconocer la
+en el dominio de la frecuencia, mediante el cual se busca reconocer la
 importancia que tienen para los investigadores los ciclos –por ejemplo,
 ciclos estacionales, momentos de crisis económicas, etc.–.</p>
 </div>
@@ -493,7 +493,7 @@ economía en relación con el año anterior.</p>
 <span id="cb5-10"><a href="cap-eqdiff.html#cb5-10" tabindex="-1"></a><span class="fu">plot</span>(ICC_LAG, <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="st">&quot;blue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Índice&quot;</span>, </span>
 <span id="cb5-11"><a href="cap-eqdiff.html#cb5-11" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylim =</span> lim_icc)</span>
 <span id="cb5-12"><a href="cap-eqdiff.html#cb5-12" tabindex="-1"></a><span class="co"># Leyenda</span></span>
-<span id="cb5-13"><a href="cap-eqdiff.html#cb5-13" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;ICC&quot;</span>,<span class="st">&quot;ICC lag&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">lty =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, </span>
+<span id="cb5-13"><a href="cap-eqdiff.html#cb5-13" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;ICC&quot;</span>,<span class="st">&quot;Situación actual contra hace 12 meses&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">lty =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">1</span>, </span>
 <span id="cb5-14"><a href="cap-eqdiff.html#cb5-14" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;red&quot;</span>, <span class="st">&quot;blue&quot;</span>))</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig2"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/fig2-1.png" alt="Índice de Confianza del Consumidor (ICC): General y resultado de ¿Cómo considera usted la situación económica del país hoy en día comparada con la de hace 12 meses? (puntos), Ene.2002-May.2026" width="672" />
@@ -515,9 +515,9 @@ desempeño de la economía.</p>
 <p>Como tercer ejemplo se muestra la evolución de dos series. La Figura
 <a href="cap-eqdiff.html#fig:fig3">2.3</a> ilustra el comportamiento reciente de dos indicadores
 que son referencia para los inversionistas. Por un lado, se ubica el
-índice de Precios y Cotizaciones de la BMV (IPC), el cual refleja el
-valor de las acciones de empresas que cotizan en la BMV y el volumen de
-acciones comercializadas, en conjunto. En el mundo de las finanzas se ha
+índice de Precios y Cotizaciones de la BMV (IPC), el cual resume los
+precios de las acciones de las principales empresas que cotizan en la BMV,
+ponderados por su valor de capitalización. En el mundo de las finanzas se ha
 interpretado que el IPC refleja el rendimiento del capital promedio
 invertido en las empresas que cotizan en la BMV.</p>
 <div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="cap-eqdiff.html#cb7-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">2</span>))</span>
@@ -569,8 +569,17 @@ Figura 2.4: Índice del Índice de Precios y Cotizaciones de la Bolsa Mexicana d
 </div>
 <div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="cap-eqdiff.html#cb10-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">new =</span> F)</span></code></pre></div>
 <p>En la perspectiva de la Figura <a href="cap-eqdiff.html#fig:fig4">2.4</a> se puede apreciar que el
-TDC no es tan rentable, ya que una inversión en la BMV mediante el IPC,
-en el largo plazo, muestra más rendimientos. Asimismo, la Figura
+IPC se apreció mucho más que el dólar: entre enero de 2002 y
+mayo de 2026 el índice se multiplicó por
+9.9 y el TDC por
+1.9. Esta comparación requiere dos
+cautelas. No mide por completo la rentabilidad, porque deja fuera los
+dividendos de las acciones y los intereses que ganaría un depósito en
+dólares. Y depende del mes que se elige como base: con un punto de partida
+posterior, por ejemplo enero de 2008, la ventaja del IPC es mucho menor
+(2.4
+contra 1.6
+veces). Asimismo, la Figura
 <a href="cap-eqdiff.html#fig:fig4">2.4</a> ilustra que en ambas series se observa un dominio de la
 condición de tiempo y no uno de la frecuencia. Es decir, tanto el IPC
 como el TDC no responden a condiciones como ciclos o temporadas que sí
@@ -582,15 +591,15 @@ datos de alta frecuencia y de comportamiento no regular. En la Figura
 de IGAE de la actividad total, el IPC y el TDC.</p>
 <div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="cap-eqdiff.html#cb11-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">1</span>))</span>
 <span id="cb11-2"><a href="cap-eqdiff.html#cb11-2" tabindex="-1"></a><span class="co"># Indicador Global de la Actividad Económica, base 2018</span></span>
-<span id="cb11-3"><a href="cap-eqdiff.html#cb11-3" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(IGAE_2018), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
+<span id="cb11-3"><a href="cap-eqdiff.html#cb11-3" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">100</span><span class="sc">*</span><span class="fu">diff</span>(<span class="fu">log</span>(IGAE_2018), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
 <span id="cb11-4"><a href="cap-eqdiff.html#cb11-4" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Var. %&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
 <span id="cb11-5"><a href="cap-eqdiff.html#cb11-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Indicador Global de la Actividad Económica&quot;</span>)</span>
 <span id="cb11-6"><a href="cap-eqdiff.html#cb11-6" tabindex="-1"></a><span class="co"># Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores</span></span>
-<span id="cb11-7"><a href="cap-eqdiff.html#cb11-7" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(IPC_BMV), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, </span>
+<span id="cb11-7"><a href="cap-eqdiff.html#cb11-7" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">100</span><span class="sc">*</span><span class="fu">diff</span>(<span class="fu">log</span>(IPC_BMV), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, </span>
 <span id="cb11-8"><a href="cap-eqdiff.html#cb11-8" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkgreen&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Var. %&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, </span>
 <span id="cb11-9"><a href="cap-eqdiff.html#cb11-9" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Índice de Precios y Cotizaciones BMV&quot;</span>)</span>
 <span id="cb11-10"><a href="cap-eqdiff.html#cb11-10" tabindex="-1"></a><span class="co"># Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera</span></span>
-<span id="cb11-11"><a href="cap-eqdiff.html#cb11-11" tabindex="-1"></a><span class="fu">plot</span>(<span class="fu">diff</span>(<span class="fu">log</span>(TDC), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
+<span id="cb11-11"><a href="cap-eqdiff.html#cb11-11" tabindex="-1"></a><span class="fu">plot</span>(<span class="dv">100</span><span class="sc">*</span><span class="fu">diff</span>(<span class="fu">log</span>(TDC), <span class="at">lag =</span> <span class="dv">1</span>), <span class="at">type =</span> <span class="st">&quot;l&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>,</span>
 <span id="cb11-12"><a href="cap-eqdiff.html#cb11-12" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Var. %&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
 <span id="cb11-13"><a href="cap-eqdiff.html#cb11-13" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Tipo de Cambio&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig5"></span>
@@ -635,12 +644,18 @@ distintos tipos de rendimientos. Es decir, un inversionista promedio
 bolsa o en el dólar) puede comparar cuál de las tres alternativas le
 resulta más redituable en función de sus preferencias.</p>
 <p>Nótese que la dinámica de las variaciones de cada una de las series es
-significativamente diferente. Destaca que el TDC es una de las variables
-que, en general, no muestra grandes cambios a lo largo del tiempo. No
-obstante, se han observado cambios radicales, cuando menos en el año
-2008 y durante la pandemia de COVID-19. Esta situación también se ha
-observado para el IPC. En cambio, el IGAE muestra un comportamiento más
-estable o estacionario –concepto que abordaremos más adelante–.</p>
+significativamente diferente.</p>
+<p>La más volátil es el IPC: la desviación estándar de su variación mensual es
+de 4.7%. Las del IGAE y el TDC son parecidas entre sí
+(3% y 2.8%), pero de
+naturaleza distinta. En el IGAE la mayor parte de los movimientos se repite
+cada año en los mismos meses: el mes del calendario explica
+60% de su variación. Es decir, son
+estacionales y predecibles. En el TDC los periodos de calma se
+interrumpen con cambios abruptos, como los de 2008 y la pandemia de
+COVID-19, que también se observan en el IPC. A pesar de estas diferencias,
+las tres series de variaciones fluctúan alrededor de un nivel constante, un
+rasgo de las series estacionarias, concepto que abordaremos más adelante.</p>
 </div>
 <div id="ecuaciones-en-diferencia-para-procesos-deterministas" class="section level2 hasAnchor" number="2.3">
 <h2><span class="header-section-number">2.3</span> Ecuaciones en Diferencia para procesos deterministas<a href="cap-eqdiff.html#ecuaciones-en-diferencia-para-procesos-deterministas" class="anchor-section" aria-label="Anchor link to header"></a></h2>
@@ -801,8 +816,9 @@ una suma geométrica que acumula el efecto de la constante. Ambos
 dependen de potencias de <span class="math inline">\(a_1\)</span>, y de ahí que la condición
 <span class="math inline">\(\lvert a_1 \rvert &lt; 1\)</span> –que detallaremos más adelante– gobierne por sí
 sola la convergencia: si se cumple, el peso del valor inicial se
-desvanece y la suma converge; si no, ninguno de los dos términos se
-estabiliza.</p>
+desvanece y la suma converge; si <span class="math inline">\(\lvert a_1 \rvert &gt; 1\)</span>, ninguno de los dos términos se
+estabiliza. En el caso límite <span class="math inline">\(a_1 = 1\)</span> el valor inicial persiste sin cambio y la
+suma crece linealmente, a razón de <span class="math inline">\(a_0\)</span> por periodo.</p>
 <p>Vale la pena fijar la terminología que usaremos. La ecuación
 <a href="cap-eqdiff.html#eq:EDPO">(2.7)</a> es <strong>lineal</strong> porque <span class="math inline">\(Z\)</span> aparece siempre elevada a la
 primera potencia, y es de <strong>primer orden</strong> porque sólo interviene un
@@ -852,8 +868,7 @@ Ecuación en Diferencia planteada en la ecuación <a href="cap-eqdiff.html#eq:ED
 solución aún no es general, en el sentido de que sea válida para
 cualquier tipo de proceso: convergente o divergente. Dicha convergencia
 o divergencia estará determinada por el parámetro <span class="math inline">\(a_1\)</span>. No debe pasar
-desapercibido que cuando <span class="math inline">\(t \rightarrow \infty\)</span> o cuando la muestra es
-muy grande (lo que es equivalente), podemos decir que la solución solo
+desapercibido que cuando <span class="math inline">\(t \rightarrow \infty\)</span>, podemos decir que la solución solo
 puede converger a la siguiente expresión cuando se considera que
 <span class="math inline">\(|a_1| &lt; 1\)</span>:</p>
 <p><span class="math display" id="eq:trayec">\[\begin{equation}
@@ -862,15 +877,20 @@ puede converger a la siguiente expresión cuando se considera que
 \end{equation}\]</span></p>
 <p>Retomemos ahora el caso general descrito en la ecuación <a href="cap-eqdiff.html#eq:PROC01">(2.11)</a>
 y determinemos una solución general en la cual <span class="math inline">\(a_1 \neq 1\)</span> y
-<span class="math inline">\(t = \ldots, -2, -1, 0, 1, 2, \ldots\)</span>. Para ello, observemos que el
-siguiente componente en la ecuación mencionada se puede interpretar como
-la suma infinita de términos descritos como:</p>
+<span class="math inline">\(t = \ldots, -2, -1, 0, 1, 2, \ldots\)</span>. Una forma directa de obtener la parte
+constante es buscar un valor <span class="math inline">\(\bar{Z}\)</span> que no cambie en el tiempo: si
+<span class="math inline">\(\bar{Z} = a_0 + a_1 \bar{Z}\)</span>, entonces <span class="math inline">\(\bar{Z} = a_0 / (1 - a_1)\)</span>, que
+existe siempre que <span class="math inline">\(a_1 \neq 1\)</span>. En el caso particular en que <span class="math inline">\(|a_1| &lt; 1\)</span>,
+ese componente también se puede interpretar como la suma infinita de
+términos descritos como:</p>
 <p><span class="math display" id="eq:SUMINF">\[\begin{eqnarray}
     \frac{1}{1 - a_1} &amp; = &amp; 1 + a_1 + a_1^2 + \ldots + a_1^t + \ldots \nonumber \\
     &amp; = &amp; \sum_{i = 0}^{\infty} a_1^{i}
     \tag{2.19}
 \end{eqnarray}\]</span></p>
-<p>Donde claramente es necesario que <span class="math inline">\(|a_1| &lt; 1\)</span>. Por lo tanto, sólo
+<p>Donde claramente es necesario que <span class="math inline">\(|a_1| &lt; 1\)</span>; si <span class="math inline">\(|a_1| &gt; 1\)</span> la suma no
+converge, pero la solución constante <span class="math inline">\(a_0/(1 - a_1)\)</span> sigue siendo válida y
+el proceso se aleja de ella. Por lo tanto, sólo
 faltaría determinar el valor de la constante <span class="math inline">\(s\)</span> en la ecuación
 <a href="cap-eqdiff.html#eq:PROC01">(2.11)</a> de la siguiente forma, supongamos que observamos el
 proceso en el momento inicial, por lo que es posible determinar el valor
@@ -1318,8 +1338,12 @@ evoluciona como <span class="math inline">\(r^t\)</span>: se amortigua si <span 
 Finalmente, el ángulo <span class="math inline">\(\theta\)</span> se recupera de las relaciones
 anteriores:</p>
 <p><span class="math display">\[\begin{equation*}
-    \theta = cos^{-1}\left( \frac{u}{s} \right) = sen^{-1}\left( \frac{v}{s} \right)
+    \theta = cos^{-1}\left( \frac{u}{s} \right), \qquad \theta \in (0, \pi)
 \end{equation*}\]</span></p>
+<p>Conviene usar el coseno y no el seno. Aunque <span class="math inline">\(sen(\theta) = v/s\)</span>, la función
+<span class="math inline">\(sen^{-1}\)</span> sólo devuelve ángulos entre <span class="math inline">\(-\pi/2\)</span> y <span class="math inline">\(\pi/2\)</span>, de modo que daría
+un valor equivocado cuando <span class="math inline">\(u &lt; 0\)</span>, es decir, cuando <span class="math inline">\(\theta\)</span> es mayor que
+<span class="math inline">\(\pi/2\)</span>.</p>
 <p><strong>Caso III</strong>. Ahora revisemos el caso en el que <span class="math inline">\(a_1^2 + 4a_2 = 0\)</span>, de
 esta forma las dos raíces del polinomio característico serán idénticas:
 <span class="math inline">\(x_1 = x_2 = -a_1 / (2 a_2)\)</span>. En consecuencia, también coinciden sus
@@ -1561,7 +1585,8 @@ este tipo se puede escribir como:</p>
     \tag{2.50}
 \end{eqnarray}\]</span></p>
 <p>Utilizando la ecuación <a href="cap-eqdiff.html#eq:EDOP2">(2.49)</a> y la ecuación <a href="cap-eqdiff.html#eq:EDOP3">(2.50)</a>
-tenemos que la solución general de una ecuación como la descrita en
+tenemos que, si las raíces <span class="math inline">\(g_1, g_2, \ldots, g_p\)</span> son distintas entre sí y
+ninguna es igual a 1, la solución general de una ecuación como la descrita en
 <a href="cap-eqdiff.html#eq:EDOP">(2.48)</a> se puede escribir como:</p>
 <p><span class="math display" id="eq:EDOPGEN">\[\begin{equation}
     Z_t  =  \frac{a_0}{1 - a_1 - a_2 - \ldots - a_p} + s_1 g^t_1 + s_2 g^t_2 + \ldots + s_p g^t_p
@@ -1653,7 +1678,7 @@ son las ecuaciones <a href="cap-eqdiff.html#eq:COND1">(2.62)</a> y <a href="cap-
     a_1 + a_2 + \ldots + a_p &lt; 1
     \tag{2.63}
 \end{equation}\]</span></p>
-<p>Si alguna de ellas falla, el proceso es divergente; sin embargo, su
+<p>Si alguna de ellas falla, el proceso no converge; sin embargo, su
 cumplimiento no garantiza la convergencia, por lo que la verificación
 definitiva requiere calcular las raíces. Por otra parte, una condición
 <strong>suficiente</strong> (aunque no necesaria) es que
@@ -1743,8 +1768,8 @@ serie. Como primera propiedad tomemos a la siguiente propiedad:
     \Delta Z_{t} = Z_{t} - Z_{t-1} = (1 - L) Z_{t}
     \tag{2.68}
 \end{equation}\]</span></p>
-<p>En el caso de la diferencia de orden cuatro o cuarta diferencia se puede
-expresar como:</p>
+<p>La diferencia respecto de cuatro periodos antes, que con datos trimestrales es la
+diferencia anual, se puede expresar como:</p>
 <p><span class="math display" id="eq:Diff4">\[\begin{equation}
     \Delta_{4} Z_{t} = Z_{t} - Z_{t-4} = (1 - L^4) Z_{t}
 \tag{2.69}
@@ -1847,7 +1872,8 @@ escribir de forma compacta como:</p>
 <strong>condiciones de convergencia</strong> que estudiamos en las secciones
 anteriores se convierten en las <strong>condiciones de estacionariedad</strong> del
 proceso estocástico. En concreto, el proceso <span class="math inline">\(AR(p)\)</span> descrito en la
-ecuación <a href="cap-eqdiff.html#eq:AR-p">(2.77)</a> será <strong>estacionario</strong> si y solo si todas las
+ecuación <a href="cap-eqdiff.html#eq:AR-p">(2.77)</a> tendrá una solución <strong>estacionaria</strong> que
+depende sólo de choques presentes y pasados (estacionariedad <em>causal</em>) si y solo si todas las
 raíces del polinomio característico <span class="math inline">\(\alpha(x) = 0\)</span> se ubican <strong>fuera
 del círculo unitario</strong>, o equivalentemente, si todos los valores
 <span class="math inline">\(|g_i| &lt; 1\)</span> para <span class="math inline">\(i = 1, 2, \ldots, p\)</span>.</p>
@@ -1863,7 +1889,7 @@ los métodos de estimación e identificación de modelos <span class="math inlin
 <ol style="list-style-type: decimal">
 <li><p><strong>(Teórico)</strong> Considere la ecuación en diferencia de primer orden <span class="math inline">\(Z_t = 2 + 0.5 Z_{t-1}\)</span>, con condición inicial <span class="math inline">\(Z_0 = 10\)</span>.</p>
 <ol style="list-style-type: lower-alpha">
-<li>Encuentre la solución general de la ecuación mediante el método iterativo (sustitución recursiva hacia atrás).</li>
+<li>Encuentre la solución general de la ecuación mediante el método iterativo (sustitución recursiva a partir de <span class="math inline">\(Z_0\)</span>).</li>
 <li>Determine el punto de equilibrio de largo plazo <span class="math inline">\(Z^*\)</span>.</li>
 <li>Describa la trayectoria de <span class="math inline">\(Z_t\)</span> desde la condición inicial: ¿es monótona u oscilatoria?, ¿converge al equilibrio?</li>
 <li>Repita los incisos anteriores para la ecuación <span class="math inline">\(Z_t = 2 - 0.5 Z_{t-1}\)</span> (mismo <span class="math inline">\(a_0\)</span>, pero <span class="math inline">\(a_1 = -0.5\)</span>) y explique en qué cambia la forma de la trayectoria.</li>
