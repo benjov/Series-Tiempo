@@ -1001,7 +1001,7 @@ autocorrelación. Tomemos como variable al número de pasajeros
 transportados por el sistema de transporte del metro de la
 CDMX.<a href="#fn2" class="footnote-ref" id="fnref2"><sup>2</sup></a> Los datos empleados fueron tomados del INEGI y
 son una serie de tiempo en el período que va de enero de 2000 a
-mayo de 2026, es decir, 317 observaciones. Como se puede apreciar en la Figura
+octubre de 2026, es decir, 322 observaciones. Como se puede apreciar en la Figura
 <a href="cap-estacionarios.html#fig:fig32">3.2</a>, el número de pasajeros por mes ha oscilado
 significativamente a lo largo del tiempo. Incluso podemos observar un
 cambio estructural de la serie entre 2011 y 2012. Asimismo, podemos
@@ -1023,9 +1023,9 @@ relevante es la caída asociada a la pandemia de COVID-19 de 2020.</p>
 <span id="cb21-14"><a href="cap-estacionarios.html#cb21-14" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Fuente: Elaboración propia con información del INEGI, </span><span class="sc">\n</span><span class="st">https://www.inegi.org.mx/app/indicadores/?tm=0&amp;t=1090&quot;</span></span>
 <span id="cb21-15"><a href="cap-estacionarios.html#cb21-15" tabindex="-1"></a>  )</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig32"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig32-1.png" alt="Evolución del número de pasajeros en el Metro de la CDMX, enero de 2000 a mayo de 2026" width="672" />
+<img src="Notas-Series-Tiempo_files/figure-html/fig32-1.png" alt="Evolución del número de pasajeros en el Metro de la CDMX, enero de 2000 a octubre de 2026" width="672" />
 <p class="caption">
-Figura 3.2: Evolución del número de pasajeros en el Metro de la CDMX, enero de 2000 a mayo de 2026
+Figura 3.2: Evolución del número de pasajeros en el Metro de la CDMX, enero de 2000 a octubre de 2026
 </p>
 </div>
 <div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="cap-estacionarios.html#cb22-1" tabindex="-1"></a><span class="co">#</span></span></code></pre></div>
@@ -1041,7 +1041,7 @@ rezagos quede fuera por azar. Para probar varios rezagos a la vez se usan las
 estadísticas <span class="math inline">\(Q\)</span> y <span class="math inline">\(LM\)</span>.</p>
 <table>
 <caption>
-<span id="tab:foo">Cuadro 3.1: </span>Estadísticas descriptivas del número de pasajeros en el Metro de la CDMX, enero de 2000 a mayo de 2026
+<span id="tab:foo">Cuadro 3.1: </span>Estadísticas descriptivas del número de pasajeros en el Metro de la CDMX, enero de 2000 a octubre de 2026
 </caption>
 <thead>
 <tr>
@@ -1059,7 +1059,7 @@ Valor
 <span class="math inline">\(\hat{\mu} = \frac{1}{T} \sum^T_{t=1} X_t\)</span>
 </td>
 <td style="text-align:center;">
-115.6156
+115.4946
 </td>
 </tr>
 <tr>
@@ -1067,7 +1067,7 @@ Valor
 <span class="math inline">\(\hat{\gamma}(0) = \frac{1}{T} \sum^T_{t=1} (X_t - \hat{\mu})^2\)</span>
 </td>
 <td style="text-align:center;">
-418.1772
+413.1321
 </td>
 </tr>
 <tr>
@@ -1075,7 +1075,7 @@ Valor
 <span class="math inline">\(\hat{\gamma}(1) = \frac{1}{T} \sum^{T - 1}_{t=1} (X_t - \hat{\mu})(X_{t+1} - \hat{\mu})\)</span>
 </td>
 <td style="text-align:center;">
-372.7523
+368.4223
 </td>
 </tr>
 <tr>
@@ -1083,7 +1083,7 @@ Valor
 <span class="math inline">\(\hat{\gamma}(2) = \frac{1}{T} \sum^{T - 2}_{t=1} (X_t - \hat{\mu})(X_{t+2} - \hat{\mu})\)</span>
 </td>
 <td style="text-align:center;">
-363.3531
+359.3611
 </td>
 </tr>
 <tr>
@@ -1091,7 +1091,7 @@ Valor
 <span class="math inline">\(\hat{\gamma}(3) = \frac{1}{T} \sum^{T - 3}_{t=1} (X_t - \hat{\mu})(X_{t+3} - \hat{\mu})\)</span>
 </td>
 <td style="text-align:center;">
-341.5693
+337.6989
 </td>
 </tr>
 <tr>
@@ -1099,7 +1099,7 @@ Valor
 <span class="math inline">\(\hat{\rho}(1) = \hat{\gamma}(1)/\hat{\gamma}(0)\)</span>
 </td>
 <td style="text-align:center;">
-0.8914
+0.8918
 </td>
 </tr>
 <tr>
@@ -1107,7 +1107,7 @@ Valor
 <span class="math inline">\(\hat{\rho}(2) = \hat{\gamma}(2)/\hat{\gamma}(0)\)</span>
 </td>
 <td style="text-align:center;">
-0.8689
+0.8698
 </td>
 </tr>
 <tr>
@@ -1115,7 +1115,7 @@ Valor
 <span class="math inline">\(\hat{\rho}(3) = \hat{\gamma}(3)/\hat{\gamma}(0)\)</span>
 </td>
 <td style="text-align:center;">
-0.8168
+0.8174
 </td>
 </tr>
 <tr>
@@ -1123,7 +1123,7 @@ Valor
 <span class="math inline">\(Q^* = T \sum_{j = 1}^{1} \hat{\rho}(j)^2\)</span>
 </td>
 <td style="text-align:center;">
-251.8716
+256.0765
 </td>
 </tr>
 <tr>
@@ -1131,7 +1131,7 @@ Valor
 <span class="math inline">\(Q^* = T \sum_{j = 1}^{2} \hat{\rho}(j)^2\)</span>
 </td>
 <td style="text-align:center;">
-491.2010
+499.7117
 </td>
 </tr>
 </tbody>
@@ -1147,9 +1147,9 @@ Valor
 <span id="cb23-9"><a href="cap-estacionarios.html#cb23-9" tabindex="-1"></a>    <span class="at">xlab =</span> <span class="st">&#39;Rezagos k en meses&#39;</span>,</span>
 <span id="cb23-10"><a href="cap-estacionarios.html#cb23-10" tabindex="-1"></a>    <span class="at">main =</span> <span class="st">&quot;Función de Autocorrelación del número de pasajeros del metro&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig33"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig33-1.png" alt="Función de Autocorrelación: 150 rezagos del número de pasajeros en el Metro de la CDMX, enero de 2000 a mayo de 2026" width="672" />
+<img src="Notas-Series-Tiempo_files/figure-html/fig33-1.png" alt="Función de Autocorrelación: 150 rezagos del número de pasajeros en el Metro de la CDMX, enero de 2000 a octubre de 2026" width="672" />
 <p class="caption">
-Figura 3.3: Función de Autocorrelación: 150 rezagos del número de pasajeros en el Metro de la CDMX, enero de 2000 a mayo de 2026
+Figura 3.3: Función de Autocorrelación: 150 rezagos del número de pasajeros en el Metro de la CDMX, enero de 2000 a octubre de 2026
 </p>
 </div>
 <p>Con estos valores podemos cerrar el ejemplo aplicando las pruebas de
@@ -1207,7 +1207,7 @@ Box-Pierce, <span class="math inline">\(Q^*(12)\)</span>
 Sin autocorrelación
 </td>
 <td style="text-align:right;">
-2072.7
+2109.2
 </td>
 <td style="text-align:right;">
 21.03
@@ -1224,7 +1224,7 @@ Ljung-Box, <span class="math inline">\(Q(12)\)</span>
 Sin autocorrelación
 </td>
 <td style="text-align:right;">
-2124.3
+2160.8
 </td>
 <td style="text-align:right;">
 21.03
@@ -1241,7 +1241,7 @@ Jarque-Bera
 Normalidad
 </td>
 <td style="text-align:right;">
-133.8
+134.8
 </td>
 <td style="text-align:right;">
 5.99
@@ -1262,8 +1262,8 @@ decae con mucha lentitud, lo cual es un síntoma de que la serie en
 niveles podría no ser estacionaria; en ese caso
 <span class="math inline">\(\hat{\rho}(\tau)\)</span> no estima ningún parámetro poblacional fijo y debe
 leerse sólo como una descripción de la muestra. Segundo, la normalidad
-también se rechaza (el sesgo es de -1.27 y la
-curtosis de 4.9), lo que refleja en buena medida la
+también se rechaza (el sesgo es de -1.26 y la
+curtosis de 4.92), lo que refleja en buena medida la
 caída de 2020. En conclusión, hay dinámica que modelar, pero antes
 habrá que transformar la serie y decidir qué hacer con sus meses
 atípicos. De eso se ocupa el resto del capítulo.</p>
@@ -1773,7 +1773,7 @@ transformación logarítmica (<span class="math inline">\(PaxLMetro_t\)</span>) 
 <span id="cb32-22"><a href="cap-estacionarios.html#cb32-22" tabindex="-1"></a><span class="fu">arima_kable</span>(AR_LMetro, <span class="st">&quot;AR(1) para la variable $PaxLMetro_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:AR01">Cuadro 3.3: </span>AR(1) para la variable <span class="math inline">\(PaxLMetro_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.009442\)</span>; AIC <span class="math inline">\(=\)</span> -570.86<span class="math inline">\()\)</span>.
+<span id="tab:AR01">Cuadro 3.3: </span>AR(1) para la variable <span class="math inline">\(PaxLMetro_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.009322\)</span>; AIC <span class="math inline">\(=\)</span> -584.1<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -1799,13 +1799,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
-0.8907
+0.8904
 </td>
 <td style="text-align:right;">
-0.0249
+0.0247
 </td>
 <td style="text-align:right;">
-35.730
+35.992
 </td>
 <td style="text-align:center;">
 ***
@@ -1816,13 +1816,13 @@ ar1
 intercept
 </td>
 <td style="text-align:right;">
-4.7280
+4.7296
 </td>
 <td style="text-align:right;">
-0.0487
+0.0479
 </td>
 <td style="text-align:right;">
-97.061
+98.769
 </td>
 <td style="text-align:center;">
 ***
@@ -1833,7 +1833,7 @@ intercept
 <div class="sourceCode" id="cb33"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb33-1"><a href="cap-estacionarios.html#cb33-1" tabindex="-1"></a><span class="fu">arima_kable</span>(AR_DLMetro, <span class="st">&quot;AR(1) para la variable $PaxDLMetro_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:AR0101">Cuadro 3.4: </span>AR(1) para la variable <span class="math inline">\(PaxDLMetro_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.009591\)</span>; AIC <span class="math inline">\(=\)</span> -565.61<span class="math inline">\()\)</span>.
+<span id="tab:AR0101">Cuadro 3.4: </span>AR(1) para la variable <span class="math inline">\(PaxDLMetro_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.009474\)</span>; AIC <span class="math inline">\(=\)</span> -578.6<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -1859,13 +1859,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
--0.2025
+-0.2020
 </td>
 <td style="text-align:right;">
-0.0550
+0.0546
 </td>
 <td style="text-align:right;">
--3.681
+-3.696
 </td>
 <td style="text-align:center;">
 ***
@@ -1876,13 +1876,13 @@ ar1
 intercept
 </td>
 <td style="text-align:right;">
--0.0003
+0.0001
 </td>
 <td style="text-align:right;">
-0.0046
+0.0045
 </td>
 <td style="text-align:right;">
--0.057
+0.026
 </td>
 <td style="text-align:center;">
 </td>
@@ -1898,7 +1898,7 @@ aplicación discutiremos más adelante. Los AIC de estos dos modelos no
 deben compararse entre sí, porque sus variables dependientes son
 distintas (una está en niveles y la otra en diferencias).</p>
 <p>Los dos coeficientes cuentan historias distintas. En niveles,
-<span class="math inline">\(\hat{a}_1 = 0.891\)</span> implica una persistencia alta: un
+<span class="math inline">\(\hat{a}_1 = 0.89\)</span> implica una persistencia alta: un
 choque tarda alrededor de 6 meses en reducirse a la
 mitad, según la vida media <span class="math inline">\(log(0.5)/log(\hat{a}_1)\)</span>. En diferencias,
 <span class="math inline">\(\hat{a}_1 = -0.202\)</span> es negativo: a un mes de crecimiento
@@ -1945,7 +1945,7 @@ Vida media (meses)
 Toda la muestra
 </td>
 <td style="text-align:right;">
-0.891 (0.025)
+0.890 (0.025)
 </td>
 <td style="text-align:right;">
 6.0
@@ -2019,7 +2019,7 @@ AIC
 AR(1), <span class="math inline">\(PaxLMetro_t\)</span>
 </td>
 <td style="text-align:right;">
-0.891
+0.890
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -2031,10 +2031,10 @@ AR(1), <span class="math inline">\(PaxLMetro_t\)</span>
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.006
+0.005
 </td>
 <td style="text-align:right;">
--570.9
+-584.1
 </td>
 </tr>
 <tr>
@@ -2054,10 +2054,10 @@ AR(1), <span class="math inline">\(PaxDLMetro_t\)</span>
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.011
+0.010
 </td>
 <td style="text-align:right;">
--565.6
+-578.6
 </td>
 </tr>
 <tr>
@@ -2275,7 +2275,7 @@ expresión:</p>
     \rho(\tau) - a_1 \rho(\tau - 1) - a_2 \rho(\tau - 2) = 0
 \end{equation}\]</span></p>
 <p><strong>Ejemplo</strong>. Utilizaremos la serie de Pasajeros en vuelos nacionales (en
-vuelos de salidas) para estimar un <span class="math inline">\(AR(2)\)</span> mediante el método de máxima
+vuelos de llegada) para estimar un <span class="math inline">\(AR(2)\)</span> mediante el método de máxima
 verosimilitud (ML, por sus siglas en inglés). Antes de realizar el
 proceso de estimación, consideremos una transformación de la serie en
 logaritmos y una más en diferencias logarítmicas; lo anterior con el
@@ -2325,20 +2325,20 @@ en la Figura <a href="cap-estacionarios.html#fig:fig47">3.11</a>.</p>
 <span id="cb37-25"><a href="cap-estacionarios.html#cb37-25" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">1</span>))</span>
 <span id="cb37-26"><a href="cap-estacionarios.html#cb37-26" tabindex="-1"></a></span>
 <span id="cb37-27"><a href="cap-estacionarios.html#cb37-27" tabindex="-1"></a><span class="fu">plot</span>(Pax_Nal, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Pasajeros&quot;</span>,</span>
-<span id="cb37-28"><a href="cap-estacionarios.html#cb37-28" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Pasajeros en vuelos nacionales de salida&quot;</span>,</span>
+<span id="cb37-28"><a href="cap-estacionarios.html#cb37-28" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Pasajeros en vuelos nacionales de llegada&quot;</span>,</span>
 <span id="cb37-29"><a href="cap-estacionarios.html#cb37-29" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkgreen&quot;</span>)</span>
 <span id="cb37-30"><a href="cap-estacionarios.html#cb37-30" tabindex="-1"></a></span>
 <span id="cb37-31"><a href="cap-estacionarios.html#cb37-31" tabindex="-1"></a><span class="fu">plot</span>(LPax_Nal, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;LN Pasajeros&quot;</span>,</span>
-<span id="cb37-32"><a href="cap-estacionarios.html#cb37-32" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;LN Pasajeros en vuelos nacionales de salida&quot;</span>,</span>
+<span id="cb37-32"><a href="cap-estacionarios.html#cb37-32" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;LN Pasajeros en vuelos nacionales de llegada&quot;</span>,</span>
 <span id="cb37-33"><a href="cap-estacionarios.html#cb37-33" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>)</span>
 <span id="cb37-34"><a href="cap-estacionarios.html#cb37-34" tabindex="-1"></a></span>
 <span id="cb37-35"><a href="cap-estacionarios.html#cb37-35" tabindex="-1"></a><span class="fu">plot</span>(DLPax_Nal, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;DLN Pasajeros&quot;</span>,</span>
-<span id="cb37-36"><a href="cap-estacionarios.html#cb37-36" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diff LN Pasajeros en vuelos nacionales de salida&quot;</span>, </span>
+<span id="cb37-36"><a href="cap-estacionarios.html#cb37-36" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diff LN Pasajeros en vuelos nacionales de llegada&quot;</span>, </span>
 <span id="cb37-37"><a href="cap-estacionarios.html#cb37-37" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig47"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig47-1.png" alt="Pasajeros en vuelos de salidas nacionales en niveles y en diferencias logarítmicas" width="672" />
+<img src="Notas-Series-Tiempo_files/figure-html/fig47-1.png" alt="Pasajeros en vuelos nacionales de llegada en niveles y en diferencias logarítmicas" width="672" />
 <p class="caption">
-Figura 3.11: Pasajeros en vuelos de salidas nacionales en niveles y en diferencias logarítmicas
+Figura 3.11: Pasajeros en vuelos nacionales de llegada en niveles y en diferencias logarítmicas
 </p>
 </div>
 <div class="sourceCode" id="cb38"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb38-1"><a href="cap-estacionarios.html#cb38-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div>
@@ -2351,7 +2351,7 @@ transformación logarítmica (<span class="math inline">\(LPaxNal_t\)</span>) y 
 <span id="cb39-3"><a href="cap-estacionarios.html#cb39-3" tabindex="-1"></a><span class="fu">arima_kable</span>(AR_LPax_Nal, <span class="st">&quot;AR(2) para la variable $LPaxNal_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:AR02">Cuadro 3.7: </span>AR(2) para la variable <span class="math inline">\(LPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.027178\)</span>; AIC <span class="math inline">\(=\)</span> -233.21<span class="math inline">\()\)</span>.
+<span id="tab:AR02">Cuadro 3.7: </span>AR(2) para la variable <span class="math inline">\(LPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.026941\)</span>; AIC <span class="math inline">\(=\)</span> -239.85<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -2377,13 +2377,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
-1.0358
+1.0352
 </td>
 <td style="text-align:right;">
-0.0557
+0.0553
 </td>
 <td style="text-align:right;">
-18.589
+18.737
 </td>
 <td style="text-align:center;">
 ***
@@ -2394,13 +2394,13 @@ ar1
 ar2
 </td>
 <td style="text-align:right;">
--0.1094
+-0.1074
 </td>
 <td style="text-align:right;">
-0.0560
+0.0556
 </td>
 <td style="text-align:right;">
--1.953
+-1.933
 </td>
 <td style="text-align:center;">
 .
@@ -2411,13 +2411,13 @@ ar2
 intercept
 </td>
 <td style="text-align:right;">
-14.7970
+14.8046
 </td>
 <td style="text-align:right;">
-0.1215
+0.1225
 </td>
 <td style="text-align:right;">
-121.775
+120.860
 </td>
 <td style="text-align:center;">
 ***
@@ -2428,7 +2428,7 @@ intercept
 <div class="sourceCode" id="cb40"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb40-1"><a href="cap-estacionarios.html#cb40-1" tabindex="-1"></a><span class="fu">arima_kable</span>(AR_DLPax_Nal, <span class="st">&quot;AR(2) para la variable $DLPaxNal_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:AR0201">Cuadro 3.8: </span>AR(2) para la variable <span class="math inline">\(DLPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.025978\)</span>; AIC <span class="math inline">\(=\)</span> -248.62<span class="math inline">\()\)</span>.
+<span id="tab:AR0201">Cuadro 3.8: </span>AR(2) para la variable <span class="math inline">\(DLPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.025708\)</span>; AIC <span class="math inline">\(=\)</span> -256.04<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -2454,13 +2454,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
-0.0911
+0.0894
 </td>
 <td style="text-align:right;">
-0.0539
+0.0535
 </td>
 <td style="text-align:right;">
-1.689
+1.673
 </td>
 <td style="text-align:center;">
 .
@@ -2471,13 +2471,13 @@ ar1
 ar2
 </td>
 <td style="text-align:right;">
--0.2819
+-0.2842
 </td>
 <td style="text-align:right;">
-0.0539
+0.0534
 </td>
 <td style="text-align:right;">
--5.234
+-5.318
 </td>
 <td style="text-align:center;">
 ***
@@ -2488,13 +2488,13 @@ ar2
 intercept
 </td>
 <td style="text-align:right;">
-0.0039
+0.0038
 </td>
 <td style="text-align:right;">
-0.0076
+0.0075
 </td>
 <td style="text-align:right;">
-0.517
+0.502
 </td>
 <td style="text-align:center;">
 </td>
@@ -2524,9 +2524,9 @@ Figura 3.12: Inverso de las Raíces del polinomio característico
 </div>
 <div class="sourceCode" id="cb42"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb42-1"><a href="cap-estacionarios.html#cb42-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div>
 <p>Las raíces permiten interpretar la dinámica. En niveles ambas son reales
-y la mayor es 0.916, cercana a 1: los choques se
+y la mayor es 0.918, cercana a 1: los choques se
 disipan muy despacio. En diferencias son complejas conjugadas, con módulo
-0.531, el caso oscilatorio que estudiamos en el
+0.533, el caso oscilatorio que estudiamos en el
 Capítulo <a href="cap-eqdiff.html#cap-eqdiff">2</a>. El periodo de la oscilación es
 <span class="math inline">\(2\pi/\theta = 4.2\)</span> meses, donde <span class="math inline">\(\theta\)</span> es el ángulo
 de la raíz, y su amplitud se reduce cada mes a
@@ -2572,7 +2572,7 @@ AIC
 AR(2), <span class="math inline">\(LPaxNal_t\)</span>
 </td>
 <td style="text-align:right;">
-0.916
+0.918
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -2584,10 +2584,10 @@ AR(2), <span class="math inline">\(LPaxNal_t\)</span>
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.955
+0.949
 </td>
 <td style="text-align:right;">
--233.2
+-239.9
 </td>
 </tr>
 <tr>
@@ -2595,7 +2595,7 @@ AR(2), <span class="math inline">\(LPaxNal_t\)</span>
 AR(2), <span class="math inline">\(DLPaxNal_t\)</span>
 </td>
 <td style="text-align:right;">
-0.531
+0.533
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -2610,7 +2610,7 @@ AR(2), <span class="math inline">\(DLPaxNal_t\)</span>
 1.000
 </td>
 <td style="text-align:right;">
--248.6
+-256.0
 </td>
 </tr>
 </tbody>
@@ -2754,7 +2754,7 @@ solución del proceso <span class="math inline">\(AR(p)\)</span>:</p>
     \mathbf{a} = \mathbf{R}^{-1} \boldsymbol{\rho}
 \end{equation}\]</span></p>
 <p><strong>Ejemplo</strong>. Utilizaremos la serie de Pasajeros en vuelos
-internacionales de salida para estimar un <span class="math inline">\(AR(p)\)</span> mediante el método de
+internacionales de llegada para estimar un <span class="math inline">\(AR(p)\)</span> mediante el método de
 máxima verosimilitud (ML). Antes de realizar el proceso de estimación,
 consideremos una transformación de la serie en logaritmos y una más en
 diferencias logarítmicas; lo anterior con el objeto de obtener una serie
@@ -2762,7 +2762,7 @@ de tiempo suavizada y expresada en tasas de crecimiento, con un
 comportamiento parecido a un proceso estacionario.</p>
 <p>Primero, para decidir si se realizará un <span class="math inline">\(AR(p)\)</span> para la serie en
 niveles o en diferencias, analizaremos su gráfica. La serie de Pasajeros
-en vuelos internacionales de salidas se muestra en la Figura
+en vuelos internacionales de llegada se muestra en la Figura
 <a href="cap-estacionarios.html#fig:fig49">3.13</a>. En esta se muestra la gráfica de la serie en niveles
 (sin transformación logarítmica y con transformación logarítmica) y en
 diferencias logarítmicas mensuales (es decir, con diferencia respecto
@@ -2794,20 +2794,20 @@ del mes inmediato anterior).</p>
 <span id="cb44-25"><a href="cap-estacionarios.html#cb44-25" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">3</span>,<span class="dv">1</span>))</span>
 <span id="cb44-26"><a href="cap-estacionarios.html#cb44-26" tabindex="-1"></a></span>
 <span id="cb44-27"><a href="cap-estacionarios.html#cb44-27" tabindex="-1"></a><span class="fu">plot</span>(Pax_Int, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Pasajeros&quot;</span>,</span>
-<span id="cb44-28"><a href="cap-estacionarios.html#cb44-28" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Pasajeros en vuelos internacionales de salida&quot;</span>,</span>
+<span id="cb44-28"><a href="cap-estacionarios.html#cb44-28" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Pasajeros en vuelos internacionales de llegada&quot;</span>,</span>
 <span id="cb44-29"><a href="cap-estacionarios.html#cb44-29" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkgreen&quot;</span>)</span>
 <span id="cb44-30"><a href="cap-estacionarios.html#cb44-30" tabindex="-1"></a></span>
 <span id="cb44-31"><a href="cap-estacionarios.html#cb44-31" tabindex="-1"></a><span class="fu">plot</span>(LPax_Int, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;LN Pasajeros&quot;</span>,</span>
-<span id="cb44-32"><a href="cap-estacionarios.html#cb44-32" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;LN Pasajeros en vuelos internacionales de salida&quot;</span>,</span>
+<span id="cb44-32"><a href="cap-estacionarios.html#cb44-32" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;LN Pasajeros en vuelos internacionales de llegada&quot;</span>,</span>
 <span id="cb44-33"><a href="cap-estacionarios.html#cb44-33" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>)</span>
 <span id="cb44-34"><a href="cap-estacionarios.html#cb44-34" tabindex="-1"></a></span>
 <span id="cb44-35"><a href="cap-estacionarios.html#cb44-35" tabindex="-1"></a><span class="fu">plot</span>(DLPax_Int, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;DLN Pasajeros&quot;</span>,</span>
-<span id="cb44-36"><a href="cap-estacionarios.html#cb44-36" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diff LN Pasajeros en vuelos internacionales de salida&quot;</span>, </span>
+<span id="cb44-36"><a href="cap-estacionarios.html#cb44-36" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diff LN Pasajeros en vuelos internacionales de llegada&quot;</span>, </span>
 <span id="cb44-37"><a href="cap-estacionarios.html#cb44-37" tabindex="-1"></a>     <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>)</span></code></pre></div>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig49"></span>
-<img src="Notas-Series-Tiempo_files/figure-html/fig49-1.png" alt="Pasajeros en vuelos internacionales de salida en niveles y en diferencias logarítmicas" width="672" />
+<img src="Notas-Series-Tiempo_files/figure-html/fig49-1.png" alt="Pasajeros en vuelos internacionales de llegada en niveles y en diferencias logarítmicas" width="672" />
 <p class="caption">
-Figura 3.13: Pasajeros en vuelos internacionales de salida en niveles y en diferencias logarítmicas
+Figura 3.13: Pasajeros en vuelos internacionales de llegada en niveles y en diferencias logarítmicas
 </p>
 </div>
 <div class="sourceCode" id="cb45"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb45-1"><a href="cap-estacionarios.html#cb45-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow=</span><span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>))</span></code></pre></div>
@@ -2824,7 +2824,7 @@ estimaremos una AR(4) para la serie en diferencias logarítmicas
 <span id="cb46-6"><a href="cap-estacionarios.html#cb46-6" tabindex="-1"></a><span class="fu">arima_kable</span>(AR_DLPax_Int, <span class="st">&quot;AR(4) para la variable $DLPaxInt_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:AR04">Cuadro 3.10: </span>AR(4) para la variable <span class="math inline">\(DLPaxInt_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.059659\)</span>; AIC <span class="math inline">\(=\)</span> 18.2<span class="math inline">\()\)</span>.
+<span id="tab:AR04">Cuadro 3.10: </span>AR(4) para la variable <span class="math inline">\(DLPaxInt_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.059011\)</span>; AIC <span class="math inline">\(=\)</span> 14.79<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -2850,13 +2850,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
-0.0767
+0.0748
 </td>
 <td style="text-align:right;">
-0.0562
+0.0558
 </td>
 <td style="text-align:right;">
-1.363
+1.340
 </td>
 <td style="text-align:center;">
 </td>
@@ -2866,13 +2866,13 @@ ar1
 ar2
 </td>
 <td style="text-align:right;">
--0.2926
+-0.2940
 </td>
 <td style="text-align:right;">
-0.0557
+0.0554
 </td>
 <td style="text-align:right;">
--5.250
+-5.308
 </td>
 <td style="text-align:center;">
 ***
@@ -2883,13 +2883,13 @@ ar2
 ar3
 </td>
 <td style="text-align:right;">
--0.1409
+-0.1401
 </td>
 <td style="text-align:right;">
-0.0557
+0.0553
 </td>
 <td style="text-align:right;">
--2.531
+-2.532
 </td>
 <td style="text-align:center;">
 <ul>
@@ -2900,13 +2900,13 @@ ar3
 ar4
 </td>
 <td style="text-align:right;">
--0.0236
+-0.0249
 </td>
 <td style="text-align:right;">
-0.0560
+0.0556
 </td>
 <td style="text-align:right;">
--0.421
+-0.448
 </td>
 <td style="text-align:center;">
 </td>
@@ -2916,10 +2916,10 @@ ar4
 intercept
 </td>
 <td style="text-align:right;">
-0.0040
+0.0039
 </td>
 <td style="text-align:right;">
-0.0100
+0.0098
 </td>
 <td style="text-align:right;">
 0.397
@@ -3015,13 +3015,13 @@ Error Est.
 <span class="math inline">\(a_1\)</span>
 </td>
 <td style="text-align:right;">
-0.077
+0.075
 </td>
 <td style="text-align:right;">
 0.056
 </td>
 <td style="text-align:right;">
--0.211
+-0.213
 </td>
 <td style="text-align:right;">
 0.057
@@ -3032,13 +3032,13 @@ Error Est.
 <span class="math inline">\(a_2\)</span>
 </td>
 <td style="text-align:right;">
--0.293
+-0.294
 </td>
 <td style="text-align:right;">
-0.056
+0.055
 </td>
 <td style="text-align:right;">
--0.438
+-0.441
 </td>
 <td style="text-align:right;">
 0.055
@@ -3049,13 +3049,13 @@ Error Est.
 <span class="math inline">\(a_3\)</span>
 </td>
 <td style="text-align:right;">
--0.141
+-0.140
 </td>
 <td style="text-align:right;">
-0.056
+0.055
 </td>
 <td style="text-align:right;">
--0.323
+-0.322
 </td>
 <td style="text-align:right;">
 0.056
@@ -3066,16 +3066,16 @@ Error Est.
 <span class="math inline">\(a_4\)</span>
 </td>
 <td style="text-align:right;">
--0.024
+-0.025
 </td>
 <td style="text-align:right;">
 0.056
 </td>
 <td style="text-align:right;">
--0.038
+-0.041
 </td>
 <td style="text-align:right;">
-0.058
+0.057
 </td>
 </tr>
 </tbody>
@@ -3119,7 +3119,7 @@ AIC
 AR(4) sin dummies
 </td>
 <td style="text-align:right;">
-0.651
+0.650
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -3134,7 +3134,7 @@ AR(4) sin dummies
 1.000
 </td>
 <td style="text-align:right;">
-18.2
+14.8
 </td>
 </tr>
 <tr>
@@ -3142,7 +3142,7 @@ AR(4) sin dummies
 AR(4) con dummies
 </td>
 <td style="text-align:right;">
-0.770
+0.769
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -3154,17 +3154,17 @@ AR(4) con dummies
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.012
+0.010
 </td>
 <td style="text-align:right;">
--312.9
+-319.3
 </td>
 </tr>
 </tbody>
 </table>
-<p><strong>Conclusión del ejemplo.</strong> Seis meses, de un total de 317, bastan
+<p><strong>Conclusión del ejemplo.</strong> Seis meses, de un total de 322, bastan
 para cambiar la lectura del modelo. Al controlarlos, el primer
-coeficiente pasa de 0.08 a
+coeficiente pasa de 0.07 a
 -0.21 –cambia de signo– y la
 desviación estándar de los residuales baja de
 0.24 a
@@ -3172,7 +3172,7 @@ desviación estándar de los residuales baja de
 sobre todo el choque de 2020. Aun así, el modelo corregido tampoco pasa
 la prueba de Ljung-Box, y ahora la causa se ve con claridad: la
 autocorrelación de los residuales en el rezago 12 es de
-0.7. Dos enseñanzas quedan de aquí. Los datos atípicos
+0.71. Dos enseñanzas quedan de aquí. Los datos atípicos
 deben tratarse <em>antes</em> de interpretar los coeficientes, y aumentar <span class="math inline">\(p\)</span> de
 1 a 4 no resuelve un problema que está en el rezago 12.</p>
 </div>
@@ -3372,7 +3372,7 @@ Los resultados se muestran en el Cuadro <a href="cap-estacionarios.html#tab:MA04
 <span id="cb51-13"><a href="cap-estacionarios.html#cb51-13" tabindex="-1"></a><span class="fu">arima_kable</span>(MA_DLPax_Metro, <span class="st">&quot;MA(4) para la variable $DLPaxMetro_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:MA04">Cuadro 3.13: </span>MA(4) para la variable <span class="math inline">\(DLPaxMetro_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.008268\)</span>; AIC <span class="math inline">\(=\)</span> -602.3<span class="math inline">\()\)</span>.
+<span id="tab:MA04">Cuadro 3.13: </span>MA(4) para la variable <span class="math inline">\(DLPaxMetro_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.008173\)</span>; AIC <span class="math inline">\(=\)</span> -615.83<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -3398,13 +3398,13 @@ Signif.
 ma1
 </td>
 <td style="text-align:right;">
--0.1785
+-0.1776
 </td>
 <td style="text-align:right;">
-0.0638
+0.0634
 </td>
 <td style="text-align:right;">
--2.796
+-2.802
 </td>
 <td style="text-align:center;">
 **
@@ -3415,13 +3415,13 @@ ma1
 ma2
 </td>
 <td style="text-align:right;">
--0.0468
+-0.0450
 </td>
 <td style="text-align:right;">
-0.0761
+0.0750
 </td>
 <td style="text-align:right;">
--0.616
+-0.600
 </td>
 <td style="text-align:center;">
 </td>
@@ -3431,13 +3431,13 @@ ma2
 ma3
 </td>
 <td style="text-align:right;">
--0.1843
+-0.1863
 </td>
 <td style="text-align:right;">
-0.0976
+0.0961
 </td>
 <td style="text-align:right;">
--1.888
+-1.938
 </td>
 <td style="text-align:center;">
 .
@@ -3448,13 +3448,13 @@ ma3
 ma4
 </td>
 <td style="text-align:right;">
--0.0967
+-0.0963
 </td>
 <td style="text-align:right;">
-0.0791
+0.0783
 </td>
 <td style="text-align:right;">
--1.223
+-1.230
 </td>
 <td style="text-align:center;">
 </td>
@@ -3464,13 +3464,13 @@ ma4
 intercept
 </td>
 <td style="text-align:right;">
--0.0003
+0.0000
 </td>
 <td style="text-align:right;">
-0.0026
+0.0025
 </td>
 <td style="text-align:right;">
--0.107
+-0.014
 </td>
 <td style="text-align:center;">
 </td>
@@ -3480,13 +3480,13 @@ intercept
 D_Sep2017_MA
 </td>
 <td style="text-align:right;">
--0.4019
+-0.4026
 </td>
 <td style="text-align:right;">
-0.0887
+0.0881
 </td>
 <td style="text-align:right;">
--4.533
+-4.567
 </td>
 <td style="text-align:center;">
 ***
@@ -3497,13 +3497,13 @@ D_Sep2017_MA
 D_Oct2017_MA
 </td>
 <td style="text-align:right;">
-0.3940
+0.3931
 </td>
 <td style="text-align:right;">
-0.0888
+0.0883
 </td>
 <td style="text-align:right;">
-4.436
+4.453
 </td>
 <td style="text-align:center;">
 ***
@@ -3612,10 +3612,10 @@ Valor <span class="math inline">\(p\)</span>, hasta 2019
 0
 </td>
 <td style="text-align:right;">
--585.9
+-599.2
 </td>
 <td style="text-align:right;">
--570.8
+-584.1
 </td>
 <td style="text-align:right;">
 –
@@ -3635,13 +3635,13 @@ Valor <span class="math inline">\(p\)</span>, hasta 2019
 1
 </td>
 <td style="text-align:right;">
--592.1
+-605.4
 </td>
 <td style="text-align:right;">
--573.3
+-586.6
 </td>
 <td style="text-align:right;">
-8.23
+8.26
 </td>
 <td style="text-align:right;">
 0.004
@@ -3658,16 +3658,16 @@ Valor <span class="math inline">\(p\)</span>, hasta 2019
 2
 </td>
 <td style="text-align:right;">
--591.9
+-605.1
 </td>
 <td style="text-align:right;">
--569.3
+-582.5
 </td>
 <td style="text-align:right;">
-1.79
+1.70
 </td>
 <td style="text-align:right;">
-0.181
+0.192
 </td>
 <td style="text-align:right;">
 -743.2
@@ -3681,13 +3681,13 @@ Valor <span class="math inline">\(p\)</span>, hasta 2019
 3
 </td>
 <td style="text-align:right;">
--602.5
+-616.0
 </td>
 <td style="text-align:right;">
--576.2
+-589.6
 </td>
 <td style="text-align:right;">
-12.63
+12.89
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -3704,16 +3704,16 @@ Valor <span class="math inline">\(p\)</span>, hasta 2019
 4
 </td>
 <td style="text-align:right;">
--602.3
+-615.8
 </td>
 <td style="text-align:right;">
--572.3
+-585.7
 </td>
 <td style="text-align:right;">
-1.80
+1.82
 </td>
 <td style="text-align:right;">
-0.180
+0.178
 </td>
 <td style="text-align:right;">
 -769.6
@@ -3777,10 +3777,10 @@ MA(3)
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.035
+0.031
 </td>
 <td style="text-align:right;">
--602.5
+-616.0
 </td>
 </tr>
 <tr>
@@ -3800,10 +3800,10 @@ MA(4)
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.043
+0.039
 </td>
 <td style="text-align:right;">
--602.3
+-615.8
 </td>
 </tr>
 </tbody>
@@ -4030,7 +4030,7 @@ autocovarianzas para cualquier valor <span class="math inline">\(\tau = 0, 1, 2,
     &amp;   &amp; + \mathbb{E}[X_{t-\tau} U_{t}] - b_1  \mathbb{E}[X_{t-\tau} U_{t-1}] - \ldots  - b_q  \mathbb{E}[X_{t-\tau} U_{t-q}]
 \end{eqnarray}\]</span></p>
 <p><strong>Ejemplo</strong>. Utilizaremos la serie de Pasajeros en vuelos
-nacionales de salida para estimar un <span class="math inline">\(ARMA(p, q)\)</span> mediante el método de
+nacionales de llegada para estimar un <span class="math inline">\(ARMA(p, q)\)</span> mediante el método de
 máxima verosimilitud (ML). Antes de realizar el proceso de estimación,
 consideremos una transformación de la serie en diferencias logarítmicas,
 ya que, según la gráfica en la Figura <a href="cap-estacionarios.html#fig:fig47">3.11</a>, esa es la que
@@ -4055,7 +4055,7 @@ parte que puede ser explicada por los ciclos estacionales.</p>
 <span id="cb55-10"><a href="cap-estacionarios.html#cb55-10" tabindex="-1"></a><span class="fu">arima_kable</span>(ARMA_DLPax_Nal, <span class="st">&quot;ARMA(1, 1) para la variable $DLPaxNal_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:ARMA01">Cuadro 3.16: </span>ARMA(1, 1) para la variable <span class="math inline">\(DLPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.022281\)</span>; AIC <span class="math inline">\(=\)</span> -289.08<span class="math inline">\()\)</span>.
+<span id="tab:ARMA01">Cuadro 3.16: </span>ARMA(1, 1) para la variable <span class="math inline">\(DLPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.021995\)</span>; AIC <span class="math inline">\(=\)</span> -298.05<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -4081,13 +4081,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
--0.5903
+-0.5899
 </td>
 <td style="text-align:right;">
-0.0958
+0.0948
 </td>
 <td style="text-align:right;">
--6.163
+-6.220
 </td>
 <td style="text-align:center;">
 ***
@@ -4098,13 +4098,13 @@ ar1
 ma1
 </td>
 <td style="text-align:right;">
-0.8197
+0.8198
 </td>
 <td style="text-align:right;">
-0.0621
+0.0616
 </td>
 <td style="text-align:right;">
-13.206
+13.317
 </td>
 <td style="text-align:center;">
 ***
@@ -4115,13 +4115,13 @@ ma1
 intercept
 </td>
 <td style="text-align:right;">
-0.0035
+0.0021
 </td>
 <td style="text-align:right;">
-0.0116
+0.0114
 </td>
 <td style="text-align:right;">
-0.305
+0.185
 </td>
 <td style="text-align:center;">
 </td>
@@ -4131,13 +4131,13 @@ intercept
 D_Ene_Nal
 </td>
 <td style="text-align:right;">
--0.0910
+-0.0896
 </td>
 <td style="text-align:right;">
-0.0320
+0.0317
 </td>
 <td style="text-align:right;">
--2.843
+-2.822
 </td>
 <td style="text-align:center;">
 **
@@ -4148,13 +4148,13 @@ D_Ene_Nal
 D_Feb_Nal
 </td>
 <td style="text-align:right;">
--0.1280
+-0.1266
 </td>
 <td style="text-align:right;">
-0.0328
+0.0325
 </td>
 <td style="text-align:right;">
--3.903
+-3.891
 </td>
 <td style="text-align:center;">
 ***
@@ -4165,13 +4165,13 @@ D_Feb_Nal
 D_Jul_Nal
 </td>
 <td style="text-align:right;">
-0.1701
+0.1722
 </td>
 <td style="text-align:right;">
-0.0295
+0.0288
 </td>
 <td style="text-align:right;">
-5.764
+5.988
 </td>
 <td style="text-align:center;">
 ***
@@ -4182,20 +4182,21 @@ D_Jul_Nal
 D_Dic_Nal
 </td>
 <td style="text-align:right;">
-0.0603
+0.0617
 </td>
 <td style="text-align:right;">
-0.0313
+0.0311
 </td>
 <td style="text-align:right;">
-1.924
+1.986
 </td>
 <td style="text-align:center;">
-.
-</td>
+<ul>
+<li></td>
 </tr>
 </tbody>
-</table>
+</table></li>
+</ul>
 <p>El cuadro reporta el coeficiente estimado, su error estándar y la
 estadística <span class="math inline">\(t\)</span> de cada parámetro, además del criterio de Akaike (AIC). Finalmente, podemos
 determinar si las soluciones serán convergentes, para ello en la Figura
@@ -4303,10 +4304,10 @@ Cuatro meses
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.988
+0.987
 </td>
 <td style="text-align:right;">
--289.1
+-298.1
 </td>
 </tr>
 <tr>
@@ -4314,7 +4315,7 @@ Cuatro meses
 Cuatro meses y pandemia
 </td>
 <td style="text-align:right;">
-0.920
+0.917
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -4329,7 +4330,7 @@ Cuatro meses y pandemia
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
--647.4
+-658.6
 </td>
 </tr>
 <tr>
@@ -4337,42 +4338,42 @@ Cuatro meses y pandemia
 Once meses y pandemia
 </td>
 <td style="text-align:right;">
-0.249
+0.268
 </td>
 <td style="text-align:right;">
-0.018
+0.006
 </td>
 <td style="text-align:right;">
-0.018
-</td>
-<td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.006
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
--1013.0
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+-1029.9
 </td>
 </tr>
 </tbody>
 </table>
-<p><strong>Conclusión del ejemplo.</strong> La estadística es <span class="math inline">\(LR = 379.6\)</span>,
+<p><strong>Conclusión del ejemplo.</strong> La estadística es <span class="math inline">\(LR = 385.2\)</span>,
 con 7 grados de libertad, frente a un valor crítico al 0.05 de
 14.07: los siete meses omitidos sí importan. El
 Cuadro <a href="cap-estacionarios.html#tab:ARMA01diag">3.17</a> muestra que modelar la estacionalidad
 completa y la pandemia mejora el AIC de
--289 a -1013, mucho más que lo
+-298 a -1030, mucho más que lo
 que aportaría ajustar <span class="math inline">\(p\)</span> y <span class="math inline">\(q\)</span>. El ARMA(1, 1) es estacionario e
 invertible en las tres versiones, pero sólo la última se acerca a
 superar la prueba de Ljung-Box, con un valor <span class="math inline">\(p\)</span> de
-0.018 a 24 rezagos. La mejora proviene de
+0.006 a 24 rezagos. La mejora proviene de
 entender la serie –en qué meses viaja la gente y qué pasó en 2020– y no
 de complicar la parte ARMA. Queda un supuesto por revisar: las variables
 dicotómicas imponen un patrón estacional idéntico todos los años. En la
 Sección <a href="cap-estacionarios.html#sec-sarima">3.9</a> permitiremos que cambie.</p>
 <p>En lo que resta de este capítulo, utilizaremos la serie en diferencias
-logarítmicas de los pasajeros en vuelos nacionales de salida,
+logarítmicas de los pasajeros en vuelos nacionales de llegada,
 <span class="math inline">\(DLPaxNal_t\)</span>, para discutir los ejemplos que ilustran cada uno de los
 puntos teóricos que a continuación exponemos.</p>
 </div>
@@ -4510,7 +4511,7 @@ Figura 3.18: Función de Autocorrelación y la Función de Autocorrelación Parc
 manera limpia, por lo que el Cuadro <a href="cap-estacionarios.html#tab:AcAcp">3.18</a> descarta un AR o un MA
 puro de orden bajo, pero no dice qué ARMA elegir. Lo más informativo está
 en otra parte: las autocorrelaciones en los rezagos 12 y 24 son
-0.3 y 0.3, muy por encima de la
+0.3 y 0.31, muy por encima de la
 banda de <span class="math inline">\(\pm0.11\)</span>. Que un pico se repita en los múltiplos
 de 12 sin extinguirse es la huella de la estacionalidad. La
 identificación visual, entonces, no entrega un modelo final, pero sí
@@ -4583,7 +4584,7 @@ la práctica recomendable es reportar ambos y verificar que el modelo
 elegido supere las pruebas de diagnóstico de los residuales.</p>
 <p><strong>Ejemplo</strong>. Ahora veamos un ejemplo de estimación del número de rezagos
 óptimo de un <span class="math inline">\(ARMA(p, q)\)</span>. Retomemos la serie en diferencias
-logarítmicas de los pasajeros en vuelos nacionales de salidas, pero
+logarítmicas de los pasajeros en vuelos nacionales de llegada, pero
 ahora incluiremos las variables exógenas de dummies estacionales: enero,
 febrero, julio y diciembre.</p>
 <p>Como mencionamos, las gráficas de las funciones de autocorrelación
@@ -4657,10 +4658,10 @@ Schwarz (SC)
 4
 </td>
 <td style="text-align:right;">
--389.89
+-399.82
 </td>
 <td style="text-align:right;">
--341.06
+-350.79
 </td>
 <td style="text-align:center;">
 <ul>
@@ -4668,48 +4669,16 @@ Schwarz (SC)
 </tr>
 <tr>
 <td style="text-align:center;">
-3
-</td>
-<td style="text-align:center;">
-5
-</td>
-<td style="text-align:right;">
--388.59
-</td>
-<td style="text-align:right;">
--336.01
-</td>
-<td style="text-align:center;">
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
 6
 </td>
 <td style="text-align:center;">
 3
 </td>
 <td style="text-align:right;">
--388.39
+-398.57
 </td>
 <td style="text-align:right;">
--332.06
-</td>
-<td style="text-align:center;">
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-5
-</td>
-<td style="text-align:center;">
-3
-</td>
-<td style="text-align:right;">
--387.95
-</td>
-<td style="text-align:right;">
--335.37
+-342.00
 </td>
 <td style="text-align:center;">
 </td>
@@ -4719,13 +4688,45 @@ Schwarz (SC)
 3
 </td>
 <td style="text-align:center;">
+5
+</td>
+<td style="text-align:right;">
+-398.20
+</td>
+<td style="text-align:right;">
+-345.40
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:right;">
+-397.66
+</td>
+<td style="text-align:right;">
+-344.86
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+3
+</td>
+<td style="text-align:center;">
 6
 </td>
 <td style="text-align:right;">
--387.58
+-397.40
 </td>
 <td style="text-align:right;">
--331.24
+-340.82
 </td>
 <td style="text-align:center;">
 </td>
@@ -4738,26 +4739,10 @@ Schwarz (SC)
 6
 </td>
 <td style="text-align:right;">
--385.88
+-395.94
 </td>
 <td style="text-align:right;">
--322.04
-</td>
-<td style="text-align:center;">
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
-6
-</td>
-<td style="text-align:center;">
-5
-</td>
-<td style="text-align:right;">
--384.09
-</td>
-<td style="text-align:right;">
--320.24
+-331.83
 </td>
 <td style="text-align:center;">
 </td>
@@ -4770,10 +4755,10 @@ Schwarz (SC)
 6
 </td>
 <td style="text-align:right;">
--383.83
+-394.72
 </td>
 <td style="text-align:right;">
--323.73
+-334.38
 </td>
 <td style="text-align:center;">
 </td>
@@ -4786,10 +4771,26 @@ Schwarz (SC)
 6
 </td>
 <td style="text-align:right;">
--383.71
+-393.81
 </td>
 <td style="text-align:right;">
--316.11
+-325.93
+</td>
+<td style="text-align:center;">
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+6
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:right;">
+-393.56
+</td>
+<td style="text-align:right;">
+-329.44
 </td>
 <td style="text-align:center;">
 </td>
@@ -4802,10 +4803,10 @@ Schwarz (SC)
 4
 </td>
 <td style="text-align:right;">
--373.66
+-383.89
 </td>
 <td style="text-align:right;">
--313.57
+-323.54
 </td>
 <td style="text-align:center;">
 </td>
@@ -4911,13 +4912,13 @@ SE M2
 -1.0184
 </td>
 <td style="text-align:right;">
-0.0403
+0.0401
 </td>
 <td style="text-align:right;">
--1.0322
+-1.0296
 </td>
 <td style="text-align:right;">
-0.0413
+0.041
 </td>
 </tr>
 <tr>
@@ -4925,16 +4926,16 @@ SE M2
 <span class="math inline">\(DLPaxNal_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
-0.2354
+0.2353
 </td>
 <td style="text-align:right;">
-0.0698
+0.0695
 </td>
 <td style="text-align:right;">
-0.2108
+0.2153
 </td>
 <td style="text-align:right;">
-0.0717
+0.0711
 </td>
 </tr>
 <tr>
@@ -4942,16 +4943,16 @@ SE M2
 <span class="math inline">\(DLPaxNal_{t-3}\)</span>
 </td>
 <td style="text-align:right;">
-0.7133
+0.7132
 </td>
 <td style="text-align:right;">
-0.0403
+0.0401
 </td>
 <td style="text-align:right;">
-0.6992
+0.7019
 </td>
 <td style="text-align:right;">
-0.0414
+0.0411
 </td>
 </tr>
 <tr>
@@ -4959,16 +4960,16 @@ SE M2
 <span class="math inline">\(DDic_{t}\)</span>
 </td>
 <td style="text-align:right;">
-0.0536
+0.0578
 </td>
 <td style="text-align:right;">
-0.0365
+0.0361
 </td>
 <td style="text-align:right;">
-0.0352
+0.0385
 </td>
 <td style="text-align:right;">
-0.0358
+0.0353
 </td>
 </tr>
 <tr>
@@ -4976,16 +4977,16 @@ SE M2
 <span class="math inline">\(DEne_{t}\)</span>
 </td>
 <td style="text-align:right;">
--0.1249
-</td>
-<td style="text-align:right;">
-0.0343
-</td>
-<td style="text-align:right;">
--0.1207
+-0.1233
 </td>
 <td style="text-align:right;">
 0.034
+</td>
+<td style="text-align:right;">
+-0.1162
+</td>
+<td style="text-align:right;">
+0.0337
 </td>
 </tr>
 <tr>
@@ -4993,16 +4994,16 @@ SE M2
 <span class="math inline">\(DFeb_{t}\)</span>
 </td>
 <td style="text-align:right;">
--0.0253
+-0.024
 </td>
 <td style="text-align:right;">
-0.0366
+0.0362
 </td>
 <td style="text-align:right;">
--0.037
+-0.0305
 </td>
 <td style="text-align:right;">
-0.0359
+0.0354
 </td>
 </tr>
 <tr>
@@ -5010,16 +5011,16 @@ SE M2
 <span class="math inline">\(DJul_{t}\)</span>
 </td>
 <td style="text-align:right;">
-0.2644
+0.2699
 </td>
 <td style="text-align:right;">
-0.0446
+0.0436
 </td>
 <td style="text-align:right;">
-0.2582
+0.2652
 </td>
 <td style="text-align:right;">
-0.0447
+0.0435
 </td>
 </tr>
 <tr>
@@ -5031,10 +5032,10 @@ SE M2
 <td style="text-align:right;">
 </td>
 <td style="text-align:right;">
-0.2031
+0.2154
 </td>
 <td style="text-align:right;">
-0.0868
+0.0862
 </td>
 </tr>
 <tr>
@@ -5046,10 +5047,10 @@ SE M2
 <td style="text-align:right;">
 </td>
 <td style="text-align:right;">
--0.372
+-0.3649
 </td>
 <td style="text-align:right;">
-0.0866
+0.086
 </td>
 </tr>
 <tr>
@@ -5057,16 +5058,16 @@ SE M2
 Constante
 </td>
 <td style="text-align:right;">
--0.0098
+-0.0109
 </td>
 <td style="text-align:right;">
-0.0084
+0.0083
 </td>
 <td style="text-align:right;">
--0.0064
+-0.0083
 </td>
 <td style="text-align:right;">
-0.0084
+0.0083
 </td>
 </tr>
 <tr>
@@ -5074,16 +5075,16 @@ Constante
 <span class="math inline">\(\hat{U}_{t-1}\)</span>
 </td>
 <td style="text-align:right;">
-1.2669
+1.2686
 </td>
 <td style="text-align:right;">
-0.0023
+0.0028
 </td>
 <td style="text-align:right;">
-1.3318
+1.3288
 </td>
 <td style="text-align:right;">
-0.0079
+0.0038
 </td>
 </tr>
 <tr>
@@ -5091,16 +5092,16 @@ Constante
 <span class="math inline">\(\hat{U}_{t-2}\)</span>
 </td>
 <td style="text-align:right;">
--0.3332
+-0.3323
 </td>
 <td style="text-align:right;">
-0.0214
+0.0203
 </td>
 <td style="text-align:right;">
--0.2852
+-0.2894
 </td>
 <td style="text-align:right;">
-0.0156
+0.0094
 </td>
 </tr>
 <tr>
@@ -5108,16 +5109,16 @@ Constante
 <span class="math inline">\(\hat{U}_{t-3}\)</span>
 </td>
 <td style="text-align:right;">
--1.3883
+-1.3908
 </td>
 <td style="text-align:right;">
-0.0207
+0.0194
 </td>
 <td style="text-align:right;">
--1.4342
+-1.4335
 </td>
 <td style="text-align:right;">
-0.008
+0.0067
 </td>
 </tr>
 <tr>
@@ -5125,15 +5126,15 @@ Constante
 <span class="math inline">\(\hat{U}_{t-4}\)</span>
 </td>
 <td style="text-align:right;">
--0.5395
+-0.5421
 </td>
 <td style="text-align:right;">
 </td>
 <td style="text-align:right;">
--0.6012
+-0.5984
 </td>
 <td style="text-align:right;">
-0.0119
+0.0041
 </td>
 </tr>
 <tr>
@@ -5141,12 +5142,12 @@ Constante
 <span class="math inline">\(\hat{\sigma}^2\)</span>
 </td>
 <td style="text-align:right;">
-0.015149
+0.014997
 </td>
 <td style="text-align:right;">
 </td>
 <td style="text-align:right;">
-0.014124
+0.013999
 </td>
 <td style="text-align:right;">
 </td>
@@ -5156,12 +5157,12 @@ Constante
 AIC
 </td>
 <td style="text-align:right;">
--389.89
+-399.82
 </td>
 <td style="text-align:right;">
 </td>
 <td style="text-align:right;">
--406.67
+-416.48
 </td>
 <td style="text-align:right;">
 </td>
@@ -5231,10 +5232,10 @@ M1: estacionales
 1.000
 </td>
 <td style="text-align:right;">
-0.826
+0.829
 </td>
 <td style="text-align:right;">
-0.966
+0.964
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -5243,7 +5244,7 @@ M1: estacionales
 1.000
 </td>
 <td style="text-align:right;">
--389.9
+-399.8
 </td>
 </tr>
 <tr>
@@ -5254,10 +5255,10 @@ M2: M1 y 2009
 1.000
 </td>
 <td style="text-align:right;">
-0.756
+0.760
 </td>
 <td style="text-align:right;">
-0.929
+0.926
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -5266,7 +5267,7 @@ M2: M1 y 2009
 1.000
 </td>
 <td style="text-align:right;">
--406.7
+-416.5
 </td>
 </tr>
 <tr>
@@ -5283,13 +5284,13 @@ M3: M2 y pandemia
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-0.160
+0.305
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
--869.2
+-878.6
 </td>
 </tr>
 </tbody>
@@ -5298,15 +5299,17 @@ M3: M2 y pandemia
 <span id="cb67-2"><a href="cap-estacionarios.html#cb67-2" tabindex="-1"></a></span>
 <span id="cb67-3"><a href="cap-estacionarios.html#cb67-3" tabindex="-1"></a><span class="co"># El texto que sigue descansa en estos resultados</span></span>
 <span id="cb67-4"><a href="cap-estacionarios.html#cb67-4" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">ljung_box</span>(mod1, <span class="dv">24</span>) <span class="sc">&gt;</span> <span class="fl">0.05</span>, <span class="fu">ljung_box</span>(mod3, <span class="dv">24</span>) <span class="sc">&lt;</span> <span class="fl">0.001</span>,</span>
-<span id="cb67-5"><a href="cap-estacionarios.html#cb67-5" tabindex="-1"></a>          df_covid<span class="sc">$</span>AR[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">6</span>, df_covid<span class="sc">$</span>MA[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">6</span>, df_covid<span class="sc">$</span>conv[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">0</span>)</span>
-<span id="cb67-6"><a href="cap-estacionarios.html#cb67-6" tabindex="-1"></a></span>
-<span id="cb67-7"><a href="cap-estacionarios.html#cb67-7" tabindex="-1"></a>df_covid<span class="sc">$</span>Conv <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(df_covid<span class="sc">$</span>conv <span class="sc">==</span> <span class="dv">1</span>, <span class="st">&quot;Sí&quot;</span>, <span class="st">&quot;No&quot;</span>)</span>
-<span id="cb67-8"><a href="cap-estacionarios.html#cb67-8" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(df_covid[, <span class="fu">c</span>(<span class="st">&quot;AR&quot;</span>, <span class="st">&quot;MA&quot;</span>, <span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;SC&quot;</span>, <span class="st">&quot;Conv&quot;</span>)], <span class="dv">5</span>),</span>
-<span id="cb67-9"><a href="cap-estacionarios.html#cb67-9" tabindex="-1"></a>             <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;$AR(p)$&quot;</span>, <span class="st">&quot;$MA(q)$&quot;</span>, <span class="st">&quot;Akaike (AIC)&quot;</span>,</span>
-<span id="cb67-10"><a href="cap-estacionarios.html#cb67-10" tabindex="-1"></a>                           <span class="st">&quot;Schwarz (SC)&quot;</span>, <span class="st">&quot;¿Convergió?&quot;</span>),</span>
-<span id="cb67-11"><a href="cap-estacionarios.html#cb67-11" tabindex="-1"></a>             <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
-<span id="cb67-12"><a href="cap-estacionarios.html#cb67-12" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;Los cinco modelos $ARMA(p, q)$ con menor AIC para $DLPaxNal_t$ cuando se controlan 2009 y la pandemia.&quot;</span>,</span>
-<span id="cb67-13"><a href="cap-estacionarios.html#cb67-13" tabindex="-1"></a>             <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>,<span class="st">&quot;c&quot;</span>,<span class="st">&quot;r&quot;</span>,<span class="st">&quot;r&quot;</span>,<span class="st">&quot;c&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<span id="cb67-5"><a href="cap-estacionarios.html#cb67-5" tabindex="-1"></a>          df_covid<span class="sc">$</span>AR[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">4</span>, df_covid<span class="sc">$</span>MA[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">6</span>, df_covid<span class="sc">$</span>conv[<span class="dv">1</span>] <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb67-6"><a href="cap-estacionarios.html#cb67-6" tabindex="-1"></a>          df_covid<span class="sc">$</span>AR[<span class="dv">2</span>] <span class="sc">==</span> <span class="dv">6</span>, df_covid<span class="sc">$</span>MA[<span class="dv">2</span>] <span class="sc">==</span> <span class="dv">6</span>, df_covid<span class="sc">$</span>conv[<span class="dv">2</span>] <span class="sc">==</span> <span class="dv">0</span>,</span>
+<span id="cb67-7"><a href="cap-estacionarios.html#cb67-7" tabindex="-1"></a>          df_covid<span class="sc">$</span>AIC[<span class="dv">2</span>] <span class="sc">-</span> df_covid<span class="sc">$</span>AIC[<span class="dv">1</span>] <span class="sc">&lt;</span> <span class="dv">3</span>)</span>
+<span id="cb67-8"><a href="cap-estacionarios.html#cb67-8" tabindex="-1"></a></span>
+<span id="cb67-9"><a href="cap-estacionarios.html#cb67-9" tabindex="-1"></a>df_covid<span class="sc">$</span>Conv <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(df_covid<span class="sc">$</span>conv <span class="sc">==</span> <span class="dv">1</span>, <span class="st">&quot;Sí&quot;</span>, <span class="st">&quot;No&quot;</span>)</span>
+<span id="cb67-10"><a href="cap-estacionarios.html#cb67-10" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="fu">head</span>(df_covid[, <span class="fu">c</span>(<span class="st">&quot;AR&quot;</span>, <span class="st">&quot;MA&quot;</span>, <span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;SC&quot;</span>, <span class="st">&quot;Conv&quot;</span>)], <span class="dv">5</span>),</span>
+<span id="cb67-11"><a href="cap-estacionarios.html#cb67-11" tabindex="-1"></a>             <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;$AR(p)$&quot;</span>, <span class="st">&quot;$MA(q)$&quot;</span>, <span class="st">&quot;Akaike (AIC)&quot;</span>,</span>
+<span id="cb67-12"><a href="cap-estacionarios.html#cb67-12" tabindex="-1"></a>                           <span class="st">&quot;Schwarz (SC)&quot;</span>, <span class="st">&quot;¿Convergió?&quot;</span>),</span>
+<span id="cb67-13"><a href="cap-estacionarios.html#cb67-13" tabindex="-1"></a>             <span class="at">digits =</span> <span class="dv">2</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb67-14"><a href="cap-estacionarios.html#cb67-14" tabindex="-1"></a>             <span class="at">caption =</span> <span class="st">&quot;Los cinco modelos $ARMA(p, q)$ con menor AIC para $DLPaxNal_t$ cuando se controlan 2009 y la pandemia.&quot;</span>,</span>
+<span id="cb67-15"><a href="cap-estacionarios.html#cb67-15" tabindex="-1"></a>             <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>,<span class="st">&quot;c&quot;</span>,<span class="st">&quot;r&quot;</span>,<span class="st">&quot;r&quot;</span>,<span class="st">&quot;c&quot;</span>), <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:CIARMAcovid">Cuadro 3.22: </span>Los cinco modelos <span class="math inline">\(ARMA(p, q)\)</span> con menor AIC para <span class="math inline">\(DLPaxNal_t\)</span> cuando se controlan 2009 y la pandemia.
@@ -5333,33 +5336,16 @@ Schwarz (SC)
 <tbody>
 <tr>
 <td style="text-align:center;">
-6
-</td>
-<td style="text-align:center;">
-6
-</td>
-<td style="text-align:right;">
--1033.49
-</td>
-<td style="text-align:right;">
--935.84
-</td>
-<td style="text-align:center;">
-No
-</td>
-</tr>
-<tr>
-<td style="text-align:center;">
 4
 </td>
 <td style="text-align:center;">
 6
 </td>
 <td style="text-align:right;">
--1031.56
+-1052.95
 </td>
 <td style="text-align:right;">
--941.42
+-962.43
 </td>
 <td style="text-align:center;">
 No
@@ -5367,16 +5353,16 @@ No
 </tr>
 <tr>
 <td style="text-align:center;">
-5
+6
 </td>
 <td style="text-align:center;">
-5
+6
 </td>
 <td style="text-align:right;">
--1028.44
+-1050.76
 </td>
 <td style="text-align:right;">
--938.30
+-952.70
 </td>
 <td style="text-align:center;">
 No
@@ -5390,10 +5376,10 @@ No
 5
 </td>
 <td style="text-align:right;">
--1028.03
+-1047.25
 </td>
 <td style="text-align:right;">
--941.65
+-960.51
 </td>
 <td style="text-align:center;">
 No
@@ -5407,10 +5393,27 @@ No
 4
 </td>
 <td style="text-align:right;">
--1015.72
+-1036.61
 </td>
 <td style="text-align:right;">
--933.09
+-953.64
+</td>
+<td style="text-align:center;">
+No
+</td>
+</tr>
+<tr>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:center;">
+5
+</td>
+<td style="text-align:right;">
+-1033.09
+</td>
+<td style="text-align:right;">
+-942.57
 </td>
 <td style="text-align:center;">
 No
@@ -5425,19 +5428,20 @@ aviso de que algo anda mal en la especificación. El resto del cuadro
 merece detenerse, porque es el inverso del esperado. El modelo M1, que ignora la pandemia, <em>supera</em> la
 prueba de Ljung-Box (valor <span class="math inline">\(p\)</span> de 0.83), y al
 controlarla el modelo M3 <em>la reprueba</em>. ¿Empeoró el modelo? No: su
-desviación estándar residual bajó de 0.123 a
-0.056. Lo que ocurre es un
+desviación estándar residual bajó de 0.122 a
+0.057. Lo que ocurre es un
 <strong>enmascaramiento</strong>. Un residual gigantesco infla <span class="math inline">\(\hat{\gamma}(0)\)</span>, que
 está en el denominador de <span class="math inline">\(\hat{\rho}(\tau)\)</span>, y empuja todas las
 autocorrelaciones hacia cero. M1 no carecía de autocorrelación; la
 prueba no podía verla. Por eso siempre hay que graficar los residuales
 además de probarlos.</p>
 <p>La nueva búsqueda del orden da una segunda señal de alarma: elige un
-<span class="math inline">\(ARMA(6, 6)\)</span>, el modelo más grande de los permitidos, y el algoritmo de
-estimación no convergió. Cuando el óptimo cae en la orilla de la malla,
-lo prudente no es ampliarla sino preguntarse qué le falta al modelo. En
-este caso, doce parámetros intentan imitar una dependencia que ocurre a
-doce meses de distancia. La sección siguiente la modela directamente.</p>
+<span class="math inline">\(ARMA(4, 6)\)</span>, con el mayor número de términos MA permitido, seguido de
+cerca por el <span class="math inline">\(ARMA(6, 6)\)</span>, el modelo más grande de la malla, y en ninguno de
+los dos convergió el algoritmo de estimación. Cuando el óptimo cae en la
+orilla de la malla, lo prudente no es ampliarla sino preguntarse qué le falta
+al modelo. En este caso, diez o doce parámetros intentan imitar una
+dependencia que ocurre a doce meses de distancia. La sección siguiente la modela directamente.</p>
 </div>
 <div id="sec-sarima" class="section level2 hasAnchor" number="3.9">
 <h2><span class="header-section-number">3.9</span> Modelos ARIMA estacionales: SARIMA<a href="cap-estacionarios.html#sec-sarima" class="anchor-section" aria-label="Anchor link to header"></a></h2>
@@ -5655,13 +5659,13 @@ SC
 1
 </td>
 <td style="text-align:right;">
--1206.9
+-1226.5
 </td>
 <td style="text-align:right;">
--1128.9
+-1148.1
 </td>
 <td style="text-align:right;">
-0.199
+0.183
 </td>
 </tr>
 <tr>
@@ -5678,13 +5682,13 @@ SC
 1
 </td>
 <td style="text-align:right;">
--1188.3
+-1208.1
 </td>
 <td style="text-align:right;">
--1125.1
+-1144.6
 </td>
 <td style="text-align:right;">
-0.005
+0.007
 </td>
 </tr>
 <tr>
@@ -5701,13 +5705,13 @@ SC
 1
 </td>
 <td style="text-align:right;">
--1205.0
+-1224.5
 </td>
 <td style="text-align:right;">
--1123.2
+-1142.3
 </td>
 <td style="text-align:right;">
-0.148
+0.143
 </td>
 </tr>
 <tr>
@@ -5724,13 +5728,13 @@ SC
 1
 </td>
 <td style="text-align:right;">
--1193.5
+-1212.9
 </td>
 <td style="text-align:right;">
--1122.9
+-1142.0
 </td>
 <td style="text-align:right;">
-0.006
+0.007
 </td>
 </tr>
 <tr>
@@ -5738,7 +5742,7 @@ SC
 0
 </td>
 <td style="text-align:center;">
-2
+1
 </td>
 <td style="text-align:center;">
 0
@@ -5747,13 +5751,13 @@ SC
 1
 </td>
 <td style="text-align:right;">
--1192.2
+-1208.2
 </td>
 <td style="text-align:right;">
--1121.6
+-1141.0
 </td>
 <td style="text-align:right;">
-0.004
+0.001
 </td>
 </tr>
 </tbody>
@@ -5768,7 +5772,7 @@ los del cuadro. Sus coeficientes están en el Cuadro
 <span id="cb71-2"><a href="cap-estacionarios.html#cb71-2" tabindex="-1"></a><span class="fu">arima_kable</span>(SAR_Nal, <span class="st">&quot;ARIMA estacional para la variable $LPaxNal_t$&quot;</span>)</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:SARIMAest">Cuadro 3.24: </span>ARIMA estacional para la variable <span class="math inline">\(LPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.00093\)</span>; AIC <span class="math inline">\(=\)</span> -1206.93<span class="math inline">\()\)</span>.
+<span id="tab:SARIMAest">Cuadro 3.24: </span>ARIMA estacional para la variable <span class="math inline">\(LPaxNal_t\)</span> (<span class="math inline">\(\hat{\sigma}^2 = 0.000934\)</span>; AIC <span class="math inline">\(=\)</span> -1226.46<span class="math inline">\()\)</span>.
 </caption>
 <thead>
 <tr>
@@ -5794,13 +5798,13 @@ Signif.
 ar1
 </td>
 <td style="text-align:right;">
-0.9120
+0.9357
 </td>
 <td style="text-align:right;">
-0.0963
+0.0866
 </td>
 <td style="text-align:right;">
-9.473
+10.802
 </td>
 <td style="text-align:center;">
 ***
@@ -5811,13 +5815,13 @@ ar1
 ar2
 </td>
 <td style="text-align:right;">
--0.8675
+-0.8844
 </td>
 <td style="text-align:right;">
-0.0716
+0.0708
 </td>
 <td style="text-align:right;">
--12.116
+-12.488
 </td>
 <td style="text-align:center;">
 ***
@@ -5828,13 +5832,13 @@ ar2
 ma1
 </td>
 <td style="text-align:right;">
--1.0487
+-1.0692
 </td>
 <td style="text-align:right;">
-0.0839
+0.0677
 </td>
 <td style="text-align:right;">
--12.503
+-15.800
 </td>
 <td style="text-align:center;">
 ***
@@ -5845,13 +5849,13 @@ ma1
 ma2
 </td>
 <td style="text-align:right;">
-0.8714
+0.8979
 </td>
 <td style="text-align:right;">
-0.0981
+0.0939
 </td>
 <td style="text-align:right;">
-8.887
+9.561
 </td>
 <td style="text-align:center;">
 ***
@@ -5862,13 +5866,13 @@ ma2
 sma1
 </td>
 <td style="text-align:right;">
--0.7645
+-0.7652
 </td>
 <td style="text-align:right;">
-0.0441
+0.0440
 </td>
 <td style="text-align:right;">
--17.353
+-17.381
 </td>
 <td style="text-align:center;">
 ***
@@ -5879,13 +5883,13 @@ sma1
 P_2009_05
 </td>
 <td style="text-align:right;">
--0.3010
+-0.3005
 </td>
 <td style="text-align:right;">
-0.0242
+0.0243
 </td>
 <td style="text-align:right;">
--12.465
+-12.389
 </td>
 <td style="text-align:center;">
 ***
@@ -5896,13 +5900,13 @@ P_2009_05
 P_2009_06
 </td>
 <td style="text-align:right;">
--0.0345
+-0.0331
 </td>
 <td style="text-align:right;">
-0.0242
+0.0247
 </td>
 <td style="text-align:right;">
--1.421
+-1.341
 </td>
 <td style="text-align:center;">
 </td>
@@ -5912,13 +5916,13 @@ P_2009_06
 P_2020_03
 </td>
 <td style="text-align:right;">
--0.4119
+-0.4129
 </td>
 <td style="text-align:right;">
-0.0277
+0.0276
 </td>
 <td style="text-align:right;">
--14.862
+-14.955
 </td>
 <td style="text-align:center;">
 ***
@@ -5929,13 +5933,13 @@ P_2020_03
 P_2020_04
 </td>
 <td style="text-align:right;">
--2.4015
+-2.4055
 </td>
 <td style="text-align:right;">
-0.0347
+0.0346
 </td>
 <td style="text-align:right;">
--69.139
+-69.492
 </td>
 <td style="text-align:center;">
 ***
@@ -5946,13 +5950,13 @@ P_2020_04
 P_2020_05
 </td>
 <td style="text-align:right;">
--2.4773
+-2.4778
 </td>
 <td style="text-align:right;">
-0.0381
+0.0383
 </td>
 <td style="text-align:right;">
--65.056
+-64.675
 </td>
 <td style="text-align:center;">
 ***
@@ -5963,13 +5967,13 @@ P_2020_05
 P_2020_06
 </td>
 <td style="text-align:right;">
--1.5981
+-1.5958
 </td>
 <td style="text-align:right;">
-0.0403
+0.0408
 </td>
 <td style="text-align:right;">
--39.698
+-39.113
 </td>
 <td style="text-align:center;">
 ***
@@ -5980,13 +5984,13 @@ P_2020_06
 P_2020_07
 </td>
 <td style="text-align:right;">
--1.0798
+-1.0809
 </td>
 <td style="text-align:right;">
-0.0431
+0.0436
 </td>
 <td style="text-align:right;">
--25.038
+-24.789
 </td>
 <td style="text-align:center;">
 ***
@@ -5997,13 +6001,13 @@ P_2020_07
 P_2020_08
 </td>
 <td style="text-align:right;">
--0.7622
+-0.7633
 </td>
 <td style="text-align:right;">
-0.0459
+0.0465
 </td>
 <td style="text-align:right;">
--16.604
+-16.432
 </td>
 <td style="text-align:center;">
 ***
@@ -6014,13 +6018,13 @@ P_2020_08
 P_2020_09
 </td>
 <td style="text-align:right;">
--0.4900
+-0.4906
 </td>
 <td style="text-align:right;">
-0.0471
+0.0476
 </td>
 <td style="text-align:right;">
--10.408
+-10.303
 </td>
 <td style="text-align:center;">
 ***
@@ -6031,13 +6035,13 @@ P_2020_09
 P_2020_10
 </td>
 <td style="text-align:right;">
--0.3879
+-0.3828
 </td>
 <td style="text-align:right;">
-0.0460
+0.0465
 </td>
 <td style="text-align:right;">
--8.439
+-8.228
 </td>
 <td style="text-align:center;">
 ***
@@ -6048,13 +6052,13 @@ P_2020_10
 P_2020_11
 </td>
 <td style="text-align:right;">
--0.3017
+-0.2970
 </td>
 <td style="text-align:right;">
-0.0431
+0.0438
 </td>
 <td style="text-align:right;">
--6.992
+-6.778
 </td>
 <td style="text-align:center;">
 ***
@@ -6065,13 +6069,13 @@ P_2020_11
 P_2020_12
 </td>
 <td style="text-align:right;">
--0.2671
+-0.2634
 </td>
 <td style="text-align:right;">
-0.0406
+0.0412
 </td>
 <td style="text-align:right;">
--6.570
+-6.397
 </td>
 <td style="text-align:center;">
 ***
@@ -6082,13 +6086,13 @@ P_2020_12
 P_2021_01
 </td>
 <td style="text-align:right;">
--0.2892
+-0.2860
 </td>
 <td style="text-align:right;">
-0.0383
+0.0384
 </td>
 <td style="text-align:right;">
--7.552
+-7.449
 </td>
 <td style="text-align:center;">
 ***
@@ -6099,13 +6103,13 @@ P_2021_01
 P_2021_02
 </td>
 <td style="text-align:right;">
--0.3499
+-0.3459
 </td>
 <td style="text-align:right;">
 0.0345
 </td>
 <td style="text-align:right;">
--10.128
+-10.021
 </td>
 <td style="text-align:center;">
 ***
@@ -6116,13 +6120,13 @@ P_2021_02
 P_2021_03
 </td>
 <td style="text-align:right;">
--0.1110
+-0.1075
 </td>
 <td style="text-align:right;">
-0.0277
+0.0278
 </td>
 <td style="text-align:right;">
--4.002
+-3.863
 </td>
 <td style="text-align:center;">
 ***
@@ -6134,8 +6138,8 @@ P_2021_03
 <span id="cb72-2"><a href="cap-estacionarios.html#cb72-2" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">which.min</span>(g_s<span class="sc">$</span>AIC) <span class="sc">==</span> <span class="dv">1</span>, <span class="fu">which.max</span>(<span class="fu">head</span>(g_s<span class="sc">$</span>LB, <span class="dv">5</span>)) <span class="sc">==</span> <span class="dv">1</span>)</span></code></pre></div>
 <p><strong>Pasos 3 y 4. Admisibilidad y diagnóstico.</strong> El Cuadro
 <a href="cap-estacionarios.html#tab:SARIMAdiag">3.25</a> reporta el diagnóstico del modelo y, como
-referencia, el de otros tres: el <span class="math inline">\(ARMA(6, 6)\)</span> que eligió el AIC en la
-sección anterior; el SARIMA seleccionado, pero con una ventana corta de
+referencia, el de otros tres: el <span class="math inline">\(ARMA(6, 6)\)</span>, el modelo más grande de la
+sección anterior y casi empatado con el que eligió el AIC; el SARIMA seleccionado, pero con una ventana corta de
 pulsos, sólo de marzo a julio de 2020; y el mismo modelo seleccionado, pero estimado con
 datos hasta diciembre de 2019. La Figura <a href="cap-estacionarios.html#fig:SARIMAres">3.22</a> muestra los
 residuales del modelo seleccionado.</p>
@@ -6205,7 +6209,7 @@ ARMA(6,6)
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
--1033.5
+-1050.8
 </td>
 </tr>
 <tr>
@@ -6213,22 +6217,22 @@ ARMA(6,6)
 SARIMA, ventana corta
 </td>
 <td style="text-align:right;">
-0.983
+0.982
 </td>
 <td style="text-align:right;">
-0.799
+0.676
 </td>
 <td style="text-align:right;">
-0.924
-</td>
-<td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.816
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
--1010.9
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+-1032.5
 </td>
 </tr>
 <tr>
@@ -6239,19 +6243,19 @@ SARIMA seleccionado
 0.978
 </td>
 <td style="text-align:right;">
-0.199
+0.183
 </td>
 <td style="text-align:right;">
-0.234
+0.220
 </td>
 <td style="text-align:right;">
-0.616
+0.251
 </td>
 <td style="text-align:right;">
-0.387
+0.505
 </td>
 <td style="text-align:right;">
--1206.9
+-1226.5
 </td>
 </tr>
 <tr>
@@ -6307,15 +6311,16 @@ longitud, todas a partir de marzo de 2020 y con los mismos órdenes.</p>
 <span id="cb75-6"><a href="cap-estacionarios.html#cb75-6" tabindex="-1"></a>  m <span class="ot">&lt;-</span> <span class="fu">est_sarima</span>(LPax_Nal, ord_s, est_s, <span class="fu">cbind</span>(PULSOS[, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], P_ext[, <span class="dv">1</span><span class="sc">:</span>k]))</span>
 <span id="cb75-7"><a href="cap-estacionarios.html#cb75-7" tabindex="-1"></a>  <span class="fu">pruebas</span>(m)[<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">3</span>, <span class="dv">4</span>)]</span>
 <span id="cb75-8"><a href="cap-estacionarios.html#cb75-8" tabindex="-1"></a>}))</span>
-<span id="cb75-9"><a href="cap-estacionarios.html#cb75-9" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(vent[, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(vent[largos <span class="sc">&lt;=</span> <span class="dv">11</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>),</span>
-<span id="cb75-10"><a href="cap-estacionarios.html#cb75-10" tabindex="-1"></a>          <span class="fu">all</span>(vent[largos <span class="sc">&gt;=</span> <span class="dv">12</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
-<span id="cb75-11"><a href="cap-estacionarios.html#cb75-11" tabindex="-1"></a></span>
-<span id="cb75-12"><a href="cap-estacionarios.html#cb75-12" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb75-13"><a href="cap-estacionarios.html#cb75-13" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">k =</span> largos, <span class="fu">apply</span>(vent, <span class="dv">2</span>, fmt_p)),</span>
-<span id="cb75-14"><a href="cap-estacionarios.html#cb75-14" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Meses con pulso&quot;</span>, <span class="st">&quot;$Q(24)$&quot;</span>, <span class="st">&quot;$JB$&quot;</span>, <span class="st">&quot;ARCH(12)&quot;</span>),</span>
-<span id="cb75-15"><a href="cap-estacionarios.html#cb75-15" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Diagnóstico del SARIMA seleccionado según el número de meses con pulso, a partir de marzo de 2020. Valores $p$.&quot;</span>,</span>
-<span id="cb75-16"><a href="cap-estacionarios.html#cb75-16" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">3</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb75-17"><a href="cap-estacionarios.html#cb75-17" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<span id="cb75-9"><a href="cap-estacionarios.html#cb75-9" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(vent[largos <span class="sc">!=</span> <span class="dv">7</span>, <span class="dv">1</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), vent[largos <span class="sc">==</span> <span class="dv">7</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>,</span>
+<span id="cb75-10"><a href="cap-estacionarios.html#cb75-10" tabindex="-1"></a>          <span class="fu">all</span>(vent[largos <span class="sc">&lt;=</span> <span class="dv">11</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb75-11"><a href="cap-estacionarios.html#cb75-11" tabindex="-1"></a>          <span class="fu">all</span>(vent[largos <span class="sc">&gt;=</span> <span class="dv">12</span>, <span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
+<span id="cb75-12"><a href="cap-estacionarios.html#cb75-12" tabindex="-1"></a></span>
+<span id="cb75-13"><a href="cap-estacionarios.html#cb75-13" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb75-14"><a href="cap-estacionarios.html#cb75-14" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">k =</span> largos, <span class="fu">apply</span>(vent, <span class="dv">2</span>, fmt_p)),</span>
+<span id="cb75-15"><a href="cap-estacionarios.html#cb75-15" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Meses con pulso&quot;</span>, <span class="st">&quot;$Q(24)$&quot;</span>, <span class="st">&quot;$JB$&quot;</span>, <span class="st">&quot;ARCH(12)&quot;</span>),</span>
+<span id="cb75-16"><a href="cap-estacionarios.html#cb75-16" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Diagnóstico del SARIMA seleccionado según el número de meses con pulso, a partir de marzo de 2020. Valores $p$.&quot;</span>,</span>
+<span id="cb75-17"><a href="cap-estacionarios.html#cb75-17" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;c&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">3</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb75-18"><a href="cap-estacionarios.html#cb75-18" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:SARIMAvent">Cuadro 3.26: </span>Diagnóstico del SARIMA seleccionado según el número de meses con pulso, a partir de marzo de 2020. Valores <span class="math inline">\(p\)</span>.
@@ -6342,7 +6347,7 @@ ARCH(12)
 5
 </td>
 <td style="text-align:right;">
-0.799
+0.676
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -6356,7 +6361,7 @@ ARCH(12)
 7
 </td>
 <td style="text-align:right;">
-0.102
+0.011
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -6370,7 +6375,7 @@ ARCH(12)
 9
 </td>
 <td style="text-align:right;">
-0.312
+0.090
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -6384,13 +6389,13 @@ ARCH(12)
 11
 </td>
 <td style="text-align:right;">
-0.321
+0.133
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
 </td>
 <td style="text-align:right;">
-<span class="math inline">\(&lt;0.001\)</span>
+0.002
 </td>
 </tr>
 <tr>
@@ -6398,13 +6403,13 @@ ARCH(12)
 12
 </td>
 <td style="text-align:right;">
-0.213
+0.178
 </td>
 <td style="text-align:right;">
-0.590
+0.329
 </td>
 <td style="text-align:right;">
-0.065
+0.115
 </td>
 </tr>
 <tr>
@@ -6412,13 +6417,13 @@ ARCH(12)
 13
 </td>
 <td style="text-align:right;">
-0.199
+0.183
 </td>
 <td style="text-align:right;">
-0.616
+0.251
 </td>
 <td style="text-align:right;">
-0.387
+0.505
 </td>
 </tr>
 <tr>
@@ -6426,13 +6431,13 @@ ARCH(12)
 14
 </td>
 <td style="text-align:right;">
-0.296
+0.247
 </td>
 <td style="text-align:right;">
-0.389
+0.106
 </td>
 <td style="text-align:right;">
-0.243
+0.420
 </td>
 </tr>
 <tr>
@@ -6440,13 +6445,13 @@ ARCH(12)
 16
 </td>
 <td style="text-align:right;">
-0.336
+0.262
 </td>
 <td style="text-align:right;">
-0.493
+0.168
 </td>
 <td style="text-align:right;">
-0.292
+0.498
 </td>
 </tr>
 <tr>
@@ -6454,13 +6459,13 @@ ARCH(12)
 18
 </td>
 <td style="text-align:right;">
-0.389
+0.272
 </td>
 <td style="text-align:right;">
-0.337
+0.091
 </td>
 <td style="text-align:right;">
-0.456
+0.614
 </td>
 </tr>
 </tbody>
@@ -6468,9 +6473,9 @@ ARCH(12)
 <p>El patrón es nítido. Con 11 meses o menos, los residuales no son normales y
 tienen efectos ARCH; con 12 o más, desaparecen ambos problemas, y agregar otros
 no cambia la conclusión. Trece meses, un año completo contado de marzo a marzo,
-es una elección razonable y el resultado no depende de ella. Obsérvese que la
-prueba de Ljung-Box no habría detectado el problema en ningún caso: una vez
-más, hay que mirar todo el diagnóstico.</p>
+es una elección razonable y el resultado no depende de ella. Obsérvese que, de las
+cuatro ventanas demasiado cortas, la prueba de Ljung-Box sólo habría detectado el
+problema en la de siete meses: una vez más, hay que mirar todo el diagnóstico.</p>
 <div class="figure" style="text-align: center"><span style="display:block;" id="fig:PulsosPand"></span>
 <img src="Notas-Series-Tiempo_files/figure-html/PulsosPand-1.png" alt="Pasajeros en vuelos nacionales durante el primer año de la pandemia: diferencia porcentual respecto de lo que habría ocurrido según el modelo ARIMA estacional" width="672" />
 <p class="caption">
@@ -6479,24 +6484,24 @@ Figura 3.23: Pasajeros en vuelos nacionales durante el primer año de la pandemi
 </div>
 <p><strong>Paso 5. Conclusión del ejemplo.</strong> Llegamos al primer modelo del capítulo
 que supera las tres pruebas. Sus residuales no muestran autocorrelación
-(valores <span class="math inline">\(p\)</span> de 0.2 y
-0.23), la normalidad no se rechaza
-(0.62) y tampoco la
-ausencia de efectos ARCH (0.39). Lo logra con
+(valores <span class="math inline">\(p\)</span> de 0.18 y
+0.22), la normalidad no se rechaza
+(0.25) y tampoco la
+ausencia de efectos ARCH (0.5). Lo logra con
 5 parámetros ARMA, contra los 12 del <span class="math inline">\(ARMA(6, 6)\)</span>, que
 reprueba las tres. De él aprendemos lo siguiente:</p>
 <ul>
 <li><p><em>El patrón estacional es estable, pero no fijo.</em> El componente <span class="math inline">\(MA\)</span>
-estacional estimado, <span class="math inline">\(\hat{B}_1 = 0.76\)</span>,
+estacional estimado, <span class="math inline">\(\hat{B}_1 = 0.77\)</span>,
 es alto pero menor que 1, así que las temporadas evolucionan
 lentamente. Las variables dicotómicas mensuales no podían captarlo.</p></li>
 <li><p><em>La dinámica sobrevivió a la pandemia.</em> Con datos hasta 2019 el primer
 coeficiente autorregresivo es 0.91 y con la
-muestra completa, 0.91; los de la parte
+muestra completa, 0.94; los de la parte
 estacional son 0.72 y
-0.76. El segundo coeficiente
+0.77. El segundo coeficiente
 autorregresivo cambia más, de -0.7 a
--0.87, una diferencia similar a su error
+-0.88, una diferencia similar a su error
 estándar con datos hasta 2019
 (0.15). Que los
 coeficientes se conserven de una muestra a otra es una evidencia a favor
@@ -6506,7 +6511,7 @@ traduce los pulsos a porcentajes con la expresión
 <span class="math inline">\(100(e^{\hat{\omega}} - 1)\)</span>. En mayo de 2020 viajó
 92% menos personas de las que habrían viajado en
 condiciones normales, y un año después del inicio de la pandemia la
-brecha era todavía de 11%.</p></li>
+brecha era todavía de 10%.</p></li>
 </ul>
 <p>Dos cautelas. Las raíces inversas de las partes AR y MA tienen módulos
 parecidos, por lo que sus efectos se compensan en parte y sus
@@ -6589,8 +6594,8 @@ como los errores estándar de la ecuación <a href="cap-estacionarios.html#eq:Va
 los que se construyen estos intervalos.</p>
 <p><strong>Ejemplo</strong>. Continuando con la serie de vuelos nacionales, en la Figura
 <a href="cap-estacionarios.html#fig:fig417">3.24</a> mostramos el resultado del pronóstico de la serie a
-24 meses. Para este ejercicio estimamos un <span class="math inline">\(ARMA(6, 6)\)</span> –el orden que
-eligió el AIC– sobre la serie en diferencias logarítmicas que, además de
+24 meses. Para este ejercicio estimamos un <span class="math inline">\(ARMA(6, 6)\)</span> –el modelo más
+grande de los que comparamos– sobre la serie en diferencias logarítmicas que, además de
 las dummies estacionales, incorpora variables dummy para los meses
 atípicos de la pandemia de COVID-19 (marzo, abril, junio y julio de 2020,
 y marzo de 2021); el pronóstico de la tasa de crecimiento se acumula
@@ -6742,7 +6747,7 @@ diagnóstico y que su estimación no convergió.</p>
 <span id="cb76-143"><a href="cap-estacionarios.html#cb76-143" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.caption =</span> <span class="fu">element_text</span>(<span class="at">size =</span> <span class="dv">10</span>, <span class="at">hjust =</span> <span class="dv">0</span>)) <span class="sc">+</span></span>
 <span id="cb76-144"><a href="cap-estacionarios.html#cb76-144" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">plot.margin =</span> <span class="fu">unit</span>(<span class="fu">c</span>(<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>,<span class="dv">1</span>), <span class="st">&quot;cm&quot;</span>)) <span class="sc">+</span></span>
 <span id="cb76-145"><a href="cap-estacionarios.html#cb76-145" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb76-146"><a href="cap-estacionarios.html#cb76-146" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Pasajeros en vuelos nacionales (Salidas)&quot;</span>,</span>
+<span id="cb76-146"><a href="cap-estacionarios.html#cb76-146" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">&quot;Pasajeros en vuelos nacionales (Llegadas)&quot;</span>,</span>
 <span id="cb76-147"><a href="cap-estacionarios.html#cb76-147" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">paste0</span>(<span class="st">&quot;(&quot;</span>, per_txt, <span class="st">&quot; y pronóstico a &quot;</span>, h_f, <span class="st">&quot; meses)&quot;</span>),</span>
 <span id="cb76-148"><a href="cap-estacionarios.html#cb76-148" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Fuente: Elaboración propia&quot;</span></span>
 <span id="cb76-149"><a href="cap-estacionarios.html#cb76-149" tabindex="-1"></a>  )</span></code></pre></div>
@@ -6792,7 +6797,7 @@ Figura 3.25: Pronóstico de la serie <span class="math inline">\(PaxNal_t\)</spa
 <p><strong>Conclusión del ejemplo.</strong> El pronóstico reproduce el patrón estacional
 y permite cuantificar la confianza que merece. A un mes, la amplitud del
 intervalo equivale a 12% del pronóstico; a doce meses, a
-36%, y a 24 meses, a 58%. La ampliación no se
+37%, y a 24 meses, a 59%. La ampliación no se
 detiene, a diferencia del caso estacionario, porque el modelo tiene
 <span class="math inline">\(d = D = 1\)</span> y los choques son permanentes. En términos prácticos, el
 modelo es informativo para planear los próximos meses, mientras que a dos
@@ -6941,7 +6946,7 @@ faltantes, en lugar de usar las variables dicotómicas de la Figura
 <span id="cb80-27"><a href="cap-estacionarios.html#cb80-27" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste0</span>(<span class="st">&quot;Evaluación fuera de muestra con &quot;</span>, N_o, <span class="st">&quot; orígenes. Las columnas ARMA, SARIMA e Ingenuo reportan la RECM (logaritmos por 100); las columnas DM, el valor $p$ de la prueba de Diebold y Mariano del SARIMA contra cada alternativa.&quot;</span>)))</span></code></pre></div>
 <table>
 <caption>
-<span id="tab:tablaEval">Cuadro 3.27: </span>Evaluación fuera de muestra con 42 orígenes. Las columnas ARMA, SARIMA e Ingenuo reportan la RECM (logaritmos por 100); las columnas DM, el valor <span class="math inline">\(p\)</span> de la prueba de Diebold y Mariano del SARIMA contra cada alternativa.
+<span id="tab:tablaEval">Cuadro 3.27: </span>Evaluación fuera de muestra con 47 orígenes. Las columnas ARMA, SARIMA e Ingenuo reportan la RECM (logaritmos por 100); las columnas DM, el valor <span class="math inline">\(p\)</span> de la prueba de Diebold y Mariano del SARIMA contra cada alternativa.
 </caption>
 <thead>
 <tr>
@@ -6974,19 +6979,19 @@ DM: Ingenuo
 1
 </td>
 <td style="text-align:right;">
-4.2
+4.1
 </td>
 <td style="text-align:right;">
 3.5
 </td>
 <td style="text-align:right;">
-16.9
+16.0
 </td>
 <td style="text-align:right;">
 2.8
 </td>
 <td style="text-align:right;">
-0.102
+0.070
 </td>
 <td style="text-align:right;">
 <span class="math inline">\(&lt;0.001\)</span>
@@ -6997,22 +7002,22 @@ DM: Ingenuo
 3
 </td>
 <td style="text-align:right;">
-6.4
+6.2
 </td>
 <td style="text-align:right;">
-5.2
+5.0
 </td>
 <td style="text-align:right;">
-14.4
+13.6
 </td>
 <td style="text-align:right;">
-4.1
+3.9
 </td>
 <td style="text-align:right;">
-0.151
+0.143
 </td>
 <td style="text-align:right;">
-0.010
+0.012
 </td>
 </tr>
 <tr>
@@ -7020,22 +7025,22 @@ DM: Ingenuo
 6
 </td>
 <td style="text-align:right;">
-6.8
+6.5
 </td>
 <td style="text-align:right;">
-6.9
+6.6
 </td>
 <td style="text-align:right;">
-11.9
+11.3
 </td>
 <td style="text-align:right;">
-5.5
+5.3
 </td>
 <td style="text-align:right;">
-0.827
+0.722
 </td>
 <td style="text-align:right;">
-0.167
+0.173
 </td>
 </tr>
 <tr>
@@ -7043,22 +7048,22 @@ DM: Ingenuo
 12
 </td>
 <td style="text-align:right;">
-9.9
+9.4
 </td>
 <td style="text-align:right;">
-10.0
+9.4
 </td>
 <td style="text-align:right;">
-9.0
+8.5
 </td>
 <td style="text-align:right;">
-8.2
+7.6
 </td>
 <td style="text-align:right;">
-0.904
+0.946
 </td>
 <td style="text-align:right;">
-0.730
+0.731
 </td>
 </tr>
 </tbody>
@@ -7067,29 +7072,29 @@ DM: Ingenuo
 cuatro resultados:</p>
 <ol style="list-style-type: decimal">
 <li><p><em>A corto plazo, modelar rinde.</em> A un mes, la RECM del SARIMA es de
-3.5 contra 16.9 de la regla
+3.5 contra 16 de la regla
 ingenua, y la prueba de Diebold y Mariano confirma que la diferencia
 no se debe al azar. Lo mismo ocurre a tres meses.</p></li>
 <li><p><em>A largo plazo, la ventaja desaparece.</em> A doce meses la regla ingenua
-tiene incluso una RECM menor (9 contra
-10), aunque la diferencia no es significativa. No
+tiene incluso una RECM menor (8.5 contra
+9.4), aunque la diferencia no es significativa. No
 es un defecto del cálculo: la información del presente se diluye con
 el horizonte, y la varianza que se agrega al estimar parámetros puede
 pesar más que lo que éstos aportan.</p></li>
 <li><p><em>Un modelo más grande no pronostica mejor.</em> El <span class="math inline">\(ARMA(6, 6)\)</span> tiene más
 del doble de parámetros ARMA y no supera al SARIMA. A uno y a tres meses
-su RECM es mayor (4.2 contra 3.5, y
-6.4 contra 5.2), pero la diferencia
-no es significativa (valores <span class="math inline">\(p\)</span> de 0.102 y
-0.151); a seis y a doce meses son prácticamente iguales.
-Además, su estimación no convergió en 35 de los
-42 orígenes, mientras que la del SARIMA convergió en todos. La
+su RECM es mayor (4.1 contra 3.5, y
+6.2 contra 5), pero la diferencia
+no es significativa (valores <span class="math inline">\(p\)</span> de 0.070 y
+0.143); a seis y a doce meses son prácticamente iguales.
+Además, su estimación no convergió en 38 de los
+47 orígenes, mientras que la del SARIMA convergió en todos. La
 razón para preferir el SARIMA no es, entonces, que pronostique
 claramente mejor, sino que logra lo mismo con menos parámetros, se
 estima sin problemas y supera el diagnóstico.</p></li>
 <li><p><em>Los intervalos son creíbles.</em> Un intervalo al 95% debería contener
-95% de las observaciones. Los del SARIMA contuvieron 93%,
-90%, 93% y 95% a 1, 3, 6 y 12 meses. La
+95% de las observaciones. Los del SARIMA contuvieron 94%,
+91%, 94% y 96% a 1, 3, 6 y 12 meses. La
 cobertura es cercana a la nominal, ligeramente menor en algunos
 horizontes, como corresponde a unos intervalos que no incorporan la
 incertidumbre de estimar los parámetros.</p></li>
@@ -7097,8 +7102,8 @@ incertidumbre de estimar los parámetros.</p></li>
 <p>La recomendación práctica es usar el SARIMA para horizontes de hasta un
 trimestre y, para planear a un año, contrastarlo siempre con la regla
 ingenua o promediar ambos. También conviene ser prudentes con la
-evidencia: son 42 orígenes consecutivos cuyos errores se traslapan,
-por lo que contienen menos información que 42 observaciones
+evidencia: son 47 orígenes consecutivos cuyos errores se traslapan,
+por lo que contienen menos información que 47 observaciones
 independientes. Además, los órdenes de los modelos se eligieron con la
 muestra completa, lo que da a los dos una ligera ventaja que un analista
 no habría tenido en su momento.</p>
