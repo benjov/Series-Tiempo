@@ -109,6 +109,7 @@ Muchas versiones ya no tienen binario y se compilan desde el código fuente, por
 | Script | Para qué sirve |
 |:-------|:---------------|
 | `R/actualizar_datos_macro.R` | Reconstruye `BD/Base_VAR.xlsx` descargando INPC e IGAE del INEGI, tipo de cambio y CETES del Banco de México e IPI de FRED, y regenera la base desestacionalizada. Valida cada serie contra la anterior antes de escribir y no sobrescribe nada si alguna no reproduce el periodo común. Requiere los tokens gratuitos `INEGI_TOKEN` y `BANXICO_TOKEN` en `~/.Renviron`. |
+| `R/actualizar_transporte.R` | Actualiza las bases de los capítulos 2 y 3 (`Base_1_TimeSeries.xlsx`, las dos de transporte y las dos del pronóstico) con datos del INEGI, del Banco de México y de Yahoo Finance (sólo el IPC de la bolsa). Valida cada serie contra la base anterior. Requiere los mismos tokens; acepta un mes final. |
 | `R/actualizar_petroleo.R` | Descarga los precios del WTI y del Brent (EIA, vía FRED) y construye `BD/Petroleo.csv`, del capítulo 6. Acepta un mes final, por ejemplo `2026-05`. |
 | `R/actualizar_eua.R` | Descarga el PIB real y el desempleo de Estados Unidos (FRED) y construye `BD/EUA_PIB_Desempleo.csv`, del capítulo 5. |
 | `R/actualizar_co2.R` | Descarga la concentración de CO2 de Mauna Loa (NOAA) y construye `BD/CO2_MaunaLoa.csv`, del capítulo 4. Acepta un mes final. |

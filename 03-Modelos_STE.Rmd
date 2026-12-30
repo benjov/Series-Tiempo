@@ -1681,7 +1681,7 @@ expresión:
 \end{equation}
 
 **Ejemplo**. Utilizaremos la serie de Pasajeros en vuelos nacionales (en
-vuelos de salidas) para estimar un $AR(2)$ mediante el método de máxima
+vuelos de llegada) para estimar un $AR(2)$ mediante el método de máxima
 verosimilitud (ML, por sus siglas en inglés). Antes de realizar el
 proceso de estimación, consideremos una transformación de la serie en
 logaritmos y una más en diferencias logarítmicas; lo anterior con el
@@ -1708,7 +1708,7 @@ niveles bajo una transformación logarítmica y en diferencias
 logarítmicas mensuales de los pasajeros en vuelos nacionales se muestra
 en la Figura \@ref(fig:fig47).
 
-```{r fig47, fig.cap = "Pasajeros en vuelos de salidas nacionales en niveles y en diferencias logarítmicas", fig.align='center'}
+```{r fig47, fig.cap = "Pasajeros en vuelos nacionales de llegada en niveles y en diferencias logarítmicas", fig.align='center'}
 
 library(ggplot2)
 library(dplyr)
@@ -1737,15 +1737,15 @@ DLPax_Nal <- ts(log(Datos$Pax_Nal) -
 par(mfrow=c(3,1))
 
 plot(Pax_Nal, xlab = "Tiempo", ylab = "Pasajeros",
-     main = "Pasajeros en vuelos nacionales de salida",
+     main = "Pasajeros en vuelos nacionales de llegada",
      col = "darkgreen")
 
 plot(LPax_Nal, xlab = "Tiempo", ylab = "LN Pasajeros",
-     main = "LN Pasajeros en vuelos nacionales de salida",
+     main = "LN Pasajeros en vuelos nacionales de llegada",
      col = "darkblue")
 
 plot(DLPax_Nal, xlab = "Tiempo", ylab = "DLN Pasajeros",
-     main = "Diff LN Pasajeros en vuelos nacionales de salida", 
+     main = "Diff LN Pasajeros en vuelos nacionales de llegada", 
      col = "darkred")
 
 par(mfrow=c(1,1))
@@ -1984,7 +1984,7 @@ Es decir, podemos obtener la siguiente expresión:
 \end{equation}
 
 **Ejemplo**. Utilizaremos la serie de Pasajeros en vuelos
-internacionales de salida para estimar un $AR(p)$ mediante el método de
+internacionales de llegada para estimar un $AR(p)$ mediante el método de
 máxima verosimilitud (ML). Antes de realizar el proceso de estimación,
 consideremos una transformación de la serie en logaritmos y una más en
 diferencias logarítmicas; lo anterior con el objeto de obtener una serie
@@ -1993,13 +1993,13 @@ comportamiento parecido a un proceso estacionario.
 
 Primero, para decidir si se realizará un $AR(p)$ para la serie en
 niveles o en diferencias, analizaremos su gráfica. La serie de Pasajeros
-en vuelos internacionales de salidas se muestra en la Figura
+en vuelos internacionales de llegada se muestra en la Figura
 \@ref(fig:fig49). En esta se muestra la gráfica de la serie en niveles
 (sin transformación logarítmica y con transformación logarítmica) y en
 diferencias logarítmicas mensuales (es decir, con diferencia respecto
 del mes inmediato anterior).
 
-```{r fig49, fig.cap = "Pasajeros en vuelos internacionales de salida en niveles y en diferencias logarítmicas", fig.align='center'}
+```{r fig49, fig.cap = "Pasajeros en vuelos internacionales de llegada en niveles y en diferencias logarítmicas", fig.align='center'}
 
 library(ggplot2)
 library(dplyr)
@@ -2028,15 +2028,15 @@ DLPax_Int <- ts(log(Datos$Pax_Int) - dplyr::lag(log(Datos$Pax_Int), 1),
 par(mfrow=c(3,1))
 
 plot(Pax_Int, xlab = "Tiempo", ylab = "Pasajeros",
-     main = "Pasajeros en vuelos internacionales de salida",
+     main = "Pasajeros en vuelos internacionales de llegada",
      col = "darkgreen")
 
 plot(LPax_Int, xlab = "Tiempo", ylab = "LN Pasajeros",
-     main = "LN Pasajeros en vuelos internacionales de salida",
+     main = "LN Pasajeros en vuelos internacionales de llegada",
      col = "darkblue")
 
 plot(DLPax_Int, xlab = "Tiempo", ylab = "DLN Pasajeros",
-     main = "Diff LN Pasajeros en vuelos internacionales de salida", 
+     main = "Diff LN Pasajeros en vuelos internacionales de llegada", 
      col = "darkred")
 
 par(mfrow=c(1,1))
@@ -2730,7 +2730,7 @@ autocovarianzas para cualquier valor $\tau = 0, 1, 2, \ldots$:
 \end{eqnarray}
 
 **Ejemplo**. Utilizaremos la serie de Pasajeros en vuelos
-nacionales de salida para estimar un $ARMA(p, q)$ mediante el método de
+nacionales de llegada para estimar un $ARMA(p, q)$ mediante el método de
 máxima verosimilitud (ML). Antes de realizar el proceso de estimación,
 consideremos una transformación de la serie en diferencias logarítmicas,
 ya que, según la gráfica en la Figura \@ref(fig:fig47), esa es la que
@@ -2839,7 +2839,7 @@ dicotómicas imponen un patrón estacional idéntico todos los años. En la
 Sección \@ref(sec-sarima) permitiremos que cambie.
 
 En lo que resta de este capítulo, utilizaremos la serie en diferencias
-logarítmicas de los pasajeros en vuelos nacionales de salida,
+logarítmicas de los pasajeros en vuelos nacionales de llegada,
 $DLPaxNal_t$, para discutir los ejemplos que ilustran cada uno de los
 puntos teóricos que a continuación exponemos.
 
@@ -3046,7 +3046,7 @@ elegido supere las pruebas de diagnóstico de los residuales.
 
 **Ejemplo**. Ahora veamos un ejemplo de estimación del número de rezagos
 óptimo de un $ARMA(p, q)$. Retomemos la serie en diferencias
-logarítmicas de los pasajeros en vuelos nacionales de salidas, pero
+logarítmicas de los pasajeros en vuelos nacionales de llegada, pero
 ahora incluiremos las variables exógenas de dummies estacionales: enero,
 febrero, julio y diciembre.
 
@@ -3198,7 +3198,9 @@ df_covid <- malla_arma(DLPax_Nal, xreg_todo)
 
 # El texto que sigue descansa en estos resultados
 stopifnot(ljung_box(mod1, 24) > 0.05, ljung_box(mod3, 24) < 0.001,
-          df_covid$AR[1] == 6, df_covid$MA[1] == 6, df_covid$conv[1] == 0)
+          df_covid$AR[1] == 4, df_covid$MA[1] == 6, df_covid$conv[1] == 0,
+          df_covid$AR[2] == 6, df_covid$MA[2] == 6, df_covid$conv[2] == 0,
+          df_covid$AIC[2] - df_covid$AIC[1] < 3)
 
 df_covid$Conv <- ifelse(df_covid$conv == 1, "Sí", "No")
 knitr::kable(head(df_covid[, c("AR", "MA", "AIC", "SC", "Conv")], 5),
@@ -3225,11 +3227,12 @@ prueba no podía verla. Por eso siempre hay que graficar los residuales
 además de probarlos.
 
 La nueva búsqueda del orden da una segunda señal de alarma: elige un
-$ARMA(6, 6)$, el modelo más grande de los permitidos, y el algoritmo de
-estimación no convergió. Cuando el óptimo cae en la orilla de la malla,
-lo prudente no es ampliarla sino preguntarse qué le falta al modelo. En
-este caso, doce parámetros intentan imitar una dependencia que ocurre a
-doce meses de distancia. La sección siguiente la modela directamente.
+$ARMA(4, 6)$, con el mayor número de términos MA permitido, seguido de
+cerca por el $ARMA(6, 6)$, el modelo más grande de la malla, y en ninguno de
+los dos convergió el algoritmo de estimación. Cuando el óptimo cae en la
+orilla de la malla, lo prudente no es ampliarla sino preguntarse qué le falta
+al modelo. En este caso, diez o doce parámetros intentan imitar una
+dependencia que ocurre a doce meses de distancia. La sección siguiente la modela directamente.
 
 ## Modelos ARIMA estacionales: SARIMA {#sec-sarima}
 
@@ -3438,8 +3441,8 @@ stopifnot(which.min(g_s$AIC) == 1, which.max(head(g_s$LB, 5)) == 1)
 
 **Pasos 3 y 4. Admisibilidad y diagnóstico.** El Cuadro
 \@ref(tab:SARIMAdiag) reporta el diagnóstico del modelo y, como
-referencia, el de otros tres: el $ARMA(6, 6)$ que eligió el AIC en la
-sección anterior; el SARIMA seleccionado, pero con una ventana corta de
+referencia, el de otros tres: el $ARMA(6, 6)$, el modelo más grande de la
+sección anterior y casi empatado con el que eligió el AIC; el SARIMA seleccionado, pero con una ventana corta de
 pulsos, sólo de marzo a julio de 2020; y el mismo modelo seleccionado, pero estimado con
 datos hasta diciembre de 2019. La Figura \@ref(fig:SARIMAres) muestra los
 residuales del modelo seleccionado.
@@ -3506,7 +3509,8 @@ vent <- t(sapply(largos, function(k) {
   m <- est_sarima(LPax_Nal, ord_s, est_s, cbind(PULSOS[, 1:2], P_ext[, 1:k]))
   pruebas(m)[c(1, 3, 4)]
 }))
-stopifnot(all(vent[, 1] > 0.05), all(vent[largos <= 11, 2:3] < 0.05),
+stopifnot(all(vent[largos != 7, 1] > 0.05), vent[largos == 7, 1] < 0.05,
+          all(vent[largos <= 11, 2:3] < 0.05),
           all(vent[largos >= 12, 2:3] > 0.05))
 
 knitr::kable(
@@ -3520,9 +3524,9 @@ knitr::kable(
 El patrón es nítido. Con 11 meses o menos, los residuales no son normales y
 tienen efectos ARCH; con 12 o más, desaparecen ambos problemas, y agregar otros
 no cambia la conclusión. Trece meses, un año completo contado de marzo a marzo,
-es una elección razonable y el resultado no depende de ella. Obsérvese que la
-prueba de Ljung-Box no habría detectado el problema en ningún caso: una vez
-más, hay que mirar todo el diagnóstico.
+es una elección razonable y el resultado no depende de ella. Obsérvese que, de las
+cuatro ventanas demasiado cortas, la prueba de Ljung-Box sólo habría detectado el
+problema en la de siete meses: una vez más, hay que mirar todo el diagnóstico.
 
 ```{r PulsosPand, echo=FALSE, fig.cap = "Pasajeros en vuelos nacionales durante el primer año de la pandemia: diferencia porcentual respecto de lo que habría ocurrido según el modelo ARIMA estacional", fig.align='center', fig.height=3.5}
 b_p <- SAR_Nal$coef[grep("^P_202", names(SAR_Nal$coef))]
@@ -3662,8 +3666,8 @@ los que se construyen estos intervalos.
 
 **Ejemplo**. Continuando con la serie de vuelos nacionales, en la Figura
 \@ref(fig:fig417) mostramos el resultado del pronóstico de la serie a
-`r h_f` meses. Para este ejercicio estimamos un $ARMA(6, 6)$ --el orden que
-eligió el AIC-- sobre la serie en diferencias logarítmicas que, además de
+`r h_f` meses. Para este ejercicio estimamos un $ARMA(6, 6)$ --el modelo más
+grande de los que comparamos-- sobre la serie en diferencias logarítmicas que, además de
 las dummies estacionales, incorpora variables dummy para los meses
 atípicos de la pandemia de COVID-19 (marzo, abril, junio y julio de 2020,
 y marzo de 2021); el pronóstico de la tasa de crecimiento se acumula
@@ -3818,7 +3822,7 @@ ggplot(data = Pronostico_Arima, aes(x = Periodo)) +
   theme(plot.caption = element_text(size = 10, hjust = 0)) +
   theme(plot.margin = unit(c(1,1,1,1), "cm")) +
   labs(
-    title = "Pasajeros en vuelos nacionales (Salidas)",
+    title = "Pasajeros en vuelos nacionales (Llegadas)",
     subtitle = paste0("(", per_txt, " y pronóstico a ", h_f, " meses)"),
     caption = "Fuente: Elaboración propia"
   )
