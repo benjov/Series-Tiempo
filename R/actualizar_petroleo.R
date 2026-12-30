@@ -1,6 +1,6 @@
 # -----------------------------------------------------------------------------
 # Construye BD/Petroleo.csv: precios spot mensuales del petróleo WTI y Brent, en
-# dólares por barril, que usa el ejemplo de cointegración del capítulo 5.
+# dólares por barril, que usa el ejemplo de cointegración del capítulo 6.
 #
 # Fuente: U.S. Energy Information Administration, consultada a través de FRED
 # (series MCOILWTICO y MCOILBRENTEU). No requiere credenciales.

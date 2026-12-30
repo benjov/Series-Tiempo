@@ -1,0 +1,438 @@
+# Modelos No Lineales de Cambio de Régimen {#cap-nolineales}
+
+Casi todos los modelos de los capítulos anteriores son lineales: la respuesta a
+un choque es proporcional a su tamaño y no depende del momento en que ocurre.
+Muchas series no se comportan así. Las recesiones son más
+abruptas que las expansiones y las epidemias crecen de forma distinta a como
+se apagan. En este capítulo estudiamos modelos cuya dinámica cambia según el
+régimen en que se encuentra la serie.
+
+## Modelos de cambio de régimen
+
+La exposición de los modelos de umbral de esta sección --SETAR, STAR y
+su extensión a varios regímenes-- sigue a Franses y van Dijk
+[-@fransesvandijk2000, cap. 3].
+
+En años recientes, los modelos de serie de tiempo han sido incorporados en análisis de la existencia de diferentes estados que son generados por procesos estocásticos subyacentes. En esta sección del curso revisaremos algunos modelos de cambio de régimen. Restringimos nuestra revisión a modelos que asuman que la dinámica de las series puede ser descrita por modelos del tipo AR y dejamos fuera procesos del tipo MA.
+
+En general distinguimos que existen dos tipos de modelos:
+1. Modelos caracterizados por una variable observable, por lo que tenemos certeza de los regímenes en cada uno de los momentos.
+
+2. Modelos en los que el régimen no puede ser observado por una variable, pero sí conocemos el proceso estocástico subyacente.
+
+## Regímenes determinados por información observable
+
+En estos casos asumimos que el régimen ocurre en un momento $t$ y puede ser determinado por una variable observable. Este modelo es conocido como el modelo autorregresivo con umbral (TAR, Threshold Autoregressive model). En este caso también diremos que cuando el régimen está determinado por la información de la misma serie será llamado Self-Exciting TAR (SETAR).
+
+Veamos un caso particular. Supongamos que existe un umbral, $c$, para el régimen que está determinado por $q_t = y_{t-1}$ y que el estado de la naturaleza nos permite establecer dos estados o regímenes:
+\begin{equation}
+    y_t = 
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } y_{t-1} \leq c \\
+        \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } y_{t-1} > c 
+    \end{cases}
+\end{equation}
+
+Donde asumiremos que $\varepsilon_t$ es i.i.d y que cumple con:
+\begin{equation*}
+    \mathbb{E}[\varepsilon_t | \Omega_{t-1}] = 0
+\end{equation*}
+
+Donde $\Omega_{t-1} = \{ y_{t-1}, y_{t-2}, \ldots \}$. Existe una variante de este modelo que suaviza la transición entre regímenes conocido como Smooth Transition AR (STAR) y puede ser especificada en su modalidad de dos regímenes como:
+\begin{equation}
+    y_t = (\phi_{01} + \phi_{11} y_{t-1}) (1 - G(y_{t-1}; \gamma, c)) + (\phi_{02} + \phi_{12} y_{t-1}) G(y_{t-1}; \gamma, c) + \varepsilon_t
+\end{equation}
+
+Donde $G(y_{t-1}; \gamma, c)$ es una función continua que suaviza la transición entre regímenes, propuesta en este contexto por Teräsvirta [-@terasvirta1994]. La práctica común es suponer que tiene una forma logística:
+\begin{equation}
+    G(y_{t-1}; \gamma, c) = \frac{1}{1 + e^{-\gamma (y_{t-1} - c)}}
+\end{equation}
+
+Donde $\gamma > 0$ controla la velocidad de la transición: cuanto mayor es, más se parece al cambio abrupto del modelo TAR.
+
+Es posible hacer extensiones de lo anterior a modelos de orden superior; dando como resultado:
+\begin{equation}
+    y_t = 
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \phi_{21} y_{t-2} + \ldots + \phi_{p_1 1} y_{t-p_1} + \varepsilon_t \text{ si } y_{t-1} \leq c \\
+        \phi_{02} + \phi_{12} y_{t-1} + \phi_{22} y_{t-2} + \ldots + \phi_{p_2 2} y_{t-p_2} + \varepsilon_t \text{ si } y_{t-1} > c 
+    \end{cases}
+\end{equation}
+
+En el segundo caso:
+\begin{eqnarray*}
+    y_t & = & (\phi_{01} + \phi_{11} y_{t-1} + \phi_{21} y_{t-2} + \ldots + \phi_{p_1 1} y_{t-p_1}) (1 - G(y_{t-1}; \gamma, c)) \\
+    &  & + (\phi_{02} + \phi_{12} y_{t-1} + \phi_{22} y_{t-2} + \ldots + \phi_{p_2 2} y_{t-p_2}) G(y_{t-1}; \gamma, c) \\
+    &  & + \varepsilon_t
+\end{eqnarray*}
+
+De igual forma que en el caso de los modelos ARIMA y VAR, el número de rezagos se determina con criterios de información. Para un modelo SETAR de dos regímenes, Tong [-@tong1990] propone sumar los criterios de Akaike de los modelos $AR$ de cada régimen:
+\begin{equation}
+    AIC(p_1, p_2) = n_1 ln(\hat{\sigma}^2_1) + n_2 ln(\hat{\sigma}^2_2) + 2(p_1 + 1) + 2(p_2 + 1)
+\end{equation}
+
+Los modelos SETAR y STAR generan procesos estacionarios siempre que cumplan ciertas condiciones. En este libro nos enfocaremos únicamente en el modelo SETAR. Las condiciones exactas se deben a Chan, Petruccelli, Tong y Woolford [-@chanetal1985] y las reproducimos en la formulación de Franses y van Dijk [-@fransesvandijk2000, p. 79]: el modelo SETAR de primer orden es estacionario si y sólo si se cumple alguna de las siguientes condiciones:
+1. $\phi_{11} < 1$, $\phi_{12} < 1$, $\phi_{11} \cdot \phi_{12} < 1$
+
+2. $\phi_{11} = 1$, $\phi_{12} < 1$, $\phi_{01} > 0$
+
+3. $\phi_{11} < 1$, $\phi_{12} = 1$, $\phi_{02} < 0$
+
+4. $\phi_{11} = 1$, $\phi_{12} = 1$, $\phi_{02} < 0 < \phi_{01}$
+
+5. $\phi_{11} \cdot \phi_{12} = 1$, $\phi_{11} < 0$, $\phi_{02} + \phi_{12} \cdot \phi_{01} > 0$
+
+Finalmente, en ocasiones podemos estar interesados en modelos con más de dos regímenes bajo una especificación SETAR o STAR. En el caso de un modelo SETAR, $m$ regímenes quedan delimitados por $m + 1$ puntos de corte $c_0, c_1, \ldots, c_m$, de los cuales sólo $m - 1$ son umbrales que deben estimarse, pues los dos extremos son infinitos:
+\begin{equation*}
+    -\infty = c_0 < c_1 < \ldots < c_{m-1} < c_m = \infty
+\end{equation*}
+
+Así, tendríamos ecuaciones:
+\begin{equation}
+    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } c_{j-1} < y_{t-1} \leq c_j
+\end{equation}
+
+Para $j = 1, 2, \ldots, m$. De forma similar, podemos recomponer el modelo STAR.
+
+## Regímenes determinados por variables no observables
+
+Este tipo de modelos asume que el régimen ocurre en el momento $t$ y que no puede ser observado, ya que este es determinado por un proceso no observable, el cual denotamos como $s_t$. En el caso de dos regímenes, $s_t$ puede ser asumido como que toma 2 valores: 1 y 2, por ejemplo. Supongamos que el proceso subyacente tiene una forma del tipo AR(1) dado por:
+\begin{equation}
+    y_t = 
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } s_t = 1 \\
+        \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } s_t = 2
+    \end{cases}
+    (\#eq:eqSwitchingObs)
+\end{equation}
+
+O en un formato más corto de notación:
+\begin{equation}
+    y_t = \phi_{0 s_t} + \phi_{1 s_t} y_{t-1} + \varepsilon_t
+\end{equation}
+
+Para complementar el modelo, las propiedades del proceso $s_t$ necesitan ser especificadas. El modelo más popular dentro de esta familia es el propuesto por Hamilton [-@hamilton1989], el cual es conocido como Markov Switching Model (MSM), en el cual el proceso $s_t$ se asume como un proceso de Markov de primer orden. Esto implica que el régimen actual $s_t$ sólo depende del período $s_{t-1}$. 
+
+Así, el modelo es completado mediante la definición de las probabilidades de transición para moverse de un estado a otro:
+\begin{eqnarray*}
+    \mathbb{P}(s_t = 1 | s_{t-1} = 1) & = & p_{11} \\
+    \mathbb{P}(s_t = 2 | s_{t-1} = 1) & = & p_{12} \\
+    \mathbb{P}(s_t = 1 | s_{t-1} = 2) & = & p_{21} \\
+    \mathbb{P}(s_t = 2 | s_{t-1} = 2) & = & p_{22} 
+\end{eqnarray*}
+
+Así, $p_{ij}$ es igual a la probabilidad de que la cadena de Markov pase del estado $i$ en el momento $t-1$ al estado $j$ en el tiempo $t$. En todo caso asumiremos que $p_{ij} > 0$ y que:
+\begin{eqnarray*}
+    p_{11} + p_{12} = 1 \\
+    p_{21} + p_{22} = 1 
+\end{eqnarray*}
+
+Otro tipo de probabilidades a analizar son las probabilidades incondicionales de $\mathbb{P}(s_t = i)$, $i = 1, 2$. Usando la teoría ergódica de las cadenas de Markov, estas probabilidades están dadas por:
+\begin{eqnarray*}
+    \mathbb{P}(s_t = 1) & = & \frac{1 - p_{22}}{2 - p_{11} - p_{22}} \\ 
+    \mathbb{P}(s_t = 2) & = & \frac{1 - p_{11}}{2 - p_{11} - p_{22}}
+\end{eqnarray*}
+
+Un caso más general es el de múltiples regímenes en el cual $s_t$ puede tomar cualquier valor $m > 2$, $m \in \mathbb{N}$. Este modelo se puede escribir como:
+\begin{equation}
+    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } s_t = j \text{, para } j = 1, 2, \ldots, m
+\end{equation}
+
+Donde las probabilidades de transición estarán dadas por:
+\begin{equation}
+    p_{ij} = \mathbb{P}(s_t = j | s_{t-1} = i) \text{ para } i , j = 1, 2, \ldots, m
+\end{equation}
+
+Donde la ecuación anterior satisface que $p_{ij} > 0$, $\forall i, j = 1, 2, \ldots, m$ y que:
+\begin{equation*}
+    \sum_{j=1}^m p_{ij} = 1 \text{ para } i = 1, 2, \ldots, m
+\end{equation*}
+
+Finalmente, plantearemos el procedimiento empírico seguido para la estimación de este tipo de modelos:
+1. Estimar un proceso AR(p)
+
+2. Probar la hipótesis nula de linealidad contra la alternativa de no linealidad dada por alguno de los modelos SETAR, STAR o MSM
+
+3. Estimar los parámetros
+
+4. Evaluar los resultados del modelo
+
+5. Ajustar, en su caso, la estimación o modelo
+
+6. Pronosticar o realizar análisis impulso-respuesta
+
+## Ejemplo: Modelos de Cambio de Régimen (TAR)
+
+Dependencias y configuración:
+
+```{r setupTAR, include = FALSE, warning = FALSE, message = FALSE}
+
+library(astsa)
+library(tsDyn)
+
+```
+
+Datos: tasas mensuales de muertes por influenza y neumonía en Estados
+Unidos (11 años). La serie es la que utilizan Shumway y Stoffer
+[-@shumwaystoffer2017] en el paquete `astsa`:
+
+```{r echo = FALSE}
+
+# El archivo no tiene encabezado: el primer renglón ya es un dato
+flu <- read.delim("BD/flu.txt", header = FALSE, col.names = "flu")
+
+head(flu)
+
+```
+
+Conversión a series de tiempo:
+
+```{r}
+
+flu <- ts(flu$flu, start = c(1968, 1), frequency = 12)
+stopifnot(length(flu) == 132)   # 11 años completos
+
+D_flu = diff(flu, lag = 1)
+
+```
+
+La Figura \@ref(fig:fig-flu) muestra la serie en niveles y en primeras
+diferencias. En niveles se aprecia con claridad el patrón estacional de
+los brotes de influenza; en diferencias destaca la asimetría que motiva un
+modelo de umbral: los incrementos son abruptos --el inicio del brote-- y
+las caídas, aunque también rápidas, siguen una dinámica distinta.
+
+```{r fig-flu, fig.cap="Tasa mensual de muertes por influenza y neumonía en Estados Unidos (panel superior) y su primera diferencia (panel inferior)", fig.align='center', fig.height=7}
+
+par(mfrow = c(2, 1))
+
+plot(flu, type = "b", col = "darkred", ylab = "Muertes por 10,000 habitantes",
+     xlab = "Tiempo",
+     main = "Tasas mensuales de muertes por gripe en Estados Unidos")
+
+plot(D_flu, type = "b", col = "darkblue", ylab = "Diferencia mensual",
+     xlab = "Tiempo",
+     main = "Diferencias de las tasas mensuales de muertes por gripe en EE.UU.")
+
+par(mfrow = c(1, 1))
+
+```
+
+**¿Hace falta un modelo no lineal?** El procedimiento que describimos inicia
+con un modelo lineal y una prueba de linealidad. La de Hansen
+[-@hansen1999], implementada en `setarTest()`, compara un AR(4) con modelos de
+dos y tres regímenes. El umbral no existe bajo la hipótesis nula, por lo que
+la distribución del estadístico se obtiene por *bootstrap*.
+
+```{r setar-lineal, warning=FALSE, message=FALSE, cache=TRUE}
+set.seed(1234)
+lin_test <- setarTest(D_flu, m = 4, thDelay = 0, nboot = 100, test = "1vs")
+lin_test
+```
+
+La linealidad se rechaza con un valor $p$ prácticamente nulo. Se justifica
+estimar un modelo de umbral, y el paquete `tsDyn` lo simplifica en pocos
+pasos. Estimamos primero un SETAR con cuatro rezagos ($m = 4$), variable de transición
+$y_{t-1}$ (`thDelay = 0`) y un umbral fijado en $c = 0.05$:
+
+```{r}
+
+#?setar
+
+D_flu_tar4_05 <- setar(D_flu, m = 4, thDelay = 0, th = 0.05) 
+
+summary(D_flu_tar4_05) 
+
+```
+
+```{r fig-setar-05, fig.cap="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes", fig.align='center', fig.height=6}
+
+# ask = FALSE evita que tsDyn pida un Enter entre los paneles del
+# diagnóstico cuando el libro se compila desde la consola.
+plot(D_flu_tar4_05, ask = FALSE)
+
+```
+
+Si no se especifica el umbral (`th`), `setar` lo busca automáticamente
+sobre una grilla de valores candidatos, eligiendo el que minimiza la suma
+de residuales al cuadrado del modelo:
+
+```{r}
+
+D_flu_tar4 <- setar(D_flu, m = 4, thDelay = 0)
+
+# La misma búsqueda, permitiendo regímenes de 10% de las observaciones
+D_flu_tar4_10 <- setar(D_flu, m = 4, thDelay = 0, trim = 0.10)
+stopifnot(all((D_flu > getTh(D_flu_tar4_10)) == (D_flu > 0.05)),
+          AIC(D_flu_tar4_05) < AIC(D_flu_tar4))
+
+summary(D_flu_tar4)
+
+```
+
+El umbral estimado es $\hat{c} =$
+`r round(as.numeric(getTh(D_flu_tar4)), 4)`, menor que el valor de 0.05
+que habíamos impuesto. Sólo
+`r sum(D_flu > getTh(D_flu_tar4) & D_flu <= 0.05)` meses cambian de régimen al
+pasar de un umbral al otro, pero el ajuste sí empeora: el AIC pasa de
+`r round(AIC(D_flu_tar4_05), 1)` con el umbral fijo a
+`r round(AIC(D_flu_tar4), 1)` con el estimado. ¿Cómo puede ser peor el umbral
+que se eligió por minimizar los residuales? Porque la búsqueda está
+restringida: `setar()` exige que cada régimen tenga al menos 15\% de las
+observaciones (argumento `trim`), y el umbral de 0.05 deja menos que eso en el
+régimen alto. Si se permite 10\%, el umbral estimado es
+`r round(as.numeric(getTh(D_flu_tar4_10)), 4)`, que separa los meses
+exactamente igual que 0.05. La restricción existe para que cada régimen
+tenga datos suficientes, y relajarla tiene un costo: los coeficientes del
+régimen alto se estiman con muy pocos meses.
+
+La interpretación económica --o, en este caso,
+epidemiológica-- es directa: cuando el cambio mensual en la tasa de
+mortalidad del mes anterior supera el umbral, la serie se encuentra en
+fase de brote y su dinámica es distinta de la del régimen de baja
+mortalidad.
+
+```{r fig-setar-auto, fig.cap="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla", fig.align='center', fig.height=6}
+
+plot(D_flu_tar4, ask = FALSE)
+
+```
+
+**Diagnóstico y comparación.** El Cuadro \@ref(tab:setar-diag) compara los dos
+modelos de umbral con el AR(4) lineal. Como la influenza es estacional, incluimos
+otro rival más exigente: el mismo AR(4) con variables dicotómicas por mes. La última columna es la raíz del error
+cuadrático medio (RECM) al pronosticar un mes adelante los últimos 48 meses,
+estimando el modelo cada vez sólo con datos anteriores.
+
+```{r setar-diag, warning=FALSE, message=FALSE}
+flu_lin <- linear(D_flu, m = 4)
+mods_fl <- list(flu_lin, D_flu_tar4_05, D_flu_tar4)
+
+# Regresiones equivalentes, para pronosticar con ventana creciente
+E_flu <- embed(as.numeric(D_flu), 5)
+y_fl  <- E_flu[, 1]
+Z_fl  <- cbind(1, E_flu[, -1])
+n_fl  <- length(y_fl)
+pron_flu <- function(j, umbral = NULL) {
+  i <- seq_len(j - 1)
+  if (!is.null(umbral)) i <- i[(Z_fl[i, 2] > umbral) == (Z_fl[j, 2] > umbral)]
+  sum(lm.fit(Z_fl[i, ], y_fl[i])$coefficients * Z_fl[j, ])
+}
+j_ev  <- (n_fl - 47):n_fl
+# AR(4) con dicotómicas mensuales. Un mes sin datos previos queda en cero
+X_mes <- cbind(Z_fl, model.matrix(~ factor(cycle(D_flu)[-(1:4)]))[, -1])
+pron_mes <- function(j) {
+  i <- seq_len(j - 1)
+  b <- lm.fit(X_mes[i, ], y_fl[i])$coefficients
+  sum(ifelse(is.na(b), 0, b) * X_mes[j, ])
+}
+flu_mes <- lm(y_fl ~ X_mes[, -1])
+err_fl <- cbind(sapply(j_ev, pron_flu), sapply(j_ev, pron_flu, umbral = 0.05),
+                sapply(j_ev, pron_mes)) - y_fl[j_ev]
+recm_fl <- sqrt(colMeans(err_fl^2))
+dm_fl   <- forecast::dm.test(err_fl[, 1], err_fl[, 2], h = 1)$p.value
+dm_mes  <- forecast::dm.test(err_fl[, 3], err_fl[, 2], h = 1)$p.value
+
+res_fl <- lapply(mods_fl, function(m) tail(as.numeric(m$residuals), n_fl))
+res_fl <- c(res_fl, list(as.numeric(residuals(flu_mes))))
+stopifnot(all(lengths(res_fl) == n_fl), !anyNA(unlist(res_fl)))
+tab_fl <- t(sapply(res_fl, function(r) {
+  c(Box.test(r, lag = 12, type = "Ljung-Box")$p.value,
+    Box.test(r, lag = 24, type = "Ljung-Box")$p.value,
+    jarque_bera(r)[["p"]],
+    as.numeric(FinTS::ArchTest(r, lags = 12)$p.value))
+}))
+# Misma fórmula que usa tsDyn, para que los valores sean comparables
+n_td    <- flu_lin$str$n.used
+aic_td  <- function(e, k) n_td * log(sum(e^2) / n_td) + 2 * k
+aic_mes <- aic_td(residuals(flu_mes), length(coef(flu_mes)))
+aic_fl  <- c(sapply(mods_fl, AIC), aic_mes)
+n_alto <- sum(Z_fl[, 2] > 0.05)
+
+stopifnot(tab_fl[1, 1] < 0.05, all(tab_fl[2:3, 1:2] > 0.05),
+          all(tab_fl[1:3, 3] < 0.01), all(tab_fl[1:3, 4] > 0.05),
+          all(tab_fl[4, 1:2] > 0.05),
+          abs(aic_fl[1] - aic_td(res_fl[[1]], 5)) < 0.01,
+          all(aic_fl[2:3] < aic_fl[1] - 50), aic_fl[2] < aic_fl[4] - 50,
+          abs(aic_fl[3] - aic_fl[4]) < 10,
+          recm_fl[2] < recm_fl[3], recm_fl[3] < recm_fl[1],
+          dm_fl < 0.05, dm_mes > 0.05, dm_mes < 0.10, n_alto < 25)
+
+ajusta_ancho(knitr::kable(
+  data.frame(m = c("AR(4) lineal", "SETAR, umbral 0.05",
+                   "SETAR, umbral estimado", "AR(4) con efectos de mes"),
+             a = round(aic_fl, 1), apply(tab_fl, 2, fmt_p),
+             r = c(formatC(recm_fl[1:2], format = "f", digits = 3), "--",
+                   formatC(recm_fl[3], format = "f", digits = 3))),
+  col.names = c("Modelo", "AIC", "$Q(12)$", "$Q(24)$", "Jarque-Bera",
+                "ARCH-LM(12)", "RECM"),
+  caption = "Comparación del modelo lineal y los modelos SETAR para la tasa de muertes por influenza. Las columnas $Q$, Jarque-Bera y ARCH-LM son valores $p$.",
+  align = c("l", rep("r", 6)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+**Conclusión del ejemplo.** La evidencia favorece al modelo de umbral, pero su
+ventaja depende del rival y del umbral. Frente al AR(4) simple es amplia: éste deja
+autocorrelación en los residuales y los SETAR no, y el error de pronóstico se reduce
+`r round(100 * (1 - recm_fl[2] / recm_fl[1]))`\%. Pero basta agregar efectos de mes
+para que el modelo lineal también quede sin autocorrelación. Frente a él, la
+reducción es de `r round(100 * (1 - recm_fl[2] / recm_fl[3]))`\%. En cuanto al AIC,
+el SETAR con umbral 0.05 conserva una ventaja amplia, mientras que el de umbral
+estimado prácticamente empata. Es razonable pensar que un brote no evoluciona
+igual que un periodo de calma, y los datos son compatibles con esa idea, pero buena
+parte de la ganancia inicial era estacionalidad sin modelar. Hay cuatro reservas:
+
+- La prueba de Diebold-Mariano da un valor $p$ de `r fmt_p(dm_fl)` contra el AR(4) y
+  de `r fmt_p(dm_mes)` contra el que incluye efectos de mes: en el segundo caso no
+  se rechaza la igualdad al 5\%. Además, el SETAR contiene al AR(4) como caso
+  particular, y con modelos anidados la distribución usual de la prueba no es
+  exacta, así que esos valores son sólo orientativos.
+
+- El régimen de brote sólo tiene `r n_alto` meses para estimar cinco
+  coeficientes, y el programa advierte una posible raíz unitaria en él. Su
+  dinámica está medida con poca precisión.
+
+- El umbral de 0.05 se eligió conociendo toda la muestra, lo que favorece al
+  SETAR tanto en el AIC como en la comparación de pronósticos.
+
+- Se rechaza la normalidad, por lo que los intervalos basados en ella no son
+  confiables.
+
+## Resumen del capítulo
+
+Este capítulo introdujo los modelos no lineales de cambio de régimen.
+
+**Modelos no lineales.** Cuando la dinámica de una serie cambia de forma discreta según el estado del sistema, los modelos de cambio de régimen son más apropiados que los modelos lineales.
+
+- *TAR (Threshold Autoregressive):* el régimen depende de si una variable observable supera un umbral $c$. En la variante SETAR, el umbral lo determina la propia serie rezagada.
+
+- *STAR (Smooth Transition AR):* la transición entre regímenes es gradual y está gobernada por una función logística paramétrica $G(y_{t-1};\gamma,c)$.
+
+- *Markov Switching (MSM):* el régimen $s_t$ es una variable latente que sigue una cadena de Markov de primer orden. Las probabilidades de transición $p_{ij} = \mathbb{P}(s_t = j \mid s_{t-1} = i)$ son estimadas junto con los parámetros del modelo AR condicional al régimen.
+
+En todos los casos, el procedimiento empírico incluye: estimar un AR(p) lineal, probar la hipótesis de linealidad, estimar el modelo no lineal seleccionado, evaluar resultados y, finalmente, generar pronósticos o funciones de impulso-respuesta.
+
+## Ejercicios
+
+Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Los marcados como *(Teórico)* se resuelven analíticamente; los marcados como *(Computacional)* utilizan el paquete `tsDyn` empleado en este capítulo y los datos de influenza del ejemplo.
+
+1. **(Teórico)** Considere el modelo SETAR de primer orden con umbral $c = 0$:
+$y_t = 0.5 + 0.6 y_{t-1} + \varepsilon_t$ si $y_{t-1} \leq 0$, y $y_t = -0.2 + 1.0 y_{t-1} + \varepsilon_t$ si $y_{t-1} > 0$.
+
+    a. Indique cuál de las cinco condiciones de estacionariedad de este capítulo se cumple y verifíquela.
+    b. El régimen superior tiene una raíz unitaria. Explique por qué el proceso completo es, a pesar de ello, estacionario.
+    c. ¿Qué ocurriría si la constante del régimen superior fuera $0.2$ en lugar de $-0.2$?
+
+2. **(Teórico)** En un modelo de Markov-Switching para el crecimiento de la actividad económica, el régimen 1 es la expansión y el 2 la recesión, con probabilidades de transición trimestrales $p_{11} = 0.95$ y $p_{22} = 0.80$.
+
+    a. Calcule las probabilidades incondicionales de cada régimen.
+    b. Demuestre que la duración esperada del régimen $i$ es $1/(1 - p_{ii})$ y calcúlela para ambos.
+    c. Si la economía está hoy en recesión, ¿cuál es la probabilidad de que lo esté dentro de dos trimestres?
+    d. Explique en qué se diferencia el régimen de este modelo del de un modelo SETAR y qué consecuencia tiene para la estimación.
+
+3. **(Computacional)** Continúe con la serie de primeras diferencias de la tasa de muertes por influenza (`D_flu`) empleada en el ejemplo SETAR de este capítulo.
+
+    a. Repita con `m = 2` la prueba de linealidad de Hansen que el capítulo aplicó con `m = 4` (`setarTest()` del paquete `tsDyn`). ¿Depende la conclusión del número de rezagos?
+    b. Estime un modelo SETAR con `m = 2` y umbral buscado automáticamente, y compárelo mediante el criterio AIC con el modelo SETAR de `m = 4` estimado en el capítulo y con un AR lineal del mismo orden (función `linear()` de `tsDyn`).
+    c. Interprete los regímenes del modelo seleccionado: ¿cuántas observaciones caen en cada régimen y qué dinámica exhibe cada uno?
+    d. Explique por qué un modelo lineal resulta insuficiente para una serie epidemiológica como esta, en la que los brotes generan episodios de crecimiento explosivo seguidos de reversiones rápidas.

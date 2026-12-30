@@ -5,7 +5,7 @@
 ## Reconstruye BD/Base_VAR.xlsx (INPC, TC, CETE28, IGAE, IPI, mensuales desde
 ## enero de 2000) descargando cada serie de su fuente oficial, y regenera
 ## BD/Datos_Ad.RData con las versiones desestacionalizadas que usan los
-## capítulos 4 y 5.
+## capítulos 4 a 7.
 ##
 ## Fuentes:
 ##   INPC, IGAE : INEGI, API de indicadores del BIE
@@ -233,6 +233,6 @@ save(Datos_Ad, file = "BD/Datos_Ad0.RData")
 
 msg("\nListo. Recompile el libro para propagar los cambios:")
 msg("  bookdown::render_book(\"index.Rmd\")")
-msg("Los textos de los capítulos 4 y 5 toman el tamaño de muestra, la fecha",
+msg("Los textos de los capítulos 4 a 7 toman el tamaño de muestra, la fecha",
     " final y el número de rezagos de los datos, por lo que no requieren",
     " edición manual.")

@@ -1,0 +1,1464 @@
+# Cointegración, Corrección de Error y Modelos ARDL {#cap-cointegracion}
+
+En el Capítulo \@ref(cap-var) trabajamos con series estacionarias, casi
+siempre en primeras diferencias. Diferenciar tiene un costo: se pierde la
+información sobre los niveles, que es donde la teoría económica suele
+plantear las relaciones de equilibrio. En este capítulo estudiamos cómo
+aprovecharla cuando las series son $I(1)$. Primero presentamos la
+cointegración y el modelo de corrección de error (VEC), y después los modelos
+autorregresivos con rezagos distribuidos (ARDL), que admiten una mezcla
+de series $I(0)$ e $I(1)$.
+
+## Cointegración
+
+Hasta ahora hemos usado el supuesto de que las series son
+estacionarias para el conjunto de técnicas $ARMA(p,q)$ y $VAR(p)$. No
+obstante, dado que relajamos el supuesto de estacionariedad (incluyendo
+la estacionariedad en varianza) y que establecimos una serie de pruebas
+para determinar cuándo una serie es estadísticamente estacionaria, ahora
+podemos plantear una técnica llamada Cointegración. Para esta técnica
+consideraremos sólo series que son $I(1)$ y reconoceremos que se originó
+con los trabajos de Engle y Granger [-@englegrangercointegration1987],
+Stock [-@stock1987] y Johansen [-@johansen1988].
+
+### Definición y propiedades del proceso de cointegración
+
+Cointegración puede ser caracterizada o definida en palabras sencillas
+como que dos o más variables tienen una relación común estable en el
+largo plazo. Es decir, estas no suelen tomar caminos o trayectorias
+diferentes, excepto por períodos de tiempo transitorios y eventuales. A
+continuación, utilizaremos la definición de Engle y Granger
+[-@englegrangercointegration1987] de cointegración.
+
+La cointegración es lo que distingue una relación genuina entre series
+$I(1)$ de una regresión espuria como la de la Sección \@ref(sec-espuria):
+en la primera la combinación de las series es estacionaria; en la segunda,
+no.
+
+Sea $\mathbf{Y}$ un vector de k-series de tiempo, decimos que los
+elementos en $\mathbf{Y}$ están cointegrados en un orden (d, c), es
+decir, $\mathbf{Y} \sim CI(d, c)$, si todos los elementos de
+$\mathbf{Y}$ son series integradas de orden d, I(d), y si existe al
+menos una combinación lineal no trivial $\mathbf{Z}$ de esas variables
+que es de orden I(d - c), donde $d \geq c > 0$. Es decir:
+
+\begin{equation}
+    \boldsymbol{\beta}_i' \mathbf{Y}_t = \mathbf{Z}_{it} \sim I(d-c)
+\end{equation}
+
+Donde $i = 1, 2, \ldots, r$ y $r < k$.
+
+A los diferentes vectores $\boldsymbol{\beta}_i$ se les denomina como
+vectores de cointegración. El rango de la matriz de vectores de
+cointegración $r$ es el número de vectores de cointegración linealmente
+independientes. En general diremos que los vectores de la matriz de
+cointegración $\boldsymbol{\beta}$ tendrán la forma de: \begin{equation}
+    \boldsymbol{\beta}' \mathbf{Y}_t = \mathbf{Z}_t
+\end{equation}
+
+Antes de continuar hagamos algunas observaciones. Si todas las variables
+de $\mathbf{Y}$ son I(1) y $0 \leq r < k$, diremos que las series no
+cointegran si $r = 0$. Si esto pasa, entonces, como demostraremos más
+adelante, la mejor opción será estimar un modelo VAR(p) en diferencias.
+Adicionalmente, asumiremos que $c = d = 1$, por lo que la relación de
+cointegración, en su caso, generará combinaciones lineales $\mathbf{Z}$
+estacionarias.
+
+### Cointegración para modelos de más de una ecuación o para modelos basados en Vectores Autorregresivos
+
+Sean $Y_1, Y_2, \ldots, Y_k$ las series que forman $\mathbf{Y}$, todas
+ellas I(1); entonces los siguientes casos son posibles:
+
+1.  Si $r = 1$ entonces existe una única relación de cointegración y el
+    caso puede analizarse con el enfoque de Engle y Granger.
+
+2.  Si $r > 1$ entonces se trata de un caso de cointegración múltiple,
+    que requiere el enfoque de Johansen.
+
+Por lo anterior, en este libro analizaremos el caso de Cointegración de
+Johansen, que cubre ambas situaciones. Ahora plantearemos la forma de estimar el proceso de
+cointegración. El primer paso para ello es determinar un modelo VAR(p)
+con las k-series no estacionarias (series en niveles)--en este punto se
+vuelve fundamental caracterizar las series a través de pruebas de raíces
+unitarias--. Elegimos el valor de $p$ mediante el uso de los criterios
+de información. De esta forma tendremos una especificación similar a:
+\begin{equation}
+    \mathbf{Y}_t = \sum_{j=1}^p \mathbf{A}_j \mathbf{Y}_{t-j} + \mathbf{D}_t + \mathbf{U}_t
+    (\#eq:VARCI)
+\end{equation}
+
+Donde $\mathbf{U}_t$ es un término de error k-dimensional puramente
+aleatorio; $\mathbf{D}_t$ contiene los componentes determinísticos de
+constante y tendencia, y $\mathbf{A}_i$, $i = 1, 2, \ldots, p$, son
+matrices de $k \times k$ coeficientes. Notemos que el VAR(p) involucrado
+en este caso, a diferencia del VAR anteriormente estudiado, puede
+incluir un término de tendencia. Esto en razón de que hemos relajado el
+concepto de estacionariedad.
+
+Si reescribimos la ecuación \@ref(eq:VARCI) en su forma de Vector
+Corrector de Errores (VEC, por sus siglas en inglés), restamos
+$\mathbf{Y}_{t-1}$ en ambos lados y usamos la identidad
+$\mathbf{Y}_{t-j} = \mathbf{Y}_{t-1} - \sum_{i=1}^{j-1} \Delta
+\mathbf{Y}_{t-i}$ válida para $j \geq 2$:
+\begin{eqnarray}
+    \Delta \mathbf{Y}_t
+    & = & \sum_{j=1}^p \mathbf{A}_j \mathbf{Y}_{t-j} + \mathbf{D}_t - \mathbf{Y}_{t-1} + \mathbf{U}_t \nonumber \\
+    & = & (\mathbf{A}_1 - \mathbf{I}) \mathbf{Y}_{t-1} + \mathbf{A}_2 \mathbf{Y}_{t-2} + \ldots + \mathbf{A}_p \mathbf{Y}_{t-p} + \mathbf{D}_t + \mathbf{U}_t \nonumber \\
+    & = & \left( \sum_{j=1}^{p} \mathbf{A}_j - \mathbf{I} \right) \mathbf{Y}_{t-1} - \sum_{j=2}^{p} \mathbf{A}_j \sum_{i=1}^{j-1} \Delta \mathbf{Y}_{t-i} + \mathbf{D}_t + \mathbf{U}_t \nonumber \\
+    & = & \left( \sum_{j=1}^{p} \mathbf{A}_j - \mathbf{I} \right) \mathbf{Y}_{t-1} + \sum_{j=1}^{p-1} \mathbf{A}^*_j \Delta \mathbf{Y}_{t-j} + \mathbf{D}_t + \mathbf{U}_t \nonumber \\
+    & = & - \left( \mathbf{I} - \sum_{j=1}^{p} \mathbf{A}_j \right) \mathbf{Y}_{t-1} + \sum_{j=1}^{p-1} \mathbf{A}^*_j \Delta \mathbf{Y}_{t-j} + \mathbf{D}_t + \mathbf{U}_t \nonumber \\
+    \Delta \mathbf{Y}_t & = & - \Pi \mathbf{Y}_{t-1} + \sum_{j=1}^{p-1} \mathbf{A}^*_j \Delta \mathbf{Y}_{t-j} + \mathbf{D}_t + \mathbf{U}_t
+    (\#eq:VARVEC)
+\end{eqnarray}
+
+Donde $\mathbf{A}_j^* = - \sum_{i=j+1}^p \mathbf{A}_i$,
+para $j = 1, 2, \ldots, p-1$, y la matriz $\Pi$ captura todas las
+relaciones de largo plazo entre las variables. Para que exista
+cointegración, $\Pi$ debe tener rango reducido $r$, con $0 < r < k$; si $r = 0$, no hay cointegración.
+Por lo tanto, tenemos que dicha matriz en la ecuación \@ref(eq:VARVEC)
+se puede factorizar como:
+\begin{equation}
+    \Pi_{(k \times k)} = \Gamma_{(k \times r)} \boldsymbol{\beta}_{(r \times k)}'
+    (\#eq:Pi-Matrix)
+\end{equation}
+
+Donde $\boldsymbol{\beta}_{(r \times k)}' \mathbf{Y}_{t-1}$ son $r$
+combinaciones linealmente independientes que son estacionarias.
+
+Una advertencia sobre la convención de signos: aquí definimos
+$\Pi = \mathbf{I} - \sum_j \mathbf{A}_j$, de modo que el término de
+corrección de error aparece con signo negativo en la ecuación
+\@ref(eq:VARVEC). Buena parte de la literatura --y la salida de los
+paquetes de cómputo-- define en cambio
+$\Pi^{*} = - \Pi = \boldsymbol{\alpha} \boldsymbol{\beta}'$, con lo que
+el VEC se escribe
+$\Delta \mathbf{Y}_t = \boldsymbol{\alpha} \boldsymbol{\beta}' \mathbf{Y}_{t-1} + \ldots$
+y los coeficientes de ajuste de $\boldsymbol{\alpha}$ deben ser
+**negativos** para que las desviaciones del equilibrio de largo plazo se
+corrijan. Con nuestra convención, $\Gamma = - \boldsymbol{\alpha}$ y los
+signos se invierten. Al interpretar resultados conviene verificar cuál de
+las dos convenciones utiliza el programa empleado.
+
+Dada la ecuación \@ref(eq:VARVEC) podemos establecer la aproximación de
+Johansen [-@johansen1988] que se realiza mediante una estimación por Máxima
+Verosimilitud de la ecuación: \begin{equation}
+    \Delta \mathbf{Y}_t + \Gamma \boldsymbol{\beta}' \mathbf{Y}_{t-1} = \sum_{j=1}^{p-1} \mathbf{A}^*_j \Delta \mathbf{Y}_{t-j} + \mathbf{D}_t + \mathbf{U}_t
+\end{equation}
+
+La estimación se reduce a un problema de valores propios. Primero se elimina la
+dinámica de corto plazo: se regresan $\Delta \mathbf{Y}_t$ y
+$\mathbf{Y}_{t-1}$ sobre los rezagos $\Delta \mathbf{Y}_{t-j}$ y los términos
+determinísticos, y se guardan los residuales, $\mathbf{R}_{0t}$ y
+$\mathbf{R}_{1t}$. Con sus matrices de productos cruzados,
+$\mathbf{S}_{ij} = T^{-1} \sum_t \mathbf{R}_{it} \mathbf{R}_{jt}'$, se resuelve:
+
+\begin{equation}
+    \left| \lambda \mathbf{S}_{11} - \mathbf{S}_{10} \mathbf{S}_{00}^{-1} \mathbf{S}_{01} \right| = 0
+    (\#eq:JohEigen)
+\end{equation}
+
+Las soluciones, ordenadas de mayor a menor,
+$1 > \hat{\lambda}_1 \geq \ldots \geq \hat{\lambda}_k \geq 0$, son
+correlaciones canónicas al cuadrado: cada una mide qué tan relacionada está una
+combinación de los niveles rezagados con los cambios de las series. Si una
+combinación $v_i' \mathbf{Y}_{t-1}$ es estacionaria ayuda a predecir los cambios
+y su $\hat{\lambda}_i$ es claramente mayor que cero; si no lo es, el valor
+poblacional es cero. Los vectores propios asociados con los $r$ valores
+mayores forman la matriz estimada:
+
+\begin{equation}
+    \boldsymbol{\beta} = [v_1, v_2, \ldots, v_r]
+\end{equation}
+
+El rango de $\Pi$ es igual al número de valores propios distintos de cero. Para
+determinarlo hay dos estadísticas:
+
+1.  Prueba de la Traza: $H_0 :$ existen **a lo más** $r$ relaciones de largo
+    plazo estacionarias, contra la alternativa de que existen más de $r$.
+
+    \begin{equation}
+        \lambda_{traza}(r) = - T \sum_{i = r+1}^{k} ln(1 - \hat{\lambda}_i)
+        (\#eq:JohTraza)
+    \end{equation}
+
+2.  Prueba del valor propio máximo o $\lambda_{max}$: $H_0 :$ existen
+    $r$ relaciones de largo plazo estacionarias, contra la alternativa de que
+    existen $r + 1$.
+
+    \begin{equation}
+        \lambda_{max}(r) = - T \, ln(1 - \hat{\lambda}_{r+1})
+        (\#eq:JohMax)
+    \end{equation}
+
+Si los valores propios que se suponen nulos en verdad lo son, ambas estadísticas
+son pequeñas; valores grandes llevan a rechazar. Su distribución no es $\chi^2$,
+porque los regresores tienen raíces unitarias: depende de $k - r$ y de los
+componentes determinísticos incluidos, por lo que se usan valores críticos
+tabulados para cada caso.
+
+Ambas pruebas se aplican de forma secuencial: se comienza con $r = 0$ y,
+mientras la hipótesis nula se rechace, se aumenta $r$ en una unidad. El
+rango de cointegración es el primer valor de $r$ para el cual la
+hipótesis nula **no** se rechaza. Si ni siquiera se rechaza $r = 0$, no
+hay evidencia de cointegración.
+
+```{r datosCoint, include=FALSE}
+# Datos y fecha final de la muestra que cita el texto
+load("BD/Datos_Ad.RData")
+fin_num <- end(ts(Datos_Ad$INPC_Ad, start = c(2000, 1), frequency = 12))
+fin_txt <- paste(c("enero", "febrero", "marzo", "abril", "mayo", "junio",
+                   "julio", "agosto", "septiembre", "octubre", "noviembre",
+                   "diciembre")[fin_num[2]], "de", fin_num[1])
+```
+
+**Ejemplo**. Para ejemplificar el procedimiento de cointegración
+utilizaremos las series de INPC, Tipo de Cambio, rendimiento de los
+Cetes a 28 días, IGAE e Índice de Producción Industrial de Estados
+Unidos, para el mismo periodo de enero de 2000 a `r fin_txt`. Quizá el marco teórico de la relación entre las variables no sea
+del todo correcto, pero dejando de lado ese problema, estimaremos si las
+5 series cointegran.
+
+Por principio, hay que verificar que todas las series son I(1). En las Figuras
+\@ref(fig:fig81), \@ref(fig:fig82) y \@ref(fig:fig83) se muestran las
+series en niveles y en diferencias, y el Cuadro \@ref(tab:IntegraCinco), las
+pruebas ADF y KPSS.
+
+```{r warning=FALSE, message=FALSE}
+library(ggplot2)
+library(dplyr)
+library(MASS)
+library(strucchange)
+library(zoo)
+library(sandwich)
+library(urca)
+library(lmtest)
+library(vars)
+
+load("BD/Datos_Ad.RData")
+
+### Conversión a series de tiempo
+Datos <- ts(Datos_Ad[7: 11], 
+            start = c(2000, 1), 
+            freq = 12)
+
+LDatos <- log(Datos)
+
+DLDatos <- diff(log(Datos, base = exp(1)), 
+                lag = 1, 
+                differences = 1)
+
+```
+
+```{r IntegraCinco, warning=FALSE, message=FALSE}
+prueba_I <- function(x) {
+  adf <- function(z, tipo) {
+    a <- ur.df(z, type = tipo, lags = 12, selectlags = "AIC")
+    c(a@teststat[1], a@cval[1, 2])
+  }
+  kps <- function(z, tipo) {
+    k <- ur.kpss(z, type = tipo, lags = "long")
+    c(k@teststat, k@cval[2])
+  }
+  c(adf(x, "trend"), kps(x, "tau"), adf(diff(x), "drift"), kps(diff(x), "mu"))
+}
+int_5 <- t(apply(LDatos, 2, prueba_I))
+rownames(int_5) <- c("INPC", "TC", "CETE28", "IGAE", "IPI")
+v_cr <- int_5[1, c(2, 4, 6, 8)]      # valores críticos al 5%, comunes a todas
+
+# La lectura del cuadro descansa en estos resultados
+stopifnot(all(int_5[, 5] < int_5[, 6]), all(int_5[, 7] < int_5[, 8]),
+          all(int_5[1:3, 1] > int_5[1:3, 2]), all(int_5[1:3, 3] > int_5[1:3, 4]),
+          all(int_5[4:5, 1] < int_5[4:5, 2]), all(int_5[4:5, 3] < int_5[4:5, 4]))
+
+ajusta_ancho(knitr::kable(
+  data.frame(s = c(paste0("$L", rownames(int_5), "_t$"), "Valor crítico (5\\%)"),
+             rbind(int_5[, c(1, 3, 5, 7)], v_cr)),
+  col.names = c("Serie", "ADF, nivel", "KPSS, nivel", "ADF, diferencia",
+                "KPSS, diferencia"),
+  caption = "Pruebas de raíz unitaria para las cinco series en logaritmos: con constante y tendencia en niveles, y con constante en diferencias.",
+  digits = 3, align = "lrrrr", row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+En diferencias, las cinco series son estacionarias según ambas pruebas. En
+niveles, las dos pruebas coinciden en que el INPC, el tipo de cambio y los Cetes
+tienen raíz unitaria. Con el IGAE y el IPI ocurre lo contrario: al incluir una
+tendencia, ambas pruebas los describen como estacionarios alrededor de ella. No es un
+detalle menor, porque una serie estacionaria alrededor de una tendencia no necesita
+de otras para regresar a su trayectoria, y el procedimiento puede contarla como
+una relación de cointegración. Seguimos adelante para ilustrar el método, con esa
+reserva.
+
+```{r fig81, warning=FALSE, fig.cap="Series en niveles (logaritmos) para la prueba de Cointegración", fig.align='center'}
+
+plot(LDatos, 
+     plot.type = "m", nc = 2,
+     col = c("darkgreen", "darkblue", "darkred", "orange", "purple"), 
+     #main = "Series en Logaritmos", 
+     xlab = "Tiempo")
+
+```
+
+```{r fig82, warning=FALSE, fig.cap="Series en Diferencias Logarítmicas para la prueba de Cointegración", fig.align='center'}
+
+plot(DLDatos, 
+     plot.type = "m", nc = 2,
+     col = c("darkgreen", "darkblue", "darkred", "orange", "purple"), 
+     #main = "Series en Diferencias Logaritmicas", 
+     xlab = "Tiempo")
+
+```
+
+```{r fig83, warning=FALSE, fig.cap="Comparación de Series en Diferencias para la prueba de Cointegración", fig.align='center'}
+
+plot(cbind(LDatos, DLDatos), 
+     plot.type = "m", nc = 2,
+     col = c("darkgreen", "darkblue", "darkred", "orange", "purple"), 
+     #main = "Comparación de Series en Diferencias", 
+     xlab = "Tiempo")
+
+```
+
+Posteriormente, determinamos cuál es el orden adecuado de un VAR(p) en
+niveles. En el Cuadro \@ref(tab:SelectVARVEC) mostramos los resultados
+de los criterios de información para determinar el número de rezagos
+óptimos, el cual resultó en $p = 3$ para los criterios AIC y FPE, y
+$p = 2$ para los criterios HQ y SC. Por lo tanto, decidiremos utilizar
+un VAR(3) con tendencia y constante. Note que es posible elegir otros
+modelos de VAR que incluyan: solo tendencia, solo constante o ninguno de
+estos elementos.
+
+```{r SelectVARVEC, warning=FALSE, message=FALSE}
+vs_niv   <- vars::VARselect(LDatos, lag.max = 10, type = "both")
+crit_niv <- as.data.frame(t(vs_niv$criteria))
+tab_niv  <- data.frame(
+  Rezagos = seq_len(nrow(crit_niv)),
+  AIC     = round(crit_niv[, 1], 4),
+  HQ      = round(crit_niv[, 2], 4),
+  SC      = round(crit_niv[, 3], 4),
+  FPE     = formatC(crit_niv[, 4], format = "e", digits = 3))
+knitr::kable(
+  tab_niv,
+  col.names = c("Rezagos", "AIC", "HQ", "SC", "FPE"),
+  caption   = paste("Criterios de información para diferentes",
+                    "especificaciones de modelos VAR(p) con término",
+                    "constante y tendencia de las series $LINPC_t$,",
+                    "$LTC_t$, $LCETE28_t$, $LIGAE_t$ y $LIPI_t$."),
+  align     = c("c", "r", "r", "r", "r"),
+  booktabs  = TRUE,
+  row.names = FALSE
+)
+```
+
+El Cuadro \@ref(tab:SelectVARVEC) corresponde a la especificación con
+constante y tendencia. Conviene verificar la sensibilidad de la elección
+del orden a los componentes determinísticos incluidos; el siguiente
+cuadro reporta el número de rezagos que selecciona cada criterio bajo las
+cuatro especificaciones posibles.
+
+```{r SelectVARtipos, warning=FALSE, message=FALSE}
+### Selección de rezagos VAR(p) según los componentes determinísticos
+
+tipos <- c(both = "Constante y tendencia", trend = "Sólo tendencia",
+           const = "Sólo constante", none = "Ninguno")
+
+sel_tipos <- t(sapply(names(tipos), function(tp)
+  vars::VARselect(LDatos, lag.max = 10, type = tp)$selection))
+
+rownames(sel_tipos) <- tipos
+
+knitr::kable(
+  sel_tipos,
+  col.names = c("AIC", "HQ", "SC", "FPE"),
+  caption   = paste("Número de rezagos seleccionado por cada criterio de",
+                    "información según los componentes determinísticos",
+                    "incluidos en el VAR(p) en niveles."),
+  align     = rep("c", 4),
+  booktabs  = TRUE
+)
+```
+
+El mismo número de rezagos los utilizaremos para probar la
+Cointegración, ya sea por una estadística de la Traza o por una del
+máximo valor propio. En el Cuadro \@ref(tab:TrazaTest) reportamos los
+resultados de la prueba de la traza para un modelo con 3 rezagos y término
+constante en la relación de largo plazo. Es sólo uno de los casos posibles;
+después revisaremos si el resultado se sostiene en los demás.
+
+```{r TrazaTest, warning=FALSE, message=FALSE}
+library(urca)
+
+CA_1 <- ca.jo(LDatos, type = "trace", ecdet = "const", K = 3,
+              spec = "longrun")
+
+# Primer vector de cointegración, normalizado respecto de su primera
+# entrada (LINPC). Se calcula aquí para que el texto, la ecuación de largo
+# plazo y la gráfica de residuales usen siempre los valores estimados.
+beta_hat <- CA_1@V[, 1]
+beta_hat <- beta_hat / beta_hat[1]
+
+# Versión con 4 decimales para el texto y las ecuaciones
+beta_txt <- formatC(beta_hat, format = "f", digits = 4)
+beta_abs <- formatC(abs(beta_hat), format = "f", digits = 4)
+
+pct_cv  <- if (knitr::is_latex_output()) "\\%" else "%"
+cv_cols <- paste0(c("10", "5", "1"), pct_cv)
+
+traza_df <- data.frame(
+  Hip  = c("$r \\leq 4$", "$r \\leq 3$", "$r \\leq 2$",
+           "$r \\leq 1$", "$r = 0$"),
+  Stat = round(as.numeric(CA_1@teststat), 2),
+  round(CA_1@cval, 2))
+
+knitr::kable(
+  traza_df,
+  col.names = c("Hipótesis nula", "Estadística", cv_cols),
+  caption   = paste("Prueba de la traza para cointegración considerando",
+                    "un VAR(3) con término constante de las series",
+                    "$LINPC_t$, $LTC_t$, $LCETE28_t$, $LIGAE_t$ y $LIPI_t$."),
+  align     = c("c", "c", "c", "c", "c"),
+  booktabs  = TRUE,
+  escape    = FALSE,
+  row.names = FALSE
+)
+```
+
+Los resultados del Cuadro \@ref(tab:TrazaTest) indican que la hipótesis
+nula $r = 0$ se rechaza al $5\%$, mientras que la hipótesis $r \leq 1$ no
+se rechaza. La secuencia de la prueba de la traza se detiene en ese
+punto, por lo que, *con esta especificación*, la prueba apunta a un vector de
+cointegración ($r = 1$). Dicho vector,
+normalizado respecto de su primera entrada, es: \begin{equation}
+    \boldsymbol{\beta} = \left[ 
+    \begin{matrix}
+    `r beta_txt[1]` \\
+    `r beta_txt[2]` \\
+    `r beta_txt[3]` \\
+    `r beta_txt[4]` \\
+    `r beta_txt[5]` \\
+    `r beta_txt[6]` \\
+    \end{matrix} \right]
+\end{equation}
+
+Donde las entradas corresponden, en ese orden, a $LINPC_t$, $LTC_t$,
+$LCETE28_t$, $LIGAE_t$, $LIPI_t$ y al término constante. Como
+$\boldsymbol{\beta}' \mathbf{Y}_t$ debe ser estacionario, al despejar la
+primera variable obtenemos la relación de largo plazo estimada:
+\begin{eqnarray*}
+    LINPC_t & = & `r ifelse(beta_hat[2] > 0, "-", "+")` `r beta_abs[2]` LTC_t `r ifelse(beta_hat[3] > 0, "-", "+")` `r beta_abs[3]` LCETE28_t \\
+    &  & `r ifelse(beta_hat[4] > 0, "-", "+")` `r beta_abs[4]` LIGAE_t `r ifelse(beta_hat[5] > 0, "-", "+")` `r beta_abs[5]` LIPI_t \\
+    &  & `r ifelse(beta_hat[6] > 0, "-", "+")` `r beta_abs[6]`
+\end{eqnarray*}
+
+Los signos de los coeficientes de largo plazo deben interpretarse con
+cautela: como se advierte más abajo, la evidencia de cointegración de este
+sistema es frágil y la especificación del modelo tiene una motivación
+principalmente ilustrativa.
+
+```{r warning=FALSE, message=FALSE}
+### Estimación del VAR(p)
+
+VAR_1 <- vars::VAR(LDatos, p = 3, type = "both")
+
+#summary(VAR_1)
+
+#plot(VAR_1, names = "INPC_Ad")
+#plot(VAR_1, names = "TC_Ad")
+#plot(VAR_1, names = "CETE28_Ad")
+#plot(VAR_1, names = "IGAE_Ad")
+#plot(VAR_1, names = "IPI_Ad")
+
+# Cointegration Test:
+#ca.jo = function (x, type = c("eigen", "trace"), ecdet = c("none", "const", 
+#"trend"), K = 2, spec = c("longrun", "transitory"), season = NULL, 
+#dumvar = NULL) 
+
+#summary(ca.jo(LDatos, type = "trace", ecdet = "trend", K = 3, spec = "longrun"))
+
+#summary(ca.jo(LDatos, type = "trace", ecdet = "const", K = 3, spec = "longrun"))
+
+#summary(ca.jo(LDatos, type = "trace", ecdet = "none", K = 3, spec = "longrun"))
+
+# La salida completa de la prueba de Johansen (valores propios, vectores
+# de cointegración y coeficientes de ajuste) se obtiene con:
+# summary(CA_1)
+
+```
+
+Considerando lo anterior, podemos determinar $\hat{U}_t$ para esta
+ecuación de cointegración. En la Figura \@ref(fig:fig84) mostramos los
+residuales estimados. Derivado de la inspección visual, parecería que
+estos no son estacionarios --cuando, de existir cointegración, deberían
+serlo--. La inspección visual debe acompañarse de una prueba, que
+aplicamos después de la figura.
+
+```{r fig84, fig.cap = "Residuales estimados de la ecuación de cointegración, $\\hat{U}_t = \\boldsymbol{\\hat{\\beta}}' \\mathbf{Y}_t$", fig.align='center'}
+
+# Combinación lineal beta'Y_t (los residuales de la relación de largo
+# plazo). Se usa el vector estimado, no valores fijos en el texto.
+U <- LDatos %*% beta_hat[1:5] + beta_hat[6]
+
+U <- ts(as.numeric(U), start = start(LDatos), frequency = frequency(LDatos))
+
+plot(U,
+     main = "Residuales de la Ecuación de Cointegración",
+     ylab = expression(hat(U)[t]), xlab = "Tiempo",
+     type = "l",
+     col = "darkred")
+abline(h = mean(U), lty = 2, col = "gray40")
+
+```
+
+**¿Se sostiene el resultado?** La función `ca.jo()` permite tres
+tratamientos de los componentes determinísticos, según el argumento
+`ecdet`: `"none"` deja la constante fuera de la relación de largo plazo, lo
+que admite que las series crezcan en promedio; `"const"`, el que usamos, la
+restringe a la relación de largo plazo y supone que las series no tienen
+tendencia; y `"trend"` agrega una tendencia lineal a esa relación. Cada caso
+tiene sus propios valores críticos. El Cuadro \@ref(tab:JohSens) muestra el
+rango que selecciona la prueba de la traza en cada uno, con distintos rezagos
+y muestras.
+
+```{r JohSens, warning=FALSE, message=FALSE}
+rango_traza <- function(x, det, K) {
+  j <- ca.jo(x, type = "trace", ecdet = det, K = K, spec = "longrun")
+  rechaza <- rev(as.numeric(j@teststat)) > rev(j@cval[, "5pct"])
+  if (all(rechaza)) ncol(x) else which(!rechaza)[1] - 1
+}
+casos  <- c(none = "Constante fuera de la relación",
+            const = "Constante en la relación",
+            trend = "Constante y tendencia en la relación")
+LD_19  <- window(LDatos, end = c(2019, 12))
+r_joh  <- t(sapply(names(casos), function(d) c(
+  sapply(2:4, function(K) rango_traza(LDatos, d, K)),
+  sapply(2:4, function(K) rango_traza(LD_19, d, K)))))
+stopifnot(r_joh["const", 2] == 1, r_joh["none", 2] == 0,
+          min(r_joh) == 0, max(r_joh) == 2)
+
+ajusta_ancho(knitr::kable(
+  data.frame(d = casos, r_joh),
+  col.names = c("Componentes determinísticos",
+                paste0("$K = ", 2:4, "$"), paste0("$K = ", 2:4, "$, hasta 2019")),
+  caption = "Número de vectores de cointegración que selecciona la prueba de la traza al 5\\%, según los componentes determinísticos, los rezagos ($K$) y la muestra.",
+  align = c("l", rep("c", 6)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+El rango va de `r min(r_joh)` a `r max(r_joh)`. El caso que supone series sin
+tendencia es el que encuentra más relaciones y también el menos adecuado
+aquí, porque el INPC y el IGAE crecen durante toda la muestra. Si la
+constante queda fuera de la relación, que es lo razonable para series con
+crecimiento, los mismos tres rezagos y la muestra completa ya no permiten
+rechazar $r = 0$.
+
+```{r CointCierre, include=FALSE}
+adf_U  <- ur.df(as.numeric(U), type = "none", lags = 12, selectlags = "AIC")
+adf_U  <- adf_U@teststat[1]
+vec_5  <- cajorls(CA_1, r = 1)
+alfa_5 <- sapply(coef(summary(vec_5$rlm)), function(m) m["ect1", c(1, 3)])
+bg_5   <- vars::serial.test(vec2var(CA_1, r = 1), lags.bg = 5,
+                            type = "BG")$serial$p.value
+
+# Fracción del desequilibrio que sobrevive cada mes, 1 + beta' alfa: depende
+# del ajuste de las cinco variables, no sólo del signo en una ecuación.
+per_5  <- 1 + sum(alfa_5[1, ] * beta_hat[1:5])
+vida_5 <- log(0.5) / log(per_5)
+
+# La conclusión descansa en estos resultados
+stopifnot(adf_U > -4.42, alfa_5[1, 1] > 0, alfa_5[2, 1] > 2, bg_5 < 0.05,
+          per_5 > 0.98, per_5 < 1)
+```
+
+**Conclusión del ejemplo.** La prueba de la traza encontró un vector de
+cointegración, pero cuatro verificaciones lo ponen en duda:
+
+1.  *El resultado depende de la especificación.* Cambiar el tratamiento de
+    la constante o el número de rezagos basta para que haya cero, una o dos
+    relaciones de cointegración.
+
+2.  *Los residuales no son estacionarios.* La estadística ADF es
+    `r round(adf_U, 2)`, lejos de $-4.42$, el valor crítico asintótico al
+    5\% para cinco variables. Ese valor es más exigente que el de una
+    prueba ADF ordinaria porque los residuales provienen de una relación
+    estimada [@mackinnon1996]. Es sólo una referencia: se calculó para
+    relaciones estimadas por MCO y no por el método de Johansen.
+
+3.  *Casi no hay corrección de error.* En la ecuación del INPC el coeficiente
+    de ajuste es positivo y significativo ($t = `r round(alfa_5[2, 1], 1)`$),
+    de modo que los precios no corrigen el desequilibrio, sino que lo
+    amplían. Eso no basta para afirmar que el sistema se aleja del
+    equilibrio, porque las otras variables también se ajustan. Lo que
+    importa es el efecto conjunto: si omitimos la dinámica de corto plazo,
+    la fracción del desequilibrio que sobrevive cada mes es
+    $1 + \hat{\boldsymbol{\beta}}' \hat{\boldsymbol{\alpha}} = `r formatC(per_5, digits = 3, format = "f")`$.
+    El sistema regresa, pero tarda alrededor de `r round(vida_5 / 12)` años
+    en reducir a la mitad una desviación; en la práctica es difícil
+    distinguirlo de uno que no regresa.
+
+4.  *El modelo está mal especificado.* Los residuales del VEC muestran
+    autocorrelación (valor $p$ de la prueba Breusch-Godfrey de
+    `r fmt_p(bg_5)`), con lo que los valores críticos de Johansen dejan de
+    ser confiables.
+
+La conclusión es que **no hay evidencia creíble de cointegración** entre
+estas cinco series. No sorprende, pues advertimos desde el principio que
+no había una teoría clara que las uniera. Rechazar $r = 0$ es necesario,
+pero no suficiente: una relación de largo plazo creíble necesita además un
+motivo económico, un resultado que resista cambios razonables de
+especificación, residuales estacionarios y un ajuste que corrija el
+desequilibrio en un plazo creíble. El ejemplo siguiente sí reúne esos elementos.
+
+### Un ejemplo completo: los precios del petróleo WTI y Brent {#sec-petroleo}
+
+**Paso 1. Una razón para esperar cointegración.** El WTI y el Brent son
+los petróleos de referencia de Estados Unidos y de Europa. Son productos
+muy parecidos y pueden transportarse, así que si uno se encarece
+demasiado respecto del otro conviene comprar el barato y vender el caro.
+Ese arbitraje debería impedir que los precios se separen sin límite,
+aunque cada uno por su lado sea impredecible. Es la *ley de un solo
+precio*, y en logaritmos sugiere una relación con coeficiente 1:
+$log(WTI_t) - log(Brent_t) = c + Z_t$, donde $Z_t$ es estacionario.
+
+```{r petroDatos, warning=FALSE, message=FALSE, fig.cap = "Precios del petróleo WTI y Brent (arriba, dólares por barril) y su diferencial logarítmico multiplicado por 100 (abajo). Fuente: elaboración propia con datos de la U.S. Energy Information Administration, a través de FRED", fig.align='center', fig.height=6}
+# Fuente: U.S. Energy Information Administration, a través de FRED (series
+# MCOILWTICO y MCOILBRENTEU). Promedios mensuales.
+Petro  <- read.csv("BD/Petroleo.csv")
+petro  <- ts(Petro[, c("WTI", "Brent")], start = c(1990, 1), frequency = 12)
+lpetro <- log(petro)
+difer  <- 100 * (lpetro[, "WTI"] - lpetro[, "Brent"])
+
+par(mfrow = c(2, 1), mar = c(3, 4, 1, 1))
+ts.plot(petro, col = c("darkblue", "darkred"), xlab = "",
+        ylab = "Dólares por barril")
+legend("topleft", c("WTI", "Brent"), col = c("darkblue", "darkred"),
+       lty = 1, bty = "n")
+plot(difer, col = "darkgreen", xlab = "", ylab = "Diferencial")
+abline(h = 0, lty = 2, col = "gray40")
+par(mfrow = c(1, 1))
+```
+
+**Paso 2. Orden de integración.** La cointegración requiere que ambas
+series sean $I(1)$. El Cuadro \@ref(tab:petroRU) combina dos pruebas con
+hipótesis nulas opuestas: raíz unitaria en la ADF y estacionariedad en la
+KPSS.
+
+```{r petroRU, warning=FALSE, message=FALSE}
+ru_petro <- function(x) {
+  c(ur.df(x, type = "drift", lags = 12, selectlags = "AIC")@teststat[1],
+    ur.kpss(x, type = "mu", lags = "long")@teststat)
+}
+tab_ru <- rbind(ru_petro(lpetro[, "WTI"]), ru_petro(lpetro[, "Brent"]),
+                ru_petro(diff(lpetro[, "WTI"])),
+                ru_petro(diff(lpetro[, "Brent"])))
+
+stopifnot(tab_ru[1:2, 1] > -2.87, tab_ru[1:2, 2] > 0.463,
+          tab_ru[3:4, 1] < -2.87, tab_ru[3:4, 2] < 0.463)
+
+knitr::kable(
+  data.frame(s = c("$log(WTI_t)$", "$log(Brent_t)$",
+                   "$\\Delta log(WTI_t)$", "$\\Delta log(Brent_t)$"),
+             round(tab_ru, 2), c("I(1)", "I(1)", "I(0)", "I(0)")),
+  col.names = c("Serie", "ADF", "KPSS", "Conclusión"),
+  caption = "Pruebas de raíz unitaria de los precios del petróleo. Valores críticos al 0.05: $-2.87$ para la ADF con constante y $0.463$ para la KPSS.",
+  align = c("l", "r", "r", "c"), booktabs = TRUE, escape = FALSE)
+```
+
+Las dos pruebas coinciden: los niveles tienen raíz unitaria y las
+primeras diferencias son estacionarias.
+
+**Paso 3. Prueba de Engle y Granger.** Con dos variables hay a lo más una
+relación de cointegración y podemos usar el procedimiento original, que
+consta de dos etapas: estimar por MCO la relación de largo plazo y probar
+si sus residuales tienen raíz unitaria.
+
+```{r petroEG, warning=FALSE, message=FALSE}
+eg_mco <- lm(lpetro[, "WTI"] ~ lpetro[, "Brent"])
+eg_adf <- ur.df(residuals(eg_mco), type = "none", lags = 12,
+                selectlags = "AIC")@teststat[1]
+round(c(coef(eg_mco), ADF = eg_adf), 3)
+```
+
+La estadística es `r round(eg_adf, 2)`, menor que el valor crítico de
+$-3.34$ para dos variables [@mackinnon1996]. Rechazamos la ausencia de
+cointegración. Los errores estándar de esta regresión no se reportan a
+propósito: con series $I(1)$ no tienen la distribución usual y no sirven
+para probar hipótesis sobre el coeficiente. Para eso recurrimos a
+Johansen.
+
+**Paso 4. Prueba de Johansen.** Los criterios de información eligen el
+número de rezagos del VAR en niveles, y el Cuadro \@ref(tab:petroJoh)
+reporta las dos pruebas.
+
+```{r petroJoh, warning=FALSE, message=FALSE}
+p_petro <- unname(vars::VARselect(lpetro, lag.max = 12,
+                                  type = "const")$selection["AIC(n)"])
+jo_tr <- ca.jo(lpetro, type = "trace", ecdet = "const", K = p_petro,
+               spec = "longrun")
+jo_ei <- ca.jo(lpetro, type = "eigen", ecdet = "const", K = p_petro,
+               spec = "longrun")
+
+stopifnot(jo_tr@teststat[2] > jo_tr@cval[2, 3],
+          jo_ei@teststat[2] > jo_ei@cval[2, 3],
+          jo_tr@teststat[1] < jo_tr@cval[1, 1],
+          jo_ei@teststat[1] < jo_ei@cval[1, 1])
+
+knitr::kable(
+  data.frame(h = c("$r = 0$", "$r \\leq 1$"),
+             t = round(rev(jo_tr@teststat), 1), ct = rev(jo_tr@cval[, 2]),
+             e = round(rev(jo_ei@teststat), 1), ce = rev(jo_ei@cval[, 2])),
+  col.names = c("Hipótesis nula", "Traza", "Crítico 0.05",
+                "$\\lambda_{max}$", "Crítico 0.05"),
+  caption = paste0("Pruebas de cointegración de Johansen para los precios del petróleo, con ", p_petro, " rezagos y constante en la relación de largo plazo. En la prueba $\\lambda_{max}$ la segunda hipótesis nula es $r = 1$."),
+  align = c("c", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+Ambas pruebas rechazan $r = 0$ y ninguna rechaza $r = 1$. Las dos
+metodologías, Engle-Granger y Johansen, apuntan a lo mismo: hay una
+relación de largo plazo.
+
+**Paso 5. Estimación e interpretación del VEC.** Impuesto $r = 1$,
+estimamos el modelo de corrección de error. El Cuadro
+\@ref(tab:petroVEC) muestra sus dos ecuaciones.
+
+```{r petroVEC, warning=FALSE, message=FALSE}
+b_petro   <- jo_tr@V[, 1] / jo_tr@V[1, 1]
+vec_petro <- cajorls(jo_tr, r = 1)
+cf_petro  <- coef(summary(vec_petro$rlm))
+
+nom_v <- rownames(cf_petro[[1]])
+nom_v <- sub("^ect1$", "Corrección de error", nom_v)
+nom_v <- sub("^(WTI|Brent)\\.dl([0-9]+)$",
+             "$\\\\Delta log(\\1_{t-\\2})$", nom_v)
+
+knitr::kable(
+  data.frame(v = nom_v, round(cf_petro[[1]][, c(1, 3)], 3),
+             round(cf_petro[[2]][, c(1, 3)], 3)),
+  col.names = c("Variable", "Ec. WTI", "Estad. $t$", "Ec. Brent",
+                "Estad. $t$"),
+  caption = "Modelo de corrección de error para los precios del petróleo.",
+  align = c("l", rep("r", 4)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+```{r petroHip, include=FALSE}
+# H0: beta = (1, -1), la ley de un solo precio
+lop <- blrtest(jo_tr, H = cbind(c(1, -1, 0), c(0, 0, 1)), r = 1)
+# H0: alfa = 0 en la ecuación del WTI y en la del Brent
+exo_w <- alrtest(jo_tr, A = matrix(c(0, 1)), r = 1)
+exo_b <- alrtest(jo_tr, A = matrix(c(1, 0)), r = 1)
+a_w <- cf_petro[[1]]["ect1", 1]
+a_b <- cf_petro[[2]]["ect1", 1]
+
+# Persistencia del desequilibrio sin considerar la dinámica de corto plazo
+per_z  <- 1 + a_w + b_petro[2] * a_b
+vida_z <- log(0.5) / log(per_z)
+
+vv    <- vec2var(jo_tr, r = 1)
+d_pt  <- vars::serial.test(vv, lags.pt = 24, type = "PT.adjusted")$serial$p.value
+d_bg  <- vars::serial.test(vv, lags.bg = 12, type = "BG")$serial$p.value
+d_jb  <- vars::normality.test(vv, multivariate.only = TRUE)$jb.mul$JB$p.value
+d_ar  <- vars::arch.test(vv, lags.multi = 6, multivariate.only = TRUE)$arch.mul$p.value
+
+med_d <- function(a, b) mean(window(difer, start = c(a, 1), end = c(b, 12)))
+beta_sub <- function(x) {
+  j <- ca.jo(x, type = "trace", ecdet = "const", K = p_petro, spec = "longrun")
+  list(b = -j@V[2, 1] / j@V[1, 1], tr = j@teststat[2], cv = j@cval[2, 2])
+}
+s_1 <- beta_sub(window(lpetro, end = c(2010, 12)))
+s_2 <- beta_sub(window(lpetro, start = c(2011, 1)))
+
+# Las conclusiones descansan en estos resultados
+stopifnot(lop@pval[1] < 0.05, a_w < 0, exo_w@pval[1] < 0.10,
+          exo_w@pval[1] > 0.05, exo_b@pval[1] > 0.10,
+          d_pt > 0.05, d_bg > 0.05, d_jb < 0.05, d_ar < 0.05,
+          med_d(1990, 2010) > 0, med_d(2011, 2025) < 0,
+          s_1$tr > s_1$cv, s_2$tr > s_2$cv, vida_z > 2, vida_z < 9)
+```
+
+La relación de largo plazo estimada es:
+
+\begin{equation*}
+    log(WTI_t) = `r round(-b_petro[3], 2)` + `r round(-b_petro[2], 2)` \, log(Brent_t) + \hat{Z}_t
+\end{equation*}
+
+Con ella podemos contestar dos preguntas económicas mediante pruebas de
+razón de verosimilitudes:
+
+- *¿Se cumple la ley de un solo precio?* La hipótesis de que el
+  coeficiente es 1 se rechaza (valor $p$ `r fmt_p(lop@pval[1])`). Los
+  precios se mueven juntos, pero no en proporción exacta.
+
+- *¿Quién se ajusta?* El coeficiente de corrección es
+  `r round(a_w, 2)` en la ecuación del WTI y `r round(a_b, 2)` en la del
+  Brent. La hipótesis de que el Brent no reacciona al desequilibrio no se
+  rechaza (valor $p$ de `r fmt_p(exo_b@pval[1])`), y la de que el WTI no
+  reacciona se rechaza al 10\%, mas no al 5\% (`r fmt_p(exo_w@pval[1])`).
+  La evidencia sugiere, sin ser contundente, que el WTI es el que cede.
+  Cuando una variable no reacciona al desequilibrio se dice que es
+  *débilmente exógena* respecto de los parámetros de largo plazo.
+
+El coeficiente del WTI es negativo, como exige la corrección de error. Si
+omitimos la dinámica de corto plazo, la fracción del desequilibrio que
+sobrevive cada mes es $1 + \hat{\boldsymbol{\beta}}' \hat{\boldsymbol{\alpha}} = `r round(per_z, 2)`$,
+de modo que una desviación se reduce a la mitad en alrededor de
+`r round(vida_z)` meses.
+
+**Paso 6. Diagnóstico.** El Cuadro \@ref(tab:petroDiag) reúne las pruebas
+sobre los residuales del sistema y la Figura \@ref(fig:petroZ) muestra el
+desequilibrio estimado.
+
+```{r petroDiag, warning=FALSE, message=FALSE}
+knitr::kable(
+  data.frame(p = c("Portmanteau ajustada (24 rezagos)",
+                   "Breusch-Godfrey (12 rezagos)",
+                   "Jarque-Bera multivariada", "ARCH multivariada (6 rezagos)"),
+             h = c("Sin autocorrelación", "Sin autocorrelación",
+                   "Normalidad", "Varianza constante"),
+             v = fmt_p(c(d_pt, d_bg, d_jb, d_ar))),
+  col.names = c("Prueba", "Hipótesis nula", "Valor $p$"),
+  caption = "Diagnóstico del modelo de corrección de error de los precios del petróleo.",
+  align = c("l", "l", "r"), booktabs = TRUE, escape = FALSE)
+```
+
+```{r petroZ, fig.cap = "Desequilibrio estimado entre los precios del petróleo, $100 \\hat{Z}_t$. La línea vertical marca enero de 2011", fig.align='center', fig.height=3.8}
+Z_petro <- ts(100 * as.numeric(lpetro %*% b_petro[1:2] + b_petro[3]),
+              start = start(lpetro), frequency = 12)
+plot(Z_petro, col = "darkblue", xlab = "Tiempo", ylab = "Desequilibrio")
+abline(h = 0, lty = 2, col = "gray40")
+abline(v = 2011, lty = 3, col = "darkred")
+```
+
+No queda autocorrelación, por lo que el número de rezagos es adecuado y la
+prueba de Johansen es confiable en ese aspecto. En cambio, se rechazan la
+normalidad y la varianza constante, algo habitual en precios de materias
+primas: hay periodos tranquilos y episodios de gran volatilidad, que
+estudiaremos en el Capítulo \@ref(cap-volatilidad).
+
+**Paso 7. Estabilidad.** La Figura \@ref(fig:petroDatos) muestra que el
+diferencial cambió de signo. Entre 1990 y 2010 el WTI costaba en promedio
+`r round(med_d(1990, 2010), 1)`\% más que el Brent; entre 2011 y 2025,
+`r round(-med_d(2011, 2025), 1)`\% menos. Por eso repetimos la estimación
+en cada periodo. La prueba de la traza encuentra cointegración en ambos
+(`r round(s_1$tr, 1)` y `r round(s_2$tr, 1)`, contra un valor crítico de
+`r s_1$cv`), con coeficientes de `r round(s_1$b, 2)` y
+`r round(s_2$b, 2)`.
+
+```{r petroSens, include=FALSE}
+tr_K <- function(x) sapply(2:6, function(K)
+  ca.jo(x, type = "trace", ecdet = "const", K = K, spec = "longrun")@teststat[2])
+trK_1 <- tr_K(window(lpetro, end = c(2010, 12)))
+trK_2 <- tr_K(window(lpetro, start = c(2011, 1)))
+trK_0 <- tr_K(lpetro)
+p_exow <- function(x) alrtest(ca.jo(x, type = "trace", ecdet = "const", K = p_petro,
+  spec = "longrun"), A = matrix(c(0, 1)), r = 1)@pval[1]
+exo_s <- c(p_exow(window(lpetro, end = c(2010, 12))),
+           p_exow(window(lpetro, start = c(2011, 1))))
+stopifnot(all(trK_0 > s_1$cv), all(trK_1 > s_1$cv), all(trK_2[1:2] > s_2$cv),
+          all(trK_2[3:5] < s_2$cv), all(exo_s > 0.10), p_petro == 3)
+```
+
+La evidencia no es igual de fuerte en los dos periodos. Hasta 2010 la prueba
+rechaza con cualquier número de rezagos entre 2 y 6, igual que con la muestra
+completa. Desde 2011 rechaza con 2 y con 3 rezagos, que es el orden que elige el
+criterio de Akaike, pero no con 4, 5 o 6 (la estadística baja hasta
+`r round(min(trK_2), 1)`). Tampoco se puede precisar qué precio se ajusta: en
+ninguna de las submuestras se rechaza que el WTI sea débilmente exógeno
+(valores $p$ de `r fmt_p(exo_s[1])` y `r fmt_p(exo_s[2])`).
+
+**Conclusión del ejemplo.** Los precios del WTI y del Brent están
+cointegrados. Lo sostienen la teoría, dos metodologías distintas,
+residuales sin autocorrelación y las dos submuestras, aunque en la más reciente
+el resultado depende del número de rezagos. Lo que los datos no permiten afirmar
+con seguridad es cuál de los dos precios corrige las diferencias. De aquí se desprenden
+tres enseñanzas:
+
+- *Dos series impredecibles pueden tener una relación predecible.* No
+  sabemos cuánto costará el petróleo dentro de un año, pero sí que ambos
+  precios se moverán juntos y que una separación inusual tenderá a
+  corregirse en unos meses.
+
+- *Diferenciar habría desechado esa información.* Un VAR en primeras
+  diferencias omite el término de corrección de error y, con él, lo único
+  que une a las series en el largo plazo.
+
+- *"Largo plazo" no significa "inmutable".* El vínculo se mantuvo, pero su
+  nivel cambió alrededor de 2011. Un modelo con una sola constante para
+  toda la muestra lo ignora y puede tomar ese cambio por un desequilibrio
+  o alterar el coeficiente estimado. Es una razón para interpretar con
+  cautela el rechazo de la ley de un solo precio.
+
+Al comparar los dos ejemplos de esta sección, la diferencia no está en la
+prueba de la traza, que rechaza $r = 0$ en ambos, sino en todo lo demás
+que se le pidió al modelo.
+
+## Modelos ARDL
+
+### Teoría
+
+Una vez que hemos analizado diversas técnicas de series de tiempo, el
+problema consiste en decidir cuál corresponde a un conjunto de series
+dado. La Figura \@ref(fig:fig91) resume la regla de decisión que se
+desprende de lo visto hasta aquí: todo depende del orden de integración
+de las series y, cuando son $I(1)$, de si cointegran o no. Un esquema
+equivalente puede consultarse en Shrestha y Bhatta [-@shresthabhatta2018].
+
+```{r fig91, echo = FALSE, fig.cap = "Selección del método de estimación según el orden de integración de las series y la existencia de cointegración. MCO: mínimos cuadrados ordinarios; VAR: vectores autorregresivos; VEC: vector de corrección de error; ARDL: rezagos distribuidos autorregresivos", fig.align='center', fig.height=5.4, fig.width=7.6}
+
+op <- par(mar = c(0, 0, 0, 0))
+plot.new(); plot.window(c(0, 100), c(0, 100))
+
+caja <- function(x, y, txt, relleno, w = 21, h = 9, cex = 0.85) {
+  rect(x - w/2, y - h/2, x + w/2, y + h/2, col = relleno, border = "gray30")
+  text(x, y, txt, cex = cex)
+}
+rombo <- function(x, y, txt, w = 26, h = 13, cex = 0.82) {
+  polygon(c(x - w/2, x, x + w/2, x), c(y, y + h/2, y, y - h/2),
+          col = "#fdf2d0", border = "gray30")
+  text(x, y, txt, cex = cex)
+}
+conecta <- function(x0, y0, x1, y1, lbl = NULL, lado = 4) {
+  segments(x0, y0, x0, (y0 + y1)/2, lwd = 1.5, col = "gray25")
+  segments(x0, (y0 + y1)/2, x1, (y0 + y1)/2, lwd = 1.5, col = "gray25")
+  arrows(x1, (y0 + y1)/2, x1, y1, length = 0.09, lwd = 1.5, col = "gray25")
+  if (!is.null(lbl)) text(x1, (y0 + y1)/2, lbl, cex = 0.75, pos = lado,
+                          offset = 0.4, col = "gray20")
+}
+
+caja(50, 95, "Pruebas de raíz unitaria\nsobre cada serie", "#dbe5f1", w = 36, h = 10)
+arrows(50, 90, 50, 84.8, length = 0.09, lwd = 1.5, col = "gray25")
+
+rombo(50, 78, "¿Todas las series\nson I(0)?")
+conecta(50, 71.5, 16, 62, "Sí", 2)
+caja(16, 57, "MCO o VAR\nen niveles", "#e2efd9", w = 24)
+
+# rama "No": sale por el vértice derecho del rombo hacia la segunda decisión
+rombo(62, 58, "¿Todas son\ndel mismo orden?", w = 30)
+segments(63, 78, 78, 78, lwd = 1.5, col = "gray25")
+segments(78, 78, 78, 68, lwd = 1.5, col = "gray25")
+segments(78, 68, 62, 68, lwd = 1.5, col = "gray25")
+arrows(62, 68, 62, 64.8, length = 0.09, lwd = 1.5, col = "gray25")
+text(70, 79.8, "No", cex = 0.75, col = "gray20")
+
+conecta(62, 51.5, 88, 40, "Órdenes\nmixtos", 4)
+caja(88, 35, "ARDL\n(prueba de límites)", "#e2efd9", w = 24)
+
+conecta(62, 51.5, 45, 40, "Todas I(1)", 2)
+rombo(45, 35, "¿Cointegran?\n(Johansen)", w = 28)
+
+conecta(45, 28.5, 24, 14, "Sí", 2)
+caja(24, 9, "VEC\n(corrección de error)", "#e2efd9", w = 26)
+conecta(45, 28.5, 62, 14, "No", 4)
+caja(62, 9, "VAR en diferencias", "#e2efd9", w = 26)
+
+par(op)
+```
+
+Conviene leer el esquema como una guía, no como una receta: los
+resultados de las pruebas de raíz unitaria rara vez son unánimes --como
+comprobamos en el Capítulo \@ref(cap-noestacionarios)-- y, cuando hay
+duda sobre el orden de integración, el enfoque ARDL tiene la ventaja de
+seguir siendo válido con órdenes mixtos.
+
+
+En este caso incorporaremos los modelos de rezagos distribuidos
+autorregresivos (ARDL, *autoregressive distributed lag*, por sus siglas
+en inglés). El procedimiento de Johansen no puede aplicarse directamente
+cuando las variables incluidas tienen órdenes de integración mixtos --es
+decir, cuando unas son $I(0)$ y otras $I(1)$--, y es precisamente en ese
+escenario donde el enfoque ARDL resulta útil, ya que se estima por
+mínimos cuadrados ordinarios (MCO) sobre la especificación en niveles y
+diferencias.
+
+Este tipo de modelos toma suficientes rezagos para capturar el mecanismo
+generador de datos. También es posible llegar a una especificación del
+mecanismo corrector de errores a partir de una transformación lineal del
+ARDL.
+
+Consideremos la siguiente ecuación: 
+\begin{equation}
+    Y_t = \theta_0 + \theta_X X_t + \theta_Z Z_t + U_t
+    (\#eq:EqARDL)
+\end{equation}
+
+que describe la relación de largo plazo, por lo que $\theta_X$ y $\theta_Z$ son
+los efectos de largo plazo. Dada la ecuación \@ref(eq:EqARDL) podemos establecer su forma de
+mecanismo corrector de errores en forma ARDL dada por:
+
+\begin{eqnarray}
+    \Delta Y_t & = & \alpha + \sum_{i = 1}^{p-1} \beta_i \Delta Y_{t-i} + \sum_{i = 0}^{q_1-1} \delta_i \Delta X_{t-i} + \sum_{i = 0}^{q_2-1} \gamma_i \Delta Z_{t-i} \nonumber \\
+    &  & + \lambda_1 Y_{t-1} + \lambda_2 X_{t-1} + \lambda_3 Z_{t-1} + V_t
+    (\#eq:UECM)
+\end{eqnarray}
+
+Donde $V_t$ es un ruido blanco. Hay dos detalles importantes. Las sumas de los
+regresores empiezan en $i = 0$: los cambios de $X_t$ y $Z_t$ pueden afectar a
+$Y_t$ en el mismo periodo. Y cada variable tiene su propio número de rezagos,
+$p$, $q_1$ y $q_2$. Los coeficientes $\beta_i$, $\delta_i$ y $\gamma_i$ representan
+la dinámica de corto plazo y las $\lambda$'s, la de largo plazo. En el
+equilibrio todas las diferencias son cero, de modo que los efectos de largo plazo
+se recuperan como:
+
+\begin{equation}
+    \theta_X = - \frac{\lambda_2}{\lambda_1}, \qquad \theta_Z = - \frac{\lambda_3}{\lambda_1}
+\end{equation}
+
+El coeficiente $\lambda_1$ mide la velocidad de ajuste. Para que las desviaciones
+se corrijan debe ser negativo y mayor que $-2$; entre $-1$ y $0$ el regreso al
+equilibrio es gradual y sin oscilaciones, si omitimos la dinámica de corto plazo.
+
+La hipótesis nula de la prueba de límites (*bounds test*) de Pesaran,
+Shin y Smith [-@pesaranshinsmith2001] es **conjunta**:
+$H_0 : \lambda_1 = \lambda_2 = \lambda_3 = 0$, es decir, que ninguno de
+los niveles rezagados entra en la ecuación y, por lo tanto, que no existe
+una relación de largo plazo entre las variables. La prueba se contrasta
+con una estadística $F$ cuya distribución no es estándar: Pesaran, Shin y
+Smith [-@pesaranshinsmith2001] tabulan dos conjuntos de valores críticos
+--una cota inferior, que supone que todas las variables son $I(0)$, y una
+cota superior, que supone que todas son $I(1)$--. Si la estadística
+excede la cota superior, se concluye que existe relación de largo plazo;
+si queda por debajo de la cota inferior, no se rechaza que no exista; y si
+cae entre ambas cotas, el resultado es inconcluso sin información
+adicional sobre el orden de integración de las series.
+
+Hay que hacer dos precisiones. La hipótesis nula depende de cómo se traten los
+términos determinísticos: si la constante forma parte de la relación de largo
+plazo (el *caso 2* de los autores), la restricción conjunta incluye también que
+la constante sea cero, y si queda fuera (el *caso 3*), sólo a las $\lambda$'s.
+Además, rechazar con la prueba $F$ no basta. El rechazo puede deberse sólo a
+$\lambda_2$ o a $\lambda_3$ mientras que $\lambda_1 = 0$, en cuyo caso $Y_t$ no
+regresa a ningún equilibrio. Para descartar esa situación, llamada *degenerada*,
+se aplica una **prueba $t$ de límites** a $H_0 : \lambda_1 = 0$, que tampoco
+sigue la distribución $t$ usual y tiene sus propias cotas.
+
+En la práctica estimamos una especificación con rezagos distribuidos:
+\begin{equation}
+    Y_t = \alpha + \sum_{i = 1}^{p} a_i Y_{t-i} + \sum_{i = 0}^{q_1} b_i X_{t-i} + \sum_{i = 0}^{q_2} c_i Z_{t-i} + V_t
+\end{equation}
+
+que es un $ARDL(p, q_1, q_2)$ y equivale algebraicamente a la ecuación
+\@ref(eq:UECM). Además hay que verificar que ninguna serie sea $I(2)$ y decidir
+los órdenes $p$, $q_1$ y $q_2$ mediante criterios de información.
+
+### Ejemplo
+
+#### Descripción del problema
+
+Supongamos que queremos modelar el logaritmo del dinero real (M2) como
+una función del logaritmo del ingreso real (LRY), de la tasa de los bonos
+(IBO) y de la tasa de los depósitos bancarios (IDE).
+
+-   El problema es que la aplicación de una regresión de MCO en datos no
+    estacionarios daría lugar a una regresión espuria (Sección \@ref(sec-espuria)).
+
+-   Los parámetros estimados serían consistentes solo si las series
+    estuvieran cointegradas.
+
+#### Importamos Datos desde un dataset de R:
+
+Utilizaremos la base `denmark`, incluida en el paquete `ARDL` de R, que
+reproduce los datos trimestrales de demanda de dinero de Dinamarca
+empleados originalmente por Johansen y Juselius
+[-@johansenjuselius1990]. Se trata de un *dataframe* con 55 renglones y 5
+variables, del primer trimestre de 1974 al tercero de 1987:
+
+- LRM: logaritmo del dinero real (M2)
+
+- LRY: logaritmo del ingreso real
+
+- LPY: logaritmo del deflactor de precios
+
+- IBO: tasa de los bonos
+
+- IDE: tasa de los depósitos bancarios
+
+```{r warning=FALSE, message=FALSE}
+
+library(zoo) 
+library(xts) 
+library(ARDL)
+
+#
+data(denmark)
+
+names(denmark)
+
+```
+
+#### Procedimiento
+
+**1. Orden de integración.** El enfoque ARDL admite series $I(0)$ e
+$I(1)$, pero **no** $I(2)$: con ellas los valores críticos de la prueba de
+límites dejan de ser válidos. Por eso conviene revisar las series antes de
+estimar.
+
+```{r ARDLorden, warning=FALSE, message=FALSE}
+ardl_ru <- t(sapply(c("LRM", "LRY", "IBO", "IDE"), function(k) {
+  x  <- as.numeric(denmark[, k])
+  df <- function(z) urca::ur.df(z, type = "drift", lags = 4,
+                                selectlags = "AIC")@teststat[1]
+  kp <- function(z) urca::ur.kpss(z, type = "mu")@teststat
+  c(df(x), kp(x), df(diff(x)), kp(diff(x)))
+}))
+
+knitr::kable(
+  data.frame(rownames(ardl_ru), ardl_ru), row.names = FALSE,
+  col.names = c("Serie", "ADF, nivel", "KPSS, nivel",
+                "ADF, diferencia", "KPSS, diferencia"),
+  caption = paste("Pruebas de raíz unitaria de las series de Dinamarca.",
+                  "Valores críticos al 5\\%: ADF, $-2.93$; KPSS, $0.463$."),
+  digits = 2, booktabs = TRUE, escape = FALSE)
+
+stopifnot(all(ardl_ru[, 1] > -2.93), all(ardl_ru[-1, 3] < -2.93),
+          ardl_ru["LRM", 3] < -2.60, ardl_ru["LRM", 3] > -2.93,
+          all(ardl_ru[, 4] < 0.463), ardl_ru["IDE", 2] < 0.463)
+```
+
+Ninguna serie parece $I(2)$. El caso menos claro es el dinero: en
+diferencias, la prueba ADF rechaza la raíz unitaria al 10\% pero no al
+5\%, mientras que la KPSS no rechaza la estacionariedad. En niveles, las
+dos pruebas discrepan para la tasa de los depósitos: ADF no rechaza la
+raíz unitaria y KPSS no rechaza la estacionariedad. Esa duda sobre si una
+serie es $I(0)$ o $I(1)$ es justamente la que el enfoque ARDL tolera.
+
+**2. Selección del orden de rezagos.** La función `auto_ardl()` estima
+todas las combinaciones de rezagos hasta un orden máximo y devuelve las
+que minimizan el criterio de información (por defecto, el AIC).
+
+```{r ARDLsel, warning=FALSE}
+
+models <- auto_ardl(LRM ~ LRY + IBO + IDE, data = denmark, max_order = 5)
+
+# Las 5 mejores combinaciones de rezagos según el criterio AIC
+knitr::kable(
+  head(models$top_orders, 5),
+  caption  = paste("Cinco especificaciones ARDL con el menor criterio de",
+                   "información (AIC). Las columnas indican el número de",
+                   "rezagos de cada variable."),
+  row.names = FALSE,
+  digits    = 3,
+  booktabs  = TRUE
+)
+
+BestMod <- models$best_model
+
+```
+
+El orden seleccionado es un
+$ARDL(`r paste(models$best_order, collapse = ", ")`)$, donde los números son, en
+ese orden, los rezagos de `LRM`, `LRY`, `IBO` e `IDE`. El Cuadro
+\@ref(tab:ARDLest) reporta los coeficientes estimados de esa
+especificación.
+
+```{r ARDLest, warning=FALSE}
+
+knitr::kable(
+  coef(summary(BestMod)),
+  col.names = c("Coef.", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Estimación del modelo $ARDL$ seleccionado para $LRM_t$.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
+
+```
+
+**3. Modelo de corrección de error no restringido (UECM).** La misma
+información puede reordenarse en la forma de corrección de error, que
+separa la dinámica de corto plazo (los términos en diferencias) de la
+relación de largo plazo (los niveles rezagados).
+
+```{r ARDLuecm, warning=FALSE}
+
+UECM_BestMod <- uecm(BestMod)
+
+knitr::kable(
+  coef(summary(UECM_BestMod)),
+  col.names = c("Coef.", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Modelo de corrección de error no restringido (UECM) del $ARDL$ estimado.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
+
+```
+
+**4. Modelo de corrección de error restringido (RECM).** Al imponer la
+restricción de largo plazo se obtiene el término de corrección de error
+(`ect`), cuyo coeficiente mide la velocidad de ajuste hacia el
+equilibrio. Usamos el caso 2 de Pesaran, Shin y Smith
+[-@pesaranshinsmith2001], en el que la constante forma parte de la
+relación de largo plazo; por eso no aparece en el Cuadro
+\@ref(tab:ARDLrecm). En el caso 3, en cambio, la constante queda fuera de
+esa relación, en la dinámica de corto plazo.
+
+```{r ARDLrecm, warning=FALSE}
+
+RECM_BestMod <- recm(UECM_BestMod, case = 2)
+
+knitr::kable(
+  coef(summary(RECM_BestMod)),
+  col.names = c("Coef.", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Modelo de corrección de error restringido (RECM) del $ARDL$ estimado.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE
+)
+
+```
+
+El coeficiente del término de corrección de error es
+`r round(coef(RECM_BestMod)["ect"], 4)`, lo que indica que
+aproximadamente el `r round(-100*coef(RECM_BestMod)["ect"])`\% de la desviación
+respecto de la relación de largo plazo se corrige cada trimestre. Como está entre
+$-1$ y $0$, el regreso es gradual: si en un trimestre la
+demanda de dinero está por encima de su nivel de largo plazo, en los
+trimestres siguientes tenderá a caer. El valor $p$ que aparece en el cuadro para
+este término **no debe usarse** para decidir si es significativo: se
+calculó con la distribución $t$ usual, que no es válida cuando no hay
+relación de largo plazo. Lo correcto es la prueba $t$ de límites del siguiente paso.
+
+**5. Prueba de límites (*bounds test*).** Antes de interpretar la
+relación de largo plazo debemos verificar que exista.
+
+```{r ARDLbounds, warning=FALSE}
+
+bt <- bounds_f_test(BestMod, case = 2)
+
+bt
+
+```
+
+La estadística $F$ de la prueba es
+`r round(as.numeric(bt$statistic), 4)` con un valor $p$ de
+`r round(bt$p.value, 4)`, por lo que se rechaza la hipótesis nula de
+ausencia de relación de nivel: la estadística supera la cota superior de
+los valores críticos de Pesaran, Shin y Smith [-@pesaranshinsmith2001]
+para $k = 3$ regresores.
+
+Falta descartar el caso degenerado con la prueba $t$, que está disponible para
+el caso 3:
+
+```{r ARDLt, warning=FALSE}
+bt_t <- bounds_t_test(UECM_BestMod, case = 3)
+stopifnot(bt_t$p.value < 0.05, coef(RECM_BestMod)["ect"] > -1,
+          coef(RECM_BestMod)["ect"] < 0)
+bt_t
+```
+
+La estadística es `r round(as.numeric(bt_t$statistic), 2)`, con un valor $p$ de
+`r fmt_p(as.numeric(bt_t$p.value))`. También se rechaza, aunque el valor $p$ es mucho
+mayor que el que sugería el cuadro anterior. Existe, por lo tanto, evidencia de una relación
+de largo plazo entre la demanda de dinero, el ingreso real y las dos
+tasas de interés, y tiene sentido calcular los multiplicadores de largo
+plazo.
+
+**6. Multiplicadores de largo plazo.** Se obtienen como el cociente entre
+la suma de los coeficientes de cada regresor y uno menos la suma de los
+coeficientes autorregresivos.
+
+```{r ARDLmult, warning=FALSE}
+
+mult <- multipliers(BestMod)
+
+knitr::kable(
+  mult,
+  col.names = c("Término", "Estimado", "Error Est.", "Estad. $t$", "Prob. $(>|t|)$"),
+  caption   = "Multiplicadores de largo plazo del modelo $ARDL$ estimado.",
+  digits    = 4,
+  booktabs  = TRUE,
+  escape    = FALSE,
+  row.names = FALSE
+)
+
+Result <- coint_eq(BestMod, case = 2)
+
+```
+
+Los tres multiplicadores son significativos y sus signos son los que
+predice la teoría de la demanda de dinero. La elasticidad ingreso de
+largo plazo es prácticamente unitaria
+(`r round(mult$Estimate[mult$Term == "LRY"], 3)`), resultado consistente
+con la teoría cuantitativa: en el largo plazo, la demanda real de dinero
+crece en la misma proporción que el ingreso real. El coeficiente de la
+tasa de los bonos es negativo
+(`r round(mult$Estimate[mult$Term == "IBO"], 3)`), como corresponde al
+costo de oportunidad de mantener dinero, mientras que el de la tasa de
+los depósitos bancarios es positivo
+(`r round(mult$Estimate[mult$Term == "IDE"], 3)`), pues una mayor
+remuneración de los depósitos incrementa la demanda del agregado M2, que
+los incluye. Nótese que, al estar las tasas expresadas en fracciones y
+las demás variables en logaritmos, estos dos coeficientes son
+semielasticidades y no elasticidades.
+
+#### Gráfica de la ecuación de cointegración
+
+La Figura \@ref(fig:fig92) compara la serie observada de $LRM_t$ con la
+relación de largo plazo estimada: la distancia entre ambas líneas es
+precisamente el término de corrección de error cuyo coeficiente
+interpretamos arriba.
+
+```{r fig92, out.width='95%', fig.cap = "Demanda real de dinero observada ($LRM_t$) y relación de cointegración estimada por el modelo ARDL", fig.align='center'}
+
+Datos <- cbind.zoo(LRM = denmark[,"LRM"], Result)
+
+Datos <- xts(Datos)
+
+plot(Datos, legend.loc = "right")
+
+```
+
+#### Diagnóstico y robustez
+
+La prueba de límites supone que los errores no están autocorrelacionados,
+así que el diagnóstico no es un trámite. El Cuadro \@ref(tab:ARDLdiag)
+aplica las pruebas al modelo seleccionado y a una versión con una variable
+indicadora para el único residual atípico.
+
+```{r ARDLdiag, warning=FALSE, message=FALSE}
+ardl_orden <- as.numeric(models$best_order)
+ardl_res   <- as.numeric(rstandard(BestMod))        # residual estandarizado
+ardl_obs   <- which.max(abs(ardl_res)) + max(ardl_orden)
+ardl_fecha <- as.yearqtr(index(denmark))[ardl_obs]
+
+denmark_d <- denmark
+denmark_d$atip <- as.numeric(seq_len(nrow(denmark)) == ardl_obs)
+ardl_d <- ardl(LRM ~ LRY + IBO + IDE | atip, data = denmark_d,
+               order = ardl_orden)
+
+ardl_prueba <- function(m) c(
+  bg   = lmtest::bgtest(m, order = 4)$p.value,
+  bp   = lmtest::bptest(m)$p.value,
+  arch = FinTS::ArchTest(as.numeric(residuals(m)), lags = 4)$p.value[[1]],
+  jb   = tseries::jarque.bera.test(as.numeric(residuals(m)))$p.value)
+
+# Estabilidad de los coeficientes: CUSUM sobre residuales recursivos
+ardl_X     <- data.frame(y = as.numeric(BestMod$model[[1]]),
+                         model.matrix(BestMod)[, -1])
+ardl_cusum <- strucchange::sctest(
+  strucchange::efp(y ~ ., data = ardl_X, type = "Rec-CUSUM"))$p.value
+ardl_reset <- lmtest::resettest(y ~ ., data = ardl_X)$p.value
+
+ardl_p1 <- ardl_prueba(BestMod); ardl_p2 <- ardl_prueba(ardl_d)
+
+ajusta_ancho(knitr::kable(
+  data.frame(
+    c("Breusch-Godfrey (4 rezagos)", "Breusch-Pagan", "ARCH (4 rezagos)",
+      "Jarque-Bera", "RESET de Ramsey", "CUSUM recursivo"),
+    c("Sin autocorrelación", "Varianza constante", "Sin efectos ARCH",
+      "Normalidad", "Forma funcional correcta", "Coeficientes estables"),
+    fmt_p(c(ardl_p1, ardl_reset, ardl_cusum)),
+    c(fmt_p(ardl_p2), "--", "--")),
+  row.names = FALSE,
+  col.names = c("Prueba", "$H_0$", "Modelo", "Con indicadora"),
+  caption = "Diagnóstico del modelo ARDL (valores $p$).",
+  booktabs = TRUE, escape = FALSE, align = "llrr"))
+```
+
+La única hipótesis que se rechaza es la normalidad, y la causa es una sola
+observación: `r format(ardl_fecha, "%Y")`-T`r format(ardl_fecha, "%q")`,
+con un residual de `r round(max(abs(ardl_res)), 1)` desviaciones estándar.
+Al incluir la variable indicadora, la normalidad ya no se rechaza.
+
+Queda por ver si las conclusiones dependen de esa observación, del número
+de rezagos o del tamaño de la muestra, que es de sólo
+`r nobs(BestMod)` observaciones para `r length(coef(BestMod))`
+coeficientes. El Cuadro \@ref(tab:ARDLrob) compara el modelo con el que
+incluye la indicadora y con el que elige el criterio BIC, más austero.
+
+```{r ARDLrob, warning=FALSE, message=FALSE}
+ardl_b <- auto_ardl(LRM ~ LRY + IBO + IDE, data = denmark, max_order = 5,
+                    selection = "BIC")$best_model
+
+ardl_fila <- function(m) {
+  mu <- multipliers(m)
+  k  <- match(c("LRY", "IBO", "IDE"), mu$Term)
+  c(sprintf("%.2f (%.2f)", mu$Estimate[k], mu[["Std. Error"]][k]),
+    sprintf("%.2f", coef(recm(m, case = 2))["ect"]),
+    fmt_p(as.numeric(bounds_f_test(m, case = 2)$p.value)),
+    fmt_p(lmtest::bgtest(m, order = 4)$p.value))
+}
+
+ajusta_ancho(knitr::kable(
+  cbind(c("AIC", "AIC con indicadora", "BIC"),
+        rbind(ardl_fila(BestMod), ardl_fila(ardl_d), ardl_fila(ardl_b))),
+  col.names = c("Modelo", "Ingreso", "Tasa de bonos", "Tasa de depósitos",
+                "Ajuste", "Límites", "BG(4)"),
+  caption = paste("Multiplicadores de largo plazo (error estándar entre",
+                  "paréntesis), coeficiente de ajuste y valores $p$ de la",
+                  "prueba de límites y de Breusch-Godfrey."),
+  booktabs = TRUE, escape = FALSE, align = "lrrrrrr"))
+
+# Valor p de la prueba de límites simulado para el tamaño de esta muestra
+set.seed(1234)
+ardl_exacto <- as.numeric(bounds_f_test(BestMod, case = 2, exact = TRUE)$p.value)
+```
+
+```{r ARDLcierre, include=FALSE}
+ardl_mb <- multipliers(ardl_b); ardl_mu <- multipliers(BestMod)
+ardl_ide <- ardl_mb[ardl_mb$Term == "IDE", 5]
+ardl_t1  <- (ardl_mu$Estimate[2] - 1) / ardl_mu[["Std. Error"]][2]
+stopifnot(all(ardl_p1[1:3] > 0.05), ardl_p1["jb"] < 0.001, all(ardl_p2 > 0.05),
+          ardl_reset > 0.05, ardl_cusum > 0.05, ardl_exacto < 0.05,
+          ardl_exacto > 0.001, ardl_ide > 0.10, abs(ardl_t1) < 1.96,
+          lmtest::bgtest(ardl_b, order = 4)$p.value < 0.05,
+          as.numeric(bounds_f_test(ardl_b, case = 2)$p.value) < 0.05)
+```
+
+**Conclusión del ejemplo.** En Dinamarca, entre 1974 y 1987, la demanda
+real de dinero mantuvo una relación de largo plazo con el ingreso y las
+tasas de interés. La evidencia resiste el ajuste por muestra pequeña (el
+valor $p$ de la prueba de límites sube a `r round(ardl_exacto, 3)`), la
+observación atípica y el cambio en el número de rezagos. También son
+estables la elasticidad ingreso, que no se distingue de uno, y el signo
+negativo de la tasa de los bonos.
+
+El efecto de la tasa de los depósitos es menos seguro: con el modelo BIC
+deja de ser significativo (valor $p$ de `r round(ardl_ide, 2)`). Entre
+ambos modelos preferimos el del AIC, porque los residuales del BIC
+conservan autocorrelación y eso invalida la prueba de límites. La muestra
+es corta para tantos coeficientes, por lo que las magnitudes deben tomarse
+con cautela, y el modelo describe una época anterior a las innovaciones
+financieras recientes: no conviene extrapolarlo.
+
+## Resumen del capítulo
+
+En este capítulo estudiamos las relaciones de largo plazo entre series no estacionarias.
+
+**Cointegración y VEC.** Cuando series no estacionarias $I(1)$ comparten una tendencia estocástica común, se dice que cointegran. El procedimiento de Johansen determina el número de vectores de cointegración (rango de cointegración) mediante las estadísticas de la traza y del máximo valor propio. El modelo VEC (Vector de Corrección de Error) incorpora tanto la dinámica de corto plazo como el ajuste hacia el equilibrio de largo plazo.
+
+**Modelos ARDL.** El enfoque de rezagos distribuidos autorregresivos (ARDL) de Pesaran, Shin y Smith [-@pesaranshinsmith2001] permite estimar relaciones de largo plazo incluso cuando las variables son una mezcla de $I(0)$ e $I(1)$. La prueba de límites (*bounds test*) contrasta si existe una relación de nivel entre las variables.
+
+**Qué verificar.** El rango de cointegración depende de los términos deterministas, del número de rezagos y de la muestra. Antes de interpretar un vector conviene confirmar el orden de integración de cada serie, diagnosticar los residuales del modelo y revisar que los coeficientes de ajuste tengan el signo esperado: rechazar la ausencia de cointegración no basta.
+
+## Ejercicios
+
+Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Los marcados como *(Teórico)* se resuelven analíticamente; los marcados como *(Computacional)* utilizan las bases `BD/Datos_Ad.RData` y `BD/Petroleo.csv`, y las funciones de los paquetes `urca`, `vars` y `ARDL` empleadas en este capítulo.
+
+1. **(Teórico)** Considere un VAR(2) bivariado $\mathbf{X}_t = A_1 \mathbf{X}_{t-1} + A_2 \mathbf{X}_{t-2} + \mathbf{U}_t$ cuyas variables son $I(1)$.
+
+    a. Demuestre que el sistema puede reescribirse en la forma de corrección de error $\Delta \mathbf{X}_t = \Pi \mathbf{X}_{t-1} + \Gamma_1 \Delta \mathbf{X}_{t-1} + \mathbf{U}_t$, con $\Pi = A_1 + A_2 - I$ y $\Gamma_1 = -A_2$.
+    b. Explique qué implica cada uno de los casos $rango(\Pi) = 0$, $rango(\Pi) = 1$ y $rango(\Pi) = 2$ sobre la relación entre las dos variables.
+    c. Suponga que $rango(\Pi) = 1$, de modo que $\Pi = \boldsymbol{\alpha} \boldsymbol{\beta}'$ con $\boldsymbol{\beta} = (1, -1)'$. Escriba las dos ecuaciones del VEC resultante e interprete el papel de los coeficientes de ajuste $\boldsymbol{\alpha}$. ¿Qué signo esperaría para el coeficiente de ajuste de la primera ecuación y por qué?
+
+2. **(Computacional)** Utilice el INPC, el tipo de cambio y los CETES a 28 días de `BD/Datos_Ad.RData`, **en niveles logarítmicos** ($LINPC_t$, $LTC_t$ y $LCETE28_t$):
+
+    a. Verifique que las tres series son $I(1)$ (puede retomar la metodología del Capítulo \@ref(cap-noestacionarios)).
+    b. Aplique el procedimiento de Johansen con `ca.jo()`, usando la estadística de la traza y la del máximo valor propio, con `ecdet = "const"` y el número de rezagos elegido por los criterios de información. Determine el rango de cointegración.
+    c. Si encuentra al menos un vector de cointegración, normalícelo respecto a $LINPC_t$ e interprete los coeficientes de largo plazo.
+    d. Estime el VEC asociado con `cajorls()` e interprete los coeficientes de ajuste: ¿qué variables corrigen las desviaciones del equilibrio de largo plazo?
+
+3. **(Computacional)** Replique la metodología ARDL de este capítulo con datos mexicanos: analice la relación entre la actividad económica y la producción industrial usando $LIGAE_t$ y $LIPI_t$ (logaritmos de `IGAE_Ad` e `IPI_Ad` de `BD/Datos_Ad.RData`).
+
+    a. Seleccione la especificación óptima con `auto_ardl()`, con $LIGAE_t$ como variable dependiente y un máximo de 5 rezagos.
+    b. Aplique la prueba de límites (*bounds test*) con `bounds_f_test()` y concluya si existe una relación de largo plazo entre las dos series.
+    c. En caso afirmativo, calcule los multiplicadores de largo plazo e interprete la elasticidad estimada.
+    d. Explique qué ventaja tiene el enfoque ARDL sobre el procedimiento de Johansen cuando no se tiene certeza de que todas las series sean $I(1)$.
+
+    *Advertencia:* la caída de 2020 domina las variaciones de ambas series. Repita los incisos a) y b) con datos hasta diciembre de 2019 y compare sus conclusiones.
+
+4. **(Computacional)** Retome los precios del petróleo de la Sección \@ref(sec-petroleo) (`BD/Petroleo.csv`).
+
+    a. Estime el VEC por separado para 1990--2010 y para 2011 en adelante. Compare los vectores de cointegración, los coeficientes de ajuste y el diagnóstico de los residuales.
+    b. Contraste en cada submuestra la hipótesis $\boldsymbol{\beta} = (1, -1)'$ con `blrtest()`. ¿Cambia la conclusión respecto de la muestra completa?
+    c. Estime un VAR en primeras diferencias y compare su pronóstico fuera de muestra a 1 y 12 meses con el del VEC, siguiendo la Sección \@ref(sec-evaluacion). ¿En qué horizonte ayuda más el término de corrección de error?

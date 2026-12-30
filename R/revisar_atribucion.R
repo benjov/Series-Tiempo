@@ -18,7 +18,7 @@
 ## lugares que hay que revisar a mano y, en su caso, atribuir.
 ## -----------------------------------------------------------------------------
 
-caps <- sort(list.files(".", pattern = "^0[1-7].*[.]Rmd$"))
+caps <- sort(list.files(".", pattern = "^(0[1-9]|1[01])-.*[.]Rmd$"))
 umbral_palabras <- 500
 
 sin_chunks <- function(x) gsub("```\\{r.*?```", "", x, perl = TRUE)

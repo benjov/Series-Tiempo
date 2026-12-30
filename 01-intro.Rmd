@@ -20,11 +20,19 @@ En este libro se estudian los temas que típicamente se incluyen en un curso est
 
 **Capítulo \@ref(cap-noestacionarios). Procesos No Estacionarios Univariados** — Se estudian los procesos con raíz unitaria y las principales pruebas estadísticas para detectarlos: Dickey-Fuller, Dickey-Fuller Aumentada (ADF) y Phillips-Perron, entre otras. Se analiza la diferencia entre tendencia determinística y tendencia estocástica. Finalmente, se introducen pruebas de detección de raíz unitaria bajo escenarios de cambio estructural.
 
-**Capítulo \@ref(cap-var). Modelos Multivariados: VAR, Cointegración, ARDL y Filtro de Kalman** — Se extiende el análisis univariado de series al caso de múltiples series o vector de series. Se presentan la causalidad de Granger, los Vectores Autorregresivos ($VAR$) y su identificación estructural, el análisis de cointegración de Engle-Granger y Johansen, los Modelos de Corrección de Error (VEC), los modelos de rezagos distribuidos autorregresivos ($ARDL$) y el filtro de Kalman con su representación estado-espacio.
+**Capítulo \@ref(cap-var). Modelos Multivariados: Vectores Autorregresivos** — Se extiende el análisis univariado de series al caso de múltiples series o vector de series. Se presentan la causalidad de Granger, los Vectores Autorregresivos ($VAR$), el análisis de impulso-respuesta, la descomposición de la varianza y la identificación estructural con restricciones recursivas, de largo plazo y de signo.
+
+**Capítulo \@ref(cap-cointegracion). Cointegración, Corrección de Error y Modelos ARDL** — Se estudian las relaciones de largo plazo entre series no estacionarias: el análisis de cointegración de Engle-Granger y Johansen, los Modelos de Corrección de Error (VEC) y los modelos de rezagos distribuidos autorregresivos ($ARDL$).
+
+**Capítulo \@ref(cap-kalman). Modelos Estado-Espacio y Filtro de Kalman** — Se presentan la representación estado-espacio, el filtro y el suavizador de Kalman y la estimación por máxima verosimilitud, con una aplicación a la brecha del producto de la economía mexicana.
 
 **Capítulo \@ref(cap-volatilidad). Modelos de Volatilidad** — Se introducen los modelos que capturan heterocedasticidad condicional: $ARCH(q)$, $GARCH(p,q)$, sus extensiones asimétricas (TGARCH y EGARCH), el GARCH en media y las versiones multivariadas ($M$-$ARCH$ y $M$-$GARCH$). Se discute su aplicación a datos financieros de alta frecuencia y otras aplicaciones en el ámbito de la economía.
 
-**Capítulo \@ref(cap-panel). Modelos de Datos Panel, Panel VAR y Modelos No Lineales** — Se aborda el análisis de datos panel con dimensión temporal: los estimadores agrupado, de efectos fijos y de efectos aleatorios, las pruebas de raíz unitaria y de cointegración en panel, el estimador de diferencias en diferencias y los modelos Panel-VAR estimados por GMM. Se introduce también la modelación no lineal mediante modelos de cambio de régimen (TAR, STAR y Markov-Switching).
+**Capítulo \@ref(cap-panel). Modelos de Datos Panel y Panel VAR** — Se aborda el análisis de datos panel con dimensión temporal: los estimadores agrupado, de efectos fijos y de efectos aleatorios, las pruebas de raíz unitaria y de cointegración en panel, el estimador de diferencias en diferencias y los modelos Panel-VAR estimados por GMM.
+
+**Capítulo \@ref(cap-nolineales). Modelos No Lineales de Cambio de Régimen** — Se introduce la modelación no lineal mediante modelos de cambio de régimen (TAR, SETAR, STAR y Markov-Switching).
+
+**Apéndice \@ref(cap-qpm). Un Modelo Estructural en Forma Estado-Espacio: el QPM** — Se muestra cómo un modelo macroeconómico con expectativas, el Modelo de Proyección Trimestral del FMI, se resuelve y se escribe en la forma que requiere el filtro de Kalman. Su lectura es opcional.
 
 ## Prerrequisitos
 
@@ -45,23 +53,23 @@ Los paquetes de R utilizados con mayor frecuencia a lo largo del libro son:
 
 | Paquete | Propósito principal | Capítulos |
 |---------|--------------------|:---------:|
-| `readxl` | Importación de datos desde archivos Excel | 2--7 |
-| `ggplot2` | Visualización de datos | 2--7 |
-| `dplyr` | Manipulación de datos | 2--5 |
-| `forecast` | Modelación y pronóstico de series de tiempo (ARIMA, etc.) | 3 |
+| `readxl` | Importación de datos desde archivos Excel | 2, 3, 8, 9 |
+| `ggplot2` | Visualización de datos | 3--6, 8, 9 |
+| `dplyr` | Manipulación de datos | 3--6, 9 |
+| `forecast` | Modelación y pronóstico de series de tiempo (ARIMA, etc.) | 3, 8, 10 |
 | `seasonal` | Desestacionalización con X-13ARIMA-SEATS | 3 |
-| `mFilter` | Filtros de series de tiempo (Hodrick-Prescott) | 3 |
-| `urca` | Pruebas de raíz unitaria y cointegración | 4, 5 |
-| `vars` | Estimación de modelos VAR y VEC | 5 |
+| `mFilter` | Filtros de series de tiempo (Hodrick-Prescott) | 3, 7 |
+| `urca` | Pruebas de raíz unitaria y cointegración | 4--6 |
+| `vars` | Estimación de modelos VAR y VEC | 5, 6 |
 | `svars` | Identificación de modelos VAR estructurales | 5 |
-| `ARDL` | Modelos de rezagos distribuidos autorregresivos | 5 |
-| `quantmod` | Descarga de series financieras | 6 |
-| `FinTS` | Pruebas de efectos ARCH | 6 |
-| `rugarch` | Modelos GARCH univariados | 6 |
-| `rmgarch` | Modelos GARCH multivariados | 6 |
-| `plm` | Modelos de datos panel | 7 |
-| `panelvar` | Modelos Panel VAR estimados por GMM | 7 |
-| `tsDyn` | Modelos no lineales de umbral (TAR, SETAR, STAR) | 7 |
+| `ARDL` | Modelos de rezagos distribuidos autorregresivos | 6 |
+| `quantmod` | Descarga de series financieras | 8 |
+| `FinTS` | Pruebas de efectos ARCH | 6--8, 10 |
+| `rugarch` | Modelos GARCH univariados | 8 |
+| `rmgarch` | Modelos GARCH multivariados | 8 |
+| `plm` | Modelos de datos panel | 9 |
+| `panelvar` | Modelos Panel VAR estimados por GMM | 9 |
+| `tsDyn` | Modelos no lineales de umbral (TAR, SETAR, STAR) | 10 |
 
 Para instalar todos los paquetes necesarios en una sola instrucción:
 

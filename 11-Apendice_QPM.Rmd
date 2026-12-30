@@ -1,0 +1,309 @@
+# (APPENDIX) Apéndices {-}
+
+# Un Modelo Estructural en Forma Estado-Espacio: el QPM {#cap-qpm}
+
+Este apéndice complementa el Capítulo \@ref(cap-kalman) y puede omitirse sin
+perder continuidad. Muestra cómo un modelo basado en la teoría económica se
+lleva a la forma que requiere el **Filtro Kalman**. Usamos como ejemplo el
+*Modelo de Proyección Trimestral (QPM)* del FMI [-@imf2020]. El material excede
+un primer curso, porque las variables dependen de sus expectativas y antes de
+filtrar hay que resolver el modelo. Al final hacemos ese cálculo para una
+versión de dos ecuaciones.
+
+## Las ecuaciones del modelo
+
+Supongamos una economía pequeña y abierta, en donde:
+
+- **Demanda Agregada (Curva IS)**
+\begin{equation}
+\hat{y}_t = b_1 \hat{y}_{t-1} - b_2 mci_t + b_3 \hat{y}_t^* + \varepsilon_t^y
+\end{equation}
+\begin{equation}
+mci_t = b_4 \hat{r}_t + (1-b_4)(-\hat{z}_t)
+\end{equation}
+
+  donde: 
+  
+  - $\hat{y}_t =$ Brecha del Producto Doméstico,
+  
+  - $\hat{y}_{t-1} =$  Brecha del Producto Doméstico rezagada,
+  
+  - $mci_t =$ Índice de Condiciones Monetarias Real,
+  
+  - $\hat{y}_t^* =$ Brecha del Producto Foráneo,
+  
+  - $\varepsilon_t^y =$ Choque de Demanda,
+  
+  - $\hat{r}_t =$ Brecha de la tasa de interés real y
+  
+  - $\hat{z}_t =$ Brecha del tipo de cambio real.
+
+
+- **Inflación (Curva de Phillips)**
+\begin{equation}
+\pi_t = a_1 \pi_{t-1} + (1-a_1) E\{\pi_{t+1}\} + a_2 rmc_t + \varepsilon_t^\pi
+\end{equation}
+\begin{equation}
+rmc_t = a_3 \hat{y}_t + (1-a_3) \hat{z}_t
+\end{equation}
+
+  donde: 
+
+  - $\pi_t =$ Inflación,
+
+  - $\pi_{t-1} =$ Inflación rezagada,
+
+  - $E\{\pi_{t+1}\} =$ Expectativa de inflación,
+
+  - $rmc_t =$ Costo Marginal Real,
+
+  - $\epsilon_t^\pi =$ Choque de Oferta (cost-push shock),
+
+  - $\hat{y}_t =$ Brecha del Producto Doméstica y
+
+  - $\hat{z}_t =$ Brecha del tipo de cambio real.
+
+
+- **Paridad Descubierta de Tasas de Interés (UIP)**
+\begin{equation}
+\begin{aligned}
+S_t = {} & (1 - e_1) \mathbb{E}_t \{ S_{t+1} \} + e_1 \left[ S_{t-1} + \frac{2(\pi_t^{T} - \pi^{*\,\mathrm{SS}} + \Delta \bar{z}_t)}{4} \right] \\
+& + \frac{i_t^{*} - i_t + prem_t}{4} + \varepsilon_t
+\end{aligned}
+\end{equation}
+
+  donde:
+
+  - $\mathbb{E}_t \{ S_{t+1}\} =$ Expectativas sobre el tipo de cambio nominal futuro,
+
+  - $S_{t-1} =$ Tipo de cambio nominal rezagado,
+
+  - $\pi_t^{T} =$ Meta de inflación doméstica,
+
+  - $\pi^{*\,\mathrm{SS}} =$ Inflación foránea de estado estacionario,
+
+  - $\Delta \bar{z}_t =$ Depreciación del tipo de cambio tendencial,
+
+  - $i_t^* =$ Tasa de interés nominal foránea,
+
+  - $i_t =$ Tasa de interés nominal doméstica,
+  
+  - $prem_t =$ Premio Riesgo-País y
+  
+  - $\varepsilon_t =$ Choque del Tipo de cambio.
+  
+  
+- **Función de Reacción de Política Monetaria (Regla de Taylor)**
+\begin{equation}
+i_t = g_1 i_{t-1} + (1 - g_1) \left\{ i_t^n + g_2 \left( \mathbb{E}_t [\pi_{t+N}^4] - \pi_{t+N}^T \right) + g_3 \hat{y}_t \right\} + \varepsilon_t
+\end{equation}
+
+  donde:
+
+  - $i_t =$ Tasa de interés (o política),
+
+  - $i_{t-1} =$ Tasa de interés rezagada,
+
+  - $i_t^n =$ Tasa de interés natural o neutral,
+
+  - $\mathbb{E}_t [\pi_{t+N}^4] =$ Inflación esperada (YoY) en el periodo $_{t+N}$,
+
+  - $\pi_{t+N}^T =$ Meta de inflación,
+
+  - $\hat{y}_t =$ Brecha del Producto Doméstica y
+
+  - $\varepsilon_t =$ Choque de política monetaria, es decir, el componente no sistemático de la tasa.
+
+- **Bloque externo**
+
+En este caso, todas las variables siguen procesos autorregresivos simples
+
+$$
+\begin{array}{l}
+\text{\textbf{Brecha del producto foráneo}} \\
+\hat{y}^{*}_{t} = \rho_{y}\,\hat{y}^{*}_{t-1} + \varepsilon^{\hat{y}^{*}}_{t} \\[1.5ex]
+\text{\textbf{Tasa natural (tendencia) de interés real foránea}} \\
+\tilde{r}^{*}_{t} = \rho_{\tilde r}\,\tilde{r}^{*}_{t-1} + (1 - \rho_{\tilde r})\,\tilde{r}^{*\,\mathrm{SS}} + \varepsilon^{\tilde{r}^{*}}_{t} \\[1.5ex]
+\text{\textbf{Tasa de interés nominal foránea}} \\
+i^{*}_{t} = \rho_{i}\,i^{*}_{t-1} + (1 - \rho_{i})(\tilde{r}^{*}_{t} + \pi^{*}_{t}) + \varepsilon^{i^{*}}_{t} \\[1.5ex]
+\text{\textbf{Brecha de la tasa de interés real foránea}} \\
+\hat{r}^{*}_{t} = r^{*}_{t} - \tilde{r}^{*}_{t} \\[1.5ex]
+\text{\textbf{Tasa de interés real foránea}} \\
+r^{*}_{t} = i^{*}_{t} - \pi^{*}_{t} \\[1.5ex]
+\text{\textbf{Inflación foránea}} \\
+\pi^{*}_{t} = \rho_{\pi}\,\pi^{*}_{t-1} + (1 - \rho_{\pi})\,\pi^{*\,\mathrm{SS}} + \varepsilon^{\pi^{*}}_{t}
+\end{array}
+$$
+
+## La declaración del modelo
+
+El *Modelo QPM* está construido de tal manera que sus
+**ecuaciones de transición** y de **observación** vinculan las variables
+observables con las no observables. El modelo completo --con sus 34
+variables de transición, 12 choques y las ecuaciones de comportamiento e
+identidades-- se declara en un archivo de texto que el FMI distribuye
+con su curso; a modo de ilustración, reproducimos únicamente el bloque
+que corresponde a las cuatro ecuaciones de comportamiento que
+presentamos arriba:^[El archivo completo del modelo y el código de Matlab que lo resuelve forman parte del material del curso *Monetary Policy Analysis and Forecasting* del FMI, disponible en la plataforma edX; véase IMF [-@imf2020]. Aquí se reproduce sólo el fragmento necesario para ilustrar la sintaxis de una declaración estado-espacio.]
+
+```
+%% === Demanda agregada (curva IS) ===
+L_GDP_GAP = b1*L_GDP_GAP{-1} - b2*MCI + b3*L_GDP_RW_GAP + SHK_L_GDP_GAP;
+MCI       = b4*RR_GAP + (1-b4)*(- L_Z_GAP);
+
+%% === Inflación (curva de Phillips) ===
+DLA_CPI = a1*DLA_CPI{-1} + (1-a1)*DLA_CPI{+1} + a2*RMC + SHK_DLA_CPI;
+RMC     = a3*L_GDP_GAP + (1-a3)*L_Z_GAP;
+
+%% === Regla de política monetaria (tipo Taylor, prospectiva) ===
+RS = g1*RS{-1} + (1-g1)*(RSNEUTRAL + g2*(D4L_CPI{+4} - D4L_CPI_TAR{+4})
+                         + g3*L_GDP_GAP) + SHK_RS;
+
+%% === Paridad descubierta de tasas de interés (UIP) ===
+L_S = (1-e1)*L_S{+1} + e1*(L_S{-1} + 2/4*(D4L_CPI_TAR - ss_DLA_CPI_RW
+      + DLA_Z_BAR)) + (- RS + RS_RW + PREM)/4 + SHK_L_S;
+
+%% Convenciones de nomenclatura del modelo:
+%%   _GAP  desviación cíclica respecto de la tendencia
+%%   _BAR  tendencia (equilibrio)      ss_   valor de estado estacionario
+%%   DLA_  cambio trimestral            D4L_  cambio anual
+%%   _RW   variable externa             SHK_  residual de la ecuación
+```
+
+Nótese la correspondencia directa entre este bloque y las ecuaciones que
+escribimos en la sección anterior: `L_GDP_GAP` es la brecha del producto
+$\hat{y}_t$, `MCI` es el índice de condiciones monetarias $mci_t$,
+`DLA_CPI` es la inflación $\pi_t$ y `RS` es la tasa de política $i_t$. La
+notación `{-1}` y `{+1}` indica rezagos y adelantos, y es justamente la
+presencia de adelantos --las expectativas-- lo que impide escribir el
+modelo directamente en la forma estado-espacio y obliga al paso que
+describimos en la sección siguiente.
+
+## Del modelo prospectivo a la forma estado-espacio
+
+Sin embargo, la **Ecuación de Transición** de los estados presentes dependen de los estados pasados, mientras que el *Modelo QPM* es prospectivo, es decir, las variables dependen de sus expectativas así que la ecuación toma la forma de 
+
+\begin{equation}
+F \mathbb{E}_t[X_{t+1}] + G X_t + H X_{t-1} + M \eta_t = 0 
+(\#eq:Pros)
+\end{equation}
+
+donde $F$, $G$, $H$, $M$ son matrices de parámetros estructurales conocidos, $\mathbb{E}_t$ es el operador de expectativas y $\eta_t$ es un vector de choques estructurales. Para pasar de este modelo a la *Forma Estado-Espacio*, tenemos que resolver para *Expectativas Racionales*. Para esto, proponemos una *hipótesis de solución*
+
+\begin{equation}
+X_t = A X_{t-1} + P \eta_t
+\quad \text{con} \quad
+\varepsilon_t \equiv P \eta_t 
+(\#eq:Hip)
+\end{equation}
+
+Ahora, suponemos que $\eta_t$ sigue un proceso autorregresivo, es decir, tiene su propia dinámica:
+
+\begin{equation}
+\eta_{t+1} = S \eta_t + \gamma_{t+1} 
+\quad \text{donde} \quad 
+\gamma_{t+1} \sim iid(0,W)
+\end{equation}
+
+Así, sabemos que
+
+\begin{equation}
+\mathbb{E}_t[X_{t+1}] = A X_t + P \mathbb{E}_t[\eta_{t+1}] = A (A X_{t-1} + P \eta_t) + P S \eta_t
+\end{equation}
+
+De este modo, si sustituimos la ecuación \@ref(eq:Hip) en la \@ref(eq:Pros), tenemos que las matrices deben de satisfacer la identidad
+
+\begin{equation}
+F [A (A X_{t-1} + P \eta_t) + P (S \eta_t)] + G [A X_{t-1} + P \eta_t] + H X_{t-1} + M \eta_t = 0
+(\#eq:Iden)
+\end{equation}
+
+para todos los valores $X_{t-1}$ y $\eta_t$, de tal modo que $A$ y $P$ son las soluciones de ecuaciones
+
+\begin{equation}
+F A^2 + G A + H = 0, 
+\quad \quad
+F A P + F P S + G P + M = 0
+(\#eq:Sol)
+\end{equation}
+
+La primera ecuación es cuadrática en $A$ y tiene varias soluciones; se elige la
+estable, es decir, aquella en la que todos los valores propios de $A$ son menores
+que 1 en módulo. Falta un detalle. El filtro que veremos supone que
+$\varepsilon_t = P \eta_t$ no está autocorrelacionado, lo que sólo se cumple si
+$S = 0$. Cuando los choques tienen persistencia, se agregan al vector de estados,
+con lo que las perturbaciones restantes, $\gamma_t$, sí son independientes:
+
+\begin{equation}
+\begin{bmatrix} X_t \\ \eta_t \end{bmatrix} = \begin{bmatrix} A & PS \\ 0 & S \end{bmatrix} \begin{bmatrix} X_{t-1} \\ \eta_{t-1} \end{bmatrix} + \begin{bmatrix} P \\ I \end{bmatrix} \gamma_t
+\end{equation}
+
+De esta forma, obtenemos nuestro modelo en la *Forma Estado-Espacio*.
+
+## Un ejemplo de dos ecuaciones {#sec-qpm-ejemplo}
+
+Para ver el método en acción, tomemos una versión reducida: una curva de Phillips
+en la que sólo influye la brecha del producto, y una brecha autorregresiva,
+
+\begin{eqnarray}
+    \pi_t & = & a_1 \pi_{t-1} + (1 - a_1) \mathbb{E}_t[\pi_{t+1}] + a_2 \hat{y}_t + \varepsilon^{\pi}_t \nonumber \\
+    \hat{y}_t & = & b_1 \hat{y}_{t-1} + \varepsilon^{y}_t
+    (\#eq:QpmMini)
+\end{eqnarray}
+
+Con $X_t = (\pi_t, \hat{y}_t)'$, $\eta_t = (\varepsilon^{\pi}_t, \varepsilon^{y}_t)'$
+y choques sin persistencia ($S = 0$), las matrices de la ecuación
+\@ref(eq:Pros) son
+
+$$
+F = \begin{pmatrix} 1 - a_1 & 0 \\ 0 & 0 \end{pmatrix}, \quad
+G = \begin{pmatrix} -1 & a_2 \\ 0 & -1 \end{pmatrix}, \quad
+H = \begin{pmatrix} a_1 & 0 \\ 0 & b_1 \end{pmatrix}, \quad
+M = I
+$$
+
+La primera ecuación de \@ref(eq:Sol) puede escribirse como $A = -(F A + G)^{-1} H$,
+lo que sugiere un algoritmo sencillo: partir de $A = 0$ y repetir la operación
+hasta que $A$ deje de cambiar. Después, $P = -(F A + G)^{-1} M$. Usamos valores
+ilustrativos, no estimados: $a_1 = 0.4$, $a_2 = 0.1$ y $b_1 = 0.7$.
+
+```{r qpmMini}
+a1 <- 0.4; a2 <- 0.1; b1 <- 0.7
+
+F_q <- matrix(c(1 - a1, 0, 0, 0), 2, 2)
+G_q <- matrix(c(-1, 0, a2, -1), 2, 2)
+H_q <- diag(c(a1, b1))
+
+A_q <- matrix(0, 2, 2)
+for (i in 1:500) A_q <- -solve(F_q %*% A_q + G_q, H_q)
+P_q <- -solve(F_q %*% A_q + G_q)
+
+round(A_q, 4)
+round(P_q, 4)
+
+# Las matrices deben cumplir las dos ecuaciones de la solución
+max(abs(F_q %*% A_q %*% A_q + G_q %*% A_q + H_q))
+max(abs(F_q %*% A_q %*% P_q + G_q %*% P_q + diag(2)))
+```
+
+```{r qpmMiniCierre, include=FALSE}
+stopifnot(abs(A_q[1, 1] - a1/(1 - a1)) < 1e-8, abs(A_q[2, 2] - b1) < 1e-12,
+          all(Mod(eigen(A_q)$values) < 1), P_q[1, 2] > a2,
+          max(abs(F_q %*% A_q %*% A_q + G_q %*% A_q + H_q)) < 1e-10,
+          max(abs(F_q %*% A_q %*% P_q + G_q %*% P_q + diag(2))) < 1e-10)
+```
+
+El resultado se puede verificar a mano. El elemento $A_{11}$, la persistencia de la
+inflación, resuelve $(1 - a_1) A_{11}^2 - A_{11} + a_1 = 0$, cuyas raíces son $1$ y
+$a_1 / (1 - a_1)$. Con $a_1 = 0.4$ la segunda es `r round(a1/(1 - a1), 4)`, menor que 1:
+es la solución estable y la que encontró el algoritmo.
+
+**Conclusión del ejemplo.** Al resolver las expectativas, el modelo queda como un VAR(1)
+con restricciones, $X_t = A X_{t-1} + P \eta_t$, que es la ecuación de transición
+\@ref(eq:Tra) con $Q = P W P'$, donde $W$ es la varianza de los choques.
+Dos lecturas ayudan a entender qué se ganó. Un choque a la brecha eleva la inflación
+en `r round(P_q[1, 2], 2)`, y no en $a_2 =$ `r a2`, porque las empresas y los hogares
+anticipan que la brecha tardará en cerrarse. Y los coeficientes de $A$ dependen de los
+parámetros estructurales, de modo que al estimar $a_1$, $a_2$ y $b_1$ por máxima
+verosimilitud hay que resolver el modelo para cada valor candidato antes de correr el
+filtro. El QPM completo sigue la misma lógica, con 34 variables en lugar de dos.

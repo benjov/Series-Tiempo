@@ -3957,7 +3957,7 @@ Un detalle técnico agiliza el cálculo. Un pulso ajusta sin error el mes
 al que corresponde, de modo que ese mes no aporta información sobre los
 demás coeficientes. Es casi lo mismo que declararlo como **dato
 faltante**, algo que `arima()` acepta porque calcula la verosimilitud con
-el filtro de Kalman, que veremos en el Capítulo \@ref(cap-var). Al
+el filtro de Kalman, que veremos en el Capítulo \@ref(cap-kalman). Al
 evaluar el SARIMA sustituimos, entonces, los 15 meses con pulso por `NA`:
 los resultados son prácticamente iguales y hay 15 parámetros menos que
 estimar en cada origen. Para que la comparación sea justa, el
@@ -4188,7 +4188,7 @@ Datos_Ad <- data.frame(cbind(INPC_Ad, TC_Ad, CETE28_Ad, IGAE_Ad, IPI_Ad))
 
 Datos_Ad <- cbind(Datos, Datos_Ad)
 
-# Se guarda con el nombre que consumen los capítulos 4 y 5, de modo que al
+# Se guarda con el nombre que consumen los capítulos 4 a 7, de modo que al
 # actualizar BD/Base_VAR.xlsx la desestacionalización se propague sola y no
 # queden dos versiones de la misma base.
 save(Datos_Ad, file = "BD/Datos_Ad.RData")
@@ -4600,7 +4600,7 @@ St-Amant y van Norden [-@stamantvannorden1997] y a Antón
 [-@anton2010]--, de modo que un indicador de actividad económica es el
 caso natural, mientras que hablar de la "brecha" del INPC o del tipo de
 cambio tendría poco sentido económico. Es además la misma serie sobre la
-que el Capítulo \@ref(cap-var) vuelve a estimar una brecha, ahí con el
+que el Capítulo \@ref(cap-kalman) vuelve a estimar una brecha, ahí con el
 filtro de Kalman.
 
 Conviene empezar por comprobar que la implementación es correcta, y para

@@ -16,9 +16,14 @@ Libro de texto para los cursos **Análisis de Series de Tiempo** (Facultad de Ec
 2. **Ecuaciones en Diferencia** — Operador de rezagos, estabilidad, procesos deterministas y estocásticos
 3. **Procesos Estacionarios y Modelos Univariados** — AR, MA, ARMA, ARIMA, ARIMAX, desestacionalización, filtro HP
 4. **Procesos No Estacionarios** — Raíz unitaria, pruebas DF, ADF, PP, KPSS, Zivot-Andrews
-5. **Modelos Multivariados** — VAR, causalidad de Granger, cointegración, VEC, ARDL, filtro Kalman
-6. **Modelos de Volatilidad** — ARCH, GARCH univariados y multivariados, VaR
-7. **Datos Panel y Modelos No Lineales** — Efectos fijos/aleatorios, Panel VAR, TAR, STAR, Markov-switching
+5. **Vectores Autorregresivos** — Causalidad de Granger, VAR, impulso-respuesta, VAR estructural
+6. **Cointegración y ARDL** — Engle-Granger, Johansen, VEC, modelos ARDL
+7. **Estado-Espacio y Filtro de Kalman** — Filtro, suavizador, máxima verosimilitud, brecha del producto
+8. **Modelos de Volatilidad** — ARCH, GARCH univariados y multivariados, VaR
+9. **Datos Panel** — Efectos fijos/aleatorios, diferencias en diferencias, Panel VAR, cointegración en panel
+10. **Modelos No Lineales** — TAR, STAR, Markov-switching
+
+**Apéndice A** — El modelo QPM del FMI en forma estado-espacio
 
 Todos los ejemplos se implementan en **R**. El código y los datos están disponibles en este repositorio.
 
@@ -97,7 +102,7 @@ Muchas versiones ya no tienen binario y se compilan desde el código fuente, por
 
 - Los datos de los ejemplos están en la carpeta `BD/`.
 - Las series del Bitcoin y del Ethereum (capítulo de Volatilidad) están **congeladas** en `BD/BTC_USD.RData` y `BD/ETH_USD.RData` (Yahoo Finance, corte: 2026-07-07 en ambas) para que los resultados del texto sean reproducibles. El chunk `Data_ARCH` incluye, comentado, el código para descargar datos vivos; si se actualiza el snapshot hay que **purgar el caché de knitr** del chunk de selección GARCH (`_bookdown_files/*_cache/*/criterios*`), porque `cache=TRUE` no se invalida al cambiar los datos, y revisar que las conclusiones del texto (orden GARCH óptimo) sigan siendo válidas.
-- Las series macroeconómicas (`BD/Base_VAR.xlsx`) llegan a mayo de 2026. Al actualizarlas hay que regenerar `BD/Datos_Ad.RData`, que es la base desestacionalizada que consumen los capítulos 4 y 5: la escribe el propio capítulo 3 al compilar. Los textos de los capítulos 2 a 5 toman el tamaño de muestra, la fecha final, el número de rezagos y el horizonte de pronóstico **de los datos**, así que no requieren edición manual; lo que sí hay que revisar son las conclusiones cualitativas (por ejemplo, si una prueba pasa de rechazar a no rechazar).
+- Las series macroeconómicas (`BD/Base_VAR.xlsx`) llegan a mayo de 2026. Al actualizarlas hay que regenerar `BD/Datos_Ad.RData`, que es la base desestacionalizada que consumen los capítulos 4 a 7: la escribe el propio capítulo 3 al compilar. Los textos de los capítulos 2 a 5 toman el tamaño de muestra, la fecha final, el número de rezagos y el horizonte de pronóstico **de los datos**, así que no requieren edición manual; lo que sí hay que revisar son las conclusiones cualitativas (por ejemplo, si una prueba pasa de rechazar a no rechazar).
 
 ## Scripts auxiliares (`R/`)
 
