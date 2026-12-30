@@ -325,9 +325,9 @@ Buscamos probar si $H_0 : \beta = \rho - 1 = 0$ contra $H_a : \beta < 0$, por lo
 
 **Ejemplo**. A continuación mostramos los resultados de aplicar las pruebas de raíces unitarias a la serie $LTC_t$ (`r T_obs` observaciones mensuales, de enero de 2000 a `r fin_txt`), considerando $p = int \{ 4 (`r T_obs`/100)^{(1/4)} \} = `r p_lags`$ para aquellas pruebas que requieren de rezagos: ADF, PP y KPSS. La convención es implementar las pruebas de raíces unitarias iniciando con el modelo más general hasta llegar al más restringido. Es decir, iniciar con el Modelo A, pasar al Modelo B y cerrar con el Modelo C.
 
-Iniciaremos implementando una prueba de DF simple (o una ADF sin rezagos). En este caso obtenemos los resultados mostrados en la siguiente Tabla. En esta se reportan los resultados de la prueba para cada uno de los 3 modelos (A, B y C) y los valores críticos (CV, por sus siglas en inglés) de la prueba para los niveles 1\%, 5\% y 10\%--estos valores son los reportados por MacKinnon [-@mackinnon1996] para una prueba con distribución de 1 cola (izquierda). La convención es utilizar el nivel del 5\% de significancia.
+Iniciaremos implementando una prueba de DF simple (o una ADF sin rezagos). En este caso obtenemos los resultados mostrados en la siguiente Tabla. En esta se reportan los resultados de la prueba para cada uno de los 3 modelos (A, B y C) y los valores críticos (CV, por sus siglas en inglés) de la prueba para los niveles 1\%, 5\% y 10\%--estos valores son los que incluye la función `ur.df()`, tomados de las tablas de Dickey y Fuller, para una prueba de una cola (izquierda). MacKinnon [-@mackinnon1996] ofrece un método para calcularlos con mayor precisión para cualquier tamaño de muestra; las diferencias son pequeñas. La convención es utilizar el nivel del 5\% de significancia.
 
-Los resultados se presentan en el Cuadro \@ref(tab:tab-DF-summary), donde se reportan los estadísticos $\tau$ y los valores críticos de MacKinnon [-@mackinnon1996] para los tres modelos, tanto en niveles ($LTC_t$) como en primeras diferencias ($\Delta LTC_t$). Rechazaremos la hipótesis nula cuando el estadístico $t$ sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.
+Los resultados se presentan en el Cuadro \@ref(tab:tab-DF-summary), donde se reportan los estadísticos $\tau$ y los valores críticos para los tres modelos, tanto en niveles ($LTC_t$) como en primeras diferencias ($\Delta LTC_t$). Rechazaremos la hipótesis nula cuando el estadístico $t$ sea menor que el valor crítico. La serie se vuelve estacionaria en su primera diferencia.
 
 ```{r tab-DF-summary, warning=FALSE}
 ## Dickey-Fuller — Niveles
@@ -581,7 +581,21 @@ Al igual que los casos pasados, la hipótesis a probar es $H_0 : \rho = 1$ contr
     U_t = \psi(L) \varepsilon_t = \psi_0 \varepsilon_t + \psi_1 \varepsilon_{t-1} + \ldots + \psi_l \varepsilon_{t-l}
 \end{equation}
 
-Con $\varepsilon_t$ que es un ruido blanco con media cero y varianza $\sigma^2$. En este modelo se elige el valor $l$ que hace que el componente sea un MA($l$). En realidad, la prueba PP no requiere que el error tenga exactamente esa forma: basta con que sea un proceso débilmente dependiente, y la corrección se realiza estimando de manera no paramétrica su varianza de largo plazo con una ventana de $l$ rezagos. La prueba admite dos versiones del estadístico, $Z_\tau$ y $Z_\rho$, que se construyen respectivamente como correcciones del estadístico $t$ y del coeficiente $\hat{\rho}$ estimados por mínimos cuadrados; ambas conducen asintóticamente a la misma conclusión, pero **tienen valores críticos distintos**, por lo que no deben intercambiarse sus tablas. En los ejemplos utilizaremos la versión $Z_\tau$, cuyos valores críticos son los mismos de la prueba ADF.
+Con $\varepsilon_t$ que es un ruido blanco con media cero y varianza $\sigma^2$. En este modelo se elige el valor $l$ que hace que el componente sea un MA($l$). En realidad, la prueba PP no requiere que el error tenga exactamente esa forma: basta con que sea un proceso débilmente dependiente, y la corrección se realiza estimando de manera no paramétrica su varianza de largo plazo con una ventana de $l$ rezagos. La prueba admite dos versiones del estadístico, $Z_\tau$ y $Z_\rho$, que se construyen respectivamente como correcciones del estadístico $t$ y del coeficiente $\hat{\rho}$ estimados por mínimos cuadrados; ambas conducen asintóticamente a la misma conclusión, pero **tienen valores críticos distintos**, por lo que no deben intercambiarse sus tablas. En los ejemplos utilizaremos la versión $Z_\tau$, cuyos valores críticos son los mismos de la prueba ADF:
+
+\begin{equation}
+    Z_\tau = \left( \frac{\hat{\gamma}_0}{\hat{\lambda}^2} \right)^{1/2} t_{\hat{\rho}} - \frac{\hat{\lambda}^2 - \hat{\gamma}_0}{2 \hat{\lambda}} \cdot \frac{T \, se(\hat{\rho})}{\hat{\sigma}}
+    (\#eq:PPZtau)
+\end{equation}
+
+Donde $t_{\hat{\rho}} = (\hat{\rho} - 1)/se(\hat{\rho})$ es el estadístico de Dickey-Fuller, $\hat{\sigma}$ es el error estándar de la regresión, $\hat{\gamma}_j$ es la autocovarianza de orden $j$ de los residuales y $\hat{\lambda}^2$ es su varianza de largo plazo, estimada con los pesos de Newey y West [-@neweywest1987]:
+
+\begin{equation}
+    \hat{\lambda}^2 = \hat{\gamma}_0 + 2 \sum_{j=1}^{l} \left( 1 - \frac{j}{l+1} \right) \hat{\gamma}_j
+    (\#eq:VarLP)
+\end{equation}
+
+La expresión deja ver qué hace la corrección. Si los residuales no están autocorrelacionados, $\hat{\lambda}^2 \approx \hat{\gamma}_0$, el segundo término desaparece y la prueba coincide con la de Dickey-Fuller.
 
 En resumen, la prueba PP consiste en asumir un modelo general dado por la ecuación \@ref(eq:URPP) y probar dos especificaciones distintas que serían válidas bajo $H_0 : \rho = 1$, ambas considerando un componente Drift:
 
@@ -651,7 +665,14 @@ La prueba KPSS [@kpss1992] considera que el proceso es estacionario bajo la hip�
 
 Donde $U_t$ es un proceso estacionario y $\xi_t$ es una caminata aleatoria descrita por la forma: $\xi_t = \xi_{t-1} + \varepsilon_t$, donde $\varepsilon_t$ es un ruido blanco normalmente distribuido con media cero y varianza $\sigma^2_\varepsilon$.
 
-Así, bajo la hipótesis nula $H_0 : \sigma^2_\varepsilon = 0$, $\xi_t$ se vuelve una constante y el proceso es estacionario alrededor de una tendencia determinística (o de una constante, según la especificación). Nótese que, a diferencia de las pruebas anteriores, aquí la región de rechazo está en la cola derecha: valores grandes del estadístico indican que la varianza del componente de caminata aleatoria es distinta de cero. Dado el planteamiento de la prueba, los valores críticos al 5\% de significancia son: 
+Así, bajo la hipótesis nula $H_0 : \sigma^2_\varepsilon = 0$, $\xi_t$ se vuelve una constante y el proceso es estacionario alrededor de una tendencia determinística (o de una constante, según la especificación). Nótese que, a diferencia de las pruebas anteriores, aquí la región de rechazo está en la cola derecha: valores grandes del estadístico indican que la varianza del componente de caminata aleatoria es distinta de cero. El estadístico se construye con los residuales $\hat{e}_t$ de una regresión de $Y_t$ sobre sus componentes determinísticos y con sus sumas parciales, $S_t = \sum_{i=1}^{t} \hat{e}_i$:
+
+\begin{equation}
+    KPSS = \frac{1}{T^2} \sum_{t=1}^{T} \frac{S_t^2}{\hat{\lambda}^2}
+    (\#eq:KPSSest)
+\end{equation}
+
+Donde $\hat{\lambda}^2$ es la varianza de largo plazo de los residuales, calculada como en la ecuación \@ref(eq:VarLP). Si la serie es estacionaria, los residuales cambian de signo con frecuencia y las sumas parciales se mantienen acotadas; si tiene una raíz unitaria, pasan largos periodos del mismo lado, las sumas parciales crecen y también el estadístico. Los valores críticos al 5\% de significancia son: 
 
 1. **Modelo A**: 0.146, para un modelo con tendencia (estadístico $\tau$).
 
@@ -708,13 +729,20 @@ $LTC_t \sim I(1)$.
 
 Una limitación de las pruebas DF, ADF, PP y KPSS es que asumen que los parámetros del proceso son constantes a lo largo de toda la muestra. Sin embargo, muchas series económicas presentan **quiebres estructurales** —cambios abruptos en la media o en la tendencia— asociados a eventos como crisis financieras, cambios de política económica o pandemias. En presencia de un quiebre estructural no considerado, las pruebas anteriores tienen un sesgo hacia no rechazar la hipótesis nula de raíz unitaria, incluso cuando la serie es estacionaria.
 
-La prueba de Zivot y Andrews [-@zivotandrews1992] extiende la prueba ADF para el caso en que existe un quiebre estructural en una fecha desconocida $\tau^*$. La prueba evalúa tres modelos:
+La prueba de Zivot y Andrews [-@zivotandrews1992] extiende la prueba ADF para el caso en que existe un quiebre estructural en una fecha desconocida $\tau^*$. La prueba evalúa tres modelos, que son casos particulares de la regresión:
 
-- **Modelo A**: quiebre en el nivel (intercepto).
-- **Modelo B**: quiebre en la tendencia.
+\begin{equation}
+    \Delta Y_t = \mu + \delta t + \theta DU_t(\tau^*) + \gamma DT_t(\tau^*) + \beta Y_{t-1} + \sum_{j=1}^{p} c_j \Delta Y_{t-j} + \varepsilon_t
+    (\#eq:ZAreg)
+\end{equation}
+
+Donde $DU_t(\tau^*) = 1$ si $t > \tau^*$ y cero en otro caso, y $DT_t(\tau^*) = t - \tau^*$ si $t > \tau^*$ y cero en otro caso. La primera variable permite un cambio de nivel y la segunda, un cambio de pendiente:
+
+- **Modelo A**: quiebre en el nivel (intercepto), $\gamma = 0$.
+- **Modelo B**: quiebre en la tendencia, $\theta = 0$.
 - **Modelo C**: quiebre en el nivel y en la tendencia (modelo más general).
 
-En cada caso, la hipótesis nula es que la serie tiene una raíz unitaria sin quiebre estructural, contra la alternativa de que es estacionaria con un quiebre en la fecha $\tau^*$. La fecha del quiebre se determina endógenamente como aquella que minimiza el estadístico $t$ de la prueba.
+En cada caso, la hipótesis nula es que la serie tiene una raíz unitaria sin quiebre estructural, contra la alternativa de que es estacionaria con un quiebre en la fecha $\tau^*$. La regresión se estima para cada fecha posible, y se elige aquella en la que el estadístico $t$ de $\hat{\beta}$ es mínimo, es decir, la más desfavorable para la hipótesis nula. Nótese que la prueba admite un solo quiebre.
 
 El estadístico de la prueba sigue una distribución no estándar y, a diferencia de las pruebas anteriores, sus valores críticos **difieren según el modelo** que se estime, porque la búsqueda del quiebre se realiza sobre un parámetro distinto en cada caso. Los valores reportados por Zivot y Andrews [-@zivotandrews1992] al 1\%, 5\% y 10\% son:
 
@@ -767,9 +795,10 @@ knitr::kable(
 En los tres modelos el estadístico queda por arriba (en valor algebraico)
 del valor crítico al 5\%, por lo que **no se rechaza** la hipótesis nula
 de raíz unitaria ni siquiera permitiendo un quiebre estructural
-endógeno. El resultado es informativo en dos sentidos. Primero, descarta
-que la no estacionariedad detectada por las pruebas anteriores sea un
-artefacto de un cambio estructural no modelado. Segundo, las fechas de
+endógeno. El resultado es informativo en dos sentidos. Primero, no hay
+evidencia de que el resultado de las pruebas anteriores se deba a un cambio
+estructural no modelado. Tampoco queda descartado: la prueba tiene poca
+potencia y sólo considera un quiebre. Segundo, las fechas de
 quiebre estimadas son muy distintas según el modelo
 (`r za_df$Quiebre[1]`, `r za_df$Quiebre[2]` y `r za_df$Quiebre[3]`). La
 segunda coincide con el inicio de la pandemia, pero la prueba siempre
@@ -816,24 +845,23 @@ knitr::kable(
   align = c("l", "l", "c", "c"), booktabs = TRUE, escape = FALSE)
 ```
 
-**Conclusión del ejemplo.** El logaritmo del tipo de cambio es $I(1)$. La
-evidencia es sólida porque pruebas con hipótesis nulas opuestas coinciden,
+**Conclusión del ejemplo.** Los datos son compatibles con que el logaritmo
+del tipo de cambio sea $I(1)$, y así lo trataremos en adelante. No rechazar
+una raíz unitaria no equivale a demostrarla: un proceso estacionario muy
+persistente produciría resultados parecidos en una muestra de este tamaño.
+Pero la evidencia es consistente, porque pruebas con hipótesis nulas opuestas coinciden,
 los residuales de la prueba ADF no están autocorrelacionados y el
-resultado se mantiene al permitir un quiebre. De aquí se siguen tres
+resultado se mantiene al permitir un quiebre. De aquí se siguen dos
 consecuencias:
 
-- *Económica.* Un choque al tipo de cambio no se revierte por sí solo: una
-  depreciación desplaza el nivel de manera permanente y no hay una
-  "paridad normal" a la que la serie regrese. Lo que sí tiene una media
+- *Económica.* Si la serie es $I(1)$, un choque al tipo de cambio no se
+  revierte por sí solo: una depreciación desplaza el nivel de manera
+  permanente. En estos datos no encontramos señales de una "paridad normal" a
+  la que la serie regrese. Lo que sí tiene una media
   estable es su tasa de variación.
 
 - *De modelado.* Los modelos $ARMA$ del capítulo anterior deben aplicarse a
   $\Delta LTC_t$, no a $LTC_t$.
-
-- *De alcance.* No rechazar una raíz unitaria no equivale a demostrarla.
-  Un proceso estacionario muy persistente produciría resultados parecidos
-  en una muestra de este tamaño, por lo que la conclusión correcta es que
-  los datos son compatibles con una raíz unitaria.
 
 Falta una consecuencia más, quizá la más importante: qué ocurre cuando una
 serie como ésta se usa en una regresión.
@@ -1054,6 +1082,27 @@ logran un ajuste así.
   ser significativo (valor $p$ de `r fmt_p(nw_dif[2, 4])`). Los meses en que
   el CO$_2$ crece más no son meses de mayor inflación.
 
+```{r espTend, include=FALSE}
+t_esp   <- seq_len(nrow(esp))
+esp_ten <- lm(esp[, "INPC"] ~ esp[, "CO2"] + t_esp)
+nw_ten  <- lmtest::coeftest(esp_ten,
+             vcov. = sandwich::NeweyWest(esp_ten, lag = 12, prewhite = FALSE))
+r2_ten  <- summary(lm(esp[, "INPC"] ~ t_esp))$r.squared
+stopifnot(nw_ten[2, 4] > 0.10, r2_ten > 0.99)
+```
+
+**¿De dónde viene la relación espuria?** Este ejemplo se parece al
+experimento de Monte Carlo, pero no es idéntico. Allá las series no tenían
+tendencia y la relación surgía sólo de los choques acumulados. Aquí hay un
+segundo mecanismo, más simple y más poderoso: ambas series crecen de manera
+sostenida. Una línea recta en el tiempo basta para explicar
+`r round(100 * r2_ten, 1)`\% de la variación del INPC, sin necesidad del CO$_2$.
+Por eso, al agregar una tendencia lineal a la regresión en niveles, el
+coeficiente del CO$_2$ deja de ser significativo (estadístico $t$ de
+`r round(nw_ten[2, 3], 2)` con errores estándar de Newey-West). Cualquier par de
+series con tendencia, desde la población hasta el número de películas
+estrenadas, produciría algo semejante.
+
 **Conclusión del ejemplo.** La regresión en niveles es espuria. Las dos
 series crecieron durante el periodo, y eso basta para producir un $R^2$
 casi perfecto. De aquí se desprenden tres enseñanzas:
@@ -1114,13 +1163,13 @@ La convención en la práctica econométrica es aplicar las pruebas siguiendo el
 
 3. **Si no se rechaza la raíz unitaria en niveles**: tomar primeras diferencias y repetir las pruebas. Si las pruebas sobre las diferencias indican estacionariedad, la serie es integrada de orden uno, $I(1)$.
 
-4. **Ante resultados contradictorios o series con posibles quiebres estructurales**: aplicar la prueba de Zivot-Andrews para descartar que el resultado de no rechazar la raíz unitaria se deba a la presencia de un quiebre no modelado.
+4. **Ante resultados contradictorios o series con posibles quiebres estructurales**: aplicar la prueba de Zivot-Andrews para examinar si el no rechazo de la raíz unitaria puede deberse a un quiebre no modelado.
 
 5. **En todos los casos**: reportar los tres modelos (A, B y C) y los valores críticos al 1\%, 5\% y 10\% para transparencia y replicabilidad.
 
 Cuatro advertencias finales son indispensables para el trabajo aplicado:
 
-- **Evitar la sobrediferenciación.** Diferenciar una serie que ya es estacionaria --o que es estacionaria alrededor de una tendencia determinística-- introduce un componente de medias móviles no invertible con raíz unitaria en el polinomio $\beta(L)$ (véase el Ejercicio 2 de este capítulo), infla la varianza de la serie y deteriora los pronósticos. La decisión de diferenciar debe apoyarse en las pruebas y no aplicarse por rutina.
+- **Evitar la sobrediferenciación.** Diferenciar una serie que ya es estacionaria --o que es estacionaria alrededor de una tendencia determinística-- introduce un componente de medias móviles no invertible con raíz unitaria en el polinomio $\beta(L)$ (véase el Ejercicio 2 de este capítulo), puede aumentar la varianza de la serie y deteriora los pronósticos. La decisión de diferenciar debe apoyarse en las pruebas y no aplicarse por rutina.
 
 - **No estimar regresiones en niveles entre series $I(1)$ sin verificar los residuales.** Si éstos tienen raíz unitaria, la regresión es espuria (Sección \@ref(sec-espuria)).
 

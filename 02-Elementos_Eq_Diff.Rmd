@@ -29,7 +29,7 @@ existe el enfoque de la importancia del tiempo, el cual consiste en
 reconocer cómo lo que sucede hoy es afectado por lo que pasó ayer o, en
 general, en períodos pasados, o cómo lo que pasa hoy afectará los
 eventos futuros. Por otro lado, existe el enfoque del análisis
-frecuentista o de frecuencia, mediante el cual se busca reconocer la
+en el dominio de la frecuencia, mediante el cual se busca reconocer la
 importancia que tienen para los investigadores los ciclos --por ejemplo,
 ciclos estacionales, momentos de crisis económicas, etc.--.
 
@@ -128,7 +128,7 @@ par(new = T)
 plot(ICC_LAG, type = "l", lwd = 1, col = "blue", ylab = "Índice", 
      xlab = "Tiempo", ylim = lim_icc)
 # Leyenda
-legend("bottomleft", c("ICC","ICC lag"), cex = 0.8, lty = 1:1, 
+legend("bottomleft", c("ICC","Situación actual contra hace 12 meses"), cex = 0.8, lty = 1:1, 
        col = c("red", "blue"))
 par(new = F)
 
@@ -148,9 +148,9 @@ desempeño de la economía.
 Como tercer ejemplo se muestra la evolución de dos series. La Figura
 \@ref(fig:fig3) ilustra el comportamiento reciente de dos indicadores
 que son referencia para los inversionistas. Por un lado, se ubica el
-índice de Precios y Cotizaciones de la BMV (IPC), el cual refleja el
-valor de las acciones de empresas que cotizan en la BMV y el volumen de
-acciones comercializadas, en conjunto. En el mundo de las finanzas se ha
+índice de Precios y Cotizaciones de la BMV (IPC), el cual resume los
+precios de las acciones de las principales empresas que cotizan en la BMV,
+ponderados por su valor de capitalización. En el mundo de las finanzas se ha
 interpretado que el IPC refleja el rendimiento del capital promedio
 invertido en las empresas que cotizan en la BMV.
 
@@ -201,8 +201,17 @@ par(new = F)
 ```
 
 En la perspectiva de la Figura \@ref(fig:fig4) se puede apreciar que el
-TDC no es tan rentable, ya que una inversión en la BMV mediante el IPC,
-en el largo plazo, muestra más rendimientos. Asimismo, la Figura
+IPC se apreció mucho más que el dólar: entre enero de 2002 y
+`r fin_cap2_txt` el índice se multiplicó por
+`r round(tail(as.numeric(IPC_BMV_I), 1)/100, 1)` y el TDC por
+`r round(tail(as.numeric(TDC_I), 1)/100, 1)`. Esta comparación requiere dos
+cautelas. No mide por completo la rentabilidad, porque deja fuera los
+dividendos de las acciones y los intereses que ganaría un depósito en
+dólares. Y depende del mes que se elige como base: con un punto de partida
+posterior, por ejemplo enero de 2008, la ventaja del IPC es mucho menor
+(`r round(tail(as.numeric(IPC_BMV), 1)/as.numeric(window(IPC_BMV, c(2008,1), c(2008,1))), 1)`
+contra `r round(tail(as.numeric(TDC), 1)/as.numeric(window(TDC, c(2008,1), c(2008,1))), 1)`
+veces). Asimismo, la Figura
 \@ref(fig:fig4) ilustra que en ambas series se observa un dominio de la
 condición de tiempo y no uno de la frecuencia. Es decir, tanto el IPC
 como el TDC no responden a condiciones como ciclos o temporadas que sí
@@ -218,15 +227,15 @@ de IGAE de la actividad total, el IPC y el TDC.
 
 par(mfrow=c(3,1))
 # Indicador Global de la Actividad Económica, base 2018
-plot(diff(log(IGAE_2018), lag = 1), type = "l", lwd = 1,
+plot(100*diff(log(IGAE_2018), lag = 1), type = "l", lwd = 1,
      col = "darkred", ylab = "Var. %", xlab = "Tiempo",
      main = "Indicador Global de la Actividad Económica")
 # Índice de Precios y Cotizaciones de la Bolsa Mexicana de Valores
-plot(diff(log(IPC_BMV), lag = 1), type = "l", lwd = 1, 
+plot(100*diff(log(IPC_BMV), lag = 1), type = "l", lwd = 1, 
      col = "darkgreen", ylab = "Var. %", xlab = "Tiempo", 
      main = "Índice de Precios y Cotizaciones BMV")
 # Tipo de Cambio para Solventar Obligaciones en Moneda Extranjera
-plot(diff(log(TDC), lag = 1), type = "l", lwd = 1,
+plot(100*diff(log(TDC), lag = 1), type = "l", lwd = 1,
      col = "darkblue", ylab = "Var. %", xlab = "Tiempo",
      main = "Tipo de Cambio")
 par(mfrow=c(1,1))
@@ -278,12 +287,28 @@ bolsa o en el dólar) puede comparar cuál de las tres alternativas le
 resulta más redituable en función de sus preferencias.
 
 Nótese que la dinámica de las variaciones de cada una de las series es
-significativamente diferente. Destaca que el TDC es una de las variables
-que, en general, no muestra grandes cambios a lo largo del tiempo. No
-obstante, se han observado cambios radicales, cuando menos en el año
-2008 y durante la pandemia de COVID-19. Esta situación también se ha
-observado para el IPC. En cambio, el IGAE muestra un comportamiento más
-estable o estacionario --concepto que abordaremos más adelante--.
+significativamente diferente.
+
+```{r volat-cap2, include=FALSE}
+de_c2 <- sapply(list(IGAE = IGAE_2018, IPC = IPC_BMV, TDC = TDC),
+                function(x) 100*sd(diff(log(x)), na.rm = TRUE))
+d_ig  <- 100*diff(log(IGAE_2018))
+m_ig  <- lm(as.numeric(d_ig) ~ factor(cycle(d_ig)))
+stopifnot(which.max(de_c2) == 2, abs(de_c2["IGAE"] - de_c2["TDC"]) < 0.5,
+          summary(m_ig)$r.squared > 0.5)
+```
+
+La más volátil es el IPC: la desviación estándar de su variación mensual es
+de `r round(de_c2["IPC"], 1)`\%. Las del IGAE y el TDC son parecidas entre sí
+(`r round(de_c2["IGAE"], 1)`\% y `r round(de_c2["TDC"], 1)`\%), pero de
+naturaleza distinta. En el IGAE la mayor parte de los movimientos se repite
+cada año en los mismos meses: el mes del calendario explica
+`r round(100*summary(m_ig)$r.squared)`\% de su variación. Es decir, son
+estacionales y predecibles. En el TDC los periodos de calma se
+interrumpen con cambios abruptos, como los de 2008 y la pandemia de
+COVID-19, que también se observan en el IPC. A pesar de estas diferencias,
+las tres series de variaciones fluctúan alrededor de un nivel constante, un
+rasgo de las series estacionarias, concepto que abordaremos más adelante.
 
 ## Ecuaciones en Diferencia para procesos deterministas
 
@@ -538,8 +563,7 @@ Ecuación en Diferencia planteada en la ecuación \@ref(eq:EDPO). Esta
 solución aún no es general, en el sentido de que sea válida para
 cualquier tipo de proceso: convergente o divergente. Dicha convergencia
 o divergencia estará determinada por el parámetro $a_1$. No debe pasar
-desapercibido que cuando $t \rightarrow \infty$ o cuando la muestra es
-muy grande (lo que es equivalente), podemos decir que la solución solo
+desapercibido que cuando $t \rightarrow \infty$, podemos decir que la solución solo
 puede converger a la siguiente expresión cuando se considera que
 $|a_1| < 1$:
 
@@ -550,9 +574,12 @@ $|a_1| < 1$:
 
 Retomemos ahora el caso general descrito en la ecuación \@ref(eq:PROC01)
 y determinemos una solución general en la cual $a_1 \neq 1$ y
-$t = \ldots, -2, -1, 0, 1, 2, \ldots$. Para ello, observemos que el
-siguiente componente en la ecuación mencionada se puede interpretar como
-la suma infinita de términos descritos como:
+$t = \ldots, -2, -1, 0, 1, 2, \ldots$. Una forma directa de obtener la parte
+constante es buscar un valor $\bar{Z}$ que no cambie en el tiempo: si
+$\bar{Z} = a_0 + a_1 \bar{Z}$, entonces $\bar{Z} = a_0 / (1 - a_1)$, que
+existe siempre que $a_1 \neq 1$. En el caso particular en que $|a_1| < 1$,
+ese componente también se puede interpretar como la suma infinita de
+términos descritos como:
 
 \begin{eqnarray}
     \frac{1}{1 - a_1} & = & 1 + a_1 + a_1^2 + \ldots + a_1^t + \ldots \nonumber \\
@@ -560,7 +587,9 @@ la suma infinita de términos descritos como:
     (\#eq:SUMINF)
 \end{eqnarray}
 
-Donde claramente es necesario que $|a_1| < 1$. Por lo tanto, sólo
+Donde claramente es necesario que $|a_1| < 1$; si $|a_1| > 1$ la suma no
+converge, pero la solución constante $a_0/(1 - a_1)$ sigue siendo válida y
+el proceso se aleja de ella. Por lo tanto, sólo
 faltaría determinar el valor de la constante $s$ en la ecuación
 \@ref(eq:PROC01) de la siguiente forma, supongamos que observamos el
 proceso en el momento inicial, por lo que es posible determinar el valor
@@ -956,8 +985,13 @@ Finalmente, el ángulo $\theta$ se recupera de las relaciones
 anteriores:
 
 \begin{equation*}
-    \theta = cos^{-1}\left( \frac{u}{s} \right) = sen^{-1}\left( \frac{v}{s} \right)
+    \theta = cos^{-1}\left( \frac{u}{s} \right), \qquad \theta \in (0, \pi)
 \end{equation*}
+
+Conviene usar el coseno y no el seno. Aunque $sen(\theta) = v/s$, la función
+$sen^{-1}$ sólo devuelve ángulos entre $-\pi/2$ y $\pi/2$, de modo que daría
+un valor equivocado cuando $u < 0$, es decir, cuando $\theta$ es mayor que
+$\pi/2$.
 
 **Caso III**. Ahora revisemos el caso en el que $a_1^2 + 4a_2 = 0$, de
 esta forma las dos raíces del polinomio característico serán idénticas:

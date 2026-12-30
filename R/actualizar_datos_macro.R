@@ -12,9 +12,9 @@
 ##                https://www.inegi.org.mx/servicios/api_indicadores.html
 ##   TC, CETE28 : Banco de México, SIE API
 ##                https://www.banxico.org.mx/SieAPIRest/service/v1/doc/
-##   IPI        : Federal Reserve Bank of St. Louis (FRED), serie IPB50001N
-##                (producción industrial total de EE.UU., sin ajuste
-##                estacional; no requiere credenciales)
+##   IPI        : Federal Reserve Bank of St. Louis (FRED), serie INDPRO
+##                (producción industrial total de EE.UU., ya desestacionalizada
+##                de origen; no requiere credenciales)
 ##
 ## Ambas APIs mexicanas requieren un token gratuito que se obtiene en un par de
 ## minutos en las direcciones de arriba. Guárdelos en ~/.Renviron como:
@@ -60,12 +60,12 @@ ID <- list(
   tc_fix     = "SF43718",  # Tipo de cambio FIX, diario -> se promedia por mes
   cete28     = "SF43936",  # CETES 28 días, tasa de rendimiento -> promedio mensual
   # FRED
-  # IPB50001N es el índice de producción industrial total de EE.UU. **sin**
-  # ajuste estacional, que es el que corresponde: el libro desestacionaliza
-  # todas las series por su cuenta con X-13ARIMA-SEATS. (Verificado: contra la
-  # base anterior, la correlación de tasas de crecimiento es 0.99 con esta
-  # serie y sólo 0.65 con INDPRO, que ya viene ajustada.)
-  ipi_fred   = "IPB50001N"
+  # INDPRO es el índice de producción industrial total de EE.UU., ya
+  # desestacionalizado. Es la serie que contiene BD/Base_VAR.xlsx (verificado el
+  # 29-dic-2026: la correlación de tasas de crecimiento con la base es 0.998, y
+  # sólo 0.63 con IPB50001N, la versión sin ajuste). Las diferencias de nivel
+  # se deben a revisiones de la fuente.
+  ipi_fred   = "INDPRO"
 )
 
 TOK_INEGI   <- Sys.getenv("INEGI_TOKEN")

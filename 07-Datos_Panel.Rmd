@@ -30,10 +30,11 @@ distinguen por el tratamiento que dan al término individual $\alpha_i$:
 
 1. **Estimador agrupado (*pooling*).** Ignora la estructura de panel y
 estima la ecuación por MCO sobre las $N \times T$ observaciones,
-suponiendo que $\alpha_i = \alpha$ para todo $i$. Es consistente sólo si
-esa restricción es cierta; en caso contrario, la heterogeneidad no
-observada queda dentro del error y, si está correlacionada con $X_{it}$,
-el estimador está sesgado. Este es el problema clásico de **variable
+como si $\alpha_i = \alpha$ para todo $i$. Si no es así, la heterogeneidad no
+observada queda dentro del error. Cuando $\alpha_i$ no está correlacionado con
+$X_{it}$, el estimador sigue siendo consistente, aunque los errores estándar
+usuales son incorrectos porque los errores de un mismo individuo quedan
+correlacionados. Cuando sí lo está, el estimador es inconsistente. Este es el problema clásico de **variable
 omitida** en datos panel.
 
 2. **Estimador de efectos fijos (*within*).** Trata a $\alpha_i$ como un
@@ -46,7 +47,13 @@ parámetro a estimar (o, equivalentemente, lo elimina). La transformación
 Donde $\bar{Y}_i = \frac{1}{T}\sum_t Y_{it}$. Como $\alpha_i$ es
 constante en el tiempo, desaparece de la ecuación \@ref(eq:eqWithin), de
 modo que $\beta$ se estima consistentemente **aun cuando** $\alpha_i$
-esté correlacionado con los regresores. El costo es doble: no permite
+esté correlacionado con los regresores. Necesita, eso sí, que los regresores sean
+*estrictamente exógenos*,
+$\mathbb{E}[U_{it} | X_{i1}, \ldots, X_{iT}, \alpha_i] = 0$: el error de un
+periodo no debe estar relacionado con los valores pasados, presentes ni futuros de
+$X$, porque la media $\bar{X}_i$ los contiene a todos. Un rezago de la variable
+dependiente viola este supuesto, como veremos al estudiar el Panel VAR. El costo
+del estimador es doble: no permite
 identificar el efecto de variables que no varían en el tiempo (quedan
 absorbidas por $\alpha_i$) y utiliza únicamente la variación dentro de
 cada individuo, por lo que es menos eficiente si la variación relevante
@@ -305,7 +312,7 @@ purtest(ts_DLInvest, test = "ips", exo = "intercept",
 
 ```
 
-La conclusión coincide con la de la prueba anterior: el panel de inversión es $I(1)$. Conviene subrayar la diferencia en la interpretación de un rechazo en cada prueba. En la prueba de Levin, Lin y Chu el rechazo significa que **todas** las series del panel son estacionarias, mientras que en la de Im, Pesaran y Shin sólo permite afirmar que **al menos una** lo es. Por ello, cuando se sospecha que la velocidad de reversión a la media difiere entre individuos, la prueba IPS es la especificación adecuada, aunque su conclusión sea menos informativa.
+La conclusión coincide con la de la prueba anterior: el panel de inversión es $I(1)$. Conviene subrayar la diferencia en la interpretación de un rechazo en cada prueba. La prueba de Levin, Lin y Chu supone que todas las series comparten el mismo coeficiente, de modo que su alternativa es que **todas** son estacionarias. Eso es un supuesto de la prueba y no algo que el rechazo demuestre: si sólo una parte de las series es estacionaria, la prueba también suele rechazar. En la de Im, Pesaran y Shin la alternativa es que una fracción de las series es estacionaria, y el rechazo sólo permite afirmar que **algunas** lo son. Por ello, cuando se sospecha que la velocidad de reversión a la media difiere entre individuos, la prueba IPS es la especificación adecuada, aunque su conclusión sea menos informativa.
 
 ```{r ur-panel-sens, include=FALSE}
 p_ur <- function(x, prueba, det) {
@@ -418,7 +425,7 @@ Así, la diferencia en diferencia resulta de restar la ecuación \@ref(eq:eqDiDN
     (\#eq:eqAplicada)
 \end{eqnarray}
 
-En nuestro caso, utilizaremos como tratamiento la entrada al mercado de un laboratorio de análisis clínicos en una ciudad determinada.
+En nuestro caso, el tratamiento es la compra, por parte de una misma empresa, de un laboratorio de análisis clínicos que ya operaba en la ciudad: $D_i = 1$ en las ciudades donde ocurrió y $T_t = 1$ a partir de ese mes. Es importante distinguirlo de la entrada de un competidor nuevo. Una entrada aumenta la competencia y debería presionar los precios a la baja; una adquisición puede reducirla y elevarlos, o bajar los costos y permitir precios menores. Por eso el signo de $\theta$ no se puede anticipar.
 
 ```{r Data_Dif, echo = FALSE}
 
@@ -438,9 +445,14 @@ head(Data)
 
 ```
 
-Selección de ciudades:
+Selección de ciudades. Excluimos ocho que sólo tienen datos desde julio de 2018,
+51 de los 244 meses de la muestra, para trabajar con un panel balanceado. Una
+de ellas, Izúcar de Matamoros, recibió el tratamiento, por lo que más adelante
+verificamos que la exclusión no altere el resultado.
 
 ```{r}
+
+Data_55 <- Data    # todas las ciudades, para la verificación posterior
 
 Data <- Data[ which( Data$Ciudad != 'Atlacomulco, Edo. de Méx.' & 
                      Data$Ciudad != 'Cancún, Q.R.' &
@@ -539,7 +551,9 @@ ts_DLINPC <- diff(ts( LINPC[c( 2:48 )],
 
 Prueba de raíz unitaria en panel:
 
-Rezagos óptimos:
+Número máximo de rezagos, según una regla habitual; dentro de ese máximo, el AIC
+elige los de cada ciudad:
+
 \begin{eqnarray*}
   p & = & Int(4*(T/100)^{(1/4)}) \\
    & = & Int(4*(244/100)^{(1/4)}) \\
@@ -607,10 +621,37 @@ rechazan la raíz unitaria, y Hadri rechaza la estacionariedad. No lo hacen
 del todo, porque al rechazar en la prueba de Choi sólo concluimos que *alguna*
 serie es estacionaria alrededor de su tendencia, y al rechazar en la de Hadri,
 que *alguna* no lo es. La lectura más prudente es que el panel es una mezcla.
-En primeras diferencias no hay duda: las tres pruebas indican
-estacionariedad. Para lo que sigue, lo importante es que los precios en
-niveles son muy persistentes, lo que afecta directamente a los errores
-estándar.
+En primeras diferencias las tres pruebas indican estacionariedad.
+
+Las tres suponen que las ciudades son independientes, y ya vimos que eso hay que
+verificarlo:
+
+```{r inpc-cd, warning=FALSE, message=FALSE}
+pan_inpc <- pdata.frame(
+  data.frame(ciudad = factor(Data$Ciudad), t = as.numeric(Data$Periodo),
+             l = Data$LINPC), index = c("ciudad", "t"))
+pan_inpc$d <- diff(pan_inpc$l)
+cd_inpc <- pcdtest(d ~ 1, data = pan_inpc, model = "pooling", test = "cd")
+
+# cipstest() sólo tiene valores críticos hasta T = 200: usamos los últimos 200
+ult <- pdata.frame(
+  subset(as.data.frame(pan_inpc), as.numeric(as.character(t)) > 44),
+  index = c("ciudad", "t"), drop.index = FALSE)
+cips_niv <- cipstest(ult$l, type = "trend", lags = 4)
+cips_dif <- cipstest(ult$d, type = "drift", lags = 4)
+stopifnot(cd_inpc$p.value < 0.01, cips_niv$p.value < 0.05,
+          cips_dif$p.value <= 0.01)
+c(CD = as.numeric(cd_inpc$statistic), CIPS_niveles = as.numeric(cips_niv$statistic),
+  CIPS_diferencias = as.numeric(cips_dif$statistic))
+```
+
+La prueba CD rechaza la independencia, así que las conclusiones deben apoyarse en
+CIPS, que la admite. En diferencias rechaza la raíz unitaria con claridad. En
+niveles, con tendencia, también la rechaza (valor $p$ de
+`r fmt_p(as.numeric(cips_niv$p.value))`), lo que confirma que al menos algunas ciudades son
+estacionarias alrededor de su tendencia. Para lo que sigue, lo importante es que
+los precios en niveles son muy persistentes, lo que afecta directamente a los
+errores estándar.
 
 **Estimación del efecto del tratamiento.** Estimamos la ecuación
 \@ref(eq:eqDiD) por efectos fijos de ciudad, incluyendo una tendencia
@@ -681,7 +722,21 @@ Con los errores agrupados **ninguna** lo es al 5\%. La causa es la
 autocorrelación de los residuales dentro de cada ciudad, de
 `r round(rho_did, 2)`: miles de observaciones mensuales contienen mucha menos
 información de la que aparentan, porque en realidad comparamos
-`r length(unique(Data$Ciudad))` ciudades. Además, el coeficiente cambia mucho
+`r length(unique(Data$Ciudad))` ciudades.
+
+```{r DiDrob, include=FALSE}
+Data_55$l <- suppressWarnings(log(as.numeric(Data_55$INPC)))
+Data_55   <- Data_55[!is.na(Data_55$l), ]
+did_55 <- plm(l ~ Dummy_FIRMA, data = Data_55, index = c("Ciudad", "Fecha"),
+              model = "within", effect = "twoways")
+did_55 <- lmtest::coeftest(did_55, vcov. = v_ciudad(did_55))["Dummy_FIRMA", ]
+stopifnot(length(unique(Data_55$Ciudad)) == 55, did_55[4] > 0.5,
+          abs(did_55[1] - res_did[3, 1]) < 0.005)
+```
+
+La exclusión de ciudades no explica el resultado: con las 55, el
+coeficiente con efectos por mes y sin controles es de `r round(did_55[1], 4)`
+(valor $p$ de `r fmt_p(did_55[4])`), casi igual al del cuadro. En cambio, el coeficiente cambia mucho
 entre especificaciones, de `r round(max(res_did[, 1]), 3)` a
 `r round(min(res_did[, 1]), 3)`.
 
@@ -805,7 +860,7 @@ Donde $\Sigma_\varepsilon$ es una matriz definida positiva.
 
 #### ¿Por qué no estimar por MCO? El sesgo de Nickell
 
-A diferencia del modelo panel estático, en la ecuación \@ref(eq:eqPVAR) los regresores incluyen rezagos de la variable dependiente. Esto invalida a los estimadores tradicionales de panel: el estimador *within* (de efectos fijos) elimina $\mu_i$ restando la media individual, pero la media de $\mathbf{Y}_{it}$ contiene información de todos los periodos, incluidos los errores pasados, por lo que el regresor transformado queda correlacionado con el error transformado. El sesgo resultante, documentado por Nickell [-@nickell1981], es de orden $1/T$: resulta despreciable en paneles largos, pero considerable en los paneles macro y microeconómicos típicos, donde $T$ es pequeño ($T \leq 10$, por ejemplo) aunque $N$ sea grande. Por ello, la literatura de paneles dinámicos estima el PVAR por el método generalizado de momentos (GMM) sobre una transformación del modelo que elimine los efectos fijos sin inducir esa correlación.
+A diferencia del modelo panel estático, en la ecuación \@ref(eq:eqPVAR) los regresores incluyen rezagos de la variable dependiente. Esto invalida a los estimadores tradicionales de panel: el estimador *within* (de efectos fijos) elimina $\mu_i$ restando la media individual, pero la media de $\mathbf{Y}_{it}$ contiene información de todos los periodos, incluidos los errores pasados, por lo que el regresor transformado queda correlacionado con el error transformado. El sesgo resultante, documentado por Nickell [-@nickell1981], es de orden $1/T$: resulta despreciable en paneles largos, pero considerable en los paneles microeconómicos típicos y en los macroeconómicos cortos, donde $T$ es pequeño ($T \leq 10$, por ejemplo) aunque $N$ sea grande. Por ello, la literatura de paneles dinámicos estima el PVAR por el método generalizado de momentos (GMM) sobre una transformación del modelo que elimine los efectos fijos sin inducir esa correlación.
 
 #### Transformaciones: primeras diferencias y desviaciones ortogonales
 
@@ -907,7 +962,7 @@ resumen_ab
 
 La lectura de los resultados sigue la lógica del panel dinámico. El
 coeficiente del primer rezago del empleo es positivo y significativo, lo
-que confirma una persistencia elevada del empleo a nivel de empresa,
+que indica una persistencia moderada del empleo a nivel de empresa,
 mientras que el segundo rezago no resulta significativo. Los salarios
 tienen el efecto negativo que anticipa la teoría de la demanda de trabajo
 y la producción, un efecto positivo. Respecto del diagnóstico, la prueba
@@ -921,7 +976,8 @@ prueba.
 
 Falta la segunda prueba que explicamos: la autocorrelación de los errores en
 diferencias. El paquete `panelvar` no la incluye, pero podemos obtenerla
-estimando el mismo modelo con `pgmm()` del paquete `plm`.
+estimando el mismo modelo con `pgmm()` del paquete `plm`, que incluye los mismos datos
+de Arellano y Bond [-@arellanobond1991] con el nombre `EmplUK`.
 
 ```{r ab-autocorr, warning=FALSE, message=FALSE}
 data("EmplUK", package = "plm")
@@ -932,20 +988,39 @@ ab_plm <- pgmm(log(emp) ~ plm::lag(log(emp), 1:2) + plm::lag(log(wage), 0:1) +
 ab_m1 <- mtest(ab_plm, order = 1, vcov = vcovHC(ab_plm))
 ab_m2 <- mtest(ab_plm, order = 2, vcov = vcovHC(ab_plm))
 
-stopifnot(ab_m2$p.value > 0.10, resumen_ab$hansen_j_test$p.value > 0.10)
+ab_m1b <- mtest(ab_plm, order = 1)
+
+# Efecto del salario: inmediato y de largo plazo
+b_ab  <- unname(coef(ab_plm))
+sal_0 <- b_ab[3]
+sal_L <- (b_ab[3] + b_ab[4]) / (1 - b_ab[1] - b_ab[2])
+
+stopifnot(ab_m2$p.value > 0.10, resumen_ab$hansen_j_test$p.value > 0.10,
+          ab_m1$p.value > 0.10, ab_m1b$p.value < 0.05,
+          abs(sal_0 - sal_L) < 0.05, b_ab[1] > 0.4, b_ab[1] < 0.55)
 round(c(rezago_1 = unname(coef(ab_plm)[1]), p_orden_1 = ab_m1$p.value,
         p_orden_2 = ab_m2$p.value), 3)
 ```
 
 No hay evidencia de autocorrelación de orden 2 (valor $p$ de
-`r fmt_p(ab_m2$p.value)`), que es la que invalidaría los instrumentos.
+`r fmt_p(ab_m2$p.value)`), que es la que invalidaría los instrumentos. En cambio, la
+de orden 1, que esperábamos encontrar, tampoco se detecta (valor $p$ de
+`r fmt_p(ab_m1$p.value)`). Con la varianza sin corrección robusta sí
+aparece (`r fmt_p(ab_m1b$p.value)`). La diferencia sugiere que la prueba tiene poca
+potencia en esta muestra, y eso obliga a leer con reserva también el no rechazo de
+orden 2.
 
 **Conclusión del ejemplo.** El modelo es admisible: los instrumentos no se
 rechazan y no hay autocorrelación de orden 2. El empleo de una empresa se
 ajusta gradualmente, pues conserva parte de su nivel del año anterior, y
 responde a los salarios y a la producción con los signos que predice la
-teoría. En términos prácticos, un choque salarial tiene un efecto a largo
-plazo distinto del inmediato, algo que un panel estático no puede mostrar.
+teoría. El modelo dinámico permite además separar el efecto inmediato del de
+largo plazo, $(\beta_0 + \beta_1) / (1 - \alpha_1 - \alpha_2)$, donde las $\beta$ son los
+coeficientes del salario y su rezago y las $\alpha$, los del empleo rezagado. En este
+caso resultan casi iguales: un aumento salarial de 1\% reduce el empleo
+`r formatC(-sal_0, format = "f", digits = 2)`\% el mismo año y
+`r formatC(-sal_L, format = "f", digits = 2)`\% a la larga. La inercia del empleo
+se compensa con el rezago del salario, de signo contrario.
 
 ### Ejemplo 2:
 
@@ -1000,7 +1075,9 @@ propia ecuación ni en la del gasto.
 
 **Selección del orden de rezagos.** Aplicamos los criterios MMSC de
 Andrews y Lu [-@andrewslu2001], que se construyen a partir del estadístico
-$J$ de Hansen y penalizan el número de parámetros y de instrumentos.
+$J$ de Hansen. A ese valor le restan un término que crece con la diferencia entre
+el número de momentos y el de parámetros: castigan los parámetros adicionales
+y premian las restricciones de momentos que los datos no rechazan.
 Compararemos el PVAR(1) estimado con un PVAR(2):
 
 ```{r}
@@ -1230,7 +1307,24 @@ purtest(diff(LVAL), test = "levinlin", exo = "intercept",
 
 ```
 
-En niveles no se rechaza la hipótesis nula de raíz unitaria para ninguna de las dos variables, mientras que en diferencias se rechaza contundentemente: ambas series son $I(1)$, el escenario donde tiene sentido preguntarse por cointegración. (En paneles tan cortos como éste, $T = 20$, distintas pruebas pueden arrojar conclusiones encontradas —la prueba IPS con tendencia, por ejemplo, rechaza la raíz unitaria en niveles—, por lo que en la práctica conviene contrastar más de una especificación antes de concluir.)
+En niveles no se rechaza la hipótesis nula de raíz unitaria para ninguna de las dos variables, mientras que en diferencias se rechaza contundentemente. Esto es compatible con que ambas series sean $I(1)$, el escenario donde tiene sentido preguntarse por cointegración.
+
+```{r grun-ur, include=FALSE}
+gr_ur <- c(val_ips_i = p_ur(LVAL, "ips", "intercept"),
+           val_ips_t = p_ur(LVAL, "ips", "trend"),
+           val_llc_t = p_ur(LVAL, "levinlin", "trend"),
+           inv_ips_i = p_ur(LINV, "ips", "intercept"),
+           inv_ips_t = p_ur(LINV, "ips", "trend"),
+           inv_llc_t = p_ur(LINV, "levinlin", "trend"))
+pan_li$lv <- log(pan_li$value)
+cips_lv   <- cipstest(pan_li$lv, lags = 1, type = "trend", model = "cmg")
+stopifnot(gr_ur["val_ips_i"] < 0.01, gr_ur["val_ips_t"] < 0.01,
+          gr_ur["val_llc_t"] > 0.05, gr_ur["inv_ips_i"] > 0.10,
+          gr_ur["inv_ips_t"] < 0.01, gr_ur["inv_llc_t"] < 0.01,
+          cips_lv$p.value >= 0.10)
+```
+
+La evidencia, sin embargo, es mixta. Para el valor de mercado, la prueba IPS rechaza la raíz unitaria con intercepto (valor $p$ de `r fmt_p(gr_ur["val_ips_i"])`) y también con tendencia; para la inversión, ambas pruebas la rechazan al incluir una tendencia. A favor de que sean $I(1)$ está la prueba CIPS, que admite dependencia entre empresas y no rechaza en ninguna de las dos. Con $T = 20$ no es posible zanjar la cuestión, de modo que continuamos bajo el *supuesto* de que ambas son $I(1)$ y las conclusiones quedan condicionadas a él.
 
 **Paso 2: estimar la relación de largo plazo.** Estimamos la regresión de cointegración con efectos fijos por empresa:
 
@@ -1667,7 +1761,8 @@ plot(D_flu_tar4, ask = FALSE)
 ```
 
 **Diagnóstico y comparación.** El Cuadro \@ref(tab:setar-diag) compara los dos
-modelos de umbral con el AR(4) lineal. La última columna es la raíz del error
+modelos de umbral con el AR(4) lineal. Como la influenza es estacional, incluimos
+otro rival más exigente: el mismo AR(4) con variables dicotómicas por mes. La última columna es la raíz del error
 cuadrático medio (RECM) al pronosticar un mes adelante los últimos 48 meses,
 estimando el modelo cada vez sólo con datos anteriores.
 
@@ -1686,12 +1781,22 @@ pron_flu <- function(j, umbral = NULL) {
   sum(lm.fit(Z_fl[i, ], y_fl[i])$coefficients * Z_fl[j, ])
 }
 j_ev  <- (n_fl - 47):n_fl
-err_fl <- cbind(sapply(j_ev, pron_flu), sapply(j_ev, pron_flu, umbral = 0.05)) -
-  y_fl[j_ev]
+# AR(4) con dicotómicas mensuales. Un mes sin datos previos queda en cero
+X_mes <- cbind(Z_fl, model.matrix(~ factor(cycle(D_flu)[-(1:4)]))[, -1])
+pron_mes <- function(j) {
+  i <- seq_len(j - 1)
+  b <- lm.fit(X_mes[i, ], y_fl[i])$coefficients
+  sum(ifelse(is.na(b), 0, b) * X_mes[j, ])
+}
+flu_mes <- lm(y_fl ~ X_mes[, -1])
+err_fl <- cbind(sapply(j_ev, pron_flu), sapply(j_ev, pron_flu, umbral = 0.05),
+                sapply(j_ev, pron_mes)) - y_fl[j_ev]
 recm_fl <- sqrt(colMeans(err_fl^2))
 dm_fl   <- forecast::dm.test(err_fl[, 1], err_fl[, 2], h = 1)$p.value
+dm_mes  <- forecast::dm.test(err_fl[, 3], err_fl[, 2], h = 1)$p.value
 
 res_fl <- lapply(mods_fl, function(m) tail(as.numeric(m$residuals), n_fl))
+res_fl <- c(res_fl, list(as.numeric(residuals(flu_mes))))
 stopifnot(all(lengths(res_fl) == n_fl), !anyNA(unlist(res_fl)))
 tab_fl <- t(sapply(res_fl, function(r) {
   c(Box.test(r, lag = 12, type = "Ljung-Box")$p.value,
@@ -1699,19 +1804,28 @@ tab_fl <- t(sapply(res_fl, function(r) {
     jarque_bera(r)[["p"]],
     as.numeric(FinTS::ArchTest(r, lags = 12)$p.value))
 }))
-aic_fl <- sapply(mods_fl, AIC)
+# Misma fórmula que usa tsDyn, para que los valores sean comparables
+n_td    <- flu_lin$str$n.used
+aic_td  <- function(e, k) n_td * log(sum(e^2) / n_td) + 2 * k
+aic_mes <- aic_td(residuals(flu_mes), length(coef(flu_mes)))
+aic_fl  <- c(sapply(mods_fl, AIC), aic_mes)
 n_alto <- sum(Z_fl[, 2] > 0.05)
 
 stopifnot(tab_fl[1, 1] < 0.05, all(tab_fl[2:3, 1:2] > 0.05),
-          all(tab_fl[, 3] < 0.01), all(tab_fl[, 4] > 0.05),
-          all(aic_fl[2:3] < aic_fl[1] - 50), recm_fl[2] < recm_fl[1],
-          dm_fl < 0.05, n_alto < 25)
+          all(tab_fl[1:3, 3] < 0.01), all(tab_fl[1:3, 4] > 0.05),
+          all(tab_fl[4, 1:2] > 0.05),
+          abs(aic_fl[1] - aic_td(res_fl[[1]], 5)) < 0.01,
+          all(aic_fl[2:3] < aic_fl[1] - 50), aic_fl[2] < aic_fl[4] - 50,
+          abs(aic_fl[3] - aic_fl[4]) < 10,
+          recm_fl[2] < recm_fl[3], recm_fl[3] < recm_fl[1],
+          dm_fl < 0.05, dm_mes > 0.05, dm_mes < 0.10, n_alto < 25)
 
 ajusta_ancho(knitr::kable(
   data.frame(m = c("AR(4) lineal", "SETAR, umbral 0.05",
-                   "SETAR, umbral estimado"),
+                   "SETAR, umbral estimado", "AR(4) con efectos de mes"),
              a = round(aic_fl, 1), apply(tab_fl, 2, fmt_p),
-             r = c(formatC(recm_fl, format = "f", digits = 3), "--")),
+             r = c(formatC(recm_fl[1:2], format = "f", digits = 3), "--",
+                   formatC(recm_fl[3], format = "f", digits = 3))),
   col.names = c("Modelo", "AIC", "$Q(12)$", "$Q(24)$", "Jarque-Bera",
                 "ARCH-LM(12)", "RECM"),
   caption = "Comparación del modelo lineal y los modelos SETAR para la tasa de muertes por influenza. Las columnas $Q$, Jarque-Bera y ARCH-LM son valores $p$.",
@@ -1719,20 +1833,29 @@ ajusta_ancho(knitr::kable(
   escape = FALSE))
 ```
 
-**Conclusión del ejemplo.** El modelo de umbral es claramente superior. El
-AR(4) deja autocorrelación en los residuales y los SETAR no; el AIC los
-prefiere por amplio margen, y el error de pronóstico se reduce
-`r round(100 * (1 - recm_fl[2] / recm_fl[1]))`\%, diferencia significativa según
-la prueba de Diebold-Mariano (valor $p$ de `r fmt_p(dm_fl)`). La ganancia
-proviene de reconocer que un brote no evoluciona igual que un periodo de
-calma. Hay tres reservas:
+**Conclusión del ejemplo.** La evidencia favorece al modelo de umbral, pero su
+ventaja depende del rival y del umbral. Frente al AR(4) simple es amplia: éste deja
+autocorrelación en los residuales y los SETAR no, y el error de pronóstico se reduce
+`r round(100 * (1 - recm_fl[2] / recm_fl[1]))`\%. Pero basta agregar efectos de mes
+para que el modelo lineal también quede sin autocorrelación. Frente a él, la
+reducción es de `r round(100 * (1 - recm_fl[2] / recm_fl[3]))`\%. En cuanto al AIC,
+el SETAR con umbral 0.05 conserva una ventaja amplia, mientras que el de umbral
+estimado prácticamente empata. Es razonable pensar que un brote no evoluciona
+igual que un periodo de calma, y los datos son compatibles con esa idea, pero buena
+parte de la ganancia inicial era estacionalidad sin modelar. Hay cuatro reservas:
+
+- La prueba de Diebold-Mariano da un valor $p$ de `r fmt_p(dm_fl)` contra el AR(4) y
+  de `r fmt_p(dm_mes)` contra el que incluye efectos de mes: en el segundo caso no
+  se rechaza la igualdad al 5\%. Además, el SETAR contiene al AR(4) como caso
+  particular, y con modelos anidados la distribución usual de la prueba no es
+  exacta, así que esos valores son sólo orientativos.
 
 - El régimen de brote sólo tiene `r n_alto` meses para estimar cinco
   coeficientes, y el programa advierte una posible raíz unitaria en él. Su
   dinámica está medida con poca precisión.
 
-- El umbral de 0.05 se eligió conociendo toda la muestra, lo que favorece un
-  poco al SETAR en la comparación de pronósticos.
+- El umbral de 0.05 se eligió conociendo toda la muestra, lo que favorece al
+  SETAR tanto en el AIC como en la comparación de pronósticos.
 
 - Se rechaza la normalidad, por lo que los intervalos basados en ella no son
   confiables.

@@ -256,12 +256,9 @@ granger_rows <- lapply(rezagos_g, function(p) {
                        ifelse(pv < 0.05,  "*", ""))))
 })
 
-# Valores p de la prueba del cuadro y de dos contrastes de referencia que se
-# comentan en el texto (se calculan aquí para que la discusión no dependa de
-# números escritos a mano).
+# Valores p de la prueba del cuadro, para comentarlos en el texto sin escribir
+# números a mano.
 pv_g      <- vapply(granger_rows, function(d) d$Prob, numeric(1))
-pv_tc_inpc <- grangertest(DLINPC ~ DLTC, order = 8)$`Pr(>F)`[2]
-pv_inpc_ce <- grangertest(DLCETE28 ~ DLINPC, order = 4)$`Pr(>F)`[2]
 
 knitr::kable(
   do.call(rbind, granger_rows),
@@ -289,15 +286,66 @@ es estrictamente bivariada, de modo que ignora la posibilidad de que la
 relación entre inflación y tipo de cambio esté mediada por terceras
 variables --como la tasa de interés--, que es justamente la limitación
 que motiva el enfoque multivariado de la siguiente sección. Tercero, la
-conclusión depende del par de variables que se examine: al aplicar la
-misma prueba con cuatro rezagos, la inflación **sí** resulta causal en el
-sentido de Granger sobre la tasa de los Cetes (valor $p$ de
-`r round(pv_inpc_ce, 4)`), y en el sentido inverso el tipo de cambio
-sobre la inflación se acerca a la significancia con ocho rezagos (valor
-$p$ de `r round(pv_tc_inpc, 4)`). Por eso la práctica recomendable es
-reportar todas las combinaciones y no sólo la que confirma la hipótesis
-de interés; el resto de los pares se puede replicar con el código de
-este capítulo cambiando las variables de `grangertest()`.
+conclusión puede depender del par de variables, del número de rezagos, de la
+muestra y de cómo se calculen los errores estándar. Por eso la práctica
+recomendable es reportar todas las combinaciones y no sólo la que confirma la
+hipótesis de interés. El Cuadro \@ref(tab:GrangerPares) lo hace para los seis
+pares posibles.
+
+```{r GrangerPares, warning=FALSE, message=FALSE}
+source("Diagnostico.R")
+Dg <- ts.intersect(INPC = DLINPC, TC = DLTC, CETE28 = DLCETE28)
+
+p_granger <- function(causa, efecto, p, datos, ...) {
+  grangertest(as.numeric(datos[, causa]), as.numeric(datos[, efecto]),
+              order = p, ...)$`Pr(>F)`[2]
+}
+# Errores estándar robustos a heterocedasticidad
+hc3 <- function(m) sandwich::vcovHC(m, type = "HC3")
+
+pares <- data.frame(causa  = c("INPC", "TC", "INPC", "CETE28", "CETE28", "TC"),
+                    efecto = c("TC", "INPC", "CETE28", "INPC", "TC", "CETE28"))
+Dg_19 <- window(Dg, end = c(2019, 12))
+gr_p  <- t(mapply(function(a, b) c(
+  p_granger(a, b, 4, Dg), p_granger(a, b, 12, Dg),
+  p_granger(a, b, 4, Dg, vcov = hc3), p_granger(a, b, 12, Dg, vcov = hc3),
+  p_granger(a, b, 4, Dg_19), p_granger(a, b, 12, Dg_19)),
+  pares$causa, pares$efecto))
+
+# La lectura que sigue descansa en estos resultados
+stopifnot(all(gr_p[3, 1:2] < 0.05), all(gr_p[3, 3:4] > 0.10),
+          all(gr_p[1, 1:4] > 0.10), all(gr_p[1, 5:6] > 0.05), all(gr_p[1, 5:6] < 0.10),
+          all(gr_p[-3, 1:2] > 0.05),
+          gr_p[5, 4] < 0.05, all(gr_p[5, -4] > 0.10), all(gr_p[-5, 3:4] > 0.05), all(gr_p[-3, 5:6] > 0.05))
+
+ajusta_ancho(knitr::kable(
+  data.frame(d = paste0("$DL", pares$causa, " \\rightarrow DL", pares$efecto, "$"),
+             apply(gr_p, 2, fmt_p)),
+  col.names = c("Dirección", "4 rez.", "12 rez.", "4 rez., robusta",
+                "12 rez., robusta", "4 rez., hasta 2019", "12 rez., hasta 2019"),
+  caption = "Valores $p$ de la prueba de Granger para los seis pares. Las columnas robustas usan errores estándar HC3, válidos con heterocedasticidad.",
+  align = c("l", rep("r", 6)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+Con la prueba usual, el único rechazo consistente es el de la inflación hacia los
+Cetes, un resultado con sentido económico: el banco central ajusta la tasa cuando
+los precios se aceleran. Sin embargo, desaparece al usar errores estándar
+robustos, señal de que descansa en unos cuantos meses muy volátiles. Tampoco es
+tan firme el no rechazo de la inflación hacia el tipo de cambio: con datos hasta
+2019 los valores $p$ bajan a `r fmt_p(gr_p[1, 5])` y `r fmt_p(gr_p[1, 6])`,
+significativos al 10\%. Por último, los Cetes parecen preceder al tipo de cambio con
+la versión robusta y 12 rezagos (`r fmt_p(gr_p[5, 4])`), pero no con 4 rezagos ni con
+la prueba usual.
+
+**Conclusión del ejemplo.** En esta muestra ninguna de las tres variables ayuda
+a predecir a otra de una manera que resista los cambios de rezagos, de muestra y de
+errores estándar. Al hacer muchas pruebas
+además es esperable que alguna rechace por azar: con seis pares y varios
+rezagos, encontrar un valor $p$ menor que 0.05 no es un hallazgo por sí solo.
+Queda una reserva adicional: las series están desestacionalizadas con filtros que
+usan información futura (Capítulo \@ref(cap-estacionarios)), lo que puede
+alterar la estructura de rezagos que esta prueba intenta medir.
 
 ## Definición y representación del Sistema o Modelo de Vectores Autorregresivos (VAR(p))
 
@@ -767,15 +815,15 @@ diagn_fila <- function(nombre, stat, pval) {
 
 knitr::kable(
   rbind(
-    diagn_fila("Corr. serial — $\\chi^2(2)$",
+    diagn_fila("Breusch-Godfrey, 2 rezagos",
                as.numeric(diag_s2$serial$statistic), diag_s2$serial$p.value),
-    diagn_fila("Corr. serial — $\\chi^2(4)$",
+    diagn_fila("Breusch-Godfrey, 4 rezagos",
                as.numeric(diag_s4$serial$statistic), diag_s4$serial$p.value),
-    diagn_fila("Corr. serial — $\\chi^2(6)$",
+    diagn_fila("Breusch-Godfrey, 6 rezagos",
                as.numeric(diag_s6$serial$statistic), diag_s6$serial$p.value),
-    diagn_fila("Normalidad JB — $\\chi^2$",
+    diagn_fila("Jarque-Bera multivariada",
                as.numeric(diag_n$jb.mul$JB$statistic), diag_n$jb.mul$JB$p.value),
-    diagn_fila("ARCH multivariado — $\\chi^2$",
+    diagn_fila("ARCH multivariada, 6 rezagos",
                as.numeric(diag_a$arch.mul$statistic), diag_a$arch.mul$p.value)
   ),
   col.names = c("Prueba", "Estadístico", "p-valor", "Conclusión ($H_0$)"),
@@ -920,6 +968,18 @@ $\mathbf{X}_t$ cada una de las innovaciones pasadas. Por lo que el
 análisis de Impulso-Respuesta cuantifica el efecto de cada una de esas
 matrices en las que hemos descompuesto a $\mathbf{B}(L)$.
 
+Hay una dificultad. Los elementos de $\mathbf{U}_t$ suelen estar
+correlacionados entre sí, de modo que no es realista mover uno y dejar fijos los
+demás. Lo habitual es transformarlos en choques no correlacionados con la
+matriz triangular inferior $\mathbf{P}$ que satisface
+$\mathbf{\Sigma}_{UU} = \mathbf{P}\mathbf{P}'$ (factorización de Cholesky), y
+reportar $\Theta_i = \Psi_i \mathbf{P}$ en lugar de $\Psi_i$. Estas son las
+respuestas *ortogonalizadas*, y son las que calcula por omisión la función
+`irf()`: cada choque tiene el tamaño de una desviación estándar y, en el mes en
+que ocurre, sólo afecta a su propia variable y a las que aparecen después en
+el sistema. Con `ortho = FALSE` se obtienen las $\Psi_i$. En la Sección
+\@ref(sec-recursivo) veremos qué supuesto económico implica ese orden.
+
 **Ejemplo**. Retomando el modelo $VAR(2)$ anteriormente estimado,
 en las siguientes figuras reportamos las gráficas de Impulso-Respuesta
 de la serie $DLTC_t$ ante cambios en los residuales del resto de las
@@ -980,10 +1040,9 @@ debe a los choques que ocurren entre $t+1$ y $t+h$:
 \end{equation}
 
 Los elementos de $\mathbf{U}_t$ están correlacionados entre sí, de modo que
-no podemos atribuir a cada uno una parte de la varianza. Para hacerlo los
-transformamos en choques no correlacionados mediante la factorización de
-Cholesky, $\mathbf{\Sigma}_{UU} = \mathbf{P} \mathbf{P}'$, con $\mathbf{P}$
-triangular inferior. Si definimos $\Theta_i = \Psi_i \mathbf{P}$, la
+no podemos atribuir a cada uno una parte de la varianza. Para hacerlo usamos
+de nuevo los choques no correlacionados que resultan de la factorización de
+Cholesky, $\mathbf{\Sigma}_{UU} = \mathbf{P} \mathbf{P}'$. Si definimos $\Theta_i = \Psi_i \mathbf{P}$, la
 proporción de la varianza del error de pronóstico de la variable $j$ que se
 debe al choque $k$ es:
 
@@ -1301,19 +1360,31 @@ svar_irf <- as.matrix(boot.svar$true$irf[, -1])
 colnames(svar_lo) <- colnames(svar_hi) <- colnames(svar_irf) <- svar_nom
 svar_neg <- which(svar_hi[, "ix"] < 0) - 1
 svar_pos <- which(svar_lo[, "xpi"] > 0) - 1
+# Lista de trimestres para el texto: "4, 6, 7 y 8", o "2 a 12" si son seguidos
+lista_y  <- function(x) {
+  if (length(x) < 2) return(paste(x))
+  if (length(x) > 2 && all(diff(x) == 1)) return(paste(min(x), "a", max(x)))
+  paste(paste(head(x, -1), collapse = ", "), "y", tail(x, 1))
+}
 
 # El mismo sistema desde 1984
 svar_post  <- vars::VAR(window(USA, start = c(1984, 1)), p = 2)
 svar_postB <- t(chol(summary(svar_post)$covres))
 svar_postx <- apply(vars::Phi(svar_post, 8), 3,
                     function(m) (m %*% svar_postB)[1, 3])
+svar_p84   <- vars::VARselect(window(USA, start = c(1984, 1)), lag.max = 8,
+                              type = "const")$selection
+set.seed(1234)
+svar_ic84  <- vars::irf(svar_post, impulse = "i", response = "x", n.ahead = 8,
+                        runs = 300)
 
 stopifnot(svar_raiz < 1, svar_pt < 0.01, svar_bg > 0.05, svar_arch < 0.001,
           svar_jb < 0.001,
           !any(svar_lo[, "ipi"] > 0 | svar_hi[, "ipi"] < 0),
           min(svar_neg) %in% 1:4, max(svar_neg) %in% 8:16,
           min(svar_pos) >= 2, all(svar_irf[2:6, "ipi"] > 0),
-          max(svar_postx[2:9]) > 0, min(svar_postx[2:9]) > 0)
+          min(svar_postx[2:9]) > 0, all(svar_ic84$Lower$i[2:9] < 0),
+          all(svar_ic84$Upper$i[2:9] > 0), svar_p84["SC(n)"] == 2)
 ```
 
 El sistema es estable, pero sus residuales no son ideales. La prueba de
@@ -1328,8 +1399,8 @@ La segunda pregunta se contesta con las bandas de la Figura
 \@ref(fig:fig-svar-irf):
 
 -   Un aumento no anticipado de la tasa de fondos federales reduce la
-    brecha del producto. El efecto es significativo entre los trimestres
-    `r min(svar_neg)` y `r max(svar_neg)` posteriores al choque.
+    brecha del producto. La banda excluye al cero en los trimestres
+    `r lista_y(svar_neg)` posteriores al choque.
 
 -   El mismo choque **no tiene un efecto significativo sobre la
     inflación** en ningún horizonte. La estimación puntual incluso es
@@ -1339,17 +1410,20 @@ La segunda pregunta se contesta con las bandas de la Figura
     información sobre la inflación futura que el VAR no incluye.
 
 -   Un choque de demanda eleva la brecha de inmediato, pero la inflación
-    responde con rezago: su efecto es significativo a partir del
-    trimestre `r min(svar_pos)`.
+    responde con rezago: la banda sólo excluye al cero en los trimestres
+    `r lista_y(svar_pos)`.
 
 **Conclusión del ejemplo.** Con la identificación recursiva, la política
 monetaria afecta a la actividad con rezago y su efecto sobre la inflación
 no se distingue de cero. El resultado depende de tres decisiones que los
 datos no pueden validar por sí solos: el orden de las variables, que el
 sistema contenga la información relevante y que la dinámica sea la misma
-en toda la muestra. Esto último es dudoso: si se estima desde 1984, la
-respuesta puntual de la brecha a un alza de la tasa es positiva durante
-los dos años siguientes, lo contrario de lo que predice la teoría. El
+en toda la muestra, que va de `r start(USA)[1]` a `r end(USA)[1]`. Esto último es
+dudoso. Al estimar desde 1984, con los dos rezagos que elige el criterio de
+Schwarz, el efecto sobre la brecha deja de distinguirse de cero en los ocho
+trimestres siguientes, y su estimación puntual incluso cambia de signo. El
+resultado de la muestra completa proviene, entonces, sobre todo de los años
+anteriores. El
 modelo sirve para mostrar cómo se identifica un choque, pero no basta para
 medir el efecto actual de la política monetaria.
 
@@ -1635,7 +1709,7 @@ Ahora, sea $u_t = P \eta_t$, donde $u_t$ es la innovación del VAR en forma redu
 w_t^* = Q' \eta_t, 
 \end{equation}
 
-donde $Q'$ es una matriz ortogonal cuadrada tal que $Q'Q = QQ' = I_K$ y $u_t = PQ \eta_t = PQw_t^*$. Por lo tanto, cada solución candidata $w_t^*$ consiste en choques no correlacionados con varianza unitaria. Que una de estas soluciones candidatas $w_t^*$ sea una solución admisible para el choque estructural desconocido $w_t$, dado el vector de parámetros en forma reducida, depende de si la matriz de impacto estructural implicado $PQ$ satisface las restricciones de signo mantenidas sobre $B_0^{-1}$. De este modo, solo conservamos las soluciones que satisfagan las restricciones de signo y se descartan las demás. El hecho de repetir este procedimiento nos permite caracterizar el conjunto de todos los modelos estructurales que son consistentes con las restricciones de signo mantenidas y los parámetros en forma reducida. Conocer $PQ$ permite construir todos los coeficientes estructurales de respuesta al impulso que se derivan de las estimaciones de los parámetros en forma reducida. 
+donde $Q'$ es una matriz ortogonal cuadrada tal que $Q'Q = QQ' = I_K$ y $u_t = P \eta_t = PQw_t^*$, porque $\eta_t = Qw_t^*$. Por lo tanto, cada solución candidata $w_t^*$ consiste en choques no correlacionados con varianza unitaria. Que una de estas soluciones candidatas $w_t^*$ sea una solución admisible para el choque estructural desconocido $w_t$, dado el vector de parámetros en forma reducida, depende de si la matriz de impacto estructural implicado $PQ$ satisface las restricciones de signo mantenidas sobre $B_0^{-1}$. De este modo, solo conservamos las soluciones que satisfagan las restricciones de signo y se descartan las demás. El hecho de repetir este procedimiento nos permite caracterizar el conjunto de todos los modelos estructurales que son consistentes con las restricciones de signo mantenidas y los parámetros en forma reducida. Conocer $PQ$ permite construir todos los coeficientes estructurales de respuesta al impulso que se derivan de las estimaciones de los parámetros en forma reducida. 
 
 Los dos enfoques comunes para construir las matrices ortogonales $Q$ están basados en: 
 
@@ -1868,23 +1942,56 @@ Verosimilitud de la ecuación: \begin{equation}
     \Delta \mathbf{Y}_t + \Gamma \boldsymbol{\beta}' \mathbf{Y}_{t-1} = \sum_{j=1}^{p-1} \mathbf{A}^*_j \Delta \mathbf{Y}_{t-j} + \mathbf{D}_t + \mathbf{U}_t
 \end{equation}
 
-Donde una vez estimado el sistema: \begin{equation}
+La estimación se reduce a un problema de valores propios. Primero se elimina la
+dinámica de corto plazo: se regresan $\Delta \mathbf{Y}_t$ y
+$\mathbf{Y}_{t-1}$ sobre los rezagos $\Delta \mathbf{Y}_{t-j}$ y los términos
+determinísticos, y se guardan los residuales, $\mathbf{R}_{0t}$ y
+$\mathbf{R}_{1t}$. Con sus matrices de productos cruzados,
+$\mathbf{S}_{ij} = T^{-1} \sum_t \mathbf{R}_{it} \mathbf{R}_{jt}'$, se resuelve:
+
+\begin{equation}
+    \left| \lambda \mathbf{S}_{11} - \mathbf{S}_{10} \mathbf{S}_{00}^{-1} \mathbf{S}_{01} \right| = 0
+    (\#eq:JohEigen)
+\end{equation}
+
+Las soluciones, ordenadas de mayor a menor,
+$1 > \hat{\lambda}_1 \geq \ldots \geq \hat{\lambda}_k \geq 0$, son
+correlaciones canónicas al cuadrado: cada una mide qué tan relacionada está una
+combinación de los niveles rezagados con los cambios de las series. Si una
+combinación $v_i' \mathbf{Y}_{t-1}$ es estacionaria ayuda a predecir los cambios
+y su $\hat{\lambda}_i$ es claramente mayor que cero; si no lo es, el valor
+poblacional es cero. Los vectores propios asociados con los $r$ valores
+mayores forman la matriz estimada:
+
+\begin{equation}
     \boldsymbol{\beta} = [v_1, v_2, \ldots, v_r]
 \end{equation}
 
-Cada $v_i$, $i = 1, 2, \ldots, r$ es un vector propio que está asociado
-con los $r$ valores propios positivos, mismos que están asociados con la
-prueba de hipótesis de cointegración. Dicha hipótesis está basada en dos
-estadísticas con las que se determina el rango $r$ de $\Pi$:
+El rango de $\Pi$ es igual al número de valores propios distintos de cero. Para
+determinarlo hay dos estadísticas:
 
-1.  Prueba de la Traza: $H_0 :$ existen **a lo más** $r$ valores propios
-    positivos, es decir, a lo más $r$ relaciones de largo plazo
-    estacionarias. La hipótesis alternativa es que existen más de $r$.
+1.  Prueba de la Traza: $H_0 :$ existen **a lo más** $r$ relaciones de largo
+    plazo estacionarias, contra la alternativa de que existen más de $r$.
+
+    \begin{equation}
+        \lambda_{traza}(r) = - T \sum_{i = r+1}^{k} ln(1 - \hat{\lambda}_i)
+        (\#eq:JohTraza)
+    \end{equation}
 
 2.  Prueba del valor propio máximo o $\lambda_{max}$: $H_0 :$ existen
-    $r$ valores propios positivos, es decir, $r$ relaciones de largo
-    plazo estacionarias. La hipótesis alternativa es que existen
-    $r + 1$.
+    $r$ relaciones de largo plazo estacionarias, contra la alternativa de que
+    existen $r + 1$.
+
+    \begin{equation}
+        \lambda_{max}(r) = - T \, ln(1 - \hat{\lambda}_{r+1})
+        (\#eq:JohMax)
+    \end{equation}
+
+Si los valores propios que se suponen nulos en verdad lo son, ambas estadísticas
+son pequeñas; valores grandes llevan a rechazar. Su distribución no es $\chi^2$,
+porque los regresores tienen raíces unitarias: depende de $k - r$ y de los
+componentes determinísticos incluidos, por lo que se usan valores críticos
+tabulados para cada caso.
 
 Ambas pruebas se aplican de forma secuencial: se comienza con $r = 0$ y,
 mientras la hipótesis nula se rechace, se aumenta $r$ en una unidad. El
@@ -2489,9 +2596,33 @@ en cada periodo. La prueba de la traza encuentra cointegración en ambos
 `r s_1$cv`), con coeficientes de `r round(s_1$b, 2)` y
 `r round(s_2$b, 2)`.
 
+```{r petroSens, include=FALSE}
+tr_K <- function(x) sapply(2:6, function(K)
+  ca.jo(x, type = "trace", ecdet = "const", K = K, spec = "longrun")@teststat[2])
+trK_1 <- tr_K(window(lpetro, end = c(2010, 12)))
+trK_2 <- tr_K(window(lpetro, start = c(2011, 1)))
+trK_0 <- tr_K(lpetro)
+p_exow <- function(x) alrtest(ca.jo(x, type = "trace", ecdet = "const", K = p_petro,
+  spec = "longrun"), A = matrix(c(0, 1)), r = 1)@pval[1]
+exo_s <- c(p_exow(window(lpetro, end = c(2010, 12))),
+           p_exow(window(lpetro, start = c(2011, 1))))
+stopifnot(all(trK_0 > s_1$cv), all(trK_1 > s_1$cv), all(trK_2[1:2] > s_2$cv),
+          all(trK_2[3:5] < s_2$cv), all(exo_s > 0.10), p_petro == 3)
+```
+
+La evidencia no es igual de fuerte en los dos periodos. Hasta 2010 la prueba
+rechaza con cualquier número de rezagos entre 2 y 6, igual que con la muestra
+completa. Desde 2011 rechaza con 2 y con 3 rezagos, que es el orden que elige el
+criterio de Akaike, pero no con 4, 5 o 6 (la estadística baja hasta
+`r round(min(trK_2), 1)`). Tampoco se puede precisar qué precio se ajusta: en
+ninguna de las submuestras se rechaza que el WTI sea débilmente exógeno
+(valores $p$ de `r fmt_p(exo_s[1])` y `r fmt_p(exo_s[2])`).
+
 **Conclusión del ejemplo.** Los precios del WTI y del Brent están
 cointegrados. Lo sostienen la teoría, dos metodologías distintas,
-residuales sin autocorrelación y dos submuestras. De aquí se desprenden
+residuales sin autocorrelación y las dos submuestras, aunque en la más reciente
+el resultado depende del número de rezagos. Lo que los datos no permiten afirmar
+con seguridad es cuál de los dos precios corrige las diferencias. De aquí se desprenden
 tres enseñanzas:
 
 - *Dos series impredecibles pueden tener una relación predecible.* No
@@ -2598,18 +2729,35 @@ ARDL.
 
 Consideremos la siguiente ecuación: 
 \begin{equation}
-    Y_t = \alpha + \delta X_t + \gamma Z_t + U_t
+    Y_t = \theta_0 + \theta_X X_t + \theta_Z Z_t + U_t
     (\#eq:EqARDL)
 \end{equation}
 
-Dada la ecuación \@ref(eq:EqARDL) podemos establecer su forma de
-mecanismo corrector de errores en forma ARDL dada por: \begin{eqnarray*}
-    \Delta Y_t & = & \alpha + \sum_{i = 1}^p \beta_i \Delta Y_{t-i} + \sum_{i = 1}^p \delta_i \Delta X_{t-i} + \sum_{i = 1}^p \gamma_i \Delta Z_{t-i} \\ 
-    &  & + \lambda_1 Y_{t-1} + \lambda_2 X_{t-1} + \lambda_3 Z_{t-1} + U_t
-\end{eqnarray*}
+que describe la relación de largo plazo, por lo que $\theta_X$ y $\theta_Z$ son
+los efectos de largo plazo. Dada la ecuación \@ref(eq:EqARDL) podemos establecer su forma de
+mecanismo corrector de errores en forma ARDL dada por:
 
-Donde los coeficientes $\beta_i$, $\delta_i$, $\gamma_i$ representan la
-dinámica de corto plazo y las $\lambda$'s la dinámica de largo plazo.
+\begin{eqnarray}
+    \Delta Y_t & = & \alpha + \sum_{i = 1}^{p-1} \beta_i \Delta Y_{t-i} + \sum_{i = 0}^{q_1-1} \delta_i \Delta X_{t-i} + \sum_{i = 0}^{q_2-1} \gamma_i \Delta Z_{t-i} \nonumber \\
+    &  & + \lambda_1 Y_{t-1} + \lambda_2 X_{t-1} + \lambda_3 Z_{t-1} + V_t
+    (\#eq:UECM)
+\end{eqnarray}
+
+Donde $V_t$ es un ruido blanco. Hay dos detalles importantes. Las sumas de los
+regresores empiezan en $i = 0$: los cambios de $X_t$ y $Z_t$ pueden afectar a
+$Y_t$ en el mismo periodo. Y cada variable tiene su propio número de rezagos,
+$p$, $q_1$ y $q_2$. Los coeficientes $\beta_i$, $\delta_i$ y $\gamma_i$ representan
+la dinámica de corto plazo y las $\lambda$'s, la de largo plazo. En el
+equilibrio todas las diferencias son cero, de modo que los efectos de largo plazo
+se recuperan como:
+
+\begin{equation}
+    \theta_X = - \frac{\lambda_2}{\lambda_1}, \qquad \theta_Z = - \frac{\lambda_3}{\lambda_1}
+\end{equation}
+
+El coeficiente $\lambda_1$ mide la velocidad de ajuste. Para que las desviaciones
+se corrijan debe ser negativo y mayor que $-2$; entre $-1$ y $0$ el regreso al
+equilibrio es gradual y sin oscilaciones, si omitimos la dinámica de corto plazo.
 
 La hipótesis nula de la prueba de límites (*bounds test*) de Pesaran,
 Shin y Smith [-@pesaranshinsmith2001] es **conjunta**:
@@ -2621,17 +2769,28 @@ Smith [-@pesaranshinsmith2001] tabulan dos conjuntos de valores críticos
 --una cota inferior, que supone que todas las variables son $I(0)$, y una
 cota superior, que supone que todas son $I(1)$--. Si la estadística
 excede la cota superior, se concluye que existe relación de largo plazo;
-si queda por debajo de la cota inferior, se concluye que no existe; y si
+si queda por debajo de la cota inferior, no se rechaza que no exista; y si
 cae entre ambas cotas, el resultado es inconcluso sin información
 adicional sobre el orden de integración de las series.
 
+Hay que hacer dos precisiones. La hipótesis nula depende de cómo se traten los
+términos determinísticos: si la constante forma parte de la relación de largo
+plazo (el *caso 2* de los autores), la restricción conjunta incluye también que
+la constante sea cero, y si queda fuera (el *caso 3*), sólo a las $\lambda$'s.
+Además, rechazar con la prueba $F$ no basta. El rechazo puede deberse sólo a
+$\lambda_2$ o a $\lambda_3$ mientras que $\lambda_1 = 0$, en cuyo caso $Y_t$ no
+regresa a ningún equilibrio. Para descartar esa situación, llamada *degenerada*,
+se aplica una **prueba $t$ de límites** a $H_0 : \lambda_1 = 0$, que tampoco
+sigue la distribución $t$ usual y tiene sus propias cotas.
+
 En la práctica estimamos una especificación con rezagos distribuidos:
 \begin{equation}
-    Y_t = \alpha + \sum_{i = 1}^p \beta_i Y_{t-i} + \sum_{i = 1}^p \delta_i X_{t-i} + \sum_{i = 1}^p \gamma_i Z_{t-i} + U_t
+    Y_t = \alpha + \sum_{i = 1}^{p} a_i Y_{t-i} + \sum_{i = 0}^{q_1} b_i X_{t-i} + \sum_{i = 0}^{q_2} c_i Z_{t-i} + V_t
 \end{equation}
 
-Además de verificar si las series involucradas son estacionarias y
-decidir el número de rezagos $p$ mediante criterios de información.
+que es un $ARDL(p, q_1, q_2)$ y equivale algebraicamente a la ecuación
+\@ref(eq:UECM). Además hay que verificar que ninguna serie sea $I(2)$ y decidir
+los órdenes $p$, $q_1$ y $q_2$ mediante criterios de información.
 
 ### Ejemplo
 
@@ -2738,8 +2897,8 @@ BestMod <- models$best_model
 ```
 
 El orden seleccionado es un
-$ARDL(`r paste(models$best_order, collapse = ", ")`)$: tres rezagos de
-`LRM`, uno de `LRY`, tres de `IBO` y dos de `IDE`. El Cuadro
+$ARDL(`r paste(models$best_order, collapse = ", ")`)$, donde los números son, en
+ese orden, los rezagos de `LRM`, `LRY`, `IBO` e `IDE`. El Cuadro
 \@ref(tab:ARDLest) reporta los coeficientes estimados de esa
 especificación.
 
@@ -2800,14 +2959,16 @@ knitr::kable(
 
 ```
 
-El coeficiente del término de corrección de error es negativo y
-altamente significativo (`ect` $=$
-`r round(coef(RECM_BestMod)["ect"], 4)`), lo que indica que
-aproximadamente el 42\% de la desviación respecto de la relación de
-largo plazo se corrige cada trimestre. Su signo negativo es la condición
-que garantiza que el sistema regrese al equilibrio: si en un trimestre la
+El coeficiente del término de corrección de error es
+`r round(coef(RECM_BestMod)["ect"], 4)`, lo que indica que
+aproximadamente el `r round(-100*coef(RECM_BestMod)["ect"])`\% de la desviación
+respecto de la relación de largo plazo se corrige cada trimestre. Como está entre
+$-1$ y $0$, el regreso es gradual: si en un trimestre la
 demanda de dinero está por encima de su nivel de largo plazo, en los
-trimestres siguientes tenderá a caer.
+trimestres siguientes tenderá a caer. El valor $p$ que aparece en el cuadro para
+este término **no debe usarse** para decidir si es significativo: se
+calculó con la distribución $t$ usual, que no es válida cuando no hay
+relación de largo plazo. Lo correcto es la prueba $t$ de límites del siguiente paso.
 
 **5. Prueba de límites (*bounds test*).** Antes de interpretar la
 relación de largo plazo debemos verificar que exista.
@@ -2825,7 +2986,21 @@ La estadística $F$ de la prueba es
 `r round(bt$p.value, 4)`, por lo que se rechaza la hipótesis nula de
 ausencia de relación de nivel: la estadística supera la cota superior de
 los valores críticos de Pesaran, Shin y Smith [-@pesaranshinsmith2001]
-para $k = 3$ regresores. Existe, por lo tanto, evidencia de una relación
+para $k = 3$ regresores.
+
+Falta descartar el caso degenerado con la prueba $t$, que está disponible para
+el caso 3:
+
+```{r ARDLt, warning=FALSE}
+bt_t <- bounds_t_test(UECM_BestMod, case = 3)
+stopifnot(bt_t$p.value < 0.05, coef(RECM_BestMod)["ect"] > -1,
+          coef(RECM_BestMod)["ect"] < 0)
+bt_t
+```
+
+La estadística es `r round(as.numeric(bt_t$statistic), 2)`, con un valor $p$ de
+`r fmt_p(as.numeric(bt_t$p.value))`. También se rechaza, aunque el valor $p$ es mucho
+mayor que el que sugería el cuadro anterior. Existe, por lo tanto, evidencia de una relación
 de largo plazo entre la demanda de dinero, el ingreso real y las dos
 tasas de interés, y tiene sentido calcular los multiplicadores de largo
 plazo.
@@ -3287,6 +3462,17 @@ F A^2 + G A + H = 0,
 \quad \quad
 F A P + F P S + G P + M = 0
 (\#eq:Sol)
+\end{equation}
+
+La primera ecuación es cuadrática en $A$ y tiene varias soluciones; se elige la
+estable, es decir, aquella en la que todos los valores propios de $A$ son menores
+que 1 en módulo. Falta un detalle. El filtro que veremos supone que
+$\varepsilon_t = P \eta_t$ no está autocorrelacionado, lo que sólo se cumple si
+$S = 0$. Cuando los choques tienen persistencia, se agregan al vector de estados,
+con lo que las perturbaciones restantes, $\gamma_t$, sí son independientes:
+
+\begin{equation}
+\begin{bmatrix} X_t \\ \eta_t \end{bmatrix} = \begin{bmatrix} A & PS \\ 0 & S \end{bmatrix} \begin{bmatrix} X_{t-1} \\ \eta_{t-1} \end{bmatrix} + \begin{bmatrix} P \\ I \end{bmatrix} \gamma_t
 \end{equation}
 
 De esta forma, obtenemos nuestro modelo en la *Forma Estado-Espacio*.

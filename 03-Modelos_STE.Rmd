@@ -275,9 +275,18 @@ ruido blanco*, si este tiene las siguientes propiedades:
 
 En otras palabras, un proceso $U_t$ es un ruido blanco si su valor
 esperado (promedio) es cero (0), tiene una varianza finita y constante,
-y además no le importa la historia pasada. Así, su valor presente no se
-ve influenciado por sus valores pasados, no importando respecto de qué
-período se tome referencia.
+y no está correlacionado con su historia pasada: conocer sus valores
+anteriores no ayuda a predecir su valor presente con una función lineal, no
+importando respecto de qué período se tome referencia.
+
+Ausencia de correlación no es lo mismo que independencia. Un ruido blanco
+puede tener, por ejemplo, una varianza que dependa de los choques pasados,
+como veremos en el Capítulo \@ref(cap-volatilidad). Si además las $U_t$ son
+independientes e idénticamente distribuidas se habla de **ruido blanco
+independiente**, y si también son normales, de **ruido blanco gaussiano**.
+Existe un caso intermedio, la **diferencia de martingala**, en el que
+$\mathbb{E}[U_t | U_{t-1}, U_{t-2}, \ldots] = 0$: la media no puede predecirse
+con ninguna función del pasado, aunque la varianza sí.
 
 En apariencia, por sus propiedades, este proceso es débilmente
 estacionario --o simplemente, estacionario--. Todas las variables
@@ -338,7 +347,7 @@ En cuanto a la varianza:
 \end{eqnarray}
 
 Lo anterior, dado que hemos supuesto que en la caminata aleatoria todas
-las variables aleatorias son independientes, es decir,
+las variables aleatorias son independientes, lo que implica que
 $Cov[U_t,U_s] = E[U_t \cdot U_s] = 0$. Por su parte, la covarianza del
 proceso estocástico se puede ver como:
 
@@ -489,8 +498,10 @@ $\pm 2/\sqrt{T}$.
 Dos advertencias sobre esa banda, que en la práctica se pasan por alto
 con frecuencia. La primera es que se construye **bajo la hipótesis nula**
 de ausencia de autocorrelación; si la serie realmente está
-autocorrelacionada, la varianza de $\hat{\rho}(\tau)$ es mayor y la banda
-subestima la incertidumbre. La segunda es que se trata de un intervalo
+autocorrelacionada, la varianza de $\hat{\rho}(\tau)$ es otra y la banda ya
+no mide la incertidumbre. El efecto no va siempre en el mismo sentido: en un
+$AR(1)$ persistente, por ejemplo, la varianza es menor que $1/T$ en el primer
+rezago y mayor en los rezagos altos. La segunda es que se trata de un intervalo
 *puntual*, coeficiente por coeficiente: al inspeccionar simultáneamente
 veinte o cuarenta rezagos, es esperable que algunos crucen la banda por
 azar. Ése es precisamente el motivo por el que se recurre a las pruebas
@@ -582,9 +593,14 @@ ventajas:
     mensuales--, mientras que $Q$, $Q^*$ y $LM$ examinan de una vez el
     bloque completo de los primeros $m$ rezagos;
 
-2.  Siguen siendo válidas cuando entre los regresores hay rezagos de la
+2.  Pueden usarse cuando entre los regresores hay rezagos de la
     variable dependiente, que es la situación normal en series de
-    tiempo. En ese caso la Durbin - Watson está sesgada hacia el valor 2
+    tiempo, con una diferencia importante. La prueba $LM$ es válida sin
+    cambios, porque incluye los regresores originales. Las estadísticas
+    $Q$ y $Q^*$ lo son para los residuales de un modelo $ARMA(p, q)$ si se
+    descuentan los parámetros estimados, es decir, si se usan $m - p - q$
+    grados de libertad; con otros regresores su distribución deja de ser
+    exactamente $\chi^2$ y es preferible la $LM$. En cambio, con rezagos de la dependiente la Durbin - Watson está sesgada hacia el valor 2
     --es decir, hacia no detectar autocorrelación-- y deja de ser
     utilizable, y
 
@@ -634,15 +650,18 @@ anchas. En tales casos se ubican los datos financieros.
 
 Usando el valor de las estadísticas para medir el sesgo y la curtosis,
 $S$ y $K$, respectivamente, Jarque y Bera [-@jarquebera1980] propusieron una prueba
-de normalidad, la cual puede ser aplicada a series de tiempo en niveles
-o en diferencias indistintamente. Dicha prueba se expresa como:
+de normalidad. Dicha prueba se expresa como:
 \begin{equation}
     JB = \frac{T}{6} \left(\hat{S}^2 + \frac{1}{4} (\hat{K} - 3)^2 \right)
     (\#eq:eqautocorr8)
 \end{equation}
 
-La cual tiene una distribución $\chi^2$ con $2$ grados de libertad y
-donde $T$ es el tamaño de la muestra. La hipótesis de que las
+La cual tiene, en muestras grandes, una distribución $\chi^2$ con $2$ grados
+de libertad y donde $T$ es el tamaño de la muestra. Ese resultado supone que
+las observaciones son independientes, por lo que la prueba se aplica
+propiamente a los residuales de un modelo bien especificado. Aplicada a una
+serie autocorrelacionada, y más aún a una no estacionaria en niveles, sus
+valores críticos dejan de ser confiables y sólo sirve como descripción. La hipótesis de que las
 observaciones están distribuidas de forma normal se rechaza si el valor
 de la estadística de prueba es más grande que los correspondientes
 valores críticos en tablas.
@@ -1550,11 +1569,10 @@ expresión:
 \end{eqnarray*}
 
 Ahora, podemos agrupar todos los términos en función del exponente
-asociado al operador rezago $L$. La siguiente es una solución particular
-y es una de las múltiples que podrían existir que cumpla con la ecuación
-\@ref(eq:InvAlpha). Sin embargo, para efectos del análisis, sólo
-necesitamos una de esas soluciones. Utilizaremos las siguientes
-condiciones que deben cumplirse en una de las posibles soluciones:
+asociado al operador rezago $L$. Para que se cumpla la ecuación
+\@ref(eq:InvAlpha), el coeficiente de cada potencia de $L$ debe ser igual en
+ambos lados: 1 en $L^0$ y cero en todas las demás. Esto determina los valores
+de $\psi_j$ de forma única:
 \begin{eqnarray*}
   L^0 & : & \Rightarrow \psi_0 = 1 \\
   L^1 & : & \psi_1 - a_1 \psi_0 = 0 \Rightarrow \psi_1 = a_1 \\
@@ -2956,9 +2974,15 @@ este modelo para discutir, pero lo planteado en esta sección es
 igualmente aplicable en cualquier otro caso como aquellos modelos que
 incluyen variables exógenas-- existen diversas formas de estimar los
 parámetros $a_i$ y $b_i$: i) por máxima verosimilitud y ii) por mínimos
-cuadrados ordinarios. El primer caso requiere que conozcamos la
-distribución del proceso aleatorio $U_t$. El segundo, por el contrario,
-no requiere el mismo supuesto. No obstante, en este libro utilizaremos
+cuadrados. Un AR puro puede estimarse por mínimos cuadrados ordinarios,
+porque sus regresores son observables. Cuando hay términos de medias móviles
+eso no es posible, ya que los choques $U_{t-i}$ no se observan: se minimiza
+numéricamente la suma de cuadrados de los residuales calculados de forma
+recursiva a partir de valores iniciales, un método conocido como suma de
+cuadrados condicional (CSS). La máxima verosimilitud requiere suponer una
+distribución para $U_t$, usualmente la normal; si ese supuesto no se cumple,
+los estimadores siguen siendo consistentes en condiciones generales y se
+interpretan como de *cuasi-máxima verosimilitud*. En general, en este libro utilizaremos
 el método de máxima verosimilitud.
 
 Otra duda que debe quedar hasta el momento es ¿cómo determinar el orden
@@ -2990,7 +3014,13 @@ Los criterios de información más comunes son los siguientes:
 Donde $\hat{U}_t^{(p)}$ son los residuales estimados mediante un proceso
 ARIMA y $m$ es el número de parámetros estimados: $m = p + q + 1$ (los $p$
 coeficientes autorregresivos, los $q$ de medias móviles y el término
-constante; asumimos $d = 0$). Una propiedad que no se debe perder de
+constante; asumimos $d = 0$). Los programas suelen reportar otra escala. R
+calcula $AIC = -2\ell + 2m$, donde $\ell$ es la log-verosimilitud y $m$
+incluye también a la varianza; con errores normales equivale, salvo
+constantes, a multiplicar la expresión anterior por $T$. El orden de los
+modelos es el mismo, pero las reglas sobre qué diferencia es pequeña se
+refieren a esta segunda escala, que es la de los cuadros del libro. Una
+propiedad que no se debe perder de
 vista es que los criterios de información cumplen la siguiente relación:
 \begin{equation}
     orden(SC) \leq orden(HQ) \leq orden(AIC)
@@ -3404,8 +3434,8 @@ stopifnot(which.min(g_s$AIC) == 1, which.max(head(g_s$LB, 5)) == 1)
 **Pasos 3 y 4. Admisibilidad y diagnóstico.** El Cuadro
 \@ref(tab:SARIMAdiag) reporta el diagnóstico del modelo y, como
 referencia, el de otros tres: el $ARMA(6, 6)$ que eligió el AIC en la
-sección anterior; un SARIMA con una ventana corta de pulsos, sólo de
-marzo a julio de 2020; y el mismo modelo seleccionado, pero estimado con
+sección anterior; el SARIMA seleccionado, pero con una ventana corta de
+pulsos, sólo de marzo a julio de 2020; y el mismo modelo seleccionado, pero estimado con
 datos hasta diciembre de 2019. La Figura \@ref(fig:SARIMAres) muestra los
 residuales del modelo seleccionado.
 
@@ -3414,7 +3444,7 @@ ARMA66 <- arima(DLPax_Nal, order = c(6, 0, 6), xreg = xreg_todo,
                 method = "ML")
 
 # Ventana corta: 2009 y marzo a julio de 2020 (primeras siete columnas)
-SAR_corto <- est_sarima(LPax_Nal, c(1, 1, 0), c(0, 1, 1), PULSOS[, 1:7])
+SAR_corto <- est_sarima(LPax_Nal, ord_s, est_s, PULSOS[, 1:7])
 
 # Mismo modelo sin la pandemia: enero de 2000 a diciembre de 2019
 LPax_pre <- window(LPax_Nal, end = c(2019, 12))
@@ -3434,7 +3464,7 @@ pruebas <- function(m) c(ljung_box(m, 24), ljung_box(m, 36),
                          jarque_bera(residuales(m))[["p"]], arch_lm(m))
 stopifnot(all(pruebas(SAR_Nal) > 0.05), all(pruebas(SAR_pre) > 0.05),
           pruebas(SAR_corto)[1] > 0.05, all(pruebas(SAR_corto)[3:4] < 0.001),
-          all(pruebas(ARMA66) < 0.05), SAR_corto$coef["ar1"] > 0)
+          all(pruebas(ARMA66) < 0.05))
 r1_pre <- acf(as.numeric(W_nal), plot = FALSE)$acf[2]
 air_pre <- est_sarima(LPax_pre, c(0, 1, 1), c(0, 1, 1),
                       PULSOS[seq_along(LPax_pre), 1:2])
@@ -3455,14 +3485,39 @@ correlograma nos llevó cerca, y la comparación sistemática con el
 diagnóstico terminó el trabajo.
 
 ¿Por qué trece meses de pulsos y no cinco? El renglón de la ventana corta
-lo explica. Ese modelo pasa la prueba de Ljung-Box y podríamos habernos
-detenido ahí, pero dos indicios lo delatan. Rechaza la normalidad y la
-ausencia de efectos ARCH, y su coeficiente autorregresivo es positivo
-(`r round(SAR_corto$coef["ar1"], 2)`), cuando en los datos anteriores a la
-pandemia la primera autocorrelación es negativa (`r round(r1_pre, 2)`).
-Entre sus residuales más grandes están los de la recuperación, como el de
-septiembre de 2020: el modelo confundía la recuperación con la dinámica
-normal de la serie. Una vez más, los atípicos enmascaraban el problema.
+da la primera pista. Ese modelo pasa la prueba de Ljung-Box y podríamos
+habernos detenido ahí, pero rechaza con claridad la normalidad y la ausencia
+de efectos ARCH: quedan residuales muy grandes, los de una recuperación que
+no terminó en julio de 2020. Para no elegir la ventana a conveniencia, el
+Cuadro \@ref(tab:SARIMAvent) repite la estimación con ventanas de distinta
+longitud, todas a partir de marzo de 2020 y con los mismos órdenes.
+
+```{r SARIMAvent, cache=TRUE, cache.extra=tools::md5sum(c("BD/Base_Transporte.xlsx", "Diagnostico.R")), warning=FALSE, message=FALSE}
+largos <- c(5, 7, 9, 11, 12, 13, 14, 16, 18)
+P_ext  <- sapply(0:17, function(j)
+  pulso(2020 + (2 + j) %/% 12, (2 + j) %% 12 + 1, LPax_Nal))
+colnames(P_ext) <- paste0("V_", 1:18)
+vent <- t(sapply(largos, function(k) {
+  m <- est_sarima(LPax_Nal, ord_s, est_s, cbind(PULSOS[, 1:2], P_ext[, 1:k]))
+  pruebas(m)[c(1, 3, 4)]
+}))
+stopifnot(all(vent[, 1] > 0.05), all(vent[largos <= 11, 2:3] < 0.05),
+          all(vent[largos >= 12, 2:3] > 0.05))
+
+knitr::kable(
+  data.frame(k = largos, apply(vent, 2, fmt_p)),
+  col.names = c("Meses con pulso", "$Q(24)$", "$JB$", "ARCH(12)"),
+  caption = "Diagnóstico del SARIMA seleccionado según el número de meses con pulso, a partir de marzo de 2020. Valores $p$.",
+  align = c("c", rep("r", 3)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+El patrón es nítido. Con 11 meses o menos, los residuales no son normales y
+tienen efectos ARCH; con 12 o más, desaparecen ambos problemas, y agregar otros
+no cambia la conclusión. Trece meses, un año completo contado de marzo a marzo,
+es una elección razonable y el resultado no depende de ella. Obsérvese que la
+prueba de Ljung-Box no habría detectado el problema en ningún caso: una vez
+más, hay que mirar todo el diagnóstico.
 
 ```{r PulsosPand, echo=FALSE, fig.cap = "Pasajeros en vuelos nacionales durante el primer año de la pandemia: diferencia porcentual respecto de lo que habría ocurrido según el modelo ARIMA estacional", fig.align='center', fig.height=3.5}
 b_p <- SAR_Nal$coef[grep("^P_202", names(SAR_Nal$coef))]
@@ -3547,7 +3602,9 @@ observó) y $\mathbb{E}_t[X_{t+j}]$ es el pronóstico calculado en el paso
 previo si $j > 0$.
 
 2. $\mathbb{E}_t[U_{t+j}] = \hat{U}_{t+j}$ si $j \leq 0$ (el residual ya
-es conocido) y $\mathbb{E}_t[U_{t+j}] = 0$ si $j > 0$.
+es conocido) y $\mathbb{E}_t[U_{t+j}] = 0$ si $j > 0$ (esto supone que
+$U_t$ es una diferencia de martingala; si sólo es ruido blanco, la expresión
+que obtenemos es el mejor pronóstico *lineal*).
 
 Nótese que los términos de medias móviles **no** desaparecen del
 pronóstico de manera automática: sólo se anulan los errores futuros. En
@@ -3605,7 +3662,9 @@ eligió el AIC-- sobre la serie en diferencias logarítmicas que, además de
 las dummies estacionales, incorpora variables dummy para los meses
 atípicos de la pandemia de COVID-19 (marzo, abril, junio y julio de 2020,
 y marzo de 2021); el pronóstico de la tasa de crecimiento se acumula
-después sobre el último nivel observado de la serie.
+después sobre el último nivel observado de la serie. Lo usamos sólo para
+ilustrar el procedimiento: ya vimos que este modelo no supera el
+diagnóstico y que su estimación no convergió.
 
 ```{r fig417, warning=FALSE, message=FALSE, fig.cap = "Pronóstico de la serie $PaxNal_t$ a partir de un ARMA(6,6) en diferencias logarítmicas", fig.align='center'}
 
@@ -4033,12 +4092,15 @@ Existen múltiples enfoques para la desestacionalización de series.
 Algunos modelos, por ejemplo, pueden estar basados en modelos ARIMA como
 un conjunto de dummies. No obstante, el caso particular que
 discutiremos en este libro estará basado en un modelo ARIMA de la
-serie. Este enfoque está basado en el modelo X11 de la oficina del censo
-de Estados Unidos (Census Bureau) el cual es conocido como el modelo
+serie. Este enfoque es el del programa de la oficina del censo
+de Estados Unidos (Census Bureau) conocido como
 X13-ARIMA-SEATS.^[La información y material respecto del modelo está disponible en la dirección <https://www.census.gov/srd/www/x13as/>.]
-El modelo X13-ARIMA-SEATS es, como su nombre lo indica, la combinación
-de un modelo ARIMA con componentes estacionales (por la traducción
-literal de la palabra: seasonal).
+El programa ofrece dos métodos para extraer el componente estacional, y ambos
+parten de un modelo ARIMA estacional. **X-11** aplica una sucesión de filtros
+de medias móviles. **SEATS**, siglas en inglés de *extracción de señales en
+series de tiempo ARIMA*, obtiene los filtros a partir del propio modelo ARIMA
+estimado. La función `seas()` del paquete `seasonal`, que usaremos aquí,
+emplea SEATS a menos que se le indique lo contrario.
 
 Los modelos ARIMA estacionales son los que estudiamos en la Sección
 \@ref(sec-sarima), y su forma general es la ecuación
@@ -4054,14 +4116,14 @@ al final de la muestra.
 
 Si bien es cierto que existen otras formas de modelar la
 desestacionalización, como la modelación en diferencias con dummies para
-identificar ciertos patrones regulares, en los algoritmos disponibles
-como el X11 o X13-ARIMA-SEATS se emplea la formulación de la ecuación
+identificar ciertos patrones regulares, en X13-ARIMA-SEATS el modelo
+estimado tiene la forma de la ecuación
 \@ref(eq:ARIMAseas). A continuación, implementaremos la
 desestacionalización de una serie.
 
 Como ejemplo utilizaremos la serie del Índice Nacional de Precios al
 Consumidor
-(INPC).^[Las definiciones de las variables empleadas son: INPC: Índice Nacional de Precios al Consumidor (2QJul2018 = 100); TC: Tipo de Cambio FIX; CETE28: Tasa de rendimiento promedio mensual de los Cetes 28, en por ciento anual; IGAE: Indicador Global de la Actividad Económica (2013 = 100); IPI: Industrial Production Index (2012 = 100).] Podemos ver que la serie original del INPC y su ajuste estacional bajo
+(INPC).^[Las definiciones de las variables empleadas son: INPC: Índice Nacional de Precios al Consumidor (2QJul2018 = 100); TC: Tipo de Cambio FIX; CETE28: Tasa de rendimiento promedio mensual de los Cetes 28, en por ciento anual; IGAE: Indicador Global de la Actividad Económica (2018 = 100); IPI: Industrial Production Index de Estados Unidos (2017 = 100). Fuentes: INEGI para el INPC y el IGAE; Banco de México (series SF43718 y SF43936) para el tipo de cambio y los Cetes, en promedios mensuales; Reserva Federal, a través de FRED (serie INDPRO), para el IPI.] Podemos ver que la serie original del INPC y su ajuste estacional bajo
 una metodología X13-ARIMA-SEATS son como se muestra en la Figura
 \@ref(fig:fig51).
 
@@ -4136,8 +4198,68 @@ versión desestacionalizada:
 - Índice Nacional de Precios al Consumidor (base 2QJul2018 = 100), $INPC_t$.
 - Tipo de Cambio FIX, $TC_t$
 - Tasa de rendimiento promedio mensual de los Cetes 28, en por ciento anual, $CETE28_t$
-- Indicador global de la actividad económica (base 2013 = 100), $IGAE_t$
-- Industrial Production Index o Índice de Producción Industrial de los Estados Unidos (base 2012 = 100), $IPI_t$
+- Indicador global de la actividad económica (base 2018 = 100), $IGAE_t$
+- Industrial Production Index o Índice de Producción Industrial de los Estados Unidos (base 2017 = 100), $IPI_t$. Esta serie se publica ya desestacionalizada
+
+**¿Hacía falta desestacionalizar las cinco?** No todas las series mensuales
+tienen estacionalidad, y ajustar una que no la tiene no la mejora: sólo
+modifica los datos. Una comprobación sencilla es regresar la variación mensual
+del logaritmo sobre variables dicotómicas de los meses y probar con un
+estadístico $F$ si son conjuntamente significativas. El Cuadro
+\@ref(tab:PruebaEstac) reporta el resultado con toda la muestra y con datos
+hasta 2019, para evitar que la pandemia oculte el patrón, así como cuánto cambió
+cada serie con el ajuste.
+
+```{r PruebaEstac, warning=FALSE, message=FALSE}
+source("Diagnostico.R")
+v_est <- c("INPC", "TC", "CETE28", "IGAE", "IPI")
+est_f <- t(sapply(v_est, function(v) {
+  x  <- as.numeric(Datos_Ad[[v]])
+  xa <- as.numeric(Datos_Ad[[paste0(v, "_Ad")]])
+  dx <- diff(log(x))
+  mes <- factor(rep(1:12, length.out = length(x))[-1])   # inicia en enero
+  pre <- seq_along(dx) < 12*20                           # hasta dic. de 2019
+  c(p   = anova(lm(dx ~ mes))[1, 5],
+    p19 = anova(lm(dx[pre] ~ mes[pre]))[1, 5],
+    aju = 100*max(abs(log(x/xa))),
+    s0  = 100*sd(dx), s1 = 100*sd(diff(log(xa))))
+}))
+stopifnot(est_f[c("INPC", "IGAE"), c("p", "p19")] < 0.001,
+          est_f[c("CETE28", "IPI"), c("p", "p19")] > 0.05,
+          est_f["TC", "p"] > 0.05, est_f["TC", "p19"] < 0.05,
+          est_f["TC", "aju"] < 0.01, est_f["IPI", "aju"] < 0.5,
+          est_f["CETE28", "aju"] > 5, est_f["CETE28", "s1"] < est_f["CETE28", "s0"])
+
+ajusta_ancho(knitr::kable(
+  data.frame(s = paste0("$", v_est, "_t$"), p = fmt_p(est_f[, "p"]),
+             q = fmt_p(est_f[, "p19"]),
+             round(est_f[, c("aju", "s0", "s1")], 1)),
+  col.names = c("Serie", "Valor $p$, prueba $F$",
+                "Valor $p$, hasta 2019", "Mayor ajuste (\\%)",
+                "Desv. est. original", "Desv. est. ajustada"),
+  caption = "Prueba de estacionalidad en la variación mensual y efecto del ajuste. Las desviaciones estándar corresponden a la variación logarítmica mensual, multiplicada por 100.",
+  align = c("l", rep("r", 5)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+La estacionalidad es clara en el INPC y el IGAE. En la producción industrial de
+Estados Unidos no se detecta, como corresponde a una serie que ya viene
+ajustada de origen, y el programa prácticamente no la modifica. En el tipo de
+cambio la evidencia depende de la muestra: hay algún patrón mensual hasta 2019,
+pero el modelo que elige el programa no incluye un componente estacional y deja
+la serie intacta. El caso que más llama la atención es el de los Cetes: aunque
+no hay evidencia de un patrón estacional, el ajuste llega a mover la tasa
+`r round(est_f["CETE28", "aju"])`\% en algún mes y suaviza sus variaciones. En los
+capítulos siguientes usamos las cinco series ajustadas para darles el mismo
+trato, pero en un trabajo aplicado lo recomendable es ajustar sólo las que lo
+necesitan.
+
+Hay una segunda precaución. Los filtros son *bilaterales*: el valor ajustado de
+un mes se calcula con observaciones anteriores y posteriores. Esto es adecuado
+para describir la historia, pero significa que una serie ajustada contiene algo
+de información del futuro. Las pruebas de causalidad en el sentido de Granger y
+las evaluaciones de pronóstico hechas con datos ajustados deben leerse con esa
+reserva.
 
 ### Filtro Hodrick-Prescott
 
@@ -4527,21 +4649,27 @@ lectura económica coincide en ambos casos: el ciclo mexicano es más
 volátil que el estadounidense, de modo que imponer la misma restricción
 sobre $V$ admite una tendencia menos suave.
 
+```{r hp-ancla, include=FALSE}
+n_ig   <- length(IGAE_ds)
+g_prom <- round(100*((as.numeric(IGAE_ds)[n_ig]/as.numeric(IGAE_ds)[1])^(12/(n_ig - 1)) - 1), 1)
+stopifnot(g_prom > 1, g_prom < 2)
+```
+
 Volvamos ahora al IGAE mensual. Conservamos el $\lambda = 14{,}400$
 convencional --el $\lambda$ calibrado del cuadro anterior corresponde a
 la frecuencia trimestral y no puede trasladarse sin más a datos
 mensuales-- y seguimos la convención de Antón [-@anton2010] de fijar
-$\lambda_{ss} = \lambda$. El ancla se pone en 2% anual, del orden del
-crecimiento promedio del IGAE en el periodo, y se aplica a los últimos
+$\lambda_{ss} = \lambda$. Como ancla usamos el crecimiento promedio anual del
+IGAE en el periodo, `r formatC(g_prom, digits = 1, format = "f")`\%, y se aplica a los últimos
 $j+1 = 8$ meses. La Figura \@ref(fig:fig-hp-savn) compara la brecha que
 resulta de ambos filtros.
 
-```{r fig-hp-savn, out.width='95%', fig.height=4.5, fig.cap = "Brecha del IGAE desestacionalizado estimada con el filtro Hodrick-Prescott tradicional y con la variante de St-Amant y van Norden [-@stamantvannorden1997], que ancla el crecimiento de la tendencia de los últimos ocho meses a una tasa de largo plazo de 2\\% anual", fig.align='center'}
+```{r fig-hp-savn, out.width='95%', fig.height=4.5, fig.cap = "Brecha del IGAE desestacionalizado estimada con el filtro Hodrick-Prescott tradicional y con la variante de St-Amant y van Norden [-@stamantvannorden1997], que ancla el crecimiento de la tendencia de los últimos ocho meses a su tasa promedio en la muestra", fig.align='center'}
 
 # HP es el filtro tradicional (lambda_ss = 0, ya verificado arriba); SAVN
 # activa el ancla de fin de muestra con lambda_ss = lambda.
 HP   <- HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 0)
-SAVN <- HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 14400, g_ss = 2,
+SAVN <- HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 14400, g_ss = g_prom,
                 j = 7, frecuencia = 12)
 
 plot(100 * HP$ciclo, type = "l", col = "black", lwd = 1,
@@ -4556,8 +4684,7 @@ legend("bottomleft", c("HP tradicional", "HP-SAVN"),
 El Cuadro \@ref(tab:hp-savn-fin) muestra el efecto sobre el tramo que
 interesa. La tendencia del filtro tradicional se ajusta a las últimas
 observaciones y absorbe parte de lo que debería ser ciclo; la del filtro
-modificado crece a una tasa que converge al ancla `r sprintf("%.3f", 100 * SAVN$u_ss)`% mensual,
-de modo que la brecha final deja de estar mecánicamente cerca de cero.
+modificado crece a una tasa que converge al ancla, `r sprintf("%.3f", 100 * SAVN$u_ss)`% mensual.
 
 ```{r hp-savn-fin}
 n_igae <- length(IGAE_ds)
@@ -4577,6 +4704,34 @@ comparacion_hp <- data.frame(
 knitr::kable(comparacion_hp, row.names = FALSE, booktabs = TRUE,
              caption = "Brecha del IGAE (\\%) en las últimas seis observaciones de la muestra: filtro HP tradicional frente a la variante de St-Amant y van Norden")
 ```
+
+¿Cuánto depende el resultado del ancla? El Cuadro \@ref(tab:hp-savn-sens)
+repite el cálculo de la última brecha con otras tasas de crecimiento
+plausibles.
+
+```{r hp-savn-sens}
+anclas <- c(1, g_prom, 2, 2.5)
+br_fin <- sapply(anclas, function(g)
+  100*tail(as.numeric(HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 14400,
+                              g_ss = g, j = 7, frecuencia = 12)$ciclo), 1))
+br_hp  <- 100*tail(as.numeric(HP$ciclo), 1)
+stopifnot(all(diff(br_fin) < 0), br_fin[1] > 0, br_fin[3] < 0)
+
+knitr::kable(
+  data.frame(m = c("HP tradicional", rep("HP-SAVN", length(anclas))),
+             g = c("--", formatC(anclas, digits = 1, format = "f")),
+             b = formatC(c(br_hp, br_fin), digits = 2, format = "f")),
+  col.names = c("Filtro", "Ancla (\\% anual)", "Última brecha (\\%)"),
+  caption = "Brecha del IGAE en el último mes de la muestra según la tasa de crecimiento que se usa como ancla.",
+  align = c("l", "c", "r"), booktabs = TRUE, escape = FALSE)
+```
+
+El ancla decide incluso el *signo* de la brecha. Con un crecimiento de largo
+plazo de 1\% la economía estaría por arriba de su tendencia; con 2\%, por
+debajo. Ninguno de los dos resultados proviene de los datos del último mes, sino
+del supuesto sobre cuánto puede crecer la economía. Por eso, un dato reciente de
+la brecha del producto debería reportarse siempre como un intervalo de valores
+con el supuesto que lo sostiene, y no como una cifra única.
 
 Conviene cerrar con una advertencia: el resultado depende de los tres
 parámetros que el método añade, y ninguno se estima de los datos. La
