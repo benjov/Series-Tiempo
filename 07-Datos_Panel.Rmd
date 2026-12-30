@@ -479,7 +479,16 @@ Data$Periodo <- factor(Data$Fecha, order = TRUE,
 
 ```
 
-La Figura \@ref(fig:fig-inpc-ciudades) muestra la evolución del logaritmo del INPC de análisis clínicos para las 47 ciudades del panel (líneas grises); la línea roja es el promedio simple entre ciudades. Se aprecia una tendencia común al alza y una dispersión entre ciudades que se reduce hacia el final de la muestra.
+La Figura \@ref(fig:fig-inpc-ciudades) muestra la evolución del logaritmo del INPC de análisis clínicos para las 47 ciudades del panel (líneas grises); la línea roja es el promedio simple entre ciudades. Se aprecia una tendencia común al alza.
+
+```{r dispCiudades, include=FALSE}
+disp_c <- tapply(Data$LINPC, Data$Periodo, sd)
+stopifnot(length(unique(Data$Ciudad)) == 47, !anyNA(disp_c),
+          disp_c["Jul 2018"] < 0.01, disp_c["Oct 2022"] > disp_c["Dic 2019"],
+          disp_c["Jul 2002"] > disp_c["Jul 2010"])
+```
+
+La figura también tiene una trampa. Las líneas se van cerrando hasta 2018 y después se abren: la desviación estándar entre ciudades es de `r round(disp_c["Jul 2002"], 3)` en julio de 2002, de `r round(disp_c["Jul 2018"], 3)` en julio de 2018 y de `r round(disp_c["Oct 2022"], 3)` en octubre de 2022. No significa que los precios hayan convergido. El índice vale 100 en todas las ciudades en el periodo base, la segunda quincena de julio de 2018, y por construcción todas las líneas pasan por ahí. Un índice de precios mide cuánto han cambiado los precios *dentro* de cada ciudad, no en qué ciudad son más altos, por lo que su nivel no debe compararse entre ciudades. El modelo que sigue no tiene ese problema, porque los efectos fijos por ciudad absorben las diferencias de nivel.
 
 ```{r fig-inpc-ciudades, echo = TRUE, fig.cap="Logaritmo del INPC de análisis clínicos por ciudad (líneas grises) y promedio entre ciudades (línea roja)", fig.align='center'}
 
@@ -1183,7 +1192,7 @@ Bajo la hipótesis nula de no cointegración, todos los estadísticos estandariz
 
 donde $\mu_{NT}$ y $\sigma_{NT}$ son momentos que dependen del número de regresores $m$ y se tabulan en Pedroni [-@pedroni1999]. Los estadísticos Panel-$\nu$ divergen hacia la derecha bajo la alternativa; los demás seis divergen hacia la izquierda, de modo que valores muy negativos llevan a rechazar $H_0$.
 
-La ventaja de los estadísticos between-dimension sobre los within-dimension es que permiten vectores de cointegración heterogéneos entre individuos bajo la hipótesis alternativa, lo que los hace más adecuados en paneles con coeficientes de largo plazo que varían entre individuos.
+La ventaja de los estadísticos between-dimension sobre los within-dimension es que permiten que el coeficiente autorregresivo de los residuales, $\rho_i$, difiera entre individuos bajo la hipótesis alternativa, lo que los hace más adecuados cuando la velocidad de ajuste varía entre individuos. Los vectores de cointegración $\boldsymbol{\beta}_i$ pueden ser heterogéneos en ambos grupos, porque la ecuación \@ref(eq:eqCointPanel) se estima por separado para cada individuo.
 
 ### Prueba de Kao
 
@@ -1510,7 +1519,7 @@ Donde la ecuación anterior satisface que $p_{ij} > 0$, $\forall i, j = 1, 2, \l
 Finalmente, plantearemos el procedimiento empírico seguido para la estimación de este tipo de modelos:
 1. Estimar un proceso AR(p)
 
-2. Probar una hipótesis nula de no linealidad de acuerdo con alguno de los modelos SETAR, STAR o MSM
+2. Probar la hipótesis nula de linealidad contra la alternativa de no linealidad dada por alguno de los modelos SETAR, STAR o MSM
 
 3. Estimar los parámetros
 
@@ -1537,7 +1546,8 @@ Unidos (11 años). La serie es la que utilizan Shumway y Stoffer
 
 ```{r echo = FALSE}
 
-flu <- read.delim("BD/flu.txt")
+# El archivo no tiene encabezado: el primer renglón ya es un dato
+flu <- read.delim("BD/flu.txt", header = FALSE, col.names = "flu")
 
 head(flu)
 
@@ -1547,7 +1557,8 @@ Conversión a series de tiempo:
 
 ```{r}
 
-flu <- ts(flu)
+flu <- ts(flu$flu, start = c(1968, 1), frequency = 12)
+stopifnot(length(flu) == 132)   # 11 años completos
 
 D_flu = diff(flu, lag = 1)
 
@@ -1564,11 +1575,11 @@ las caídas, aunque también rápidas, siguen una dinámica distinta.
 par(mfrow = c(2, 1))
 
 plot(flu, type = "b", col = "darkred", ylab = "Muertes por 10,000 habitantes",
-     xlab = "Meses",
+     xlab = "Tiempo",
      main = "Tasas mensuales de muertes por gripe en Estados Unidos")
 
 plot(D_flu, type = "b", col = "darkblue", ylab = "Diferencia mensual",
-     xlab = "Meses",
+     xlab = "Tiempo",
      main = "Diferencias de las tasas mensuales de muertes por gripe en EE.UU.")
 
 par(mfrow = c(1, 1))
@@ -1618,14 +1629,32 @@ de residuales al cuadrado del modelo:
 
 D_flu_tar4 <- setar(D_flu, m = 4, thDelay = 0)
 
+# La misma búsqueda, permitiendo regímenes de 10% de las observaciones
+D_flu_tar4_10 <- setar(D_flu, m = 4, thDelay = 0, trim = 0.10)
+stopifnot(all((D_flu > getTh(D_flu_tar4_10)) == (D_flu > 0.05)),
+          AIC(D_flu_tar4_05) < AIC(D_flu_tar4))
+
 summary(D_flu_tar4)
 
 ```
 
 El umbral estimado es $\hat{c} =$
-`r round(as.numeric(getTh(D_flu_tar4)), 4)`, muy cercano al valor de 0.05
-que habíamos impuesto, lo que indica que la partición en regímenes es
-robusta. La interpretación económica --o, en este caso,
+`r round(as.numeric(getTh(D_flu_tar4)), 4)`, menor que el valor de 0.05
+que habíamos impuesto. Sólo
+`r sum(D_flu > getTh(D_flu_tar4) & D_flu <= 0.05)` meses cambian de régimen al
+pasar de un umbral al otro, pero el ajuste sí empeora: el AIC pasa de
+`r round(AIC(D_flu_tar4_05), 1)` con el umbral fijo a
+`r round(AIC(D_flu_tar4), 1)` con el estimado. ¿Cómo puede ser peor el umbral
+que se eligió por minimizar los residuales? Porque la búsqueda está
+restringida: `setar()` exige que cada régimen tenga al menos 15\% de las
+observaciones (argumento `trim`), y el umbral de 0.05 deja menos que eso en el
+régimen alto. Si se permite 10\%, el umbral estimado es
+`r round(as.numeric(getTh(D_flu_tar4_10)), 4)`, que separa los meses
+exactamente igual que 0.05. La restricción existe para que cada régimen
+tenga datos suficientes, y relajarla tiene un costo: los coeficientes del
+régimen alto se estiman con muy pocos meses.
+
+La interpretación económica --o, en este caso,
 epidemiológica-- es directa: cuando el cambio mensual en la tasa de
 mortalidad del mes anterior supera el umbral, la serie se encuentra en
 fase de brote y su dinámica es distinta de la del régimen de baja
@@ -1712,7 +1741,7 @@ calma. Hay tres reservas:
 
 Este capítulo amplió el análisis de series de tiempo a dos dimensiones adicionales: la dimensión transversal (datos panel) y la no linealidad (modelos de cambio de régimen).
 
-**Datos panel.** Los datos panel combinan series de tiempo para múltiples individuos o unidades ($N$ individuos, $T$ periodos). El modelo básico incluye efectos fijos $\alpha_i$ que capturan heterogeneidad no observada constante en el tiempo. Las pruebas de raíz unitaria en panel [@levinlinchu2002; @impeseranshin2003; @maddalachoi1999; @hadri2000] amplían el poder estadístico al explotar la dimensión transversal; plantean hipótesis nulas de no estacionariedad con hipótesis alternativas homogéneas o heterogéneas según la prueba.
+**Datos panel.** Los datos panel combinan series de tiempo para múltiples individuos o unidades ($N$ individuos, $T$ periodos). El modelo básico incluye efectos fijos $\alpha_i$ que capturan heterogeneidad no observada constante en el tiempo. Las pruebas de raíz unitaria en panel [@levinlinchu2002; @impeseranshin2003; @maddalachoi1999; @hadri2000] amplían el poder estadístico al explotar la dimensión transversal. La mayoría plantea como hipótesis nula la raíz unitaria, con alternativas homogéneas o heterogéneas según la prueba; la de Hadri invierte los papeles y su hipótesis nula es la estacionariedad.
 
 **Diferencia en diferencias (DiD).** El estimador DiD identifica el efecto causal de un tratamiento comparando la variación en el tiempo del grupo tratado con la del grupo de control. Su validez descansa en el supuesto de tendencias paralelas: en ausencia del tratamiento, ambos grupos habrían seguido trayectorias paralelas. Los errores estándar deben agruparse por unidad, y conviene revisar las tendencias previas y considerar si la adopción fue escalonada: en el ejemplo, un efecto que parecía significativo desaparece al hacerlo.
 
@@ -1768,7 +1797,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     c. Repita ambas pruebas sobre las primeras diferencias de las series.
     d. Concluya el orden de integración del panel y comente si las conclusiones de ambas pruebas coinciden. En caso contrario, explique la discrepancia a la luz de las hipótesis alternativas de cada prueba.
 
-6. **(Computacional)** Continúe con la serie de diferencias del logaritmo de los casos de influenza (`D_flu`) empleada en el ejemplo SETAR de este capítulo.
+6. **(Computacional)** Continúe con la serie de primeras diferencias de la tasa de muertes por influenza (`D_flu`) empleada en el ejemplo SETAR de este capítulo.
 
     a. Repita con `m = 2` la prueba de linealidad de Hansen que el capítulo aplicó con `m = 4` (`setarTest()` del paquete `tsDyn`). ¿Depende la conclusión del número de rezagos?
     b. Estime un modelo SETAR con `m = 2` y umbral buscado automáticamente, y compárelo mediante el criterio AIC con el modelo SETAR de `m = 4` estimado en el capítulo y con un AR lineal del mismo orden (función `linear()` de `tsDyn`).

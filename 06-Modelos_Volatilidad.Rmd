@@ -211,7 +211,7 @@ Donde $U_t$ es un proceso estacionario que representa el error asociado a un pro
     Var[U_t] & = & \sigma^2
 \end{eqnarray*}
 
-No obstante, en este caso podemos suponer que existe autocorrelación en el término de error al cuadrado que puede ser capturada por un proceso similar a uno de medias móviles (MA) dado por:
+No obstante, en este caso podemos suponer que existe autocorrelación en el término de error al cuadrado que puede ser capturada por un proceso autorregresivo de orden $q$ para $U_t^2$, dado por:
 \begin{equation}
     U_t^2 = \omega + \alpha_1 U_{t-1}^2 + \alpha_2 U_{t-2}^2 + \ldots + \alpha_q U_{t-q}^2 + \nu_t
 \end{equation}
@@ -227,7 +227,7 @@ Donde $\Omega_{t-1} = \{U_{t-1}, U_{t-2}, \ldots \}$ es el conjunto de toda la i
     U_t | \Omega_{t-1} \sim \mathbb{D}(0, \sigma^2_{t | t-1})
 \end{equation*}
 
-Así, de forma similar a un proceso MA(q) podemos decir que la varianza condicional tendrá efectos ARCH de orden $q$ (ARCH(q)) cuando:
+Así, podemos decir que la varianza condicional tendrá efectos ARCH de orden $q$ (ARCH(q)) cuando:
 \begin{equation}
     \sigma^2_{t | t-1} = \omega + \alpha_1 U_{t-1}^2 + \alpha_2 U_{t-2}^2 + \ldots + \alpha_q U_{t-q}^2
     (\#eq:ARCHEffect)

@@ -814,24 +814,92 @@ knitr::kable(
   align = c("c", rep("r", 5)), booktabs = TRUE, escape = FALSE)
 ```
 
-El problema se concentra en una sola ecuación, la de los Cetes, y no
+El problema parece concentrarse en una sola ecuación, la de los Cetes, y no
 desaparece ni con seis rezagos. En las otras cuatro los residuales del
 VAR(2) no muestran autocorrelación. Aumentar el orden agregaría 25
 coeficientes por rezago sin resolver nada, por lo que conservamos el
 VAR(2).
 
+Falta una comprobación. En el Capítulo \@ref(cap-estacionarios) vimos que los meses
+extremos pueden ocultar la autocorrelación y distorsionar los coeficientes,
+y esta muestra incluye los de 2020. El Cuadro \@ref(tab:VARsens) compara la
+ecuación del IGAE en tres versiones del VAR(2): con toda la muestra; con
+variables dicotómicas para cada mes de marzo a diciembre de 2020, que son
+regresores exógenos; y con datos hasta diciembre de 2019.
+
+```{r VARsens, warning=FALSE, message=FALSE}
+mes_n <- round(time(Datos) * 12)
+D_pan <- sapply(3:12, function(m) as.numeric(mes_n == 2020 * 12 + m - 1))
+colnames(D_pan) <- paste0("P2020_", 3:12)
+stopifnot(all(colSums(D_pan) == 1))
+
+VAR_dum <- vars::VAR(Datos, p = 2, type = "const", exogen = D_pan)
+VAR_19  <- vars::VAR(window(Datos, end = c(2019, 12)), p = 2, type = "const")
+vers    <- list(VAR_p, VAR_dum, VAR_19)
+
+rez_v <- names(lbl_map)[1:10]
+cf_v  <- lapply(vers, function(v) coef(v)$DLIGAE[rez_v, c(1, 4)])
+celda <- function(m) {
+  paste0(formatC(m[, 1], digits = 3, format = "f"),
+         ifelse(m[, 2] < 0.01, "**", ifelse(m[, 2] < 0.05, "*", "")))
+}
+lb_v  <- sapply(vers, function(v) apply(residuals(v), 2, function(u)
+  Box.test(u, lag = 24, type = "Ljung-Box")$p.value))
+t_v   <- rbind(sapply(cf_v, celda),
+               matrix(fmt_p(lb_v[c("DLIGAE", "DLIPI"), ]), nrow = 2))
+
+# La lectura que sigue descansa en estos resultados
+sg <- sapply(cf_v, function(m) m[, 2] < 0.05); rownames(sg) <- rez_v
+stopifnot(identical(unname(sg["DLTC.l1", ]), c(TRUE, FALSE, FALSE)),
+          identical(unname(sg["DLTC.l2", ]), c(FALSE, TRUE, TRUE)),
+          identical(unname(sg["DLINPC.l1", ]), c(TRUE, FALSE, FALSE)),
+          identical(unname(sg["DLINPC.l2", ]), c(TRUE, FALSE, FALSE)),
+          identical(unname(sg["DLIGAE.l1", ]), c(FALSE, TRUE, TRUE)),
+          identical(unname(sg["DLIPI.l2", ]), c(FALSE, TRUE, TRUE)),
+          all(sg["DLIPI.l1", ]), lb_v["DLIPI", 2] < 0.05,
+          all(lb_v["DLCETE28", ] < 0.05), all(sapply(vers, function(v) max(roots(v))) < 1))
+
+ajusta_ancho(knitr::kable(
+  data.frame(r = c(lbl_map[rez_v], "$Q(24)$, ecuación $DLIGAE_t$",
+                   "$Q(24)$, ecuación $DLIPI_t$"), t_v),
+  col.names = c("Regresor", "Toda la muestra", "Con dicotómicas de 2020",
+                "Hasta 2019"),
+  caption = "Ecuación $DLIGAE_t$ del VAR(2) en tres versiones. Un asterisco indica significancia al 5\\% y dos, al 1\\%. Las últimas filas son valores $p$ de la prueba de Ljung-Box.",
+  align = c("l", "r", "r", "r"), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+Las dos versiones que aíslan la pandemia se parecen entre sí y difieren de
+la original. Con toda la muestra, la inflación y el tipo de cambio parecen
+anticipar la actividad económica; al controlar 2020, el primer rezago de
+ambos deja de ser significativo. En sentido contrario aparecen tres efectos
+que estaban ocultos: el primer rezago del propio IGAE y los segundos del IPI
+y del tipo de cambio, este último pequeño y negativo.
+El único resultado común a las tres versiones es que la industria
+estadounidense del mes anterior ayuda a predecir el IGAE. Además, al incluir
+las dicotómicas aparece autocorrelación en la ecuación del IPI
+(valor $p$ de `r fmt_p(lb_v["DLIPI", 2])`), que los meses extremos
+disimulaban.
+
 **Conclusión del ejemplo.** El VAR(2) es estable, pues todas las raíces
-del Cuadro \@ref(tab:RootsVAR) son menores que 1 en módulo, y describe
-adecuadamente la dinámica de la inflación, el tipo de cambio y la
-actividad económica de ambos países. No describe bien la tasa de interés.
-Una explicación posible es que ésta sigue las decisiones del banco central,
-que se mantienen y se encadenan durante meses, un comportamiento que un
-modelo lineal con parámetros constantes captura mal. Por ello, los resultados sobre los Cetes no
-deberían usarse sin replantear esa ecuación. Para las demás variables el
-modelo es útil, con una reserva: al fallar la normalidad y la varianza
-constante, los errores estándar usuales son sólo aproximados. La enseñanza
-general es que una prueba conjunta dice *que* hay un problema, pero no
-*dónde*; revisar ecuación por ecuación evita corregir lo que no falla.
+del Cuadro \@ref(tab:RootsVAR) son menores que 1 en módulo, pero **no
+describe adecuadamente al sistema**, por dos razones. La primera es la tasa
+de interés, cuyos residuales conservan autocorrelación en todas las
+versiones. Una explicación posible es que ésta sigue las decisiones del banco
+central, que se mantienen y se encadenan durante meses, un comportamiento que
+un modelo lineal con parámetros constantes captura mal. La segunda es la
+pandemia: la ecuación del IGAE estimada con toda la muestra refleja sobre
+todo lo ocurrido en 2020, y sus coeficientes no deben interpretarse como la
+relación habitual entre las variables.
+
+El hallazgo que sí se sostiene es que la industria de Estados Unidos
+anticipa la actividad económica de México. En lo que sigue usaremos el VAR(2)
+con toda la muestra para ilustrar las herramientas de análisis, y
+señalaremos cuándo sus resultados cambian sin la pandemia. La enseñanza
+general es doble: una prueba conjunta dice *que* hay un problema, pero no
+*dónde*, por lo que conviene revisar ecuación por ecuación; y un
+diagnóstico favorable puede ser engañoso si unos cuantos meses extremos
+dominan la muestra.
 
 ## Análisis de Impulso-Respuesta
 
@@ -869,6 +937,7 @@ IR_DLINPC <- irf(VAR_p, n.ahead = 12, boot = TRUE,
 
 ```{r fig64, warning=FALSE, message=FALSE,fig.cap="Impulso - Respuesta en $DLTC_t$", fig.align='center'}
 
+set.seed(1234)   # las bandas se obtienen por bootstrap
 IR_DLTC <- irf(VAR_p, n.ahead = 12, boot = TRUE, 
                ci = 0.95, response = "DLTC")
 
@@ -880,7 +949,11 @@ plot(IR_DLTC)
 # Choques, distintos del propio, con banda que excluye al cero en algún mes
 ir_sig <- sapply(names(IR_DLTC$irf), function(k)
   sum(IR_DLTC$Lower[[k]] > 0 | IR_DLTC$Upper[[k]] < 0))
-stopifnot(ir_sig["DLTC"] >= 1, all(ir_sig <= 6))
+set.seed(1234)
+IR_19  <- irf(VAR_19, n.ahead = 12, boot = TRUE, ci = 0.95, response = "DLTC")
+ir_s19 <- sapply(names(IR_19$irf), function(k)
+  sum(IR_19$Lower[[k]] > 0 | IR_19$Upper[[k]] < 0))
+stopifnot(ir_sig["DLTC"] >= 1, all(ir_sig <= 6), all(ir_s19 <= 6))
 ```
 
 Las respuestas son breves: ninguna se distingue de cero más de
@@ -888,7 +961,8 @@ Las respuestas son breves: ninguna se distingue de cero más de
 logarítmicas, cuyas raíces están lejos de 1: un choque altera la tasa de
 variación por poco tiempo. Esto no significa que su efecto sobre el
 *nivel* del tipo de cambio desaparezca, ya que el nivel acumula esas
-variaciones. El resto de los resultados se puede replicar con el código
+variaciones. Con datos hasta 2019 la conclusión es la misma: ninguna
+respuesta se distingue de cero más de `r max(ir_s19)` meses. El resto de los resultados se puede replicar con el código
 disponible en el repositorio de GitHub del proyecto.
 
 ### Descomposición de la varianza {#sec-fevd}
@@ -1763,7 +1837,7 @@ $\mathbf{Y}_{t-j} = \mathbf{Y}_{t-1} - \sum_{i=1}^{j-1} \Delta
 Donde $\mathbf{A}_j^* = - \sum_{i=j+1}^p \mathbf{A}_i$,
 para $j = 1, 2, \ldots, p-1$, y la matriz $\Pi$ captura todas las
 relaciones de largo plazo entre las variables. Para que exista
-cointegración, $\Pi$ debe tener rango reducido $r$, con $0 \leq r < k$.
+cointegración, $\Pi$ debe tener rango reducido $r$, con $0 < r < k$; si $r = 0$, no hay cointegración.
 Por lo tanto, tenemos que dicha matriz en la ecuación \@ref(eq:VARVEC)
 se puede factorizar como:
 \begin{equation}
@@ -1952,12 +2026,10 @@ knitr::kable(
 
 El mismo número de rezagos los utilizaremos para probar la
 Cointegración, ya sea por una estadística de la Traza o por una del
-máximo valor propio. Dado que los resultados se sostienen, sólo
-mostraremos uno de los casos en que las series cointegran y únicamente
-para el caso de la prueba de la traza (el otro caso está disponible en
-el código de R disponible abajo). En el Cuadro \@ref(tab:TrazaTest)
-reportamos los resultados del Test de Cointegración para un modelo con 3
-rezagos y término constante en la relación de largo plazo.
+máximo valor propio. En el Cuadro \@ref(tab:TrazaTest) reportamos los
+resultados de la prueba de la traza para un modelo con 3 rezagos y término
+constante en la relación de largo plazo. Es sólo uno de los casos posibles;
+después revisaremos si el resultado se sostiene en los demás.
 
 ```{r TrazaTest, warning=FALSE, message=FALSE}
 library(urca)
@@ -2000,8 +2072,8 @@ knitr::kable(
 Los resultados del Cuadro \@ref(tab:TrazaTest) indican que la hipótesis
 nula $r = 0$ se rechaza al $5\%$, mientras que la hipótesis $r \leq 1$ no
 se rechaza. La secuencia de la prueba de la traza se detiene en ese
-punto, por lo que concluimos que existe evidencia estadística de
-exactamente un vector de cointegración ($r = 1$). Dicho vector,
+punto, por lo que, *con esta especificación*, la prueba apunta a un vector de
+cointegración ($r = 1$). Dicho vector,
 normalizado respecto de su primera entrada, es: \begin{equation}
     \boldsymbol{\beta} = \left[ 
     \begin{matrix}
@@ -2083,6 +2155,48 @@ abline(h = mean(U), lty = 2, col = "gray40")
 
 ```
 
+**¿Se sostiene el resultado?** La función `ca.jo()` permite tres
+tratamientos de los componentes determinísticos, según el argumento
+`ecdet`: `"none"` deja la constante fuera de la relación de largo plazo, lo
+que admite que las series crezcan en promedio; `"const"`, el que usamos, la
+restringe a la relación de largo plazo y supone que las series no tienen
+tendencia; y `"trend"` agrega una tendencia lineal a esa relación. Cada caso
+tiene sus propios valores críticos. El Cuadro \@ref(tab:JohSens) muestra el
+rango que selecciona la prueba de la traza en cada uno, con distintos rezagos
+y muestras.
+
+```{r JohSens, warning=FALSE, message=FALSE}
+rango_traza <- function(x, det, K) {
+  j <- ca.jo(x, type = "trace", ecdet = det, K = K, spec = "longrun")
+  rechaza <- rev(as.numeric(j@teststat)) > rev(j@cval[, "5pct"])
+  if (all(rechaza)) ncol(x) else which(!rechaza)[1] - 1
+}
+casos  <- c(none = "Constante fuera de la relación",
+            const = "Constante en la relación",
+            trend = "Constante y tendencia en la relación")
+LD_19  <- window(LDatos, end = c(2019, 12))
+r_joh  <- t(sapply(names(casos), function(d) c(
+  sapply(2:4, function(K) rango_traza(LDatos, d, K)),
+  sapply(2:4, function(K) rango_traza(LD_19, d, K)))))
+stopifnot(r_joh["const", 2] == 1, r_joh["none", 2] == 0,
+          min(r_joh) == 0, max(r_joh) == 2)
+
+ajusta_ancho(knitr::kable(
+  data.frame(d = casos, r_joh),
+  col.names = c("Componentes determinísticos",
+                paste0("$K = ", 2:4, "$"), paste0("$K = ", 2:4, "$, hasta 2019")),
+  caption = "Número de vectores de cointegración que selecciona la prueba de la traza al 5\\%, según los componentes determinísticos, los rezagos ($K$) y la muestra.",
+  align = c("l", rep("c", 6)), row.names = FALSE, booktabs = TRUE,
+  escape = FALSE))
+```
+
+El rango va de `r min(r_joh)` a `r max(r_joh)`. El caso que supone series sin
+tendencia es el que encuentra más relaciones y también el menos adecuado
+aquí, porque el INPC y el IGAE crecen durante toda la muestra. Si la
+constante queda fuera de la relación, que es lo razonable para series con
+crecimiento, los mismos tres rezagos y la muestra completa ya no permiten
+rechazar $r = 0$.
+
 ```{r CointCierre, include=FALSE}
 adf_U  <- ur.df(as.numeric(U), type = "none", lags = 12, selectlags = "AIC")
 adf_U  <- adf_U@teststat[1]
@@ -2091,28 +2205,42 @@ alfa_5 <- sapply(coef(summary(vec_5$rlm)), function(m) m["ect1", c(1, 3)])
 bg_5   <- vars::serial.test(vec2var(CA_1, r = 1), lags.bg = 5,
                             type = "BG")$serial$p.value
 
-# La conclusión descansa en estos resultados. Con beta normalizado en LINPC,
-# un coeficiente positivo en su ecuación aleja a la serie del equilibrio.
-stopifnot(adf_U > -4.42, alfa_5[1, 1] > 0, alfa_5[2, 1] > 2, bg_5 < 0.05)
+# Fracción del desequilibrio que sobrevive cada mes, 1 + beta' alfa: depende
+# del ajuste de las cinco variables, no sólo del signo en una ecuación.
+per_5  <- 1 + sum(alfa_5[1, ] * beta_hat[1:5])
+vida_5 <- log(0.5) / log(per_5)
+
+# La conclusión descansa en estos resultados
+stopifnot(adf_U > -4.42, alfa_5[1, 1] > 0, alfa_5[2, 1] > 2, bg_5 < 0.05,
+          per_5 > 0.98, per_5 < 1)
 ```
 
 **Conclusión del ejemplo.** La prueba de la traza encontró un vector de
-cointegración, pero tres verificaciones lo ponen en duda:
+cointegración, pero cuatro verificaciones lo ponen en duda:
 
-1.  *Los residuales no son estacionarios.* La estadística ADF es
+1.  *El resultado depende de la especificación.* Cambiar el tratamiento de
+    la constante o el número de rezagos basta para que haya cero, una o dos
+    relaciones de cointegración.
+
+2.  *Los residuales no son estacionarios.* La estadística ADF es
     `r round(adf_U, 2)`, lejos de $-4.42$, el valor crítico asintótico al
     5\% para cinco variables. Ese valor es más exigente que el de una
     prueba ADF ordinaria porque los residuales provienen de una relación
     estimada [@mackinnon1996].
 
-2.  *No hay corrección de error.* En la ecuación del INPC el coeficiente
-    de ajuste es positivo y significativo ($t = `r round(alfa_5[2, 1], 1)`$).
-    Con el vector normalizado en $LINPC_t$ y la convención
-    $\boldsymbol{\alpha} \boldsymbol{\beta}'$ que usa el programa, debería ser
-    negativo: el sistema estimado se aleja del supuesto equilibrio en
-    lugar de regresar a él.
+3.  *Casi no hay corrección de error.* En la ecuación del INPC el coeficiente
+    de ajuste es positivo y significativo ($t = `r round(alfa_5[2, 1], 1)`$),
+    de modo que los precios no corrigen el desequilibrio, sino que lo
+    amplían. Eso no basta para afirmar que el sistema se aleja del
+    equilibrio, porque las otras variables también se ajustan. Lo que
+    importa es el efecto conjunto: si omitimos la dinámica de corto plazo,
+    la fracción del desequilibrio que sobrevive cada mes es
+    $1 + \hat{\boldsymbol{\beta}}' \hat{\boldsymbol{\alpha}} = `r formatC(per_5, digits = 3, format = "f")`$.
+    El sistema regresa, pero tarda alrededor de `r round(vida_5 / 12)` años
+    en reducir a la mitad una desviación; en la práctica es difícil
+    distinguirlo de uno que no regresa.
 
-3.  *El modelo está mal especificado.* Los residuales del VEC muestran
+4.  *El modelo está mal especificado.* Los residuales del VEC muestran
     autocorrelación (valor $p$ de la prueba Breusch-Godfrey de
     `r fmt_p(bg_5)`), con lo que los valores críticos de Johansen dejan de
     ser confiables.
@@ -2121,8 +2249,9 @@ La conclusión es que **no hay evidencia creíble de cointegración** entre
 estas cinco series. No sorprende, pues advertimos desde el principio que
 no había una teoría clara que las uniera. Rechazar $r = 0$ es necesario,
 pero no suficiente: una relación de largo plazo creíble necesita además un
-motivo económico, residuales estacionarios y coeficientes de ajuste con el
-signo correcto. El ejemplo siguiente sí reúne esos elementos.
+motivo económico, un resultado que resista cambios razonables de
+especificación, residuales estacionarios y un ajuste que corrija el
+desequilibrio en un plazo creíble. El ejemplo siguiente sí reúne esos elementos.
 
 ### Un ejemplo completo: los precios del petróleo WTI y Brent {#sec-petroleo}
 
@@ -2937,7 +3066,10 @@ rmc_t = a_3 \hat{y}_t + (1-a_3) \hat{z}_t
 
 - **Paridad Descubierta de Tasas de Interés (UIP)**
 \begin{equation}
-S_t = (1 - e_1) \mathbb{E}_t \{ S_{t+1} \} + e_1 \left[ S_{t-1} + \frac{2(\pi_t - \pi_t^{*} + \Delta \bar{z}_t)}{4} + \frac{i_t^{*} - i_t + prem_t}{4} \right] + \varepsilon_s
+\begin{aligned}
+S_t = {} & (1 - e_1) \mathbb{E}_t \{ S_{t+1} \} + e_1 \left[ S_{t-1} + \frac{2(\pi_t^{T} - \pi^{*\,\mathrm{SS}} + \Delta \bar{z}_t)}{4} \right] \\
+& + \frac{i_t^{*} - i_t + prem_t}{4} + \varepsilon_t
+\end{aligned}
 \end{equation}
 
   donde:
@@ -2946,15 +3078,15 @@ S_t = (1 - e_1) \mathbb{E}_t \{ S_{t+1} \} + e_1 \left[ S_{t-1} + \frac{2(\pi_t 
 
   - $S_{t-1} =$ Tipo de cambio nominal rezagado,
 
-  - $\pi_t =$ Inflación,
+  - $\pi_t^{T} =$ Meta de inflación doméstica,
 
-  - $\pi_t^* =$ Inflación foránea,
+  - $\pi^{*\,\mathrm{SS}} =$ Inflación foránea de estado estacionario,
 
   - $\Delta \bar{z}_t =$ Depreciación del tipo de cambio tendencial,
 
-  - $i_t^* =$ Tasa de interés real foránea,
+  - $i_t^* =$ Tasa de interés nominal foránea,
 
-  - $i_t =$ Tasa de interés real doméstica,
+  - $i_t =$ Tasa de interés nominal doméstica,
   
   - $prem_t =$ Premio Riesgo-País y
   
@@ -2993,7 +3125,7 @@ $$
 \text{\textbf{Tasa natural (tendencia) de interés real foránea}} \\
 \tilde{r}^{*}_{t} = \rho_{\tilde r}\,\tilde{r}^{*}_{t-1} + (1 - \rho_{\tilde r})\,\tilde{r}^{*\,\mathrm{SS}} + \varepsilon^{\tilde{r}^{*}}_{t} \\[1.5ex]
 \text{\textbf{Tasa de interés nominal foránea}} \\
-i^{*}_{t} = \rho_{i}\,i^{*}_{t-1} + (1 - \rho_{i})(r^{*}_{t} + \pi^{*}_{t}) + \varepsilon^{i^{*}}_{t} \\[1.5ex]
+i^{*}_{t} = \rho_{i}\,i^{*}_{t-1} + (1 - \rho_{i})(\tilde{r}^{*}_{t} + \pi^{*}_{t}) + \varepsilon^{i^{*}}_{t} \\[1.5ex]
 \text{\textbf{Brecha de la tasa de interés real foránea}} \\
 \hat{r}^{*}_{t} = r^{*}_{t} - \tilde{r}^{*}_{t} \\[1.5ex]
 \text{\textbf{Tasa de interés real foránea}} \\

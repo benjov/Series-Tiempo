@@ -1398,6 +1398,19 @@ a1_niv <- unname(AR_LMetro$coef["ar1"])
 a1_dif <- unname(AR_DLMetro$coef["ar1"])
 vida_m <- log(0.5) / log(a1_niv)
 r_res  <- acf(residuales(AR_DLMetro), lag.max = 24, plot = FALSE)$acf[-1]
+
+# Los mismos modelos con datos anteriores a la pandemia
+AR_LM19  <- arima(window(Pax_LMetro, end = c(2019, 12)),
+                  order = c(1, 0, 0), method = "ML")
+AR_DLM19 <- arima(window(Pax_DLMetro, end = c(2019, 12)),
+                  order = c(1, 0, 0), method = "ML")
+a1_n19 <- unname(AR_LM19$coef["ar1"])
+a1_d19 <- unname(AR_DLM19$coef["ar1"])
+vida_19 <- log(0.5) / log(a1_n19)
+r_r19  <- acf(residuales(AR_DLM19), lag.max = 24, plot = FALSE)$acf[-1]
+stopifnot(vida_m > 3 * vida_19, a1_d19 < 2 * a1_dif, a1_dif < 0,
+          ljung_box(AR_DLMetro, 24) < 0.05, ljung_box(AR_DLM19, 24) < 0.05,
+          r_res[12] > 0.2, r_r19[12] > 0.2)
 ```
 
 Los dos coeficientes cuentan historias distintas. En niveles,
@@ -1405,14 +1418,44 @@ $\hat{a}_1 = `r round(a1_niv, 3)`$ implica una persistencia alta: un
 choque tarda alrededor de `r round(vida_m, 1)` meses en reducirse a la
 mitad, según la vida media $log(0.5)/log(\hat{a}_1)$. En diferencias,
 $\hat{a}_1 = `r round(a1_dif, 3)`$ es negativo: a un mes de crecimiento
-extraordinario tiende a seguir una corrección parcial. Falta el paso 4,
-el diagnóstico, que se reporta en el Cuadro \@ref(tab:AR01diag) y en la
-Figura \@ref(fig:AR01res).
+extraordinario tiende a seguir una corrección parcial.
+
+Antes de creer en estas cifras conviene preguntarse cuánto dependen de la
+pandemia, que desplomó el número de pasajeros durante meses. El Cuadro
+\@ref(tab:AR01sub) repite la estimación con datos hasta diciembre de 2019.
+
+```{r AR01sub, warning=FALSE, message=FALSE}
+fila_ar <- function(m) {
+  paste0(formatC(m$coef["ar1"], digits = 3, format = "f"), " (",
+         formatC(sqrt(m$var.coef["ar1", "ar1"]), digits = 3, format = "f"), ")")
+}
+ajusta_ancho(knitr::kable(
+  data.frame(m = c("Toda la muestra", "Hasta diciembre de 2019"),
+             n = c(fila_ar(AR_LMetro), fila_ar(AR_LM19)),
+             v = formatC(c(vida_m, vida_19), digits = 1, format = "f"),
+             d = c(fila_ar(AR_DLMetro), fila_ar(AR_DLM19))),
+  col.names = c("Muestra", "$\\hat{a}_1$ en niveles", "Vida media (meses)",
+                "$\\hat{a}_1$ en diferencias"),
+  caption = "Sensibilidad del AR(1) del Metro de la CDMX a la pandemia. Errores estándar entre paréntesis.",
+  align = c("l", "r", "r", "r"), booktabs = TRUE, escape = FALSE))
+```
+
+El cambio es enorme. Sin la pandemia, la vida media de un choque baja de
+`r round(vida_m, 1)` a `r round(vida_19, 1)` meses, y la corrección que sigue
+a un mes extraordinario es `r round(a1_d19 / a1_dif, 1)` veces mayor. La
+persistencia que mide la muestra completa no describe el funcionamiento
+habitual del Metro: refleja sobre todo una caída y una recuperación
+excepcionales y lentas.
+
+Falta el paso 4, el diagnóstico, que se reporta en el Cuadro
+\@ref(tab:AR01diag) y en la Figura \@ref(fig:AR01res).
 
 ```{r AR01diag, warning=FALSE, message=FALSE}
 tabla_diagnostico(
   list("AR(1), $PaxLMetro_t$" = AR_LMetro,
-       "AR(1), $PaxDLMetro_t$" = AR_DLMetro),
+       "AR(1), $PaxDLMetro_t$" = AR_DLMetro,
+       "AR(1), $PaxLMetro_t$, hasta 2019" = AR_LM19,
+       "AR(1), $PaxDLMetro_t$, hasta 2019" = AR_DLM19),
   cap = "Diagnóstico de los modelos AR(1) del Metro de la CDMX. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
 ```
 
@@ -1426,11 +1469,16 @@ rechaza que los residuales sean ruido blanco. La función de
 autocorrelación indica por qué. En el rezago 12 los residuales conservan
 una autocorrelación de `r round(r_res[12], 2)`, es decir, queda un patrón
 que se repite cada año y que un modelo con un solo rezago no puede
-capturar. Además, la gráfica de cuantiles se aparta de la recta en los
+capturar. Esto no se debe a la pandemia: con datos hasta 2019 la prueba
+también rechaza y esa autocorrelación es aún mayor
+(`r round(r_r19[12], 2)`). Además, la gráfica de cuantiles se aparta de la recta en los
 extremos por unos cuantos meses atípicos: septiembre de 2017 y los de la
-pandemia. La lección es general: *que un coeficiente sea significativo
-no implica que el modelo esté bien especificado*. Son dos preguntas
-distintas y la segunda sólo se responde examinando los residuales.
+pandemia. Las lecciones son dos. *Que un coeficiente sea significativo
+no implica que el modelo esté bien especificado*: son preguntas
+distintas y la segunda sólo se responde examinando los residuales. Y
+*unos cuantos meses atípicos pueden cambiar la historia que cuenta un
+coeficiente*, por lo que conviene estimar también sin ellos antes de
+interpretarlo.
 
 ### AR(2)
 
@@ -2359,18 +2407,31 @@ LR_ma <- c(NA, 2 * diff(ll_ma))
 p_ma  <- pchisq(LR_ma, df = 1, lower.tail = FALSE)
 q_opt <- which.min(sapply(mods_ma, AIC)) - 1
 
-knitr::kable(
+# Los mismos modelos con datos anteriores a la pandemia
+Y_m19  <- window(DLPax_Metro_MA, end = c(2019, 12))
+mods_19 <- lapply(0:4, function(q)
+  arima(Y_m19, order = c(0, 0, q), xreg = X_ma[seq_along(Y_m19), ],
+        method = "ML"))
+ll_19 <- sapply(mods_19, function(m) as.numeric(logLik(m)))
+p_19  <- c(NA, pchisq(2 * diff(ll_19), df = 1, lower.tail = FALSE))
+t_ma  <- function(m) (m$coef / sqrt(diag(m$var.coef)))["ma2"]
+
+ajusta_ancho(knitr::kable(
   data.frame(q = 0:4, aic = round(sapply(mods_ma, AIC), 1),
              bic = round(sapply(mods_ma, BIC), 1),
              lr = ifelse(is.na(LR_ma), "--", formatC(LR_ma, digits = 2, format = "f")),
-             p = fmt_p(p_ma)),
-  col.names = c("$q$", "AIC", "SC (BIC)", "$LR$ contra $q-1$", "Valor $p$"),
-  caption = "Selección del orden de un $MA(q)$ para $DLPaxMetro_t$.",
-  align = c("c", rep("r", 4)), booktabs = TRUE, escape = FALSE)
+             p = fmt_p(p_ma), a19 = round(sapply(mods_19, AIC), 1),
+             p19 = fmt_p(p_19)),
+  col.names = c("$q$", "AIC", "SC (BIC)", "$LR$ contra $q-1$", "Valor $p$",
+                "AIC, hasta 2019", "Valor $p$, hasta 2019"),
+  caption = "Selección del orden de un $MA(q)$ para $DLPaxMetro_t$. Las dos últimas columnas repiten el ejercicio con datos hasta diciembre de 2019; los AIC de muestras distintas no son comparables entre sí.",
+  align = c("c", rep("r", 6)), booktabs = TRUE, escape = FALSE))
 ```
 
 ```{r MA04diag, warning=FALSE, message=FALSE}
-stopifnot(q_opt == 3, p_ma[4] < 0.01, p_ma[5] > 0.05)
+stopifnot(q_opt == 3, p_ma[4] < 0.01, p_ma[5] > 0.05,
+          p_19[4] < 0.01, p_19[5] > 0.05, abs(t_ma(mods_ma[[4]])) < 1.96,
+          abs(t_ma(mods_19[[4]])) > 1.96, ljung_box(mods_19[[4]], 24) < 0.05)
 tabla_diagnostico(
   list("MA(3)" = mods_ma[[4]], "MA(4)" = mods_ma[[5]]),
   cap = "Diagnóstico de los modelos MA para $DLPaxMetro_t$. Se reportan valores $p$, salvo en la raíz máxima y el AIC.")
@@ -2378,13 +2439,23 @@ tabla_diagnostico(
 
 **Conclusión del ejemplo.** El cuarto rezago sobra: la prueba $LR$ no
 rechaza $b_4 = 0$ (valor $p$ de `r round(p_ma[5], 2)`) y el AIC prefiere el
-$MA(`r q_opt`)$. El tercero, en cambio, sí aporta. Este resultado matiza
-la lectura de los estadísticos $t$ individuales: el segundo coeficiente
-no es significativo y, sin embargo, no conviene detener la búsqueda en
-$q = 1$, porque el aporte está en el rezago siguiente. Al interpretar el
+$MA(`r q_opt`)$. El tercero, en cambio, sí aporta. Con datos hasta 2019 la
+prueba $LR$ lleva al mismo orden, aunque el rechazo del cuarto rezago es
+menos claro (valor $p$ de `r fmt_p(p_19[5])`).
+
+Los coeficientes, en cambio, sí dependen de la pandemia. En la muestra
+completa el segundo no es significativo
+($t = `r formatC(t_ma(mods_ma[[4]]), digits = 1, format = "f")`$); hasta 2019 lo es con
+claridad ($t = `r formatC(t_ma(mods_19[[4]]), digits = 1, format = "f")`$). Unos
+meses extremos ocultaban parte de la dinámica habitual, un problema que
+analizaremos más adelante con el nombre de *enmascaramiento*. Por eso no
+conviene descartar un rezago sólo porque su estadístico $t$ es pequeño.
+
+Al interpretar el
 modelo recordemos que en un $MA(3)$ un choque deja de influir por
 completo después de tres meses. Los datos contradicen esa memoria tan
-corta: Ljung-Box rechaza en los dos modelos. Ambos son invertibles y
+corta: Ljung-Box rechaza en los dos modelos, y también en el $MA(3)$
+estimado hasta 2019. Ambos son invertibles y
 ninguno es adecuado, porque lo que sucede este mes se parece también a lo
 que sucedió hace un año.
 
@@ -3825,20 +3896,23 @@ faltante**, algo que `arima()` acepta porque calcula la verosimilitud con
 el filtro de Kalman, que veremos en el Capítulo \@ref(cap-var). Al
 evaluar el SARIMA sustituimos, entonces, los 15 meses con pulso por `NA`:
 los resultados son prácticamente iguales y hay 15 parámetros menos que
-estimar en cada origen.
+estimar en cada origen. Para que la comparación sea justa, el
+$ARMA(6, 6)$ recibe el mismo trato: esos 15 meses también se declaran
+faltantes, en lugar de usar las variables dicotómicas de la Figura
+\@ref(fig:fig417), que cubren menos meses de la pandemia y ninguno de 2009.
 
 ```{r evaluacion, cache=TRUE, cache.extra=tools::md5sum(c("BD/Base_Transporte_ARIMA.xlsx", "BD/Base_Transporte.xlsx")), warning=FALSE, message=FALSE}
 H    <- 12
 y_n  <- as.numeric(LPax_Nal)
-dy_n <- as.numeric(DLPax_Nal)
 Tn   <- length(y_n)
 
-# Regresores del ARMA(6, 6), los mismos de la Figura anterior
-X_66 <- cbind(D_Ene, D_Feb, D_Jul, D_Dic, D_Mar2020, D_Abr2020, D_Jun2020,
-              D_Jul2020, D_Mar2021)
-
-# Los meses con pulso se declaran como faltantes
+# Los meses con pulso se declaran como faltantes en los dos modelos. Al
+# diferenciar también falta el mes siguiente a cada uno.
 y_na <- ifelse(rowSums(PULSOS) > 0, NA, y_n)
+dy_n <- c(NA, diff(y_na))
+
+# Estacionalidad del ARMA(6, 6): las dicotómicas de la Figura anterior
+X_66 <- cbind(D_Ene, D_Feb, D_Jul, D_Dic)
 
 origenes <- which(abs(time(LPax_Nal) - (2021 + 11/12)) < 0.01):(Tn - H)
 
@@ -3856,7 +3930,8 @@ evalua <- function(o) {
   rbind(ARMA    = y_n[fut] - f1,
         SARIMA  = y_n[fut] - as.numeric(p2$pred),
         Ingenuo = y_n[fut] - y_n[fut - 12],
-        se      = as.numeric(p2$se))
+        se      = as.numeric(p2$se),
+        falla   = as.numeric(c(m1$code, m2$code)[c(1, 2, rep(1, H - 2))] != 0))
 }
 
 # Arreglo de dimensión: método x horizonte x origen
@@ -3901,7 +3976,9 @@ cob <- sapply(hs, function(h)
 # La conclusión que sigue descansa en estos resultados
 stopifnot(ev$r2[1] < ev$r3[1], ev$p3[1] < 0.05, ev$p3[2] < 0.05,
           ev$r3[4] < ev$r2[4], ev$p3[4] > 0.05,
-          all(ev$r2 < ev$r1), all(ev$p1[1:2] < 0.05),
+          all(ev$r2[1:2] < ev$r1[1:2]), all(ev$p1 > 0.05),
+          all(abs(ev$r2[3:4] / ev$r1[3:4] - 1) < 0.05),
+          sum(E["falla", 1, ]) > N_o / 2, sum(E["falla", 2, ]) == 0,
           all(cob >= 88), all(cob <= 97))
 ```
 
@@ -3920,12 +3997,17 @@ cuatro resultados:
     el horizonte, y la varianza que se agrega al estimar parámetros puede
     pesar más que lo que éstos aportan.
 
-3.  *Un modelo más grande no pronostica mejor.* El $ARMA(6, 6)$, con más
-    del doble de parámetros ARMA, tiene una RECM mayor que la del SARIMA
-    en todos los horizontes, y la diferencia es significativa al 5\% a uno
-    y a tres meses. El diagnóstico no era un requisito burocrático: el
-    modelo que lo reprueba también es el que pronostica peor a corto
-    plazo.
+3.  *Un modelo más grande no pronostica mejor.* El $ARMA(6, 6)$ tiene más
+    del doble de parámetros ARMA y no supera al SARIMA. A uno y a tres meses
+    su RECM es mayor (`r round(ev$r1[1], 1)` contra `r round(ev$r2[1], 1)`, y
+    `r round(ev$r1[2], 1)` contra `r round(ev$r2[2], 1)`), pero la diferencia
+    no es significativa (valores $p$ de `r fmt_p(ev$p1[1])` y
+    `r fmt_p(ev$p1[2])`); a seis y a doce meses son prácticamente iguales.
+    Además, su estimación no convergió en `r sum(E["falla", 1, ])` de los
+    `r N_o` orígenes, mientras que la del SARIMA convergió en todos. La
+    razón para preferir el SARIMA no es, entonces, que pronostique
+    claramente mejor, sino que logra lo mismo con menos parámetros, se
+    estima sin problemas y supera el diagnóstico.
 
 4.  *Los intervalos son creíbles.* Un intervalo al 95\% debería contener
     95\% de las observaciones. Los del SARIMA contuvieron `r cob[1]`\%,
@@ -3941,10 +4023,7 @@ evidencia: son `r N_o` orígenes consecutivos cuyos errores se traslapan,
 por lo que contienen menos información que `r N_o` observaciones
 independientes. Además, los órdenes de los modelos se eligieron con la
 muestra completa, lo que da a los dos una ligera ventaja que un analista
-no habría tenido en su momento, y el $ARMA(6, 6)$ se evaluó con las
-variables dicotómicas de la Figura \@ref(fig:fig417), que cubren menos
-meses de la pandemia que los pulsos del SARIMA. Parte de la diferencia
-entre ambos puede deberse a ello.
+no habría tenido en su momento.
 
 ## Desestacionalización y filtrado de Series
 
@@ -4119,8 +4198,11 @@ cuadrado del cambio de frecuencia. Ravn y Uhlig [-@ravnuhlig2002]
 mostraron que el ajuste correcto es con la **cuarta** potencia del
 cambio de frecuencia, lo que implica $\lambda \approx 6.25$ para datos
 anuales y $\lambda = 129{,}600$ para datos mensuales. En este libro
-usamos $\lambda = 14{,}400$ por ser el valor que reportan por defecto
-los paquetes estadísticos más usados, pero el lector debe tener presente
+usamos $\lambda = 14{,}400$ porque es una convención muy extendida en el
+trabajo aplicado y facilita comparar resultados, no porque sea el valor más
+recomendable. Tampoco es el que toman todos los programas: si no se
+especifica otro, `hpfilter()` del paquete `mFilter` usa $129{,}600$ para
+datos mensuales, por lo que conviene indicarlo siempre. El lector debe tener presente
 que la elección de $\lambda$ no es inocua: un valor mayor produce una
 tendencia más suave y, por lo tanto, un ciclo de mayor amplitud.
 
@@ -4520,7 +4602,8 @@ construyen todos los modelos de este capítulo.
 **Herramientas de diagnóstico.** La función de autocorrelación (ACF) y
 la función de autocorrelación parcial (PACF) son el puente entre la
 teoría y la práctica: permiten identificar el orden de los componentes
-AR y MA, respectivamente. Las pruebas Box-Pierce ($Q^*$), Ljung-Box
+MA y AR, respectivamente: la ACF de un $MA(q)$ se corta después del
+rezago $q$ y la PACF de un $AR(p)$, después del rezago $p$. Las pruebas Box-Pierce ($Q^*$), Ljung-Box
 ($Q$) y Breusch-Godfrey (LM) contrastan formalmente si los residuales de
 un modelo presentan autocorrelación; la prueba de Jarque-Bera evalúa
 normalidad.
@@ -4602,7 +4685,7 @@ Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Lo
     b. Concluya que la ACF decae geométricamente a partir de $\tau = 1$, de modo que ni la ACF ni la PACF se cortan de manera abrupta.
     c. Con base en lo anterior y en el Cuadro \@ref(tab:AcAcp), explique cómo distinguiría en la práctica un ARMA(1,1) de un AR(1) puro y de un MA(1) puro.
 
-4. **(Computacional)** Utilice la función `arima.sim()` de R para simular $T = 500$ observaciones de los siguientes procesos: (i) un AR(2) con $a_1 = 0.6$ y $a_2 = 0.2$; (ii) un MA(2) con $b_1 = 0.7$ y $b_2 = 0.3$; y (iii) un ARMA(1,1) con $a_1 = 0.8$ y $b_1 = 0.4$. Tenga presente que la convención de signos de `arima.sim()` para el componente MA es contraria a la utilizada en este capítulo (el argumento `ma` corresponde a $-b_i$).
+4. **(Computacional)** Utilice la función `arima.sim()` de R para simular $T = 500$ observaciones de los siguientes procesos: (i) un AR(2) con $a_1 = 0.6$ y $a_2 = 0.2$; (ii) un MA(2) con $b_1 = 0.5$ y $b_2 = 0.3$; y (iii) un ARMA(1,1) con $a_1 = 0.8$ y $b_1 = 0.4$. Tenga presente que la convención de signos de `arima.sim()` para el componente MA es contraria a la utilizada en este capítulo (el argumento `ma` corresponde a $-b_i$).
 
     a. Grafique cada serie simulada y sus funciones ACF y PACF con `acf()` y `pacf()`.
     b. Verifique que los patrones muestrales coinciden con los patrones teóricos resumidos en el Cuadro \@ref(tab:AcAcp).
