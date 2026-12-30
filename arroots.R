@@ -9,9 +9,9 @@
 # Compute AR roots 
 arroots <- function(object)
   {
-    if(class(object) != "Arima" & class(object) != "ar")
+    if(!inherits(object, c("Arima", "ar")))
       stop("Object must be of class ARIMA or AR")
-    if(class(object) == "Arima")
+    if(inherits(object, "Arima"))
       parvec <- object$model$phi
     else
       parvec <- object$ar

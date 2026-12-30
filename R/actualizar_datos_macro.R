@@ -9,7 +9,7 @@
 ##
 ## Fuentes:
 ##   INPC, IGAE : INEGI, API de indicadores del BIE
-##                https://www.inegi.org.mx/servicios/api_indicadores.html
+##                https://www.inegi.org.mx/servicios/api-indicadores/
 ##   TC, CETE28 : Banco de México, SIE API
 ##                https://www.banxico.org.mx/SieAPIRest/service/v1/doc/
 ##   IPI        : Federal Reserve Bank of St. Louis (FRED), serie INDPRO
@@ -88,20 +88,29 @@ baja_fred <- function(id) {
 baja_inegi <- function(id, token) {
   if (!nzchar(token))
     stop("Falta INEGI_TOKEN (ver el encabezado de este script).", call. = FALSE)
-  u <- sprintf(paste0("https://www.inegi.org.mx/app/api/indicadores/",
-                      "desarrolladores/jsonxml/INDICATOR/%s/es/0700/false/",
-                      "BIE/2.0/%s?type=json"), id, token)
-  r <- GET(u, timeout(120))
-  stop_for_status(r)
-  j <- fromJSON(content(r, "text", encoding = "UTF-8"), simplifyVector = FALSE)
-  if (!is.null(j$ErrorInfo) || is.null(j$Series))
+  # El INEGI cambió el nombre de la fuente de "BIE" a "BIE-BISE": se prueba
+  # primero el vigente y después el anterior.
+  j <- NULL
+  for (fuente in c("BIE-BISE", "BIE")) {
+    u <- sprintf(paste0("https://www.inegi.org.mx/app/api/indicadores/",
+                        "desarrolladores/jsonxml/INDICATOR/%s/es/0700/false/",
+                        "%s/2.0/%s?type=json"), id, fuente, token)
+    r <- GET(u, timeout(120))
+    # Si no encuentra el indicador, la API responde con estado 400
+    if (http_error(r)) next
+    j <- fromJSON(content(r, "text", encoding = "UTF-8"), simplifyVector = FALSE)
+    if (!is.null(names(j)) && !is.null(j$Series)) break
+    j <- NULL
+  }
+  if (is.null(j))
     stop("INEGI no devolvió datos para el indicador ", id,
-         ". Verifique el identificador en la app de indicadores.", call. = FALSE)
+         ". Verifique el token y el identificador en la app de indicadores.",
+         call. = FALSE)
   obs <- j$Series[[1]]$OBSERVATIONS
   d <- data.frame(
     per   = vapply(obs, function(o) o$TIME_PERIOD, character(1)),
-    valor = vapply(obs, function(o) suppressWarnings(as.numeric(o$OBS_VALUE)),
-                   numeric(1)),
+    valor = vapply(obs, function(o) if (is.null(o$OBS_VALUE)) NA_real_ else
+                     suppressWarnings(as.numeric(o$OBS_VALUE)), numeric(1)),
     stringsAsFactors = FALSE)
   # INEGI entrega el periodo mensual como "AAAA/MM"
   d$fecha <- as.Date(paste0(sub("/", "-", d$per), "-01"))
@@ -203,9 +212,9 @@ for (n in names(nuevas))
                                                 valor = ant[[n]]))
 
 msg("4. Armando la nueva base")
-fechas <- seq(inicio, max(sapply(nuevas, function(d) max(d$fecha))), by = "month")
-fin_comun <- min(sapply(nuevas, function(d) max(d$fecha)))
-fechas <- fechas[fechas <= fin_comun]
+# do.call(c, ...) conserva la clase Date, que sapply() pierde
+fin_comun <- min(do.call(c, lapply(nuevas, function(d) max(d$fecha))))
+fechas <- seq(inicio, fin_comun, by = "month")
 msg("   fecha final común a las cinco series: ", format(fin_comun, "%Y-%m"))
 
 base <- data.frame(FECHA = fechas)
@@ -229,10 +238,10 @@ Datos_Ad <- base
 for (n in c("INPC", "TC", "CETE28", "IGAE", "IPI"))
   Datos_Ad[[paste0(n, "_Ad")]] <- as.numeric(final(seas(ts_mes(base[[n]]))))
 save(Datos_Ad, file = "BD/Datos_Ad.RData")
-save(Datos_Ad, file = "BD/Datos_Ad0.RData")
 
 msg("\nListo. Recompile el libro para propagar los cambios:")
 msg("  bookdown::render_book(\"index.Rmd\")")
 msg("Los textos de los capítulos 4 a 7 toman el tamaño de muestra, la fecha",
     " final y el número de rezagos de los datos, por lo que no requieren",
-    " edición manual.")
+    " edición manual. Si alguna conclusión deja de cumplirse, la compilación",
+    " se detiene y hay que reescribirla.")

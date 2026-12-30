@@ -1328,7 +1328,7 @@ calcular junto con bandas de confianza obtenidas por *bootstrap*
 --utilizamos el *wild bootstrap*, robusto a heterocedasticidad--, como se
 muestra en la Figura \@ref(fig:fig-svar-irf).
 
-```{r fig-svar-irf, warning=FALSE, message=FALSE, fig.align='center', fig.height=7, fig.cap="Funciones de impulso-respuesta estructurales del VAR recursivo con bandas de confianza al 95\\% obtenidas por wild bootstrap (500 réplicas)", cache=TRUE}
+```{r fig-svar-irf, warning=FALSE, message=FALSE, fig.align='center', fig.height=7, fig.cap="Funciones de impulso-respuesta estructurales del VAR recursivo con bandas de confianza al 95\\% obtenidas por wild bootstrap (500 réplicas)", cache=TRUE, cache.extra=var.estructural$B}
 
 set.seed(1234)
 boot.svar <- wild.boot(var.estructural, n.ahead = 24, nboot = 500, nc = 1)

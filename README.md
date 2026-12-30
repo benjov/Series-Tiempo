@@ -53,7 +53,7 @@ Rscript -e 'bookdown::render_book("index.Rmd", "bookdown::gitbook")'
 
 El sitio se sirve con GitHub Pages desde la rama `main`, carpeta `docs/`, de modo que **el HTML compilado está versionado** y se actualiza con un commit. Conviene que las fuentes y el sitio viajen en el mismo commit, para que la página publicada siempre corresponda al código que la generó.
 
-1. **Compilar un solo formato.** `bookdown::render_book("index.Rmd")`, con el botón *Build* de RStudio (eligiendo `bookdown::gitbook` en el desplegable) o desde la terminal. En una sesión no interactiva, además, no aparecen las pausas `Hit <Return> to see next plot`. Si cambiaron los datos, purgar antes `_bookdown_files/*_cache`: los chunks con `cache = TRUE` no se invalidan al cambiar la base.
+1. **Compilar un solo formato.** `bookdown::render_book("index.Rmd")`, con el botón *Build* de RStudio (eligiendo `bookdown::gitbook` en el desplegable) o desde la terminal. En una sesión no interactiva, además, no aparecen las pausas `Hit <Return> to see next plot`. Si cambiaron los datos, purgar antes `_bookdown_files/*_cache`: los chunks con `cache = TRUE` dependen de sus datos mediante `cache.extra`, pero sólo una compilación sin caché garantiza que nada quedó atrasado.
 
 2. **Revisar el tamaño del diff.** Es la mejor alarma disponible y no la sustituye ningún script:
 
@@ -101,19 +101,22 @@ Muchas versiones ya no tienen binario y se compilan desde el código fuente, por
 ### Reproducibilidad de los datos
 
 - Los datos de los ejemplos están en la carpeta `BD/`.
-- Las series del Bitcoin y del Ethereum (capítulo de Volatilidad) están **congeladas** en `BD/BTC_USD.RData` y `BD/ETH_USD.RData` (Yahoo Finance, corte: 2026-07-07 en ambas) para que los resultados del texto sean reproducibles. El chunk `Data_ARCH` incluye, comentado, el código para descargar datos vivos; si se actualiza el snapshot hay que **purgar el caché de knitr** del chunk de selección GARCH (`_bookdown_files/*_cache/*/criterios*`), porque `cache=TRUE` no se invalida al cambiar los datos, y revisar que las conclusiones del texto (orden GARCH óptimo) sigan siendo válidas.
-- Las series macroeconómicas (`BD/Base_VAR.xlsx`) llegan a mayo de 2026. Al actualizarlas hay que regenerar `BD/Datos_Ad.RData`, que es la base desestacionalizada que consumen los capítulos 4 a 7: la escribe el propio capítulo 3 al compilar. Los textos de los capítulos 2 a 5 toman el tamaño de muestra, la fecha final, el número de rezagos y el horizonte de pronóstico **de los datos**, así que no requieren edición manual; lo que sí hay que revisar son las conclusiones cualitativas (por ejemplo, si una prueba pasa de rechazar a no rechazar).
+- Las series del Bitcoin y del Ethereum (capítulo de Volatilidad) están **congeladas** en `BD/BTC_USD.RData` y `BD/ETH_USD.RData` (Yahoo Finance, corte: 2026-07-07 en ambas) para que los resultados del texto sean reproducibles. El chunk `Data_ARCH` incluye, comentado, el código para descargar datos vivos; si se actualiza el snapshot, el chunk de selección GARCH se vuelve a ejecutar solo (`cache.extra`), pero hay que revisar que las conclusiones del texto (orden GARCH óptimo) sigan siendo válidas.
+- Las series macroeconómicas (`BD/Base_VAR.xlsx`) llegan a mayo de 2026. Al actualizarlas hay que regenerar `BD/Datos_Ad.RData`, que es la base desestacionalizada que consumen los capítulos 4 a 7: la escribe el propio capítulo 3 al compilar. Los textos de los capítulos 2 a 7 toman el tamaño de muestra, la fecha final, el número de rezagos y el horizonte de pronóstico **de los datos**, así que no requieren edición manual; lo que sí hay que revisar son las conclusiones cualitativas (por ejemplo, si una prueba pasa de rechazar a no rechazar).
 
 ## Scripts auxiliares (`R/`)
 
 | Script | Para qué sirve |
 |:-------|:---------------|
 | `R/actualizar_datos_macro.R` | Reconstruye `BD/Base_VAR.xlsx` descargando INPC e IGAE del INEGI, tipo de cambio y CETES del Banco de México e IPI de FRED, y regenera la base desestacionalizada. Valida cada serie contra la anterior antes de escribir y no sobrescribe nada si alguna no reproduce el periodo común. Requiere los tokens gratuitos `INEGI_TOKEN` y `BANXICO_TOKEN` en `~/.Renviron`. |
-| `R/verificar_sitio.R` | Control previo al commit del sitio: revisa las diez páginas de `docs/` en busca de referencias `(??)`, dependencias externas sin versión fija, figuras faltantes o huérfanas, restos de otro formato HTML, el PDF de la editorial versionado y rótulos en inglés. Devuelve estado distinto de cero si algo falla, para encadenarlo (`Rscript R/verificar_sitio.R && git add -A`). |
+| `R/actualizar_petroleo.R` | Descarga los precios del WTI y del Brent (EIA, vía FRED) y construye `BD/Petroleo.csv`, del capítulo 6. Acepta un mes final, por ejemplo `2026-05`. |
+| `R/actualizar_eua.R` | Descarga el PIB real y el desempleo de Estados Unidos (FRED) y construye `BD/EUA_PIB_Desempleo.csv`, del capítulo 5. |
+| `R/actualizar_co2.R` | Descarga la concentración de CO2 de Mauna Loa (NOAA) y construye `BD/CO2_MaunaLoa.csv`, del capítulo 4. Acepta un mes final. |
+| `R/verificar_sitio.R` | Control previo al commit del sitio: revisa las páginas de `docs/` en busca de referencias `(??)`, enlaces internos rotos, dependencias externas sin versión fija, figuras faltantes o huérfanas, restos de otro formato HTML, el PDF de la editorial versionado y rótulos en inglés. Devuelve estado distinto de cero si algo falla, para encadenarlo (`Rscript R/verificar_sitio.R && git add -A`). |
 | `R/revisar_atribucion.R` | Control previo al envío editorial: reporta secciones extensas sin citas, figuras incluidas como archivo, bases de datos sin acreditar, textos declarados como fuente que no se citan en el cuerpo y posibles restos de texto traducido. |
 | `R/compilar_ciego.R` | Genera `docs/Series-Tiempo-ciego.pdf`, la versión anónima para revisión por pares: quita nombres, correos, instituciones y direcciones del sitio y del repositorio, compila con los metadatos de autor vacíos, restaura las fuentes y verifica sobre el PDF que no quede ningún rastro. Con `--solo-sustituciones` sólo comprueba que los fragmentos de texto que reemplaza sigan existiendo, sin compilar. |
 
-Las funciones `arroots.R`, `maroots.R` y `plot.armaroots.R` de la raíz del repositorio están tomadas del código publicado por Rob J. Hyndman y conservan la atribución en su encabezado. `HP_tail.R` implementa el filtro Hodrick-Prescott con corrección de fin de muestra del capítulo 3 y está basado en el código propuesto por Luis Gerardo Ruíz González.
+`Diagnostico.R` reúne las pruebas de diagnóstico que se aplican desde el capítulo 3, `Caminata.R` simula la caminata aleatoria del mismo capítulo y `lag_opt_GARCH.R` compara órdenes GARCH en el capítulo 8. Las funciones `arroots.R`, `maroots.R` y `plot.armaroots.R` de la raíz del repositorio están tomadas del código publicado por Rob J. Hyndman y conservan la atribución en su encabezado. `HP_tail.R` implementa el filtro Hodrick-Prescott con corrección de fin de muestra del capítulo 3 y está basado en el código propuesto por Luis Gerardo Ruíz González.
 
 ### Versión ciega para revisión por pares
 

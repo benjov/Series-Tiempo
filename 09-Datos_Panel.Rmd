@@ -1202,7 +1202,7 @@ pero usa `r hj_1$parameter` restricciones con sólo
 Roodman [-@roodman2009]. Su recomendación es repetir la estimación con los
 instrumentos colapsados, que son muchos menos:
 
-```{r pvar-colapsado, warning=FALSE, message=FALSE, cache=TRUE}
+```{r pvar-colapsado, warning=FALSE, message=FALSE, cache=TRUE, cache.extra=Dahlberg}
 pvar_col <- pvargmm(dependent_vars = c("expenditures", "revenues", "grants"),
                     lags = 1, transformation = "fod", data = Dahlberg,
                     panel_identifier = c("id", "year"), steps = c("twostep"),

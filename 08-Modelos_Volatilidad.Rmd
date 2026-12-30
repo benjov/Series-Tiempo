@@ -509,7 +509,7 @@ knitr::kable(
 
 Podemos hacer una búsqueda del mejor modelo de entre varios que probemos en un espectro de hasta un GARCH(4,4), manteniendo para la media condicional la misma especificación AR(2) empleada en las estimaciones anteriores. Los resultados son los reportados en el siguiente Cuadro.
 
-```{r criterios, cache=TRUE, warning=FALSE, message=FALSE}
+```{r criterios, cache=TRUE, cache.extra=list(logret, tools::md5sum("lag_opt_GARCH.R")), warning=FALSE, message=FALSE}
 source("lag_opt_GARCH.R")
 crit_garch <- as.data.frame(Lag_Opt_GARCH(logret, 4, 4, arma = c(2, 0)))
 knitr::kable(

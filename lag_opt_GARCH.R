@@ -6,14 +6,15 @@ Lag_Opt_GARCH <- function(X_t, q_max, p_max, arma = c(0, 0)){
   # q_max: Rezagos maximos a evaluar del componente ARCH
   # p_max: Rezagos maximos a evaluar del componente GARCH
   # X_t: Serie de Tiempo modelada
+  # En ugarchspec(), garchOrder = c(q, p): primero el orden ARCH y luego el GARCH
   # arma: Orden (p, q) del ARMA de la media condicional
 
   Criterio_AIC <- matrix(rep(0, 4 * (q_max * p_max)), ncol = 4)
   colnames(Criterio_AIC) <- c("q", "p", "AIC", "Optimo")
   grupo <- 1
 
-  for(i in 1:p_max){
-    for(j in 1:q_max){
+  for(i in 1:q_max){
+    for(j in 1:p_max){
       Criterio_AIC[grupo, 1] <- i
       Criterio_AIC[grupo, 2] <- j
 

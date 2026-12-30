@@ -9,7 +9,7 @@
 # Compute MA roots 
 maroots <- function(object)
 {
-  if(class(object) != "Arima")
+  if(!inherits(object, "Arima"))
     stop("object must be of class Arima")
     parvec <- object$model$theta
     if(length(parvec) > 0)

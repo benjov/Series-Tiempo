@@ -48,6 +48,31 @@ suppressWarnings(Sys.setlocale("LC_TIME", "es_MX.UTF-8"))
 
 library(readxl)
 
+# Enlaces del menú lateral. pandoc codifica los acentos en los enlaces
+# (#introducci%C3%B3n) y bookdown (0.34) busca la sección con ese texto, sin
+# decodificarlo: no la encuentra y el enlace sólo funciona dentro de la misma
+# página. Aquí se decodifican antes de que bookdown los resuelva. No cambia
+# la dirección de ninguna página ni sección. R/verificar_sitio.R lo comprueba.
+if (knitr::is_html_output() &&
+    exists("restore_links", asNamespace("bookdown"), inherits = FALSE)) {
+  local({
+    original <- get("restore_links", asNamespace("bookdown"))
+    if (!isTRUE(attr(original, "acentos"))) {
+      corregida <- function(segment, ...) {
+        m <- gregexpr('<a href="#[^"]*%[^"]*"', segment)
+        regmatches(segment, m) <- lapply(regmatches(segment, m), function(x) {
+          x <- vapply(x, utils::URLdecode, "", USE.NAMES = FALSE)
+          Encoding(x) <- "UTF-8"
+          x
+        })
+        original(segment, ...)
+      }
+      attr(corregida, "acentos") <- TRUE
+      utils::assignInNamespace("restore_links", corregida, "bookdown")
+    }
+  })
+}
+
 ```
 
 # Análisis de Series de Tiempo {-}

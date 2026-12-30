@@ -8,7 +8,8 @@
 ## docs/. Busca las fallas que **no rompen la compilación** y por eso pasan
 ## inadvertidas durante sesiones enteras:
 ##
-##   1. Que estén las diez páginas del sitio.
+##   1. Que estén todas las páginas del sitio (10 capítulos, apéndice,
+##      presentación, bibliografía y 404).
 ##   2. Referencias cruzadas rotas: (??) en lugar del número de ecuación.
 ##   3. Que MathJax apunte a una versión fija. Es el chequeo que más ha costado:
 ##      la plantilla de gitbook, si no recibe una URL, carga un "latest.js" que
@@ -20,6 +21,8 @@
 ##   6. Restos del formato bs4_book, que sobrescribe el sitio publicado.
 ##   7. Que el PDF de la editorial no se haya colado al repositorio.
 ##   8. Rótulos de figura y cuadro en inglés.
+##   9. Salidas que sobreviven a los dos formatos.
+##  10. Enlaces internos y del menú que no llevan a ninguna sección.
 ##
 ## Devuelve estado de salida distinto de cero si algo falla, para poder
 ## encadenarlo en la terminal:  Rscript R/verificar_sitio.R && git add -A
@@ -261,6 +264,38 @@ if (!length(crudo)) {
   for (p in crudo) detalle(p)
   detalle("Añadir 'render = print' a las opciones del chunk para que se use el")
   detalle("método de texto, que es idéntico en los dos formatos.")
+}
+
+# ---- 10. Enlaces internos ---------------------------------------------------
+
+titulo("10. Enlaces internos y del menú lateral")
+
+# Los enlaces con acentos llegaban como "#introducci%C3%B3n" sin el nombre de
+# la página: sólo funcionaban dentro de ella. Lo corrige un bloque de index.Rmd.
+anclas <- lapply(html, function(x) {
+  m <- unlist(regmatches(x, gregexpr(' id="[^"]+"', x)))
+  sub('"$', "", sub('^ id="', "", m))
+})
+rotos <- character(0)
+for (p in setdiff(names(html), "404.html")) {
+  h <- unlist(regmatches(html[[p]], gregexpr('href="[^"]+"', html[[p]])))
+  h <- unique(sub('"$', "", sub('^href="', "", h)))
+  h <- h[grepl("^#.|^[^:/]+[.]html(#.*)?$", h)]
+  h <- vapply(h, utils::URLdecode, "", USE.NAMES = FALSE)
+  Encoding(h) <- "UTF-8"
+  destino <- sub("#.*$", "", h)
+  destino[destino == ""] <- p
+  ancla <- ifelse(grepl("#", h, fixed = TRUE), sub("^[^#]*#", "", h), "")
+  bien <- mapply(function(d, a) d %in% names(anclas) &&
+                   (a == "" || a %in% anclas[[d]]), destino, ancla)
+  rotos <- c(rotos, paste0(p, " -> ", h[!bien]))[seq_len(length(rotos) + sum(!bien))]
+}
+
+if (!length(rotos)) {
+  ok("todos los enlaces internos llevan a una sección que existe")
+} else {
+  falla(paste0(length(rotos), " enlaces internos sin destino"))
+  for (r in head(rotos, 10L)) detalle(r)
 }
 
 # ---- Resumen ----------------------------------------------------------------
