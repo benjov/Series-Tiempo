@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Apéndice A Un Modelo Estructural en Forma Estado-Espacio: el QPM | Análisis de Series de Tiempo</title>
+  <meta name="description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="generator" content="bookdown 0.34 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Apéndice A Un Modelo Estructural en Forma Estado-Espacio: el QPM | Análisis de Series de Tiempo" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="github-repo" content="https://github.com/benjov/Series-Tiempo" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Apéndice A Un Modelo Estructural en Forma Estado-Espacio: el QPM | Análisis de Series de Tiempo" />
+  
+  <meta name="twitter:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  
+
+<meta name="author" content="Benjamín Oliva Vázquez" />
+<meta name="author" content="Jaime Vázquez Alamilla" />
+<meta name="author" content="Omar Alfaro Rivera" />
+<meta name="author" content="Marcos Emiliano Pérez Caullieres" />
+<meta name="author" content="Luis Gerardo Ruíz González" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="cap-nolineales.html"/>
+<link rel="next" href="bibliografía.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">Análisis de Series de Tiempo</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path=""><a href="#an%C3%A1lisis-de-series-de-tiempo"><i class="fa fa-check"></i>Análisis de Series de Tiempo</a>
+<ul>
+<li class="chapter" data-level="" data-path=""><a href="#teor%C3%ADa-y-aplicaciones-en-r-con-datos-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i>Teoría y aplicaciones en R con datos de la economía mexicana</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#presentaci%C3%B3n"><i class="fa fa-check"></i>Presentación</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#sobre-esta-edici%C3%B3n"><i class="fa fa-check"></i>Sobre esta edición</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="11-Apendice_QPM.html"><a href="#introducci%C3%B3n"><i class="fa fa-check"></i><b>1</b> Introducción</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="introducción.html"><a href="introducción.html"><i class="fa fa-check"></i><b>1.1</b> Sobre este libro</a></li>
+<li class="chapter" data-level="1.2" data-path="introducción.html"><a href="introducción.html#estructura-del-libro"><i class="fa fa-check"></i><b>1.2</b> Estructura del libro</a></li>
+<li class="chapter" data-level="1.3" data-path="introducción.html"><a href="introducción.html#prerrequisitos"><i class="fa fa-check"></i><b>1.3</b> Prerrequisitos</a></li>
+<li class="chapter" data-level="1.4" data-path="introducción.html"><a href="introducción.html#sec-R"><i class="fa fa-check"></i><b>1.4</b> Software: R</a></li>
+<li class="chapter" data-level="1.5" data-path="introducción.html"><a href="introducción.html#convenciones-notacionales"><i class="fa fa-check"></i><b>1.5</b> Convenciones notacionales</a></li>
+<li class="chapter" data-level="1.6" data-path="11-Apendice_QPM.html"><a href="#por-qu%C3%A9-estudiar-el-an%C3%A1lisis-de-series-de-tiempo-en-econom%C3%ADa"><i class="fa fa-check"></i><b>1.6</b> Por qué estudiar el análisis de series de tiempo en economía</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html"><i class="fa fa-check"></i><b>2</b> Series de Tiempo y Ecuaciones en Diferencia</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#la-naturaleza-de-los-datos-de-series-de-tiempo"><i class="fa fa-check"></i><b>2.1</b> La naturaleza de los datos de Series de Tiempo</a></li>
+<li class="chapter" data-level="2.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejemplos-y-aplicaciones-de-las-series-de-tiempo"><i class="fa fa-check"></i><b>2.2</b> Ejemplos y aplicaciones de las Series de Tiempo</a></li>
+<li class="chapter" data-level="2.3" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-para-procesos-deterministas"><i class="fa fa-check"></i><b>2.3</b> Ecuaciones en Diferencia para procesos deterministas</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-primer-orden"><i class="fa fa-check"></i><b>2.3.1</b> Ecuaciones en Diferencia Lineales de Primer Orden</a></li>
+<li class="chapter" data-level="2.3.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior"><i class="fa fa-check"></i><b>2.3.2</b> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#operador-de-rezago-l"><i class="fa fa-check"></i><b>2.4</b> Operador de rezago L</a></li>
+<li class="chapter" data-level="2.5" data-path="11-Apendice_QPM.html"><a href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos"><i class="fa fa-check"></i><b>2.5</b> De las Ecuaciones en Diferencia a los Procesos Estocásticos</a></li>
+<li class="chapter" data-level="2.6" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejercicios"><i class="fa fa-check"></i><b>2.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html"><i class="fa fa-check"></i><b>3</b> Procesos Estacionarios y Modelos Univariados</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="11-Apendice_QPM.html"><a href="#definici%C3%B3n-de-ergodicidad-y-estacionariedad"><i class="fa fa-check"></i><b>3.1</b> Definición de ergodicidad y estacionariedad</a></li>
+<li class="chapter" data-level="3.2" data-path="11-Apendice_QPM.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n"><i class="fa fa-check"></i><b>3.2</b> Función de autocorrelación</a></li>
+<li class="chapter" data-level="3.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-estacionarios-univariados"><i class="fa fa-check"></i><b>3.3</b> Procesos estacionarios univariados</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-ruta"><i class="fa fa-check"></i><b>3.3.1</b> Una ruta de trabajo para los ejemplos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-autorregresivos-ar"><i class="fa fa-check"></i><b>3.4</b> Procesos Autorregresivos (AR)</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar1"><i class="fa fa-check"></i><b>3.4.1</b> AR(1)</a></li>
+<li class="chapter" data-level="3.4.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar2"><i class="fa fa-check"></i><b>3.4.2</b> AR(2)</a></li>
+<li class="chapter" data-level="3.4.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arp"><i class="fa fa-check"></i><b>3.4.3</b> AR(p)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="11-Apendice_QPM.html"><a href="#procesos-de-medias-m%C3%B3viles-ma"><i class="fa fa-check"></i><b>3.5</b> Procesos de Medias Móviles (MA)</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ma1"><i class="fa fa-check"></i><b>3.5.1</b> MA(1)</a></li>
+<li class="chapter" data-level="3.5.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#maq"><i class="fa fa-check"></i><b>3.5.2</b> MA(q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-armap-q-y-arimap-d-q"><i class="fa fa-check"></i><b>3.6</b> Procesos ARMA(p, q) y ARIMA(p, d, q)</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arma1-1"><i class="fa fa-check"></i><b>3.6.1</b> ARMA(1, 1)</a></li>
+<li class="chapter" data-level="3.6.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#armap-q"><i class="fa fa-check"></i><b>3.6.2</b> ARMA(p, q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="11-Apendice_QPM.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n-parcial"><i class="fa fa-check"></i><b>3.7</b> Función de Autocorrelación Parcial</a></li>
+<li class="chapter" data-level="3.8" data-path="11-Apendice_QPM.html"><a href="#selecci%C3%B3n-de-las-constantes-p-q-d-en-un-arp-un-maq-un-armap-q-o-un-arimap-d-q"><i class="fa fa-check"></i><b>3.8</b> Selección de las constantes p, q, d en un AR(p), un MA(q), un ARMA(p, q) o un ARIMA(p, d, q)</a></li>
+<li class="chapter" data-level="3.9" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-sarima"><i class="fa fa-check"></i><b>3.9</b> Modelos ARIMA estacionales: SARIMA</a>
+<ul>
+<li class="chapter" data-level="3.9.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#diferencia-estacional-y-modelo-multiplicativo"><i class="fa fa-check"></i><b>3.9.1</b> Diferencia estacional y modelo multiplicativo</a></li>
+<li class="chapter" data-level="3.9.2" data-path="11-Apendice_QPM.html"><a href="#datos-at%C3%ADpicos-pulsos-y-escalones"><i class="fa fa-check"></i><b>3.9.2</b> Datos atípicos: pulsos y escalones</a></li>
+<li class="chapter" data-level="3.9.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejemplo-pasajeros-en-vuelos-nacionales"><i class="fa fa-check"></i><b>3.9.3</b> Ejemplo: pasajeros en vuelos nacionales</a></li>
+</ul></li>
+<li class="chapter" data-level="3.10" data-path="11-Apendice_QPM.html"><a href="#pron%C3%B3sticos"><i class="fa fa-check"></i><b>3.10</b> Pronósticos</a>
+<ul>
+<li class="chapter" data-level="3.10.1" data-path="11-Apendice_QPM.html"><a href="#pron%C3%B3stico-%C3%B3ptimo-e-intervalos-de-predicci%C3%B3n"><i class="fa fa-check"></i><b>3.10.1</b> Pronóstico óptimo e intervalos de predicción</a></li>
+<li class="chapter" data-level="3.10.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-evaluacion"><i class="fa fa-check"></i><b>3.10.2</b> Evaluación de pronósticos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.11" data-path="11-Apendice_QPM.html"><a href="#desestacionalizaci%C3%B3n-y-filtrado-de-series"><i class="fa fa-check"></i><b>3.11</b> Desestacionalización y filtrado de Series</a>
+<ul>
+<li class="chapter" data-level="3.11.1" data-path="11-Apendice_QPM.html"><a href="#motivaci%C3%B3n"><i class="fa fa-check"></i><b>3.11.1</b> Motivación</a></li>
+<li class="chapter" data-level="3.11.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#filtro-hodrick-prescott"><i class="fa fa-check"></i><b>3.11.2</b> Filtro Hodrick-Prescott</a></li>
+</ul></li>
+<li class="chapter" data-level="3.12" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo"><i class="fa fa-check"></i><b>3.12</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="3.13" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejercicios-1"><i class="fa fa-check"></i><b>3.13</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html"><i class="fa fa-check"></i><b>4</b> Procesos No Estacionarios Univariados</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="11-Apendice_QPM.html"><a href="#definici%C3%B3n-y-formas-de-no-estacionariedad"><i class="fa fa-check"></i><b>4.1</b> Definición y formas de No Estacionariedad</a></li>
+<li class="chapter" data-level="4.2" data-path="11-Apendice_QPM.html"><a href="#simulaci%C3%B3n-caminata-aleatoria-vs.-proceso-estacionario"><i class="fa fa-check"></i><b>4.2</b> Simulación: Caminata Aleatoria vs. Proceso Estacionario</a></li>
+<li class="chapter" data-level="4.3" data-path="11-Apendice_QPM.html"><a href="#pruebas-de-ra%C3%ADces-unitarias"><i class="fa fa-check"></i><b>4.3</b> Pruebas de Raíces Unitarias</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-df"><i class="fa fa-check"></i><b>4.3.1</b> Dickey - Fuller (DF)</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-aumentada-adf"><i class="fa fa-check"></i><b>4.3.2</b> Dickey - Fuller Aumentada (ADF)</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#phillips---perron-pp"><i class="fa fa-check"></i><b>4.3.3</b> Phillips - Perron (PP)</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#kwiatkowski---phillips---schmidt---shin-kpss"><i class="fa fa-check"></i><b>4.3.4</b> Kwiatkowski - Phillips - Schmidt - Shin (KPSS)</a></li>
+<li class="chapter" data-level="4.3.5" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#zivot---andrews-za"><i class="fa fa-check"></i><b>4.3.5</b> Zivot - Andrews (ZA)</a></li>
+<li class="chapter" data-level="4.3.6" data-path="11-Apendice_QPM.html"><a href="#conclusi%C3%B3n-del-ejemplo-el-tipo-de-cambio"><i class="fa fa-check"></i><b>4.3.6</b> Conclusión del ejemplo: el tipo de cambio</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#sec-espuria"><i class="fa fa-check"></i><b>4.4</b> Regresión espuria</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#el-problema"><i class="fa fa-check"></i><b>4.4.1</b> El problema</a></li>
+<li class="chapter" data-level="4.4.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#un-experimento-de-monte-carlo"><i class="fa fa-check"></i><b>4.4.2</b> Un experimento de Monte Carlo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="11-Apendice_QPM.html"><a href="#un-ejemplo-con-datos-reales-precios-en-m%C3%A9xico-y-co_2-en-haw%C3%A1i"><i class="fa fa-check"></i><b>4.4.3</b> Un ejemplo con datos reales: precios en México y CO<span class="math inline">\(_2\)</span> en Hawái</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="11-Apendice_QPM.html"><a href="#resumen-y-gu%C3%ADa-de-decisi%C3%B3n"><i class="fa fa-check"></i><b>4.5</b> Resumen y Guía de Decisión</a></li>
+<li class="chapter" data-level="4.6" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#ejercicios-2"><i class="fa fa-check"></i><b>4.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="cap-var.html"><a href="cap-var.html"><i class="fa fa-check"></i><b>5</b> Modelos Multivariados: Vectores Autorregresivos</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="cap-var.html"><a href="cap-var.html#causalidad-de-granger"><i class="fa fa-check"></i><b>5.1</b> Causalidad de Granger</a></li>
+<li class="chapter" data-level="5.2" data-path="11-Apendice_QPM.html"><a href="#definici%C3%B3n-y-representaci%C3%B3n-del-sistema-o-modelo-de-vectores-autorregresivos-varp"><i class="fa fa-check"></i><b>5.2</b> Definición y representación del Sistema o Modelo de Vectores Autorregresivos (VAR(p))</a></li>
+<li class="chapter" data-level="5.3" data-path="11-Apendice_QPM.html"><a href="#an%C3%A1lisis-de-impulso-respuesta"><i class="fa fa-check"></i><b>5.3</b> Análisis de Impulso-Respuesta</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="cap-var.html"><a href="cap-var.html#sec-fevd"><i class="fa fa-check"></i><b>5.3.1</b> Descomposición de la varianza</a></li>
+</ul></li>
+<li class="chapter" data-level="5.4" data-path="11-Apendice_QPM.html"><a href="#identificaci%C3%B3n-de-los-choques-estructurales-en-los-modelos-var"><i class="fa fa-check"></i><b>5.4</b> Identificación de los Choques Estructurales en los Modelos VAR</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="cap-var.html"><a href="cap-var.html#sec-recursivo"><i class="fa fa-check"></i><b>5.4.1</b> VAR Recursivo - Identificación Recursiva</a></li>
+<li class="chapter" data-level="5.4.2" data-path="11-Apendice_QPM.html"><a href="#var-estructural---restricci%C3%B3n-de-largo-plazo"><i class="fa fa-check"></i><b>5.4.2</b> VAR Estructural - Restricción de largo plazo</a></li>
+<li class="chapter" data-level="5.4.3" data-path="11-Apendice_QPM.html"><a href="#var-estructural---imposici%C3%B3n-de-restricciones-de-signo"><i class="fa fa-check"></i><b>5.4.3</b> VAR Estructural - Imposición de restricciones de signo</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo-1"><i class="fa fa-check"></i><b>5.5</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="5.6" data-path="cap-var.html"><a href="cap-var.html#ejercicios-3"><i class="fa fa-check"></i><b>5.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html"><i class="fa fa-check"></i><b>6</b> Cointegración, Corrección de Error y Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="11-Apendice_QPM.html"><a href="#cointegraci%C3%B3n"><i class="fa fa-check"></i><b>6.1</b> Cointegración</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="11-Apendice_QPM.html"><a href="#definici%C3%B3n-y-propiedades-del-proceso-de-cointegraci%C3%B3n"><i class="fa fa-check"></i><b>6.1.1</b> Definición y propiedades del proceso de cointegración</a></li>
+<li class="chapter" data-level="6.1.2" data-path="11-Apendice_QPM.html"><a href="#cointegraci%C3%B3n-para-modelos-de-m%C3%A1s-de-una-ecuaci%C3%B3n-o-para-modelos-basados-en-vectores-autorregresivos"><i class="fa fa-check"></i><b>6.1.2</b> Cointegración para modelos de más de una ecuación o para modelos basados en Vectores Autorregresivos</a></li>
+<li class="chapter" data-level="6.1.3" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#sec-petroleo"><i class="fa fa-check"></i><b>6.1.3</b> Un ejemplo completo: los precios del petróleo WTI y Brent</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#modelos-ardl"><i class="fa fa-check"></i><b>6.2</b> Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="11-Apendice_QPM.html"><a href="#teor%C3%ADa"><i class="fa fa-check"></i><b>6.2.1</b> Teoría</a></li>
+<li class="chapter" data-level="6.2.2" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#ejemplo"><i class="fa fa-check"></i><b>6.2.2</b> Ejemplo</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo-2"><i class="fa fa-check"></i><b>6.3</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="6.4" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#ejercicios-4"><i class="fa fa-check"></i><b>6.4</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="cap-kalman.html"><a href="cap-kalman.html"><i class="fa fa-check"></i><b>7</b> Modelos Estado-Espacio y Filtro de Kalman</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="cap-kalman.html"><a href="cap-kalman.html#modelos-estado-espacio"><i class="fa fa-check"></i><b>7.1</b> Modelos Estado-Espacio</a></li>
+<li class="chapter" data-level="7.2" data-path="11-Apendice_QPM.html"><a href="#recursi%C3%B3n-del-filtro-kalman"><i class="fa fa-check"></i><b>7.2</b> Recursión del Filtro Kalman</a></li>
+<li class="chapter" data-level="7.3" data-path="cap-kalman.html"><a href="cap-kalman.html#ganancia-de-kalman"><i class="fa fa-check"></i><b>7.3</b> Ganancia de Kalman</a></li>
+<li class="chapter" data-level="7.4" data-path="cap-kalman.html"><a href="cap-kalman.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman"><i class="fa fa-check"></i><b>7.4</b> Algoritmo del Filtro Kalman y del Suavizador de Kalman</a></li>
+<li class="chapter" data-level="7.5" data-path="11-Apendice_QPM.html"><a href="#ejemplo-la-brecha-del-producto-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i><b>7.5</b> Ejemplo: la brecha del producto de la economía mexicana</a></li>
+<li class="chapter" data-level="7.6" data-path="11-Apendice_QPM.html"><a href="#representaci%C3%B3n-estado-espacio-de-modelos-arma"><i class="fa fa-check"></i><b>7.6</b> Representación Estado-Espacio de modelos ARMA</a></li>
+<li class="chapter" data-level="7.7" data-path="11-Apendice_QPM.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud"><i class="fa fa-check"></i><b>7.7</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="7.8" data-path="cap-kalman.html"><a href="cap-kalman.html#sec-brecha-mv"><i class="fa fa-check"></i><b>7.8</b> Un ejemplo completo: ¿qué tan bien se mide la brecha del producto?</a></li>
+<li class="chapter" data-level="7.9" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo-3"><i class="fa fa-check"></i><b>7.9</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="7.10" data-path="cap-kalman.html"><a href="cap-kalman.html#ejercicios-5"><i class="fa fa-check"></i><b>7.10</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html"><i class="fa fa-check"></i><b>8</b> Modelos Univariados y Multivariados de Volatilidad</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="11-Apendice_QPM.html"><a href="#motivaci%C3%B3n-1"><i class="fa fa-check"></i><b>8.1</b> Motivación</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#valor-en-riesgo-var"><i class="fa fa-check"></i><b>8.1.1</b> Valor en Riesgo (VaR)</a></li>
+<li class="chapter" data-level="8.1.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#prueba-de-normalidad"><i class="fa fa-check"></i><b>8.1.2</b> Prueba de normalidad</a></li>
+</ul></li>
+<li class="chapter" data-level="8.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-univariados"><i class="fa fa-check"></i><b>8.2</b> Modelos ARCH y GARCH Univariados</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#propiedades-varianza-no-condicional-y-colas-pesadas"><i class="fa fa-check"></i><b>8.2.1</b> Propiedades: varianza no condicional y colas pesadas</a></li>
+<li class="chapter" data-level="8.2.2" data-path="11-Apendice_QPM.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud-1"><i class="fa fa-check"></i><b>8.2.2</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="8.2.3" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-arch1"><i class="fa fa-check"></i><b>8.2.3</b> Ejemplo ARCH(1)</a></li>
+<li class="chapter" data-level="8.2.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-garch10"><i class="fa fa-check"></i><b>8.2.4</b> Ejemplo GARCH(1,0)</a></li>
+<li class="chapter" data-level="8.2.5" data-path="11-Apendice_QPM.html"><a href="#selecci%C3%B3n-garchpq-%C3%B3ptimo"><i class="fa fa-check"></i><b>8.2.5</b> Selección GARCH(p,q) óptimo</a></li>
+<li class="chapter" data-level="8.2.6" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#sec-var-eval"><i class="fa fa-check"></i><b>8.2.6</b> ¿Sirve el modelo? Evaluación del Valor en Riesgo</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="11-Apendice_QPM.html"><a href="#extensiones-asimetr%C3%ADa-y-garch-en-media"><i class="fa fa-check"></i><b>8.3</b> Extensiones: asimetría y GARCH en media</a></li>
+<li class="chapter" data-level="8.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-multivariados"><i class="fa fa-check"></i><b>8.4</b> Modelos ARCH y GARCH Multivariados</a>
+<ul>
+<li class="chapter" data-level="8.4.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#especificaciones-restringidas-de-uso-frecuente"><i class="fa fa-check"></i><b>8.4.1</b> Especificaciones restringidas de uso frecuente</a></li>
+</ul></li>
+<li class="chapter" data-level="8.5" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#pruebas-para-detectar-efectos-arch"><i class="fa fa-check"></i><b>8.5</b> Pruebas para detectar efectos ARCH</a></li>
+<li class="chapter" data-level="8.6" data-path="11-Apendice_QPM.html"><a href="#ejemplo-correlaci%C3%B3n-din%C3%A1mica-entre-bitcoin-y-ethereum"><i class="fa fa-check"></i><b>8.6</b> Ejemplo: correlación dinámica entre Bitcoin y Ethereum</a></li>
+<li class="chapter" data-level="8.7" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo-4"><i class="fa fa-check"></i><b>8.7</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="8.8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejercicios-6"><i class="fa fa-check"></i><b>8.8</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="9" data-path="cap-panel.html"><a href="cap-panel.html"><i class="fa fa-check"></i><b>9</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="9.1" data-path="cap-panel.html"><a href="cap-panel.html#modelos-de-datos-panel-y-panel-var"><i class="fa fa-check"></i><b>9.1</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="11-Apendice_QPM.html"><a href="#motivaci%C3%B3n-2"><i class="fa fa-check"></i><b>9.1.1</b> Motivación</a></li>
+<li class="chapter" data-level="9.1.2" data-path="11-Apendice_QPM.html"><a href="#estimadores-b%C3%A1sicos-agrupado-efectos-fijos-y-efectos-aleatorios"><i class="fa fa-check"></i><b>9.1.2</b> Estimadores básicos: agrupado, efectos fijos y efectos aleatorios</a></li>
+<li class="chapter" data-level="9.1.3" data-path="11-Apendice_QPM.html"><a href="#pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>9.1.3</b> Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="9.1.4" data-path="11-Apendice_QPM.html"><a href="#ejemplo-pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>9.1.4</b> Ejemplo: Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="9.1.5" data-path="11-Apendice_QPM.html"><a href="#ejemplo-diferencias-en-diferencias-en-el-inpc-de-servicios-de-an%C3%A1lisis-cl%C3%ADnicos"><i class="fa fa-check"></i><b>9.1.5</b> Ejemplo: Diferencias en Diferencias en el INPC de servicios de análisis clínicos</a></li>
+<li class="chapter" data-level="9.1.6" data-path="cap-panel.html"><a href="cap-panel.html#panel-var"><i class="fa fa-check"></i><b>9.1.6</b> Panel VAR</a></li>
+</ul></li>
+<li class="chapter" data-level="9.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplos-panel-varp"><i class="fa fa-check"></i><b>9.2</b> Ejemplos: Panel VAR(p)</a>
+<ul>
+<li class="chapter" data-level="9.2.1" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-1"><i class="fa fa-check"></i><b>9.2.1</b> Ejemplo 1</a></li>
+<li class="chapter" data-level="9.2.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-2"><i class="fa fa-check"></i><b>9.2.2</b> Ejemplo 2:</a></li>
+</ul></li>
+<li class="chapter" data-level="9.3" data-path="11-Apendice_QPM.html"><a href="#cointegraci%C3%B3n-en-panel"><i class="fa fa-check"></i><b>9.3</b> Cointegración en Panel</a>
+<ul>
+<li class="chapter" data-level="9.3.1" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-pedroni"><i class="fa fa-check"></i><b>9.3.1</b> Prueba de Pedroni</a></li>
+<li class="chapter" data-level="9.3.2" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-kao"><i class="fa fa-check"></i><b>9.3.2</b> Prueba de Kao</a></li>
+<li class="chapter" data-level="9.3.3" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-westerlund"><i class="fa fa-check"></i><b>9.3.3</b> Prueba de Westerlund</a></li>
+<li class="chapter" data-level="9.3.4" data-path="11-Apendice_QPM.html"><a href="#ejemplo-inversi%C3%B3n-y-valor-de-la-empresa-en-el-panel-de-grunfeld"><i class="fa fa-check"></i><b>9.3.4</b> Ejemplo: inversión y valor de la empresa en el panel de Grunfeld</a></li>
+</ul></li>
+<li class="chapter" data-level="9.4" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo-5"><i class="fa fa-check"></i><b>9.4</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="9.5" data-path="cap-panel.html"><a href="cap-panel.html#ejercicios-7"><i class="fa fa-check"></i><b>9.5</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="10" data-path="cap-nolineales.html"><a href="cap-nolineales.html"><i class="fa fa-check"></i><b>10</b> Modelos No Lineales de Cambio de Régimen</a>
+<ul>
+<li class="chapter" data-level="10.1" data-path="11-Apendice_QPM.html"><a href="#modelos-de-cambio-de-r%C3%A9gimen"><i class="fa fa-check"></i><b>10.1</b> Modelos de cambio de régimen</a></li>
+<li class="chapter" data-level="10.2" data-path="11-Apendice_QPM.html"><a href="#reg%C3%ADmenes-determinados-por-informaci%C3%B3n-observable"><i class="fa fa-check"></i><b>10.2</b> Regímenes determinados por información observable</a></li>
+<li class="chapter" data-level="10.3" data-path="11-Apendice_QPM.html"><a href="#reg%C3%ADmenes-determinados-por-variables-no-observables"><i class="fa fa-check"></i><b>10.3</b> Regímenes determinados por variables no observables</a></li>
+<li class="chapter" data-level="10.4" data-path="11-Apendice_QPM.html"><a href="#ejemplo-modelos-de-cambio-de-r%C3%A9gimen-tar"><i class="fa fa-check"></i><b>10.4</b> Ejemplo: Modelos de Cambio de Régimen (TAR)</a></li>
+<li class="chapter" data-level="10.5" data-path="11-Apendice_QPM.html"><a href="#resumen-del-cap%C3%ADtulo-6"><i class="fa fa-check"></i><b>10.5</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="10.6" data-path="cap-nolineales.html"><a href="cap-nolineales.html#ejercicios-8"><i class="fa fa-check"></i><b>10.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="appendix"><span><b>Apéndices</b></span></li>
+<li class="chapter" data-level="A" data-path="cap-qpm.html"><a href="cap-qpm.html"><i class="fa fa-check"></i><b>A</b> Un Modelo Estructural en Forma Estado-Espacio: el QPM</a>
+<ul>
+<li class="chapter" data-level="A.1" data-path="cap-qpm.html"><a href="cap-qpm.html#las-ecuaciones-del-modelo"><i class="fa fa-check"></i><b>A.1</b> Las ecuaciones del modelo</a></li>
+<li class="chapter" data-level="A.2" data-path="11-Apendice_QPM.html"><a href="#la-declaraci%C3%B3n-del-modelo"><i class="fa fa-check"></i><b>A.2</b> La declaración del modelo</a></li>
+<li class="chapter" data-level="A.3" data-path="cap-qpm.html"><a href="cap-qpm.html#del-modelo-prospectivo-a-la-forma-estado-espacio"><i class="fa fa-check"></i><b>A.3</b> Del modelo prospectivo a la forma estado-espacio</a></li>
+<li class="chapter" data-level="A.4" data-path="cap-qpm.html"><a href="cap-qpm.html#sec-qpm-ejemplo"><i class="fa fa-check"></i><b>A.4</b> Un ejemplo de dos ecuaciones</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path=""><a href="#bibliograf%C3%ADa"><i class="fa fa-check"></i>Bibliografía</a></li>
+<li class="divider"></li>
+<li><a href="https://github.com/benjov/Series-Tiempo" target="blank">Repositorio en GitHub</a></li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Análisis de Series de Tiempo</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="cap-qpm" class="section level1 hasAnchor" number="11">
+<h1><span class="header-section-number">Apéndice A</span> Un Modelo Estructural en Forma Estado-Espacio: el QPM<a href="cap-qpm.html#cap-qpm" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>Este apéndice complementa el Capítulo <a href="cap-kalman.html#cap-kalman">7</a> y puede omitirse sin
+perder continuidad. Muestra cómo un modelo basado en la teoría económica se
+lleva a la forma que requiere el <strong>Filtro Kalman</strong>. Usamos como ejemplo el
+<em>Modelo de Proyección Trimestral (QPM)</em> del FMI <span class="citation">(<a href="bibliografía.html#ref-imf2020">2020</a>)</span>. El material excede
+un primer curso, porque las variables dependen de sus expectativas y antes de
+filtrar hay que resolver el modelo. Al final hacemos ese cálculo para una
+versión de dos ecuaciones.</p>
+<div id="las-ecuaciones-del-modelo" class="section level2 hasAnchor" number="11.1">
+<h2><span class="header-section-number">A.1</span> Las ecuaciones del modelo<a href="cap-qpm.html#las-ecuaciones-del-modelo" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Supongamos una economía pequeña y abierta, en donde:</p>
+<ul>
+<li><p><strong>Demanda Agregada (Curva IS)</strong>
+<span class="math display">\[\begin{equation}
+\hat{y}_t = b_1 \hat{y}_{t-1} - b_2 mci_t + b_3 \hat{y}_t^* + \varepsilon_t^y
+\end{equation}\]</span>
+<span class="math display">\[\begin{equation}
+mci_t = b_4 \hat{r}_t + (1-b_4)(-\hat{z}_t)
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(\hat{y}_t =\)</span> Brecha del Producto Doméstico,</p></li>
+<li><p><span class="math inline">\(\hat{y}_{t-1} =\)</span> Brecha del Producto Doméstico rezagada,</p></li>
+<li><p><span class="math inline">\(mci_t =\)</span> Índice de Condiciones Monetarias Real,</p></li>
+<li><p><span class="math inline">\(\hat{y}_t^* =\)</span> Brecha del Producto Foráneo,</p></li>
+<li><p><span class="math inline">\(\varepsilon_t^y =\)</span> Choque de Demanda,</p></li>
+<li><p><span class="math inline">\(\hat{r}_t =\)</span> Brecha de la tasa de interés real y</p></li>
+<li><p><span class="math inline">\(\hat{z}_t =\)</span> Brecha del tipo de cambio real.</p></li>
+</ul></li>
+<li><p><strong>Inflación (Curva de Phillips)</strong>
+<span class="math display">\[\begin{equation}
+\pi_t = a_1 \pi_{t-1} + (1-a_1) E\{\pi_{t+1}\} + a_2 rmc_t + \varepsilon_t^\pi
+\end{equation}\]</span>
+<span class="math display">\[\begin{equation}
+rmc_t = a_3 \hat{y}_t + (1-a_3) \hat{z}_t
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(\pi_t =\)</span> Inflación,</p></li>
+<li><p><span class="math inline">\(\pi_{t-1} =\)</span> Inflación rezagada,</p></li>
+<li><p><span class="math inline">\(E\{\pi_{t+1}\} =\)</span> Expectativa de inflación,</p></li>
+<li><p><span class="math inline">\(rmc_t =\)</span> Costo Marginal Real,</p></li>
+<li><p><span class="math inline">\(\epsilon_t^\pi =\)</span> Choque de Oferta (cost-push shock),</p></li>
+<li><p><span class="math inline">\(\hat{y}_t =\)</span> Brecha del Producto Doméstica y</p></li>
+<li><p><span class="math inline">\(\hat{z}_t =\)</span> Brecha del tipo de cambio real.</p></li>
+</ul></li>
+<li><p><strong>Paridad Descubierta de Tasas de Interés (UIP)</strong>
+<span class="math display">\[\begin{equation}
+\begin{aligned}
+S_t = {} &amp; (1 - e_1) \mathbb{E}_t \{ S_{t+1} \} + e_1 \left[ S_{t-1} + \frac{2(\pi_t^{T} - \pi^{*\,\mathrm{SS}} + \Delta \bar{z}_t)}{4} \right] \\
+&amp; + \frac{i_t^{*} - i_t + prem_t}{4} + \varepsilon_t
+\end{aligned}
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(\mathbb{E}_t \{ S_{t+1}\} =\)</span> Expectativas sobre el tipo de cambio nominal futuro,</p></li>
+<li><p><span class="math inline">\(S_{t-1} =\)</span> Tipo de cambio nominal rezagado,</p></li>
+<li><p><span class="math inline">\(\pi_t^{T} =\)</span> Meta de inflación doméstica,</p></li>
+<li><p><span class="math inline">\(\pi^{*\,\mathrm{SS}} =\)</span> Inflación foránea de estado estacionario,</p></li>
+<li><p><span class="math inline">\(\Delta \bar{z}_t =\)</span> Depreciación del tipo de cambio tendencial,</p></li>
+<li><p><span class="math inline">\(i_t^* =\)</span> Tasa de interés nominal foránea,</p></li>
+<li><p><span class="math inline">\(i_t =\)</span> Tasa de interés nominal doméstica,</p></li>
+<li><p><span class="math inline">\(prem_t =\)</span> Premio Riesgo-País y</p></li>
+<li><p><span class="math inline">\(\varepsilon_t =\)</span> Choque del Tipo de cambio.</p></li>
+</ul></li>
+<li><p><strong>Función de Reacción de Política Monetaria (Regla de Taylor)</strong>
+<span class="math display">\[\begin{equation}
+i_t = g_1 i_{t-1} + (1 - g_1) \left\{ i_t^n + g_2 \left( \mathbb{E}_t [\pi_{t+N}^4] - \pi_{t+N}^T \right) + g_3 \hat{y}_t \right\} + \varepsilon_t
+\end{equation}\]</span></p>
+<p>donde:</p>
+<ul>
+<li><p><span class="math inline">\(i_t =\)</span> Tasa de interés (o política),</p></li>
+<li><p><span class="math inline">\(i_{t-1} =\)</span> Tasa de interés rezagada,</p></li>
+<li><p><span class="math inline">\(i_t^n =\)</span> Tasa de interés natural o neutral,</p></li>
+<li><p><span class="math inline">\(\mathbb{E}_t [\pi_{t+N}^4] =\)</span> Inflación esperada (YoY) en el periodo <span class="math inline">\(_{t+N}\)</span>,</p></li>
+<li><p><span class="math inline">\(\pi_{t+N}^T =\)</span> Meta de inflación,</p></li>
+<li><p><span class="math inline">\(\hat{y}_t =\)</span> Brecha del Producto Doméstica y</p></li>
+<li><p><span class="math inline">\(\varepsilon_t =\)</span> Choque de política monetaria, es decir, el componente no sistemático de la tasa.</p></li>
+</ul></li>
+<li><p><strong>Bloque externo</strong></p></li>
+</ul>
+<p>En este caso, todas las variables siguen procesos autorregresivos simples</p>
+<p><span class="math display">\[\begin{array}{l}
+\text{\textbf{Brecha del producto foráneo}} \\
+\hat{y}^{*}_{t} = \rho_{y}\,\hat{y}^{*}_{t-1} + \varepsilon^{\hat{y}^{*}}_{t} \\[1.5ex]
+\text{\textbf{Tasa natural (tendencia) de interés real foránea}} \\
+\tilde{r}^{*}_{t} = \rho_{\tilde r}\,\tilde{r}^{*}_{t-1} + (1 - \rho_{\tilde r})\,\tilde{r}^{*\,\mathrm{SS}} + \varepsilon^{\tilde{r}^{*}}_{t} \\[1.5ex]
+\text{\textbf{Tasa de interés nominal foránea}} \\
+i^{*}_{t} = \rho_{i}\,i^{*}_{t-1} + (1 - \rho_{i})(\tilde{r}^{*}_{t} + \pi^{*}_{t}) + \varepsilon^{i^{*}}_{t} \\[1.5ex]
+\text{\textbf{Brecha de la tasa de interés real foránea}} \\
+\hat{r}^{*}_{t} = r^{*}_{t} - \tilde{r}^{*}_{t} \\[1.5ex]
+\text{\textbf{Tasa de interés real foránea}} \\
+r^{*}_{t} = i^{*}_{t} - \pi^{*}_{t} \\[1.5ex]
+\text{\textbf{Inflación foránea}} \\
+\pi^{*}_{t} = \rho_{\pi}\,\pi^{*}_{t-1} + (1 - \rho_{\pi})\,\pi^{*\,\mathrm{SS}} + \varepsilon^{\pi^{*}}_{t}
+\end{array}\]</span></p>
+</div>
+<div id="la-declaración-del-modelo" class="section level2 hasAnchor" number="11.2">
+<h2><span class="header-section-number">A.2</span> La declaración del modelo<a href="#la-declaraci%C3%B3n-del-modelo" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>El <em>Modelo QPM</em> está construido de tal manera que sus
+<strong>ecuaciones de transición</strong> y de <strong>observación</strong> vinculan las variables
+observables con las no observables. El modelo completo –con sus 34
+variables de transición, 12 choques y las ecuaciones de comportamiento e
+identidades– se declara en un archivo de texto que el FMI distribuye
+con su curso; a modo de ilustración, reproducimos únicamente el bloque
+que corresponde a las cuatro ecuaciones de comportamiento que
+presentamos arriba:<a href="#fn11" class="footnote-ref" id="fnref11"><sup>11</sup></a></p>
+<pre><code>%% === Demanda agregada (curva IS) ===
+L_GDP_GAP = b1*L_GDP_GAP{-1} - b2*MCI + b3*L_GDP_RW_GAP + SHK_L_GDP_GAP;
+MCI       = b4*RR_GAP + (1-b4)*(- L_Z_GAP);
+
+%% === Inflación (curva de Phillips) ===
+DLA_CPI = a1*DLA_CPI{-1} + (1-a1)*DLA_CPI{+1} + a2*RMC + SHK_DLA_CPI;
+RMC     = a3*L_GDP_GAP + (1-a3)*L_Z_GAP;
+
+%% === Regla de política monetaria (tipo Taylor, prospectiva) ===
+RS = g1*RS{-1} + (1-g1)*(RSNEUTRAL + g2*(D4L_CPI{+4} - D4L_CPI_TAR{+4})
+                         + g3*L_GDP_GAP) + SHK_RS;
+
+%% === Paridad descubierta de tasas de interés (UIP) ===
+L_S = (1-e1)*L_S{+1} + e1*(L_S{-1} + 2/4*(D4L_CPI_TAR - ss_DLA_CPI_RW
+      + DLA_Z_BAR)) + (- RS + RS_RW + PREM)/4 + SHK_L_S;
+
+%% Convenciones de nomenclatura del modelo:
+%%   _GAP  desviación cíclica respecto de la tendencia
+%%   _BAR  tendencia (equilibrio)      ss_   valor de estado estacionario
+%%   DLA_  cambio trimestral            D4L_  cambio anual
+%%   _RW   variable externa             SHK_  residual de la ecuación</code></pre>
+<p>Nótese la correspondencia directa entre este bloque y las ecuaciones que
+escribimos en la sección anterior: <code>L_GDP_GAP</code> es la brecha del producto
+<span class="math inline">\(\hat{y}_t\)</span>, <code>MCI</code> es el índice de condiciones monetarias <span class="math inline">\(mci_t\)</span>,
+<code>DLA_CPI</code> es la inflación <span class="math inline">\(\pi_t\)</span> y <code>RS</code> es la tasa de política <span class="math inline">\(i_t\)</span>. La
+notación <code>{-1}</code> y <code>{+1}</code> indica rezagos y adelantos, y es justamente la
+presencia de adelantos –las expectativas– lo que impide escribir el
+modelo directamente en la forma estado-espacio y obliga al paso que
+describimos en la sección siguiente.</p>
+</div>
+<div id="del-modelo-prospectivo-a-la-forma-estado-espacio" class="section level2 hasAnchor" number="11.3">
+<h2><span class="header-section-number">A.3</span> Del modelo prospectivo a la forma estado-espacio<a href="cap-qpm.html#del-modelo-prospectivo-a-la-forma-estado-espacio" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Sin embargo, la <strong>Ecuación de Transición</strong> de los estados presentes dependen de los estados pasados, mientras que el <em>Modelo QPM</em> es prospectivo, es decir, las variables dependen de sus expectativas así que la ecuación toma la forma de</p>
+<p><span class="math display" id="eq:Pros">\[\begin{equation}
+F \mathbb{E}_t[X_{t+1}] + G X_t + H X_{t-1} + M \eta_t = 0
+\tag{A.1}
+\end{equation}\]</span></p>
+<p>donde <span class="math inline">\(F\)</span>, <span class="math inline">\(G\)</span>, <span class="math inline">\(H\)</span>, <span class="math inline">\(M\)</span> son matrices de parámetros estructurales conocidos, <span class="math inline">\(\mathbb{E}_t\)</span> es el operador de expectativas y <span class="math inline">\(\eta_t\)</span> es un vector de choques estructurales. Para pasar de este modelo a la <em>Forma Estado-Espacio</em>, tenemos que resolver para <em>Expectativas Racionales</em>. Para esto, proponemos una <em>hipótesis de solución</em></p>
+<p><span class="math display" id="eq:Hip">\[\begin{equation}
+X_t = A X_{t-1} + P \eta_t
+\quad \text{con} \quad
+\varepsilon_t \equiv P \eta_t
+\tag{A.2}
+\end{equation}\]</span></p>
+<p>Ahora, suponemos que <span class="math inline">\(\eta_t\)</span> sigue un proceso autorregresivo, es decir, tiene su propia dinámica:</p>
+<p><span class="math display">\[\begin{equation}
+\eta_{t+1} = S \eta_t + \gamma_{t+1}
+\quad \text{donde} \quad
+\gamma_{t+1} \sim iid(0,W)
+\end{equation}\]</span></p>
+<p>Así, sabemos que</p>
+<p><span class="math display">\[\begin{equation}
+\mathbb{E}_t[X_{t+1}] = A X_t + P \mathbb{E}_t[\eta_{t+1}] = A (A X_{t-1} + P \eta_t) + P S \eta_t
+\end{equation}\]</span></p>
+<p>De este modo, si sustituimos la ecuación <a href="cap-qpm.html#eq:Hip">(A.2)</a> en la <a href="cap-qpm.html#eq:Pros">(A.1)</a>, tenemos que las matrices deben de satisfacer la identidad</p>
+<p><span class="math display" id="eq:Iden">\[\begin{equation}
+F [A (A X_{t-1} + P \eta_t) + P (S \eta_t)] + G [A X_{t-1} + P \eta_t] + H X_{t-1} + M \eta_t = 0
+\tag{A.3}
+\end{equation}\]</span></p>
+<p>para todos los valores <span class="math inline">\(X_{t-1}\)</span> y <span class="math inline">\(\eta_t\)</span>, de tal modo que <span class="math inline">\(A\)</span> y <span class="math inline">\(P\)</span> son las soluciones de ecuaciones</p>
+<p><span class="math display" id="eq:Sol">\[\begin{equation}
+F A^2 + G A + H = 0,
+\quad \quad
+F A P + F P S + G P + M = 0
+\tag{A.4}
+\end{equation}\]</span></p>
+<p>La primera ecuación es cuadrática en <span class="math inline">\(A\)</span> y tiene varias soluciones; se elige la
+estable, es decir, aquella en la que todos los valores propios de <span class="math inline">\(A\)</span> son menores
+que 1 en módulo. Falta un detalle. El filtro que veremos supone que
+<span class="math inline">\(\varepsilon_t = P \eta_t\)</span> no está autocorrelacionado, lo que sólo se cumple si
+<span class="math inline">\(S = 0\)</span>. Cuando los choques tienen persistencia, se agregan al vector de estados,
+con lo que las perturbaciones restantes, <span class="math inline">\(\gamma_t\)</span>, sí son independientes:</p>
+<p><span class="math display">\[\begin{equation}
+\begin{bmatrix} X_t \\ \eta_t \end{bmatrix} = \begin{bmatrix} A &amp; PS \\ 0 &amp; S \end{bmatrix} \begin{bmatrix} X_{t-1} \\ \eta_{t-1} \end{bmatrix} + \begin{bmatrix} P \\ I \end{bmatrix} \gamma_t
+\end{equation}\]</span></p>
+<p>De esta forma, obtenemos nuestro modelo en la <em>Forma Estado-Espacio</em>.</p>
+</div>
+<div id="sec-qpm-ejemplo" class="section level2 hasAnchor" number="11.4">
+<h2><span class="header-section-number">A.4</span> Un ejemplo de dos ecuaciones<a href="cap-qpm.html#sec-qpm-ejemplo" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Para ver el método en acción, tomemos una versión reducida: una curva de Phillips
+en la que sólo influye la brecha del producto, y una brecha autorregresiva,</p>
+<p><span class="math display" id="eq:QpmMini">\[\begin{eqnarray}
+    \pi_t &amp; = &amp; a_1 \pi_{t-1} + (1 - a_1) \mathbb{E}_t[\pi_{t+1}] + a_2 \hat{y}_t + \varepsilon^{\pi}_t \nonumber \\
+    \hat{y}_t &amp; = &amp; b_1 \hat{y}_{t-1} + \varepsilon^{y}_t
+    \tag{A.5}
+\end{eqnarray}\]</span></p>
+<p>Con <span class="math inline">\(X_t = (\pi_t, \hat{y}_t)&#39;\)</span>, <span class="math inline">\(\eta_t = (\varepsilon^{\pi}_t, \varepsilon^{y}_t)&#39;\)</span>
+y choques sin persistencia (<span class="math inline">\(S = 0\)</span>), las matrices de la ecuación
+<a href="cap-qpm.html#eq:Pros">(A.1)</a> son</p>
+<p><span class="math display">\[F = \begin{pmatrix} 1 - a_1 &amp; 0 \\ 0 &amp; 0 \end{pmatrix}, \quad
+G = \begin{pmatrix} -1 &amp; a_2 \\ 0 &amp; -1 \end{pmatrix}, \quad
+H = \begin{pmatrix} a_1 &amp; 0 \\ 0 &amp; b_1 \end{pmatrix}, \quad
+M = I\]</span></p>
+<p>La primera ecuación de <a href="cap-qpm.html#eq:Sol">(A.4)</a> puede escribirse como <span class="math inline">\(A = -(F A + G)^{-1} H\)</span>,
+lo que sugiere un algoritmo sencillo: partir de <span class="math inline">\(A = 0\)</span> y repetir la operación
+hasta que <span class="math inline">\(A\)</span> deje de cambiar. Después, <span class="math inline">\(P = -(F A + G)^{-1} M\)</span>. Usamos valores
+ilustrativos, no estimados: <span class="math inline">\(a_1 = 0.4\)</span>, <span class="math inline">\(a_2 = 0.1\)</span> y <span class="math inline">\(b_1 = 0.7\)</span>.</p>
+<div class="sourceCode" id="cb352"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb352-1"><a href="cap-qpm.html#cb352-1" tabindex="-1"></a>a1 <span class="ot">&lt;-</span> <span class="fl">0.4</span>; a2 <span class="ot">&lt;-</span> <span class="fl">0.1</span>; b1 <span class="ot">&lt;-</span> <span class="fl">0.7</span></span>
+<span id="cb352-2"><a href="cap-qpm.html#cb352-2" tabindex="-1"></a></span>
+<span id="cb352-3"><a href="cap-qpm.html#cb352-3" tabindex="-1"></a>F_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span> <span class="sc">-</span> a1, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb352-4"><a href="cap-qpm.html#cb352-4" tabindex="-1"></a>G_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="sc">-</span><span class="dv">1</span>, <span class="dv">0</span>, a2, <span class="sc">-</span><span class="dv">1</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb352-5"><a href="cap-qpm.html#cb352-5" tabindex="-1"></a>H_q <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(a1, b1))</span>
+<span id="cb352-6"><a href="cap-qpm.html#cb352-6" tabindex="-1"></a></span>
+<span id="cb352-7"><a href="cap-qpm.html#cb352-7" tabindex="-1"></a>A_q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb352-8"><a href="cap-qpm.html#cb352-8" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">500</span>) A_q <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">solve</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q, H_q)</span>
+<span id="cb352-9"><a href="cap-qpm.html#cb352-9" tabindex="-1"></a>P_q <span class="ot">&lt;-</span> <span class="sc">-</span><span class="fu">solve</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q)</span>
+<span id="cb352-10"><a href="cap-qpm.html#cb352-10" tabindex="-1"></a></span>
+<span id="cb352-11"><a href="cap-qpm.html#cb352-11" tabindex="-1"></a><span class="fu">round</span>(A_q, <span class="dv">4</span>)</span></code></pre></div>
+<pre><code>##        [,1]   [,2]
+## [1,] 0.6667 0.3889
+## [2,] 0.0000 0.7000</code></pre>
+<div class="sourceCode" id="cb354"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb354-1"><a href="cap-qpm.html#cb354-1" tabindex="-1"></a><span class="fu">round</span>(P_q, <span class="dv">4</span>)</span></code></pre></div>
+<pre><code>##        [,1]   [,2]
+## [1,] 1.6667 0.5556
+## [2,] 0.0000 1.0000</code></pre>
+<div class="sourceCode" id="cb356"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb356-1"><a href="cap-qpm.html#cb356-1" tabindex="-1"></a><span class="co"># Las matrices deben cumplir las dos ecuaciones de la solución</span></span>
+<span id="cb356-2"><a href="cap-qpm.html#cb356-2" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">%*%</span> A_q <span class="sc">+</span> G_q <span class="sc">%*%</span> A_q <span class="sc">+</span> H_q))</span></code></pre></div>
+<pre><code>## [1] 5.551115e-17</code></pre>
+<div class="sourceCode" id="cb358"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb358-1"><a href="cap-qpm.html#cb358-1" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(F_q <span class="sc">%*%</span> A_q <span class="sc">%*%</span> P_q <span class="sc">+</span> G_q <span class="sc">%*%</span> P_q <span class="sc">+</span> <span class="fu">diag</span>(<span class="dv">2</span>)))</span></code></pre></div>
+<pre><code>## [1] 0</code></pre>
+<p>El resultado se puede verificar a mano. El elemento <span class="math inline">\(A_{11}\)</span>, la persistencia de la
+inflación, resuelve <span class="math inline">\((1 - a_1) A_{11}^2 - A_{11} + a_1 = 0\)</span>, cuyas raíces son <span class="math inline">\(1\)</span> y
+<span class="math inline">\(a_1 / (1 - a_1)\)</span>. Con <span class="math inline">\(a_1 = 0.4\)</span> la segunda es 0.6667, menor que 1:
+es la solución estable y la que encontró el algoritmo.</p>
+<p><strong>Conclusión del ejemplo.</strong> Al resolver las expectativas, el modelo queda como un VAR(1)
+con restricciones, <span class="math inline">\(X_t = A X_{t-1} + P \eta_t\)</span>, que es la ecuación de transición
+<a href="cap-kalman.html#eq:Tra">(7.2)</a> con <span class="math inline">\(Q = P W P&#39;\)</span>, donde <span class="math inline">\(W\)</span> es la varianza de los choques.
+Dos lecturas ayudan a entender qué se ganó. Un choque a la brecha eleva la inflación
+en 0.56, y no en <span class="math inline">\(a_2 =\)</span> 0.1, porque las empresas y los hogares
+anticipan que la brecha tardará en cerrarse. Y los coeficientes de <span class="math inline">\(A\)</span> dependen de los
+parámetros estructurales, de modo que al estimar <span class="math inline">\(a_1\)</span>, <span class="math inline">\(a_2\)</span> y <span class="math inline">\(b_1\)</span> por máxima
+verosimilitud hay que resolver el modelo para cada valor candidato antes de correr el
+filtro. El QPM completo sigue la misma lógica, con 34 variables en lugar de dos.</p>
+
+</div>
+</div>
+<div class="footnotes">
+<hr />
+<ol start="11">
+<li id="fn11"><p>El archivo completo del modelo y el código de Matlab que lo resuelve forman parte del material del curso <em>Monetary Policy Analysis and Forecasting</em> del FMI, disponible en la plataforma edX; véase IMF <span class="citation">(<a href="bibliografía.html#ref-imf2020">2020</a>)</span>. Aquí se reproduce sólo el fragmento necesario para ilustrar la sintaxis de una declaración estado-espacio.<a href="cap-qpm.html#fnref11" class="footnote-back">↩︎</a></p></li>
+</ol>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="cap-nolineales.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="bibliografía.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+"sharing": {
+"github": false,
+"facebook": true,
+"twitter": true,
+"linkedin": false,
+"weibo": false,
+"instapaper": false,
+"vk": false,
+"whatsapp": false,
+"all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+},
+"fontsettings": {
+"theme": "white",
+"family": "sans",
+"size": 2
+},
+"edit": {
+"link": "https://github.com/benjov/Series-Tiempo/edit/main/11-Apendice_QPM.Rmd",
+"text": "Edit"
+},
+"history": {
+"link": null,
+"text": null
+},
+"view": {
+"link": null,
+"text": null
+},
+"download": null,
+"search": {
+"engine": "fuse",
+"options": null
+},
+"toc": {
+"collapse": "subsection"
+}
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

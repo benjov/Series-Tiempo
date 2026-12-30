@@ -1,0 +1,1217 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Capítulo 7 Modelos Estado-Espacio y Filtro de Kalman | Análisis de Series de Tiempo</title>
+  <meta name="description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="generator" content="bookdown 0.34 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Capítulo 7 Modelos Estado-Espacio y Filtro de Kalman | Análisis de Series de Tiempo" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="github-repo" content="https://github.com/benjov/Series-Tiempo" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Capítulo 7 Modelos Estado-Espacio y Filtro de Kalman | Análisis de Series de Tiempo" />
+  
+  <meta name="twitter:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  
+
+<meta name="author" content="Benjamín Oliva Vázquez" />
+<meta name="author" content="Jaime Vázquez Alamilla" />
+<meta name="author" content="Omar Alfaro Rivera" />
+<meta name="author" content="Marcos Emiliano Pérez Caullieres" />
+<meta name="author" content="Luis Gerardo Ruíz González" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="cap-cointegracion.html"/>
+<link rel="next" href="cap-volatilidad.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">Análisis de Series de Tiempo</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path=""><a href="#an%C3%A1lisis-de-series-de-tiempo"><i class="fa fa-check"></i>Análisis de Series de Tiempo</a>
+<ul>
+<li class="chapter" data-level="" data-path=""><a href="#teor%C3%ADa-y-aplicaciones-en-r-con-datos-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i>Teoría y aplicaciones en R con datos de la economía mexicana</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#presentaci%C3%B3n"><i class="fa fa-check"></i>Presentación</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#sobre-esta-edici%C3%B3n"><i class="fa fa-check"></i>Sobre esta edición</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="07-Estado_Espacio.html"><a href="#introducci%C3%B3n"><i class="fa fa-check"></i><b>1</b> Introducción</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="introducción.html"><a href="introducción.html"><i class="fa fa-check"></i><b>1.1</b> Sobre este libro</a></li>
+<li class="chapter" data-level="1.2" data-path="introducción.html"><a href="introducción.html#estructura-del-libro"><i class="fa fa-check"></i><b>1.2</b> Estructura del libro</a></li>
+<li class="chapter" data-level="1.3" data-path="introducción.html"><a href="introducción.html#prerrequisitos"><i class="fa fa-check"></i><b>1.3</b> Prerrequisitos</a></li>
+<li class="chapter" data-level="1.4" data-path="introducción.html"><a href="introducción.html#sec-R"><i class="fa fa-check"></i><b>1.4</b> Software: R</a></li>
+<li class="chapter" data-level="1.5" data-path="introducción.html"><a href="introducción.html#convenciones-notacionales"><i class="fa fa-check"></i><b>1.5</b> Convenciones notacionales</a></li>
+<li class="chapter" data-level="1.6" data-path="07-Estado_Espacio.html"><a href="#por-qu%C3%A9-estudiar-el-an%C3%A1lisis-de-series-de-tiempo-en-econom%C3%ADa"><i class="fa fa-check"></i><b>1.6</b> Por qué estudiar el análisis de series de tiempo en economía</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html"><i class="fa fa-check"></i><b>2</b> Series de Tiempo y Ecuaciones en Diferencia</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#la-naturaleza-de-los-datos-de-series-de-tiempo"><i class="fa fa-check"></i><b>2.1</b> La naturaleza de los datos de Series de Tiempo</a></li>
+<li class="chapter" data-level="2.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejemplos-y-aplicaciones-de-las-series-de-tiempo"><i class="fa fa-check"></i><b>2.2</b> Ejemplos y aplicaciones de las Series de Tiempo</a></li>
+<li class="chapter" data-level="2.3" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-para-procesos-deterministas"><i class="fa fa-check"></i><b>2.3</b> Ecuaciones en Diferencia para procesos deterministas</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-primer-orden"><i class="fa fa-check"></i><b>2.3.1</b> Ecuaciones en Diferencia Lineales de Primer Orden</a></li>
+<li class="chapter" data-level="2.3.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior"><i class="fa fa-check"></i><b>2.3.2</b> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#operador-de-rezago-l"><i class="fa fa-check"></i><b>2.4</b> Operador de rezago L</a></li>
+<li class="chapter" data-level="2.5" data-path="07-Estado_Espacio.html"><a href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos"><i class="fa fa-check"></i><b>2.5</b> De las Ecuaciones en Diferencia a los Procesos Estocásticos</a></li>
+<li class="chapter" data-level="2.6" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejercicios"><i class="fa fa-check"></i><b>2.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html"><i class="fa fa-check"></i><b>3</b> Procesos Estacionarios y Modelos Univariados</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="07-Estado_Espacio.html"><a href="#definici%C3%B3n-de-ergodicidad-y-estacionariedad"><i class="fa fa-check"></i><b>3.1</b> Definición de ergodicidad y estacionariedad</a></li>
+<li class="chapter" data-level="3.2" data-path="07-Estado_Espacio.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n"><i class="fa fa-check"></i><b>3.2</b> Función de autocorrelación</a></li>
+<li class="chapter" data-level="3.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-estacionarios-univariados"><i class="fa fa-check"></i><b>3.3</b> Procesos estacionarios univariados</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-ruta"><i class="fa fa-check"></i><b>3.3.1</b> Una ruta de trabajo para los ejemplos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-autorregresivos-ar"><i class="fa fa-check"></i><b>3.4</b> Procesos Autorregresivos (AR)</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar1"><i class="fa fa-check"></i><b>3.4.1</b> AR(1)</a></li>
+<li class="chapter" data-level="3.4.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar2"><i class="fa fa-check"></i><b>3.4.2</b> AR(2)</a></li>
+<li class="chapter" data-level="3.4.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arp"><i class="fa fa-check"></i><b>3.4.3</b> AR(p)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="07-Estado_Espacio.html"><a href="#procesos-de-medias-m%C3%B3viles-ma"><i class="fa fa-check"></i><b>3.5</b> Procesos de Medias Móviles (MA)</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ma1"><i class="fa fa-check"></i><b>3.5.1</b> MA(1)</a></li>
+<li class="chapter" data-level="3.5.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#maq"><i class="fa fa-check"></i><b>3.5.2</b> MA(q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-armap-q-y-arimap-d-q"><i class="fa fa-check"></i><b>3.6</b> Procesos ARMA(p, q) y ARIMA(p, d, q)</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arma1-1"><i class="fa fa-check"></i><b>3.6.1</b> ARMA(1, 1)</a></li>
+<li class="chapter" data-level="3.6.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#armap-q"><i class="fa fa-check"></i><b>3.6.2</b> ARMA(p, q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="07-Estado_Espacio.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n-parcial"><i class="fa fa-check"></i><b>3.7</b> Función de Autocorrelación Parcial</a></li>
+<li class="chapter" data-level="3.8" data-path="07-Estado_Espacio.html"><a href="#selecci%C3%B3n-de-las-constantes-p-q-d-en-un-arp-un-maq-un-armap-q-o-un-arimap-d-q"><i class="fa fa-check"></i><b>3.8</b> Selección de las constantes p, q, d en un AR(p), un MA(q), un ARMA(p, q) o un ARIMA(p, d, q)</a></li>
+<li class="chapter" data-level="3.9" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-sarima"><i class="fa fa-check"></i><b>3.9</b> Modelos ARIMA estacionales: SARIMA</a>
+<ul>
+<li class="chapter" data-level="3.9.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#diferencia-estacional-y-modelo-multiplicativo"><i class="fa fa-check"></i><b>3.9.1</b> Diferencia estacional y modelo multiplicativo</a></li>
+<li class="chapter" data-level="3.9.2" data-path="07-Estado_Espacio.html"><a href="#datos-at%C3%ADpicos-pulsos-y-escalones"><i class="fa fa-check"></i><b>3.9.2</b> Datos atípicos: pulsos y escalones</a></li>
+<li class="chapter" data-level="3.9.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejemplo-pasajeros-en-vuelos-nacionales"><i class="fa fa-check"></i><b>3.9.3</b> Ejemplo: pasajeros en vuelos nacionales</a></li>
+</ul></li>
+<li class="chapter" data-level="3.10" data-path="07-Estado_Espacio.html"><a href="#pron%C3%B3sticos"><i class="fa fa-check"></i><b>3.10</b> Pronósticos</a>
+<ul>
+<li class="chapter" data-level="3.10.1" data-path="07-Estado_Espacio.html"><a href="#pron%C3%B3stico-%C3%B3ptimo-e-intervalos-de-predicci%C3%B3n"><i class="fa fa-check"></i><b>3.10.1</b> Pronóstico óptimo e intervalos de predicción</a></li>
+<li class="chapter" data-level="3.10.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-evaluacion"><i class="fa fa-check"></i><b>3.10.2</b> Evaluación de pronósticos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.11" data-path="07-Estado_Espacio.html"><a href="#desestacionalizaci%C3%B3n-y-filtrado-de-series"><i class="fa fa-check"></i><b>3.11</b> Desestacionalización y filtrado de Series</a>
+<ul>
+<li class="chapter" data-level="3.11.1" data-path="07-Estado_Espacio.html"><a href="#motivaci%C3%B3n"><i class="fa fa-check"></i><b>3.11.1</b> Motivación</a></li>
+<li class="chapter" data-level="3.11.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#filtro-hodrick-prescott"><i class="fa fa-check"></i><b>3.11.2</b> Filtro Hodrick-Prescott</a></li>
+</ul></li>
+<li class="chapter" data-level="3.12" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo"><i class="fa fa-check"></i><b>3.12</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="3.13" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejercicios-1"><i class="fa fa-check"></i><b>3.13</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html"><i class="fa fa-check"></i><b>4</b> Procesos No Estacionarios Univariados</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="07-Estado_Espacio.html"><a href="#definici%C3%B3n-y-formas-de-no-estacionariedad"><i class="fa fa-check"></i><b>4.1</b> Definición y formas de No Estacionariedad</a></li>
+<li class="chapter" data-level="4.2" data-path="07-Estado_Espacio.html"><a href="#simulaci%C3%B3n-caminata-aleatoria-vs.-proceso-estacionario"><i class="fa fa-check"></i><b>4.2</b> Simulación: Caminata Aleatoria vs. Proceso Estacionario</a></li>
+<li class="chapter" data-level="4.3" data-path="07-Estado_Espacio.html"><a href="#pruebas-de-ra%C3%ADces-unitarias"><i class="fa fa-check"></i><b>4.3</b> Pruebas de Raíces Unitarias</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-df"><i class="fa fa-check"></i><b>4.3.1</b> Dickey - Fuller (DF)</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-aumentada-adf"><i class="fa fa-check"></i><b>4.3.2</b> Dickey - Fuller Aumentada (ADF)</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#phillips---perron-pp"><i class="fa fa-check"></i><b>4.3.3</b> Phillips - Perron (PP)</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#kwiatkowski---phillips---schmidt---shin-kpss"><i class="fa fa-check"></i><b>4.3.4</b> Kwiatkowski - Phillips - Schmidt - Shin (KPSS)</a></li>
+<li class="chapter" data-level="4.3.5" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#zivot---andrews-za"><i class="fa fa-check"></i><b>4.3.5</b> Zivot - Andrews (ZA)</a></li>
+<li class="chapter" data-level="4.3.6" data-path="07-Estado_Espacio.html"><a href="#conclusi%C3%B3n-del-ejemplo-el-tipo-de-cambio"><i class="fa fa-check"></i><b>4.3.6</b> Conclusión del ejemplo: el tipo de cambio</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#sec-espuria"><i class="fa fa-check"></i><b>4.4</b> Regresión espuria</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#el-problema"><i class="fa fa-check"></i><b>4.4.1</b> El problema</a></li>
+<li class="chapter" data-level="4.4.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#un-experimento-de-monte-carlo"><i class="fa fa-check"></i><b>4.4.2</b> Un experimento de Monte Carlo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="07-Estado_Espacio.html"><a href="#un-ejemplo-con-datos-reales-precios-en-m%C3%A9xico-y-co_2-en-haw%C3%A1i"><i class="fa fa-check"></i><b>4.4.3</b> Un ejemplo con datos reales: precios en México y CO<span class="math inline">\(_2\)</span> en Hawái</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="07-Estado_Espacio.html"><a href="#resumen-y-gu%C3%ADa-de-decisi%C3%B3n"><i class="fa fa-check"></i><b>4.5</b> Resumen y Guía de Decisión</a></li>
+<li class="chapter" data-level="4.6" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#ejercicios-2"><i class="fa fa-check"></i><b>4.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="cap-var.html"><a href="cap-var.html"><i class="fa fa-check"></i><b>5</b> Modelos Multivariados: Vectores Autorregresivos</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="cap-var.html"><a href="cap-var.html#causalidad-de-granger"><i class="fa fa-check"></i><b>5.1</b> Causalidad de Granger</a></li>
+<li class="chapter" data-level="5.2" data-path="07-Estado_Espacio.html"><a href="#definici%C3%B3n-y-representaci%C3%B3n-del-sistema-o-modelo-de-vectores-autorregresivos-varp"><i class="fa fa-check"></i><b>5.2</b> Definición y representación del Sistema o Modelo de Vectores Autorregresivos (VAR(p))</a></li>
+<li class="chapter" data-level="5.3" data-path="07-Estado_Espacio.html"><a href="#an%C3%A1lisis-de-impulso-respuesta"><i class="fa fa-check"></i><b>5.3</b> Análisis de Impulso-Respuesta</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="cap-var.html"><a href="cap-var.html#sec-fevd"><i class="fa fa-check"></i><b>5.3.1</b> Descomposición de la varianza</a></li>
+</ul></li>
+<li class="chapter" data-level="5.4" data-path="07-Estado_Espacio.html"><a href="#identificaci%C3%B3n-de-los-choques-estructurales-en-los-modelos-var"><i class="fa fa-check"></i><b>5.4</b> Identificación de los Choques Estructurales en los Modelos VAR</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="cap-var.html"><a href="cap-var.html#sec-recursivo"><i class="fa fa-check"></i><b>5.4.1</b> VAR Recursivo - Identificación Recursiva</a></li>
+<li class="chapter" data-level="5.4.2" data-path="07-Estado_Espacio.html"><a href="#var-estructural---restricci%C3%B3n-de-largo-plazo"><i class="fa fa-check"></i><b>5.4.2</b> VAR Estructural - Restricción de largo plazo</a></li>
+<li class="chapter" data-level="5.4.3" data-path="07-Estado_Espacio.html"><a href="#var-estructural---imposici%C3%B3n-de-restricciones-de-signo"><i class="fa fa-check"></i><b>5.4.3</b> VAR Estructural - Imposición de restricciones de signo</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo-1"><i class="fa fa-check"></i><b>5.5</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="5.6" data-path="cap-var.html"><a href="cap-var.html#ejercicios-3"><i class="fa fa-check"></i><b>5.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html"><i class="fa fa-check"></i><b>6</b> Cointegración, Corrección de Error y Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="07-Estado_Espacio.html"><a href="#cointegraci%C3%B3n"><i class="fa fa-check"></i><b>6.1</b> Cointegración</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="07-Estado_Espacio.html"><a href="#definici%C3%B3n-y-propiedades-del-proceso-de-cointegraci%C3%B3n"><i class="fa fa-check"></i><b>6.1.1</b> Definición y propiedades del proceso de cointegración</a></li>
+<li class="chapter" data-level="6.1.2" data-path="07-Estado_Espacio.html"><a href="#cointegraci%C3%B3n-para-modelos-de-m%C3%A1s-de-una-ecuaci%C3%B3n-o-para-modelos-basados-en-vectores-autorregresivos"><i class="fa fa-check"></i><b>6.1.2</b> Cointegración para modelos de más de una ecuación o para modelos basados en Vectores Autorregresivos</a></li>
+<li class="chapter" data-level="6.1.3" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#sec-petroleo"><i class="fa fa-check"></i><b>6.1.3</b> Un ejemplo completo: los precios del petróleo WTI y Brent</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#modelos-ardl"><i class="fa fa-check"></i><b>6.2</b> Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="07-Estado_Espacio.html"><a href="#teor%C3%ADa"><i class="fa fa-check"></i><b>6.2.1</b> Teoría</a></li>
+<li class="chapter" data-level="6.2.2" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#ejemplo"><i class="fa fa-check"></i><b>6.2.2</b> Ejemplo</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo-2"><i class="fa fa-check"></i><b>6.3</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="6.4" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#ejercicios-4"><i class="fa fa-check"></i><b>6.4</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="cap-kalman.html"><a href="cap-kalman.html"><i class="fa fa-check"></i><b>7</b> Modelos Estado-Espacio y Filtro de Kalman</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="cap-kalman.html"><a href="cap-kalman.html#modelos-estado-espacio"><i class="fa fa-check"></i><b>7.1</b> Modelos Estado-Espacio</a></li>
+<li class="chapter" data-level="7.2" data-path="07-Estado_Espacio.html"><a href="#recursi%C3%B3n-del-filtro-kalman"><i class="fa fa-check"></i><b>7.2</b> Recursión del Filtro Kalman</a></li>
+<li class="chapter" data-level="7.3" data-path="cap-kalman.html"><a href="cap-kalman.html#ganancia-de-kalman"><i class="fa fa-check"></i><b>7.3</b> Ganancia de Kalman</a></li>
+<li class="chapter" data-level="7.4" data-path="cap-kalman.html"><a href="cap-kalman.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman"><i class="fa fa-check"></i><b>7.4</b> Algoritmo del Filtro Kalman y del Suavizador de Kalman</a></li>
+<li class="chapter" data-level="7.5" data-path="07-Estado_Espacio.html"><a href="#ejemplo-la-brecha-del-producto-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i><b>7.5</b> Ejemplo: la brecha del producto de la economía mexicana</a></li>
+<li class="chapter" data-level="7.6" data-path="07-Estado_Espacio.html"><a href="#representaci%C3%B3n-estado-espacio-de-modelos-arma"><i class="fa fa-check"></i><b>7.6</b> Representación Estado-Espacio de modelos ARMA</a></li>
+<li class="chapter" data-level="7.7" data-path="07-Estado_Espacio.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud"><i class="fa fa-check"></i><b>7.7</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="7.8" data-path="cap-kalman.html"><a href="cap-kalman.html#sec-brecha-mv"><i class="fa fa-check"></i><b>7.8</b> Un ejemplo completo: ¿qué tan bien se mide la brecha del producto?</a></li>
+<li class="chapter" data-level="7.9" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo-3"><i class="fa fa-check"></i><b>7.9</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="7.10" data-path="cap-kalman.html"><a href="cap-kalman.html#ejercicios-5"><i class="fa fa-check"></i><b>7.10</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html"><i class="fa fa-check"></i><b>8</b> Modelos Univariados y Multivariados de Volatilidad</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="07-Estado_Espacio.html"><a href="#motivaci%C3%B3n-1"><i class="fa fa-check"></i><b>8.1</b> Motivación</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#valor-en-riesgo-var"><i class="fa fa-check"></i><b>8.1.1</b> Valor en Riesgo (VaR)</a></li>
+<li class="chapter" data-level="8.1.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#prueba-de-normalidad"><i class="fa fa-check"></i><b>8.1.2</b> Prueba de normalidad</a></li>
+</ul></li>
+<li class="chapter" data-level="8.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-univariados"><i class="fa fa-check"></i><b>8.2</b> Modelos ARCH y GARCH Univariados</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#propiedades-varianza-no-condicional-y-colas-pesadas"><i class="fa fa-check"></i><b>8.2.1</b> Propiedades: varianza no condicional y colas pesadas</a></li>
+<li class="chapter" data-level="8.2.2" data-path="07-Estado_Espacio.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud-1"><i class="fa fa-check"></i><b>8.2.2</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="8.2.3" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-arch1"><i class="fa fa-check"></i><b>8.2.3</b> Ejemplo ARCH(1)</a></li>
+<li class="chapter" data-level="8.2.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-garch10"><i class="fa fa-check"></i><b>8.2.4</b> Ejemplo GARCH(1,0)</a></li>
+<li class="chapter" data-level="8.2.5" data-path="07-Estado_Espacio.html"><a href="#selecci%C3%B3n-garchpq-%C3%B3ptimo"><i class="fa fa-check"></i><b>8.2.5</b> Selección GARCH(p,q) óptimo</a></li>
+<li class="chapter" data-level="8.2.6" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#sec-var-eval"><i class="fa fa-check"></i><b>8.2.6</b> ¿Sirve el modelo? Evaluación del Valor en Riesgo</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="07-Estado_Espacio.html"><a href="#extensiones-asimetr%C3%ADa-y-garch-en-media"><i class="fa fa-check"></i><b>8.3</b> Extensiones: asimetría y GARCH en media</a></li>
+<li class="chapter" data-level="8.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-multivariados"><i class="fa fa-check"></i><b>8.4</b> Modelos ARCH y GARCH Multivariados</a>
+<ul>
+<li class="chapter" data-level="8.4.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#especificaciones-restringidas-de-uso-frecuente"><i class="fa fa-check"></i><b>8.4.1</b> Especificaciones restringidas de uso frecuente</a></li>
+</ul></li>
+<li class="chapter" data-level="8.5" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#pruebas-para-detectar-efectos-arch"><i class="fa fa-check"></i><b>8.5</b> Pruebas para detectar efectos ARCH</a></li>
+<li class="chapter" data-level="8.6" data-path="07-Estado_Espacio.html"><a href="#ejemplo-correlaci%C3%B3n-din%C3%A1mica-entre-bitcoin-y-ethereum"><i class="fa fa-check"></i><b>8.6</b> Ejemplo: correlación dinámica entre Bitcoin y Ethereum</a></li>
+<li class="chapter" data-level="8.7" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo-4"><i class="fa fa-check"></i><b>8.7</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="8.8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejercicios-6"><i class="fa fa-check"></i><b>8.8</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="9" data-path="cap-panel.html"><a href="cap-panel.html"><i class="fa fa-check"></i><b>9</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="9.1" data-path="cap-panel.html"><a href="cap-panel.html#modelos-de-datos-panel-y-panel-var"><i class="fa fa-check"></i><b>9.1</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="07-Estado_Espacio.html"><a href="#motivaci%C3%B3n-2"><i class="fa fa-check"></i><b>9.1.1</b> Motivación</a></li>
+<li class="chapter" data-level="9.1.2" data-path="07-Estado_Espacio.html"><a href="#estimadores-b%C3%A1sicos-agrupado-efectos-fijos-y-efectos-aleatorios"><i class="fa fa-check"></i><b>9.1.2</b> Estimadores básicos: agrupado, efectos fijos y efectos aleatorios</a></li>
+<li class="chapter" data-level="9.1.3" data-path="07-Estado_Espacio.html"><a href="#pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>9.1.3</b> Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="9.1.4" data-path="07-Estado_Espacio.html"><a href="#ejemplo-pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>9.1.4</b> Ejemplo: Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="9.1.5" data-path="07-Estado_Espacio.html"><a href="#ejemplo-diferencias-en-diferencias-en-el-inpc-de-servicios-de-an%C3%A1lisis-cl%C3%ADnicos"><i class="fa fa-check"></i><b>9.1.5</b> Ejemplo: Diferencias en Diferencias en el INPC de servicios de análisis clínicos</a></li>
+<li class="chapter" data-level="9.1.6" data-path="cap-panel.html"><a href="cap-panel.html#panel-var"><i class="fa fa-check"></i><b>9.1.6</b> Panel VAR</a></li>
+</ul></li>
+<li class="chapter" data-level="9.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplos-panel-varp"><i class="fa fa-check"></i><b>9.2</b> Ejemplos: Panel VAR(p)</a>
+<ul>
+<li class="chapter" data-level="9.2.1" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-1"><i class="fa fa-check"></i><b>9.2.1</b> Ejemplo 1</a></li>
+<li class="chapter" data-level="9.2.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-2"><i class="fa fa-check"></i><b>9.2.2</b> Ejemplo 2:</a></li>
+</ul></li>
+<li class="chapter" data-level="9.3" data-path="07-Estado_Espacio.html"><a href="#cointegraci%C3%B3n-en-panel"><i class="fa fa-check"></i><b>9.3</b> Cointegración en Panel</a>
+<ul>
+<li class="chapter" data-level="9.3.1" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-pedroni"><i class="fa fa-check"></i><b>9.3.1</b> Prueba de Pedroni</a></li>
+<li class="chapter" data-level="9.3.2" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-kao"><i class="fa fa-check"></i><b>9.3.2</b> Prueba de Kao</a></li>
+<li class="chapter" data-level="9.3.3" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-westerlund"><i class="fa fa-check"></i><b>9.3.3</b> Prueba de Westerlund</a></li>
+<li class="chapter" data-level="9.3.4" data-path="07-Estado_Espacio.html"><a href="#ejemplo-inversi%C3%B3n-y-valor-de-la-empresa-en-el-panel-de-grunfeld"><i class="fa fa-check"></i><b>9.3.4</b> Ejemplo: inversión y valor de la empresa en el panel de Grunfeld</a></li>
+</ul></li>
+<li class="chapter" data-level="9.4" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo-5"><i class="fa fa-check"></i><b>9.4</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="9.5" data-path="cap-panel.html"><a href="cap-panel.html#ejercicios-7"><i class="fa fa-check"></i><b>9.5</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="10" data-path="cap-nolineales.html"><a href="cap-nolineales.html"><i class="fa fa-check"></i><b>10</b> Modelos No Lineales de Cambio de Régimen</a>
+<ul>
+<li class="chapter" data-level="10.1" data-path="07-Estado_Espacio.html"><a href="#modelos-de-cambio-de-r%C3%A9gimen"><i class="fa fa-check"></i><b>10.1</b> Modelos de cambio de régimen</a></li>
+<li class="chapter" data-level="10.2" data-path="07-Estado_Espacio.html"><a href="#reg%C3%ADmenes-determinados-por-informaci%C3%B3n-observable"><i class="fa fa-check"></i><b>10.2</b> Regímenes determinados por información observable</a></li>
+<li class="chapter" data-level="10.3" data-path="07-Estado_Espacio.html"><a href="#reg%C3%ADmenes-determinados-por-variables-no-observables"><i class="fa fa-check"></i><b>10.3</b> Regímenes determinados por variables no observables</a></li>
+<li class="chapter" data-level="10.4" data-path="07-Estado_Espacio.html"><a href="#ejemplo-modelos-de-cambio-de-r%C3%A9gimen-tar"><i class="fa fa-check"></i><b>10.4</b> Ejemplo: Modelos de Cambio de Régimen (TAR)</a></li>
+<li class="chapter" data-level="10.5" data-path="07-Estado_Espacio.html"><a href="#resumen-del-cap%C3%ADtulo-6"><i class="fa fa-check"></i><b>10.5</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="10.6" data-path="cap-nolineales.html"><a href="cap-nolineales.html#ejercicios-8"><i class="fa fa-check"></i><b>10.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="appendix"><span><b>Apéndices</b></span></li>
+<li class="chapter" data-level="A" data-path="cap-qpm.html"><a href="cap-qpm.html"><i class="fa fa-check"></i><b>A</b> Un Modelo Estructural en Forma Estado-Espacio: el QPM</a>
+<ul>
+<li class="chapter" data-level="A.1" data-path="cap-qpm.html"><a href="cap-qpm.html#las-ecuaciones-del-modelo"><i class="fa fa-check"></i><b>A.1</b> Las ecuaciones del modelo</a></li>
+<li class="chapter" data-level="A.2" data-path="07-Estado_Espacio.html"><a href="#la-declaraci%C3%B3n-del-modelo"><i class="fa fa-check"></i><b>A.2</b> La declaración del modelo</a></li>
+<li class="chapter" data-level="A.3" data-path="cap-qpm.html"><a href="cap-qpm.html#del-modelo-prospectivo-a-la-forma-estado-espacio"><i class="fa fa-check"></i><b>A.3</b> Del modelo prospectivo a la forma estado-espacio</a></li>
+<li class="chapter" data-level="A.4" data-path="cap-qpm.html"><a href="cap-qpm.html#sec-qpm-ejemplo"><i class="fa fa-check"></i><b>A.4</b> Un ejemplo de dos ecuaciones</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path=""><a href="#bibliograf%C3%ADa"><i class="fa fa-check"></i>Bibliografía</a></li>
+<li class="divider"></li>
+<li><a href="https://github.com/benjov/Series-Tiempo" target="blank">Repositorio en GitHub</a></li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Análisis de Series de Tiempo</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="cap-kalman" class="section level1 hasAnchor" number="7">
+<h1><span class="header-section-number">Capítulo 7</span> Modelos Estado-Espacio y Filtro de Kalman<a href="cap-kalman.html#cap-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>En capítulos anteriores entendimos la naturaleza del filtrado univariado como, por ejemplo, el <em>Filtro Hodrick-Prescott</em>. Este ha sido utilizado ampliamente en la literatura macroeconométrica, sobre todo para la estimación del Producto Potencial y, de este modo, la Brecha del Producto. Sin embargo, este método presenta dos limitaciones importantes: 1) es univariado, es decir, la tendencia de cada serie se estima únicamente con la información de esa serie, sin aprovechar la información de otras variables relacionadas y, 2) el problema de fin de muestra discutido en el Capítulo <a href="cap-estacionarios.html#cap-estacionarios">3</a>, que la variante de St-Amant y van Norden <span class="citation">(<a href="bibliografía.html#ref-stamantvannorden1997">1997</a>)</span> atenúa a costa de introducir dos parámetros adicionales (<span class="math inline">\(u_{ss}\)</span> y <span class="math inline">\(\lambda_{ss}\)</span>) cuya elección es discrecional.</p>
+<p>De este modo, el <strong>Filtro Kalman</strong> puede ser una alternativa viable y metodológicamente robusta, sobre todo si queremos trabajar con variables no observables como el <em>Producto Potencial</em> o, incluso, la <em>Tasa de interés neutral</em>, variable clave en la decisión de Política Monetaria de los Bancos Centrales.</p>
+<p>En este sentido, el <strong>Filtro Kalman</strong> nació a partir del artículo seminal de Rudolf E. Kálmán <span class="citation">(<a href="bibliografía.html#ref-kalman1960">1960</a>)</span> <em>A New Approach to Linear Filtering and Prediction Problems</em>. La idea principal de Kálmán era describir los procesos estocásticos con un modelo de “estado” y resolver, de alguna manera, el problema de estimación con un ciclo <em>predicción-corrección</em> ejecutado en tiempo real. Así, el <strong>Filtro Kalman</strong> es un algoritmo de estimación recursivo a partir de mediciones ruidosas. De este modo, también podemos entender al <strong>Filtro Kalman</strong> como una especie de filtro multivariado. Sus aplicaciones no se han limitado únicamente a la Economía, pues ha sido utilizado para trabajos de la <em>NASA</em> como el pronóstico de la posición y velocidad del <em>Apollo 11</em> en 1969.</p>
+<div id="modelos-estado-espacio" class="section level2 hasAnchor" number="7.1">
+<h2><span class="header-section-number">7.1</span> Modelos Estado-Espacio<a href="cap-kalman.html#modelos-estado-espacio" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Para hacer uso del <strong>Filtro Kalman</strong>, necesitamos un modelo que vincule a nuestras variables (observables y no observables), representado en la <em>Forma Estado-Espacio</em>. En general, casi todos los modelos de series de tiempo pueden escribirse así. El modelo puede ser puramente estadístico, como los que usaremos en este capítulo, o basarse en la teoría económica, como un modelo DSGE. El Apéndice <a href="cap-qpm.html#cap-qpm">A</a> desarrolla un caso de este segundo tipo, el <em>Modelo de Proyección Trimestral (QPM)</em> del FMI <span class="citation">(<a href="bibliografía.html#ref-imf2020">2020</a>)</span>, y muestra cómo se lleva a la forma que presentamos a continuación.</p>
+<p>La idea general detrás de los <em>Modelos Estado-Espacio</em> es que una (múltiples) variable observable <span class="math inline">\(Y_1,...Y_T\)</span> depende de un posible estado no observable <span class="math inline">\(X_t\)</span> que sigue un proceso estocástico. La relación entre <span class="math inline">\(Y_t\)</span> y <span class="math inline">\(X_t\)</span> es descrita por la <strong>Ecuación de Observación</strong></p>
+<p><span class="math display" id="eq:Obs">\[\begin{equation}
+Y_t = C X_t + v_t
+\tag{7.1}
+\end{equation}\]</span></p>
+<p>donde <span class="math inline">\(C\)</span> es una matriz de parámetros conocidos y <span class="math inline">\(v_t\)</span> es un vector de errores de medición (si los hay), los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza <span class="math inline">\(R\)</span>, es decir, <span class="math inline">\(v_t \sim iid(0, R)\)</span>. De este modo, la ecuación <a href="cap-kalman.html#eq:Obs">(7.1)</a> describe la relación estática entre las variables observables y no observables.</p>
+<p>La ecuación que describe la dinámica de las variables de estado, también conocida como <strong>Ecuación de Transición</strong>, es definida como</p>
+<p><span class="math display" id="eq:Tra">\[\begin{equation}
+X_t = A X_{t-1} + \varepsilon_t,
+\tag{7.2}
+\end{equation}\]</span></p>
+<p>en donde <span class="math inline">\(A\)</span> es una matriz de parámetros conocidos, <span class="math inline">\(\varepsilon_t\)</span> es un vector de errores, los cuales son independientes e idénticamente distribuidos con media cero y matriz de covarianza <span class="math inline">\(Q\)</span>, es decir, <span class="math inline">\(\varepsilon_t \sim iid(0,Q)\)</span>. Adicionalmente, se asume que <span class="math inline">\(v_t\)</span> y <span class="math inline">\(\varepsilon_t\)</span> son independientes entre sí, es decir, <span class="math inline">\(Cov(v_t,\varepsilon_t) = 0\)</span>.</p>
+<p>La Figura <a href="cap-kalman.html#fig:fig-statespace">7.1</a> resume la estructura: los estados
+evolucionan por su cuenta según la matriz <span class="math inline">\(A\)</span>, cada uno recibe su propio
+choque <span class="math inline">\(\varepsilon_t\)</span>, y lo único que el investigador observa es la
+proyección <span class="math inline">\(C X_t\)</span> contaminada por el error de medición <span class="math inline">\(v_t\)</span>.</p>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-statespace"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-statespace-1.png" alt="Estructura de un modelo estado-espacio. La fila superior son los estados no observables, que evolucionan según la ecuación de transición; la inferior, las variables observables, ligadas a los estados por la ecuación de observación" width="720" />
+<p class="caption">
+Figura 7.1: Estructura de un modelo estado-espacio. La fila superior son los estados no observables, que evolucionan según la ecuación de transición; la inferior, las variables observables, ligadas a los estados por la ecuación de observación
+</p>
+</div>
+</div>
+<div id="recursión-del-filtro-kalman" class="section level2 hasAnchor" number="7.2">
+<h2><span class="header-section-number">7.2</span> Recursión del Filtro Kalman<a href="#recursi%C3%B3n-del-filtro-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Ya que tenemos nuestro modelo en la <em>Forma Estado-Espacio</em> como se muestra en las ecuaciones <a href="cap-kalman.html#eq:Obs">(7.1)</a> y <a href="cap-kalman.html#eq:Tra">(7.2)</a>, podemos hacer uso del <strong>Filtro Kalman</strong>.</p>
+<p>Para comenzar, definamos <span class="math inline">\(Y_{t/t-1}\)</span> y <span class="math inline">\(X_{t/t-1}\)</span> como los valores predichos de <span class="math inline">\(Y_t\)</span> y <span class="math inline">\(X_t\)</span>, respectivamente, condicionado a la información del periodo <span class="math inline">\(_{t-1}\)</span>. Además, definamos <span class="math inline">\(X_{t/t}\)</span> como la estimación de <span class="math inline">\(X_t\)</span> condicionada a la información del periodo <span class="math inline">\(_t\)</span>.</p>
+<p>Como se mencionó en un inicio, el <strong>Filtro Kalman</strong> utiliza un algoritmo recursivo para cada periodo <span class="math inline">\(1,2,...,T\)</span>. Cada recursión está compuesta de dos pasos. Supongamos que tenemos los datos observados y las estimaciones del estado para el periodo <span class="math inline">\(_{t-1}\)</span>, es decir, conocemos <span class="math inline">\(Y_{t-1}\)</span> y <span class="math inline">\(X_{t-1/t-1}\)</span>. De este modo, para el periodo <span class="math inline">\(_t\)</span>:</p>
+<ul>
+<li><strong>Paso 1.</strong> Predicción del estado y observación de las variables en el periodo <span class="math inline">\(_t\)</span> dada la información de <span class="math inline">\(_{t-1}\)</span>. Como no tenemos nueva información, el promedio de la predicción se basa en el <em>Modelo Estado-Espacio</em> <a href="cap-kalman.html#eq:Obs">(7.1)</a> - <a href="cap-kalman.html#eq:Tra">(7.2)</a>:</li>
+</ul>
+<p><span class="math display" id="eq:Xt">\[\begin{equation}
+X_{t/t-1} = A X_{t-1/t-1}
+\tag{7.3}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Yt">\[\begin{equation}
+Y_{t/t-1} = C X_{t/t-1}
+\tag{7.4}
+\end{equation}\]</span></p>
+<ul>
+<li><strong>Paso 2.</strong> Actualización de la estimación del estado dada la información en el periodo <span class="math inline">\(_t\)</span>. Una vez que conocemos la nueva información del periodo <span class="math inline">\(_t\)</span>, existirá una discrepancia entre la información actual (<span class="math inline">\(Y_t\)</span>) y la predicción del modelo (<span class="math inline">\(Y_{t/t-1}\)</span>). El <strong>Filtro Kalman</strong> utiliza dicha discrepancia para actualizar la estimación de los estados no observables utilizando la matriz <span class="math inline">\(K_t\)</span>, que se llama <strong>Ganancia de Kalman</strong>:</li>
+</ul>
+<p><span class="math display" id="eq:Xt1">\[\begin{equation}
+X_{t/t} = X_{t/t-1} + K_t (Y_t - Y_{t/t-1})
+\tag{7.5}
+\end{equation}\]</span></p>
+</div>
+<div id="ganancia-de-kalman" class="section level2 hasAnchor" number="7.3">
+<h2><span class="header-section-number">7.3</span> Ganancia de Kalman<a href="cap-kalman.html#ganancia-de-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Supongamos que los errores siguen una distribución normal, es decir, <span class="math inline">\(v_t \sim N(0,R), \varepsilon_t \sim N(0,Q)\)</span>.</p>
+<p>Para la primera estimación (Paso 1) de la <em>Recursión de Kalman</em>, <span class="math inline">\(P_{t/t-1}\)</span> denota la varianza del error de predicción de las variables de estado (<span class="math inline">\(X_t\)</span>) dada la información del periodo <span class="math inline">\(_{t-1}\)</span>, o sea, <span class="math inline">\(P_{t/t-1} = Var_{t-1}[(X_t - X_{t/t-1})]\)</span>. De manera similar, <span class="math inline">\(F_{t/t-1}\)</span> es la varianza del error de predicción de las variables observables (<span class="math inline">\(Y_t\)</span>) dada la información del periodo <span class="math inline">\(_{t-1}\)</span>, o bien, <span class="math inline">\(F_{t/t-1} = Var_{t-1}[(Y_t - Y_{t/t-1})]\)</span>.</p>
+<p>Para la actualización (Paso 2) de la <em>Recursión de Kalman</em>, <span class="math inline">\(P_{t/t}\)</span> denota la varianza del error de las variables de estado (<span class="math inline">\(X_t\)</span>) dada la información del periodo <span class="math inline">\(_t\)</span>, es decir, <span class="math inline">\(P_{t/t} = Var_t[(X_t - X_{t/t})]\)</span>.</p>
+<p>Así, la distribución multivariada del vector <span class="math inline">\((Y_t,X_t)\)</span> toma la forma</p>
+<p><span class="math display" id="eq:Mat">\[\begin{equation}
+\begin{pmatrix}
+Y_t \\ X_t
+\end{pmatrix}
+\Bigg|
+Y_t,...,Y_{t-1} \sim N
+\Bigg(\begin{pmatrix}
+Y_{t/t-1} \\ X_{t/t-1}
+\end{pmatrix},
+\begin{pmatrix}
+F_{t/t-1} &amp; C P_{t/t-1} \\
+P_{t/t-1} C&#39; &amp; P_{t/t-1}
+\end{pmatrix}\Bigg).
+\tag{7.6}
+\end{equation}\]</span></p>
+<p>De <a href="cap-kalman.html#eq:Mat">(7.6)</a>, la distribución condicional de <span class="math inline">\(X_t\)</span> dado <span class="math inline">\(Y_t\)</span> toma la forma de</p>
+<p><span class="math display" id="eq:Xt2">\[\begin{equation}
+X_t \mid Y_t, Y_1, ... , Y_{t-1} \sim N
+\begin{aligned}
+( &amp; X_{t|t-1} + P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} [Y_t - Y_{t|t-1}], \\
+&amp; P_{t|t-1} - P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} C P_{t|t-1} )
+\end{aligned}
+\tag{7.7}
+\end{equation}\]</span></p>
+<p>Y de la ecuación <a href="cap-kalman.html#eq:Xt2">(7.7)</a> obtenemos directamente que</p>
+<p><span class="math display" id="eq:Xt3">\[\begin{equation}
+X_{t|t} = X_{t|t-1} + P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} \left[ Y_t - Y_{t|t-1} \right] = X_{t|t-1} + K_t \left[ Y_t - Y_{t|t-1} \right],
+\tag{7.8}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Pt">\[\begin{equation}
+P_{t|t} = P_{t|t-1} - P_{t|t-1} C&#39; F_{t|t-1} {}^{-1} C P_{t|t-1} = (I - K_t C) P_{t|t-1},
+\tag{7.9}
+\end{equation}\]</span></p>
+<p>en donde la <strong>Ganancia de Kalman</strong> es</p>
+<p><span class="math display" id="eq:Kt">\[\begin{equation}
+K_t = P_{t/t-1} C&#39; F_{t/t-1} {}^{-1}.
+\tag{7.10}
+\end{equation}\]</span></p>
+<p>Nótese que <span class="math inline">\(F_{t/t-1}\)</span> sigue:</p>
+<p><span class="math display">\[\begin{equation}
+F_{t|t-1} = Var_{t-1} \left[( Y_t - Y_{t|t-1} \right)] = Var_{t-1} \left[( C X_t + v_t - C X_{t|t-1} \right)] = C P_{t|t-1} C&#39; + R
+\end{equation}\]</span></p>
+<p>Por el contrario, <span class="math inline">\(P_{t/t-1}\)</span> sigue:</p>
+<p><span class="math display">\[\begin{align}
+P_{t|t-1} &amp;= Var_{t-1} \left[( X_t - X_{t|t-1} \right)]
+\\ &amp;= Var_{t-1} \left[( A X_{t-1} + \varepsilon_t - A X_{t-1|t-1} \right)]
+\\ &amp;= A P_{t-1|t-1} A&#39; + Q
+\\ &amp;= A (I - K_{t-1} C) P_{t-1|t-2} A&#39; + Q
+\end{align}\]</span></p>
+<p>Y si sustituimos <span class="math inline">\(F_{t/t-1}\)</span> y <span class="math inline">\(P_{t/t-1}\)</span> en las ecuaciones <a href="cap-kalman.html#eq:Xt3">(7.8)</a> - <a href="cap-kalman.html#eq:Kt">(7.10)</a>, obtenemos las siguientes ecuaciones para el algoritmo del <strong>Filtro Kalman</strong></p>
+<p><span class="math display" id="eq:Kt1">\[\begin{equation}
+K_t = P_{t/t-1} C&#39; (C P_{t/t-1} C&#39; + R)^{-1}
+\tag{7.11}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Xt4">\[\begin{equation}
+X_{t/t} = X_{t/t-1} + K_t [Y_t - Y_{t/t-1}]
+\tag{7.12}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:Pt1">\[\begin{equation}
+P_{t+1|t} = A (I - K_t C) P_{t/t-1} A&#39; + Q
+\tag{7.13}
+\end{equation}\]</span></p>
+<p>De este modo, la <strong>Ganancia de Kalman</strong> en <a href="cap-kalman.html#eq:Kt1">(7.11)</a> depende de manera positiva de la varianza del error de predicción del estado (<span class="math inline">\(P_{t/t-1}\)</span>) y de manera negativa de la varianza de la ecuación de observación <span class="math inline">\(R\)</span>. Esto es bastante intuitivo:</p>
+<ul>
+<li><p>Si existen grandes errores en las predicciones del estado <span class="math inline">\(X_{t/t-1}\)</span> en el Paso 1 de la <em>Recursión de Kalman</em>, es decir, <span class="math inline">\(P_{t/t-1}\)</span> es grande, se le da más peso a la nueva información observada <span class="math inline">\(Y_t\)</span>, lo cual significa que la <strong>Ganancia de Kalman</strong> es grande. En particular, esto es cierto para las ecuaciones de transición que no se cumplen de manera estricta, es decir, <span class="math inline">\(Q\)</span> es grande;</p></li>
+<li><p>Si la información es ruidosa, o sea, <span class="math inline">\(R\)</span> es grande, se le da menos peso a la información nueva por lo que <span class="math inline">\(K_t\)</span> es pequeño.</p></li>
+</ul>
+</div>
+<div id="algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman" class="section level2 hasAnchor" number="7.4">
+<h2><span class="header-section-number">7.4</span> Algoritmo del Filtro Kalman y del Suavizador de Kalman<a href="cap-kalman.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Ya que encontramos las expresiones más relevantes, podemos combinar todas para entender cómo funciona el <strong>Filtro Kalman</strong>.</p>
+<p>Sabemos que el filtro es recursivo. De este modo, para poder correrlo necesitamos <em>condiciones iniciales</em> para todos los estados al principio de la muestra (<span class="math inline">\(X_{0|0}\)</span>), al igual que para la varianza del error de predicción del estado (<span class="math inline">\(P_{0|0}\)</span>). Para muestras pequeñas, las <em>condiciones iniciales</em> pueden afectar significativamente los resultados del filtro. Si no tenemos información previa, una opción es asumir que las <em>condiciones iniciales</em> de los estados y de la varianza del error de predicción no están lejos de sus valores en estado estacionario. En particular, para modelos estacionarios, se puede establecer que las <em>condiciones iniciales</em> son iguales a los valores en estado estacionario.</p>
+<p>Ahora, ya que hemos asignado las <em>condiciones iniciales</em>, el <strong>Filtro Kalman</strong> corre el algoritmo recursivo para cada periodo de tiempo <span class="math inline">\(1,2,...,T\)</span>. Cada recursión está compuesta de dos pasos:</p>
+<ul>
+<li><strong>Paso 1.</strong> Predicción utilizando el <em>Modelo Estado-Espacio</em>:</li>
+</ul>
+<p><span class="math display" id="eq:P1">\[\begin{equation}
+X_{t/t-1} = A X_{t-1/t-1},
+\tag{7.14}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:P2">\[\begin{equation}
+Y_{t/t-1} = C X_{t/t-1}.
+\tag{7.15}
+\end{equation}\]</span></p>
+<ul>
+<li><strong>Paso 2.</strong> Actualización utilizando la información:</li>
+</ul>
+<p><span class="math display" id="eq:A1">\[\begin{equation}
+K_t = P_{t/t-1} C&#39; (C P_{t/t-1} C&#39; + R)^{-1},
+\tag{7.16}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:A2">\[\begin{equation}
+X_{t/t} = X_{t/t-1} + K_t [Y_t - Y_{t/t-1}],
+\tag{7.17}
+\end{equation}\]</span></p>
+<p><span class="math display" id="eq:A3">\[\begin{equation}
+P_{t+1/t} = A (I - K_t C) P_{t/t-1} A&#39; + Q.
+\tag{7.18}
+\end{equation}\]</span></p>
+<p>El <strong>Filtro Kalman</strong> nos proporciona el estimador lineal óptimo de mínimos cuadrados del estado, dada la información hasta el periodo <span class="math inline">\(_t\)</span>. Si los errores están distribuidos normalmente, es óptimo entre todos los estimadores de <span class="math inline">\(X_t\)</span> condicionados a la información disponible hasta ese periodo.</p>
+<p>Para cada periodo <span class="math inline">\(_t\)</span>, el <strong>Filtro Kalman</strong> utiliza únicamente la información disponible hasta ese periodo para estimar <span class="math inline">\(X_t\)</span>. Dichas estimaciones se encuentran en <span class="math inline">\(X_{t/t-1}\)</span> (del Paso 1) y en <span class="math inline">\(X_{t/t}\)</span> (del Paso 2). Sin embargo, para estimar <span class="math inline">\(X_t\)</span>, comúnmente es deseable utilizar toda la información disponible, hasta el último periodo <span class="math inline">\(T\)</span>. Es decir, podría ser deseable obtener estimaciones <span class="math inline">\(X_{t/T}\)</span>, que se conocen como <strong>estimaciones suavizadas</strong> de los estados. Precisamente eso es lo que hace el <strong>Suavizador de Kalman (Kalman smoother)</strong>.</p>
+<p>Para correr el <strong>Suavizador de Kalman</strong>, necesitamos primero correr el <strong>Filtro Kalman</strong> y obtener todas las estimaciones de los estados: <span class="math inline">\(X_{1/1}, X_{2/2},...,X_{T/T}\)</span>.</p>
+<p>Después, el algoritmo del <strong>Suavizador de Kalman</strong> funciona recursivamente hacia atrás, desde <span class="math inline">\(T-1, T-2,...,1\)</span>. Para cada periodo <span class="math inline">\(_{t+1}\)</span>, observamos la diferencia entre las estimaciones suavizadas y las estimaciones filtradas de los estados: <span class="math inline">\(X_{t+1/T}-X_{t+1/t}\)</span>. El <strong>Suavizador de Kalman</strong> utiliza la diferencia para actualizar las estimaciones filtradas de los estados en el periodo <span class="math inline">\(_t\)</span>, con el fin de obtener las estimaciones suavizadas:</p>
+<p><span class="math display" id="eq:Sua">\[\begin{equation}
+X_{t/T} = X_{t/t} + J_t [X_{t+1/T} - X_{t+1/t}].
+\tag{7.19}
+\end{equation}\]</span></p>
+<p>La matriz <span class="math inline">\(J_t\)</span> pondera cuánto se corrige la estimación filtrada con la información posterior y está dada por</p>
+<p><span class="math display" id="eq:Jt">\[\begin{equation}
+J_t = P_{t/t} A&#39; P_{t+1/t}^{-1},
+\tag{7.20}
+\end{equation}\]</span></p>
+<p>es decir, la corrección es mayor cuanto más incierta es la estimación filtrada del estado en <span class="math inline">\(_t\)</span> (<span class="math inline">\(P_{t/t}\)</span> grande) y menor cuanto más incierta es la predicción del estado en <span class="math inline">\(_{t+1}\)</span> (<span class="math inline">\(P_{t+1/t}\)</span> grande). Nótese la analogía con la <strong>Ganancia de Kalman</strong> de la ecuación <a href="cap-kalman.html#eq:A1">(7.16)</a>: ambas matrices reparten el peso entre la información propia y la nueva evidencia según sus varianzas relativas.</p>
+</div>
+<div id="ejemplo-la-brecha-del-producto-de-la-economía-mexicana" class="section level2 hasAnchor" number="7.5">
+<h2><span class="header-section-number">7.5</span> Ejemplo: la brecha del producto de la economía mexicana<a href="#ejemplo-la-brecha-del-producto-de-la-econom%C3%ADa-mexicana" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Apliquemos la recursión que acabamos de derivar. El
+problema es el que motivó el capítulo: separar una serie observada
+en una tendencia y un ciclo, ninguno de los cuales se observa
+directamente. Tomemos el modelo de <strong>tendencia suave</strong>, que es el caso de la
+<strong>tendencia local lineal</strong> en el que sólo la pendiente recibe choques. El modelo
+escribe el nivel de la serie como una tendencia <span class="math inline">\(\mu_t\)</span> con pendiente
+<span class="math inline">\(\beta_t\)</span> más un componente transitorio:</p>
+<p><span class="math display" id="eq:TendenciaLocal">\[\begin{eqnarray}
+    y_t &amp; = &amp; \mu_t + \varepsilon_t \nonumber \\
+    \mu_t &amp; = &amp; \mu_{t-1} + \beta_{t-1} \nonumber \\
+    \beta_t &amp; = &amp; \beta_{t-1} + \zeta_t
+    \tag{7.21}
+\end{eqnarray}\]</span></p>
+<p>Con el vector de estado <span class="math inline">\(X_t = (\mu_t, \beta_t)&#39;\)</span>, este modelo tiene
+exactamente la forma de las ecuaciones <a href="cap-kalman.html#eq:Tra">(7.2)</a> y <a href="cap-kalman.html#eq:Obs">(7.1)</a>:</p>
+<p><span class="math display">\[A = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}, \quad
+C = \begin{pmatrix} 1 &amp; 0 \end{pmatrix}, \quad
+Q = \begin{pmatrix} 0 &amp; 0 \\ 0 &amp; \sigma^2_\zeta \end{pmatrix}, \quad
+R = \sigma^2_\varepsilon\]</span></p>
+<p>El código siguiente implementa la recursión tal como la escribimos en las
+ecuaciones <a href="cap-kalman.html#eq:P1">(7.14)</a> a <a href="cap-kalman.html#eq:A3">(7.18)</a>, seguida del suavizador de la
+ecuación <a href="cap-kalman.html#eq:Sua">(7.19)</a>. Son unas cuantas líneas, y vale la pena leerlas
+junto a las fórmulas: cada renglón corresponde a un paso del algoritmo.</p>
+<div class="sourceCode" id="cb182"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb182-1"><a href="cap-kalman.html#cb182-1" tabindex="-1"></a>filtro_kalman <span class="ot">&lt;-</span> <span class="cf">function</span>(y, A, C, Q, R, X0, P0) {</span>
+<span id="cb182-2"><a href="cap-kalman.html#cb182-2" tabindex="-1"></a>  n <span class="ot">&lt;-</span> <span class="fu">length</span>(y); k <span class="ot">&lt;-</span> <span class="fu">nrow</span>(A)</span>
+<span id="cb182-3"><a href="cap-kalman.html#cb182-3" tabindex="-1"></a>  Xf <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, k, n); Pf <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA</span>, <span class="fu">c</span>(k, k, n))   <span class="co"># filtrado</span></span>
+<span id="cb182-4"><a href="cap-kalman.html#cb182-4" tabindex="-1"></a>  Xp <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="cn">NA</span>, k, n); Pp <span class="ot">&lt;-</span> <span class="fu">array</span>(<span class="cn">NA</span>, <span class="fu">c</span>(k, k, n))   <span class="co"># predicción</span></span>
+<span id="cb182-5"><a href="cap-kalman.html#cb182-5" tabindex="-1"></a>  u  <span class="ot">&lt;-</span> Fu <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA_real_</span>, n)                          <span class="co"># innovación y varianza</span></span>
+<span id="cb182-6"><a href="cap-kalman.html#cb182-6" tabindex="-1"></a>  X <span class="ot">&lt;-</span> X0; P <span class="ot">&lt;-</span> P0</span>
+<span id="cb182-7"><a href="cap-kalman.html#cb182-7" tabindex="-1"></a></span>
+<span id="cb182-8"><a href="cap-kalman.html#cb182-8" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> <span class="fu">seq_len</span>(n)) {</span>
+<span id="cb182-9"><a href="cap-kalman.html#cb182-9" tabindex="-1"></a>    <span class="co"># Paso 1: predicción</span></span>
+<span id="cb182-10"><a href="cap-kalman.html#cb182-10" tabindex="-1"></a>    X <span class="ot">&lt;-</span> A <span class="sc">%*%</span> X</span>
+<span id="cb182-11"><a href="cap-kalman.html#cb182-11" tabindex="-1"></a>    P <span class="ot">&lt;-</span> A <span class="sc">%*%</span> P <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">+</span> Q</span>
+<span id="cb182-12"><a href="cap-kalman.html#cb182-12" tabindex="-1"></a>    Xp[, t] <span class="ot">&lt;-</span> X; Pp[, , t] <span class="ot">&lt;-</span> P</span>
+<span id="cb182-13"><a href="cap-kalman.html#cb182-13" tabindex="-1"></a></span>
+<span id="cb182-14"><a href="cap-kalman.html#cb182-14" tabindex="-1"></a>    <span class="co"># Paso 2: actualización con la nueva observación (se omite si falta)</span></span>
+<span id="cb182-15"><a href="cap-kalman.html#cb182-15" tabindex="-1"></a>    <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.na</span>(y[t])) {</span>
+<span id="cb182-16"><a href="cap-kalman.html#cb182-16" tabindex="-1"></a>      Fu[t] <span class="ot">&lt;-</span> C <span class="sc">%*%</span> P <span class="sc">%*%</span> <span class="fu">t</span>(C) <span class="sc">+</span> R      <span class="co"># varianza del error de predicción</span></span>
+<span id="cb182-17"><a href="cap-kalman.html#cb182-17" tabindex="-1"></a>      K <span class="ot">&lt;-</span> P <span class="sc">%*%</span> <span class="fu">t</span>(C) <span class="sc">/</span> Fu[t]            <span class="co"># ganancia de Kalman</span></span>
+<span id="cb182-18"><a href="cap-kalman.html#cb182-18" tabindex="-1"></a>      u[t] <span class="ot">&lt;-</span> y[t] <span class="sc">-</span> C <span class="sc">%*%</span> X             <span class="co"># innovación</span></span>
+<span id="cb182-19"><a href="cap-kalman.html#cb182-19" tabindex="-1"></a>      X <span class="ot">&lt;-</span> X <span class="sc">+</span> K <span class="sc">*</span> u[t]                  <span class="co"># corrección del estado</span></span>
+<span id="cb182-20"><a href="cap-kalman.html#cb182-20" tabindex="-1"></a>      P <span class="ot">&lt;-</span> P <span class="sc">-</span> K <span class="sc">%*%</span> C <span class="sc">%*%</span> P</span>
+<span id="cb182-21"><a href="cap-kalman.html#cb182-21" tabindex="-1"></a>    }</span>
+<span id="cb182-22"><a href="cap-kalman.html#cb182-22" tabindex="-1"></a>    Xf[, t] <span class="ot">&lt;-</span> X; Pf[, , t] <span class="ot">&lt;-</span> P</span>
+<span id="cb182-23"><a href="cap-kalman.html#cb182-23" tabindex="-1"></a>  }</span>
+<span id="cb182-24"><a href="cap-kalman.html#cb182-24" tabindex="-1"></a></span>
+<span id="cb182-25"><a href="cap-kalman.html#cb182-25" tabindex="-1"></a>  <span class="co"># Suavizador: recursión hacia atrás</span></span>
+<span id="cb182-26"><a href="cap-kalman.html#cb182-26" tabindex="-1"></a>  Xs <span class="ot">&lt;-</span> Xf</span>
+<span id="cb182-27"><a href="cap-kalman.html#cb182-27" tabindex="-1"></a>  <span class="cf">for</span> (t <span class="cf">in</span> (n <span class="sc">-</span> <span class="dv">1</span>)<span class="sc">:</span><span class="dv">1</span>) {</span>
+<span id="cb182-28"><a href="cap-kalman.html#cb182-28" tabindex="-1"></a>    J <span class="ot">&lt;-</span> Pf[, , t] <span class="sc">%*%</span> <span class="fu">t</span>(A) <span class="sc">%*%</span> <span class="fu">solve</span>(Pp[, , t <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb182-29"><a href="cap-kalman.html#cb182-29" tabindex="-1"></a>    Xs[, t] <span class="ot">&lt;-</span> Xf[, t] <span class="sc">+</span> J <span class="sc">%*%</span> (Xs[, t <span class="sc">+</span> <span class="dv">1</span>] <span class="sc">-</span> Xp[, t <span class="sc">+</span> <span class="dv">1</span>])</span>
+<span id="cb182-30"><a href="cap-kalman.html#cb182-30" tabindex="-1"></a>  }</span>
+<span id="cb182-31"><a href="cap-kalman.html#cb182-31" tabindex="-1"></a></span>
+<span id="cb182-32"><a href="cap-kalman.html#cb182-32" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">filtrado =</span> Xf, <span class="at">suavizado =</span> Xs, <span class="at">u =</span> u, <span class="at">Fu =</span> Fu)</span>
+<span id="cb182-33"><a href="cap-kalman.html#cb182-33" tabindex="-1"></a>}</span></code></pre></div>
+<p>Aplicamos el filtro al logaritmo del IGAE desestacionalizado (escalado
+por 100, de modo que las desviaciones se leen en por ciento). El único
+parámetro por fijar es la razón señal-ruido
+<span class="math inline">\(q = \sigma^2_\zeta / \sigma^2_\varepsilon\)</span>, que determina qué tan
+flexible es la tendencia.</p>
+<div class="sourceCode" id="cb183"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb183-1"><a href="cap-kalman.html#cb183-1" tabindex="-1"></a><span class="fu">load</span>(<span class="st">&quot;BD/Datos_Ad.RData&quot;</span>)</span>
+<span id="cb183-2"><a href="cap-kalman.html#cb183-2" tabindex="-1"></a></span>
+<span id="cb183-3"><a href="cap-kalman.html#cb183-3" tabindex="-1"></a>y_igae <span class="ot">&lt;-</span> <span class="dv">100</span><span class="sc">*</span><span class="fu">log</span>(<span class="fu">ts</span>(Datos_Ad<span class="sc">$</span>IGAE_Ad, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>))</span>
+<span id="cb183-4"><a href="cap-kalman.html#cb183-4" tabindex="-1"></a></span>
+<span id="cb183-5"><a href="cap-kalman.html#cb183-5" tabindex="-1"></a>lambda <span class="ot">&lt;-</span> <span class="dv">14400</span>          <span class="co"># mismo valor que usamos con el filtro HP mensual</span></span>
+<span id="cb183-6"><a href="cap-kalman.html#cb183-6" tabindex="-1"></a>A <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">1</span>), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb183-7"><a href="cap-kalman.html#cb183-7" tabindex="-1"></a>C <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">1</span>, <span class="dv">2</span>)</span>
+<span id="cb183-8"><a href="cap-kalman.html#cb183-8" tabindex="-1"></a>Q <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span><span class="sc">/</span>lambda), <span class="dv">2</span>, <span class="dv">2</span>)</span>
+<span id="cb183-9"><a href="cap-kalman.html#cb183-9" tabindex="-1"></a>R <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb183-10"><a href="cap-kalman.html#cb183-10" tabindex="-1"></a></span>
+<span id="cb183-11"><a href="cap-kalman.html#cb183-11" tabindex="-1"></a>kf <span class="ot">&lt;-</span> <span class="fu">filtro_kalman</span>(y_igae, A, C, Q, R,</span>
+<span id="cb183-12"><a href="cap-kalman.html#cb183-12" tabindex="-1"></a>                    <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y_igae[<span class="dv">1</span>], <span class="dv">0</span>), <span class="dv">2</span>, <span class="dv">1</span>),</span>
+<span id="cb183-13"><a href="cap-kalman.html#cb183-13" tabindex="-1"></a>                    <span class="at">P0 =</span> <span class="fu">diag</span>(<span class="dv">1</span>e6, <span class="dv">2</span>))</span>
+<span id="cb183-14"><a href="cap-kalman.html#cb183-14" tabindex="-1"></a></span>
+<span id="cb183-15"><a href="cap-kalman.html#cb183-15" tabindex="-1"></a>tendencia <span class="ot">&lt;-</span> <span class="fu">ts</span>(kf<span class="sc">$</span>suavizado[<span class="dv">1</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb183-16"><a href="cap-kalman.html#cb183-16" tabindex="-1"></a>brecha    <span class="ot">&lt;-</span> y_igae <span class="sc">-</span> tendencia</span></code></pre></div>
+<p>El resultado conecta este capítulo con el Capítulo
+<a href="cap-estacionarios.html#cap-estacionarios">3</a> de una manera que conviene subrayar: <strong>el filtro
+de Hodrick-Prescott es el suavizador de Kalman de este modelo</strong>, con la
+correspondencia <span class="math inline">\(\lambda = 1/q\)</span>. No es una analogía, es una identidad;
+podemos comprobarla numéricamente comparando la tendencia que acabamos de
+suavizar con la que produce <code>hpfilter()</code>:</p>
+<div class="sourceCode" id="cb184"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb184-1"><a href="cap-kalman.html#cb184-1" tabindex="-1"></a>tendencia_hp <span class="ot">&lt;-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(y_igae, <span class="at">freq =</span> lambda)<span class="sc">$</span>trend</span>
+<span id="cb184-2"><a href="cap-kalman.html#cb184-2" tabindex="-1"></a></span>
+<span id="cb184-3"><a href="cap-kalman.html#cb184-3" tabindex="-1"></a><span class="fu">max</span>(<span class="fu">abs</span>(tendencia <span class="sc">-</span> tendencia_hp))</span></code></pre></div>
+<pre><code>## [1] 0.00000005402188</code></pre>
+<p>La diferencia entre ambas es del orden de <span class="math inline">\(10^{-8}\)</span>, es decir, error de
+redondeo. Visto así, el filtro HP deja de ser una receta y se vuelve un
+caso particular de un marco mucho más general: cambiando <span class="math inline">\(A\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(Q\)</span> y
+<span class="math inline">\(R\)</span> se pueden estimar tendencias con otras dinámicas, incorporar varias
+series observables para identificar un mismo estado no observable, o
+agregar ecuaciones de comportamiento como las del QPM (Apéndice
+<a href="cap-qpm.html#cap-qpm">A</a>).</p>
+<p>La Figura <a href="cap-kalman.html#fig:fig-brecha-kalman">7.2</a> muestra la descomposición
+resultante.</p>
+<div class="sourceCode" id="cb186"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb186-1"><a href="cap-kalman.html#cb186-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">4</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb186-2"><a href="cap-kalman.html#cb186-2" tabindex="-1"></a></span>
+<span id="cb186-3"><a href="cap-kalman.html#cb186-3" tabindex="-1"></a><span class="fu">plot</span>(y_igae, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>, <span class="at">lwd =</span> <span class="dv">1</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb186-4"><a href="cap-kalman.html#cb186-4" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;100 x log(IGAE)&quot;</span>,</span>
+<span id="cb186-5"><a href="cap-kalman.html#cb186-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;IGAE desestacionalizado y tendencia estimada&quot;</span>)</span>
+<span id="cb186-6"><a href="cap-kalman.html#cb186-6" tabindex="-1"></a><span class="fu">lines</span>(tendencia, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb186-7"><a href="cap-kalman.html#cb186-7" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;topleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;Observado&quot;</span>, <span class="st">&quot;Tendencia (suavizador de Kalman)&quot;</span>),</span>
+<span id="cb186-8"><a href="cap-kalman.html#cb186-8" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;gray40&quot;</span>, <span class="st">&quot;darkblue&quot;</span>), <span class="at">lwd =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>), <span class="at">cex =</span> <span class="fl">0.8</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>)</span>
+<span id="cb186-9"><a href="cap-kalman.html#cb186-9" tabindex="-1"></a></span>
+<span id="cb186-10"><a href="cap-kalman.html#cb186-10" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.2</span>, <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb186-11"><a href="cap-kalman.html#cb186-11" tabindex="-1"></a>     <span class="at">ylab =</span> <span class="st">&quot;Desviación (%)&quot;</span>,</span>
+<span id="cb186-12"><a href="cap-kalman.html#cb186-12" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Brecha del producto estimada&quot;</span>)</span>
+<span id="cb186-13"><a href="cap-kalman.html#cb186-13" tabindex="-1"></a><span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="st">&quot;gray40&quot;</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-brecha-kalman"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-brecha-kalman-1.png" alt="Descomposición del IGAE desestacionalizado en tendencia y brecha mediante el suavizador de Kalman aplicado al modelo de tendencia local lineal de la ecuación \@ref(eq:TendenciaLocal)" width="672" />
+<p class="caption">
+Figura 7.2: Descomposición del IGAE desestacionalizado en tendencia y brecha mediante el suavizador de Kalman aplicado al modelo de tendencia local lineal de la ecuación <a href="cap-kalman.html#eq:TendenciaLocal">(7.21)</a>
+</p>
+</div>
+<p>La lectura económica es inmediata. La brecha recoge las tres recesiones
+del periodo: la de 2001-2002, menos profunda; la de 2008-2009 y, sobre todo, el
+desplome de la pandemia,
+con un mínimo de -22.5% en
+mayo de 2020.
+Conviene cerrar con la advertencia que ya conocemos del Capítulo
+<a href="cap-estacionarios.html#cap-estacionarios">3</a> y que aquí reaparece: como el suavizador usa
+toda la muestra, las estimaciones del final se revisan cuando llegan
+datos nuevos. Es el mismo problema de fin de muestra del filtro HP, y es
+una de las razones por las que los bancos centrales estiman la brecha con modelos
+multivariados –como el QPM–. Éstos agregan información y suelen reducir las
+revisiones, pero no las eliminan.</p>
+<p>Hasta aquí fijamos la razón señal-ruido. En la Sección <a href="cap-kalman.html#sec-brecha-mv">7.8</a>
+la estimamos con los datos, y veremos que la conclusión cambia.</p>
+</div>
+<div id="representación-estado-espacio-de-modelos-arma" class="section level2 hasAnchor" number="7.6">
+<h2><span class="header-section-number">7.6</span> Representación Estado-Espacio de modelos ARMA<a href="#representaci%C3%B3n-estado-espacio-de-modelos-arma" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>La <em>Forma Estado-Espacio</em> no se limita a los modelos de tendencia y ciclo: prácticamente todos los modelos estudiados en este libro pueden escribirse en ella. Como ilustración, consideremos el proceso <span class="math inline">\(AR(2)\)</span> del Capítulo <a href="cap-estacionarios.html#cap-estacionarios">3</a>:</p>
+<p><span class="math display">\[\begin{equation}
+    Y_t = a_1 Y_{t-1} + a_2 Y_{t-2} + U_t
+\end{equation}\]</span></p>
+<p>Si definimos el vector de estado <span class="math inline">\(X_t = (Y_t, Y_{t-1})&#39;\)</span>, el proceso se escribe como</p>
+<p><span class="math display" id="eq:ARdosSS">\[\begin{equation}
+X_t =
+\begin{pmatrix}
+a_1 &amp; a_2 \\
+1 &amp; 0
+\end{pmatrix} X_{t-1} +
+\begin{pmatrix}
+U_t \\ 0
+\end{pmatrix},
+\quad \quad
+Y_t =
+\begin{pmatrix}
+1 &amp; 0
+\end{pmatrix} X_t,
+\tag{7.22}
+\end{equation}\]</span></p>
+<p>que es exactamente la estructura de las ecuaciones <a href="cap-kalman.html#eq:Tra">(7.2)</a> y <a href="cap-kalman.html#eq:Obs">(7.1)</a>, con <span class="math inline">\(v_t = 0\)</span> (no hay error de medición). Los componentes de medias móviles se incorporan ampliando el vector de estado con los choques rezagados. Esta representación es la base de, por ejemplo, la función <code>arima()</code> de R, que estima modelos <span class="math inline">\(ARMA\)</span> por máxima verosimilitud exacta precisamente vía el <strong>Filtro Kalman</strong>; además, permite manejar observaciones faltantes de forma natural, pues en los periodos sin dato simplemente se omite el paso de actualización.</p>
+</div>
+<div id="estimación-por-máxima-verosimilitud" class="section level2 hasAnchor" number="7.7">
+<h2><span class="header-section-number">7.7</span> Estimación por Máxima Verosimilitud<a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Hasta ahora asumimos que las matrices del sistema (<span class="math inline">\(A\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(Q\)</span>, <span class="math inline">\(R\)</span>) son conocidas. En la práctica, éstas dependen de un vector de parámetros <span class="math inline">\(\theta\)</span> que debe estimarse. El propio <strong>Filtro Kalman</strong> proporciona la herramienta para hacerlo mediante la llamada <strong>descomposición del error de predicción</strong>. Definamos la innovación del periodo <span class="math inline">\(_t\)</span> como</p>
+<p><span class="math display">\[\begin{equation}
+u_t = Y_t - Y_{t/t-1},
+\end{equation}\]</span></p>
+<p>es decir, la parte de <span class="math inline">\(Y_t\)</span> que el modelo no pudo anticipar. Bajo el supuesto de normalidad de los errores, <span class="math inline">\(u_t \sim N(0, F_{t/t-1})\)</span> y las innovaciones no están correlacionadas entre sí, por lo que la función log-verosimilitud de la muestra completa se puede escribir como la suma</p>
+<p><span class="math display" id="eq:VeroKalman">\[\begin{equation}
+ln L(\theta) = -\frac{1}{2} \sum_{t=1}^{T} \left[ n \, ln(2 \pi) + ln |F_{t/t-1}| + u_t&#39; F_{t/t-1}^{-1} u_t \right],
+\tag{7.23}
+\end{equation}\]</span></p>
+<p>donde <span class="math inline">\(n\)</span> es el número de variables observables. Así, para cada valor candidato de <span class="math inline">\(\theta\)</span> se corre el <strong>Filtro Kalman</strong>, se acumulan las innovaciones <span class="math inline">\(u_t\)</span> y sus varianzas <span class="math inline">\(F_{t/t-1}\)</span>, y se evalúa la ecuación <a href="cap-kalman.html#eq:VeroKalman">(7.23)</a>; un algoritmo numérico de optimización busca entonces el <span class="math inline">\(\theta\)</span> que maximiza <span class="math inline">\(ln L(\theta)\)</span>. Éste es el procedimiento que utilizan los paquetes de cómputo que estiman modelos estado-espacio (en R, por ejemplo, <code>StructTS()</code>, <code>arima()</code> o el paquete <code>KFAS</code>; en Matlab, el <em>toolbox</em> utilizado por el IMF para el QPM). Cuando algún estado es no estacionario (por ejemplo, una tendencia estocástica como el Producto Potencial), las condiciones iniciales se tratan con una <em>inicialización difusa</em>: se asigna a <span class="math inline">\(P_{0/0}\)</span> una varianza muy grande para reflejar la ignorancia inicial sobre el nivel del estado.</p>
+</div>
+<div id="sec-brecha-mv" class="section level2 hasAnchor" number="7.8">
+<h2><span class="header-section-number">7.8</span> Un ejemplo completo: ¿qué tan bien se mide la brecha del producto?<a href="cap-kalman.html#sec-brecha-mv" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>En el ejemplo del IGAE fijamos <span class="math inline">\(\lambda = 14{,}400\)</span>. Con la ecuación
+<a href="cap-kalman.html#eq:VeroKalman">(7.23)</a> podemos preguntar si los datos apoyan ese valor y
+comparar el modelo con otro más realista. Consideramos tres:</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>HP:</strong> la tendencia local lineal de la ecuación
+<a href="cap-kalman.html#eq:TendenciaLocal">(7.21)</a>, con <span class="math inline">\(\lambda = 14{,}400\)</span> y sólo la escala
+<span class="math inline">\(\sigma^2_\varepsilon\)</span> por estimar.</p></li>
+<li><p><strong>HP con <span class="math inline">\(\lambda\)</span> estimada:</strong> el mismo modelo, con las dos varianzas
+libres.</p></li>
+<li><p><strong>Tendencia y ciclo:</strong> el modelo de Clark <span class="citation">(<a href="bibliografía.html#ref-clark1987">1987</a>)</span>, en el que la
+tendencia es una caminata aleatoria con deriva y la brecha es un
+<span class="math inline">\(AR(2)\)</span> estacionario:</p></li>
+</ol>
+<p><span class="math display" id="eq:Clark">\[\begin{eqnarray}
+    y_t &amp; = &amp; \mu_t + c_t \nonumber \\
+    \mu_t &amp; = &amp; \mu_{t-1} + \beta + \eta_t \nonumber \\
+    c_t &amp; = &amp; a_1 c_{t-1} + a_2 c_{t-2} + \omega_t
+    \tag{7.24}
+\end{eqnarray}\]</span></p>
+<p>En los dos primeros modelos la brecha es ruido blanco, algo poco creíble
+para un ciclo económico, que dura varios trimestres. En el tercero la
+deriva <span class="math inline">\(\beta\)</span> se mantiene constante, a diferencia del modelo original.</p>
+<p>La pandemia puede dominar cualquier estimación. Por eso repetimos todo
+tratando los meses de marzo de 2020 a diciembre de 2021 como
+<strong>observaciones faltantes</strong>, lo que el filtro resuelve omitiendo el paso
+de actualización.</p>
+<div class="sourceCode" id="cb187"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb187-1"><a href="cap-kalman.html#cb187-1" tabindex="-1"></a>mv_sin <span class="ot">&lt;-</span> y_igae</span>
+<span id="cb187-2"><a href="cap-kalman.html#cb187-2" tabindex="-1"></a><span class="fu">window</span>(mv_sin, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">2020</span>, <span class="dv">3</span>), <span class="at">end =</span> <span class="fu">c</span>(<span class="dv">2021</span>, <span class="dv">12</span>)) <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb187-3"><a href="cap-kalman.html#cb187-3" tabindex="-1"></a></span>
+<span id="cb187-4"><a href="cap-kalman.html#cb187-4" tabindex="-1"></a><span class="co"># Log-verosimilitud; se omiten las primeras 4 innovaciones (inicio difuso)</span></span>
+<span id="cb187-5"><a href="cap-kalman.html#cb187-5" tabindex="-1"></a>mv_ll <span class="ot">&lt;-</span> <span class="cf">function</span>(k) {</span>
+<span id="cb187-6"><a href="cap-kalman.html#cb187-6" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">setdiff</span>(<span class="fu">which</span>(<span class="sc">!</span><span class="fu">is.na</span>(k<span class="sc">$</span>u)), <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)</span>
+<span id="cb187-7"><a href="cap-kalman.html#cb187-7" tabindex="-1"></a>  <span class="sc">-</span><span class="fl">0.5</span> <span class="sc">*</span> <span class="fu">sum</span>(<span class="fu">log</span>(<span class="dv">2</span><span class="sc">*</span>pi) <span class="sc">+</span> <span class="fu">log</span>(k<span class="sc">$</span>Fu[i]) <span class="sc">+</span> k<span class="sc">$</span>u[i]<span class="sc">^</span><span class="dv">2</span> <span class="sc">/</span> k<span class="sc">$</span>Fu[i])</span>
+<span id="cb187-8"><a href="cap-kalman.html#cb187-8" tabindex="-1"></a>}</span>
+<span id="cb187-9"><a href="cap-kalman.html#cb187-9" tabindex="-1"></a></span>
+<span id="cb187-10"><a href="cap-kalman.html#cb187-10" tabindex="-1"></a><span class="co"># Modelos 1 y 2: th = log de la varianza de la brecha y log de lambda</span></span>
+<span id="cb187-11"><a href="cap-kalman.html#cb187-11" tabindex="-1"></a>mv_hp <span class="ot">&lt;-</span> <span class="cf">function</span>(y, th) <span class="fu">filtro_kalman</span>(</span>
+<span id="cb187-12"><a href="cap-kalman.html#cb187-12" tabindex="-1"></a>  y, A, C, <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="fu">exp</span>(th[<span class="dv">1</span>] <span class="sc">-</span> th[<span class="dv">2</span>]))), <span class="fu">matrix</span>(<span class="fu">exp</span>(th[<span class="dv">1</span>])),</span>
+<span id="cb187-13"><a href="cap-kalman.html#cb187-13" tabindex="-1"></a>  <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y[<span class="dv">1</span>], <span class="dv">0</span>)), <span class="at">P0 =</span> <span class="fu">diag</span>(<span class="dv">1</span>e6, <span class="dv">2</span>))</span>
+<span id="cb187-14"><a href="cap-kalman.html#cb187-14" tabindex="-1"></a></span>
+<span id="cb187-15"><a href="cap-kalman.html#cb187-15" tabindex="-1"></a><span class="co"># Modelo 3: tanh() mantiene al AR(2) dentro de la región estacionaria</span></span>
+<span id="cb187-16"><a href="cap-kalman.html#cb187-16" tabindex="-1"></a>mv_clark <span class="ot">&lt;-</span> <span class="cf">function</span>(y, th) {</span>
+<span id="cb187-17"><a href="cap-kalman.html#cb187-17" tabindex="-1"></a>  r1 <span class="ot">&lt;-</span> <span class="fu">tanh</span>(th[<span class="dv">1</span>]); r2 <span class="ot">&lt;-</span> <span class="fu">tanh</span>(th[<span class="dv">2</span>])</span>
+<span id="cb187-18"><a href="cap-kalman.html#cb187-18" tabindex="-1"></a>  At <span class="ot">&lt;-</span> <span class="fu">rbind</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">0</span>),</span>
+<span id="cb187-19"><a href="cap-kalman.html#cb187-19" tabindex="-1"></a>              <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, r1<span class="sc">*</span>(<span class="dv">1</span> <span class="sc">-</span> r2), r2), <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>))</span>
+<span id="cb187-20"><a href="cap-kalman.html#cb187-20" tabindex="-1"></a>  <span class="co"># El ciclo inicia con su varianza estacionaria: vec(P) = (I - A x A)^{-1} vec(Q)</span></span>
+<span id="cb187-21"><a href="cap-kalman.html#cb187-21" tabindex="-1"></a>  a2 <span class="ot">&lt;-</span> At[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>]</span>
+<span id="cb187-22"><a href="cap-kalman.html#cb187-22" tabindex="-1"></a>  Pc <span class="ot">&lt;-</span> <span class="fu">matrix</span>(<span class="fu">solve</span>(<span class="fu">diag</span>(<span class="dv">4</span>) <span class="sc">-</span> a2 <span class="sc">%x%</span> a2, <span class="fu">c</span>(<span class="fu">exp</span>(th[<span class="dv">4</span>]), <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)), <span class="dv">2</span>)</span>
+<span id="cb187-23"><a href="cap-kalman.html#cb187-23" tabindex="-1"></a>  P0 <span class="ot">&lt;-</span> <span class="fu">diag</span>(<span class="fu">c</span>(<span class="dv">1</span>e6, <span class="dv">10</span>, <span class="dv">0</span>, <span class="dv">0</span>)); P0[<span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="ot">&lt;-</span> Pc</span>
+<span id="cb187-24"><a href="cap-kalman.html#cb187-24" tabindex="-1"></a>  k <span class="ot">&lt;-</span> <span class="fu">filtro_kalman</span>(y, At, <span class="fu">matrix</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">0</span>, <span class="dv">1</span>, <span class="dv">0</span>), <span class="dv">1</span>),</span>
+<span id="cb187-25"><a href="cap-kalman.html#cb187-25" tabindex="-1"></a>                     <span class="fu">diag</span>(<span class="fu">c</span>(<span class="fu">exp</span>(th[<span class="dv">3</span>]), <span class="dv">0</span>, <span class="fu">exp</span>(th[<span class="dv">4</span>]), <span class="dv">0</span>)), <span class="fu">matrix</span>(<span class="dv">0</span>),</span>
+<span id="cb187-26"><a href="cap-kalman.html#cb187-26" tabindex="-1"></a>                     <span class="at">X0 =</span> <span class="fu">matrix</span>(<span class="fu">c</span>(y[<span class="dv">1</span>], <span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">0</span>)), <span class="at">P0 =</span> P0)</span>
+<span id="cb187-27"><a href="cap-kalman.html#cb187-27" tabindex="-1"></a>  <span class="fu">c</span>(k, <span class="fu">list</span>(<span class="at">a =</span> At[<span class="dv">3</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>], <span class="at">sd_mu =</span> <span class="fu">exp</span>(th[<span class="dv">3</span>]<span class="sc">/</span><span class="dv">2</span>), <span class="at">sd_c =</span> <span class="fu">exp</span>(th[<span class="dv">4</span>]<span class="sc">/</span><span class="dv">2</span>)))</span>
+<span id="cb187-28"><a href="cap-kalman.html#cb187-28" tabindex="-1"></a>}</span>
+<span id="cb187-29"><a href="cap-kalman.html#cb187-29" tabindex="-1"></a></span>
+<span id="cb187-30"><a href="cap-kalman.html#cb187-30" tabindex="-1"></a>mv_max <span class="ot">&lt;-</span> <span class="cf">function</span>(modelo, y, inicios) {</span>
+<span id="cb187-31"><a href="cap-kalman.html#cb187-31" tabindex="-1"></a>  obj <span class="ot">&lt;-</span> <span class="cf">function</span>(th) {</span>
+<span id="cb187-32"><a href="cap-kalman.html#cb187-32" tabindex="-1"></a>    v <span class="ot">&lt;-</span> <span class="fu">tryCatch</span>(<span class="sc">-</span><span class="fu">mv_ll</span>(<span class="fu">modelo</span>(y, th)), <span class="at">error =</span> <span class="cf">function</span>(e) <span class="dv">1</span>e6)</span>
+<span id="cb187-33"><a href="cap-kalman.html#cb187-33" tabindex="-1"></a>    <span class="cf">if</span> (<span class="fu">is.finite</span>(v)) v <span class="cf">else</span> <span class="dv">1</span>e6</span>
+<span id="cb187-34"><a href="cap-kalman.html#cb187-34" tabindex="-1"></a>  }</span>
+<span id="cb187-35"><a href="cap-kalman.html#cb187-35" tabindex="-1"></a>  <span class="co"># Varios puntos iniciales: la verosimilitud puede tener máximos locales</span></span>
+<span id="cb187-36"><a href="cap-kalman.html#cb187-36" tabindex="-1"></a>  sol <span class="ot">&lt;-</span> <span class="fu">lapply</span>(inicios, optim, <span class="at">fn =</span> obj, <span class="at">control =</span> <span class="fu">list</span>(<span class="at">maxit =</span> <span class="dv">800</span>))</span>
+<span id="cb187-37"><a href="cap-kalman.html#cb187-37" tabindex="-1"></a>  sol <span class="ot">&lt;-</span> sol[[<span class="fu">which.min</span>(<span class="fu">sapply</span>(sol, <span class="st">`</span><span class="at">[[</span><span class="st">`</span>, <span class="st">&quot;value&quot;</span>))]]</span>
+<span id="cb187-38"><a href="cap-kalman.html#cb187-38" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">modelo</span>(y, sol<span class="sc">$</span>par), <span class="fu">list</span>(<span class="at">ll =</span> <span class="sc">-</span>sol<span class="sc">$</span>value, <span class="at">th =</span> sol<span class="sc">$</span>par))</span>
+<span id="cb187-39"><a href="cap-kalman.html#cb187-39" tabindex="-1"></a>}</span>
+<span id="cb187-40"><a href="cap-kalman.html#cb187-40" tabindex="-1"></a></span>
+<span id="cb187-41"><a href="cap-kalman.html#cb187-41" tabindex="-1"></a>mv_estima <span class="ot">&lt;-</span> <span class="cf">function</span>(y) <span class="fu">list</span>(</span>
+<span id="cb187-42"><a href="cap-kalman.html#cb187-42" tabindex="-1"></a>  <span class="at">hp    =</span> <span class="fu">mv_max</span>(<span class="cf">function</span>(y, th) <span class="fu">mv_hp</span>(y, <span class="fu">c</span>(th[<span class="dv">1</span>], <span class="fu">log</span>(<span class="dv">14400</span>))), y,</span>
+<span id="cb187-43"><a href="cap-kalman.html#cb187-43" tabindex="-1"></a>                 <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>))),</span>
+<span id="cb187-44"><a href="cap-kalman.html#cb187-44" tabindex="-1"></a>  <span class="at">libre =</span> <span class="fu">mv_max</span>(mv_hp, y, <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">3</span>))),</span>
+<span id="cb187-45"><a href="cap-kalman.html#cb187-45" tabindex="-1"></a>  <span class="at">clark =</span> <span class="fu">mv_max</span>(mv_clark, y, <span class="fu">list</span>(<span class="fu">c</span>(<span class="dv">1</span>, <span class="sc">-</span><span class="fl">0.5</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="sc">-</span><span class="dv">2</span>), <span class="fu">c</span>(<span class="dv">1</span>, <span class="fl">0.3</span>, <span class="sc">-</span><span class="fl">1.5</span>, <span class="sc">-</span><span class="dv">2</span>))))</span>
+<span id="cb187-46"><a href="cap-kalman.html#cb187-46" tabindex="-1"></a></span>
+<span id="cb187-47"><a href="cap-kalman.html#cb187-47" tabindex="-1"></a>mv_t <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mv_estima</span>(y_igae))</span>
+<span id="cb187-48"><a href="cap-kalman.html#cb187-48" tabindex="-1"></a>mv_s <span class="ot">&lt;-</span> <span class="fu">suppressWarnings</span>(<span class="fu">mv_estima</span>(mv_sin))</span></code></pre></div>
+<p>Si un modelo es adecuado, sus innovaciones estandarizadas
+<span class="math inline">\(u_t / \sqrt{F_{t/t-1}}\)</span> deben comportarse como ruido blanco. El Cuadro
+<a href="cap-kalman.html#tab:mvTab">7.1</a> reporta la log-verosimilitud y el diagnóstico.</p>
+<div class="sourceCode" id="cb188"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb188-1"><a href="cap-kalman.html#cb188-1" tabindex="-1"></a>mv_e  <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">as.numeric</span>(<span class="fu">na.omit</span>((m<span class="sc">$</span>u <span class="sc">/</span> <span class="fu">sqrt</span>(m<span class="sc">$</span>Fu))[<span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)]))</span>
+<span id="cb188-2"><a href="cap-kalman.html#cb188-2" tabindex="-1"></a>mv_lb <span class="ot">&lt;-</span> <span class="cf">function</span>(m, <span class="at">h =</span> <span class="dv">12</span>) <span class="fu">Box.test</span>(<span class="fu">mv_e</span>(m), <span class="at">lag =</span> h, <span class="at">type =</span> <span class="st">&quot;Ljung-Box&quot;</span>)<span class="sc">$</span>p.value</span>
+<span id="cb188-3"><a href="cap-kalman.html#cb188-3" tabindex="-1"></a></span>
+<span id="cb188-4"><a href="cap-kalman.html#cb188-4" tabindex="-1"></a>mv_fila <span class="ot">&lt;-</span> <span class="cf">function</span>(m) <span class="fu">c</span>(</span>
+<span id="cb188-5"><a href="cap-kalman.html#cb188-5" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, m<span class="sc">$</span>ll), <span class="fu">fmt_p</span>(<span class="fu">mv_lb</span>(m)), <span class="fu">fmt_p</span>(<span class="fu">mv_lb</span>(m, <span class="dv">24</span>)),</span>
+<span id="cb188-6"><a href="cap-kalman.html#cb188-6" tabindex="-1"></a>  <span class="fu">fmt_p</span>(FinTS<span class="sc">::</span><span class="fu">ArchTest</span>(<span class="fu">mv_e</span>(m), <span class="at">lags =</span> <span class="dv">12</span>)<span class="sc">$</span>p.value[[<span class="dv">1</span>]]),</span>
+<span id="cb188-7"><a href="cap-kalman.html#cb188-7" tabindex="-1"></a>  <span class="fu">fmt_p</span>(tseries<span class="sc">::</span><span class="fu">jarque.bera.test</span>(<span class="fu">mv_e</span>(m))<span class="sc">$</span>p.value),</span>
+<span id="cb188-8"><a href="cap-kalman.html#cb188-8" tabindex="-1"></a>  <span class="fu">sprintf</span>(<span class="st">&quot;%.1f&quot;</span>, <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">mv_e</span>(m)))))</span>
+<span id="cb188-9"><a href="cap-kalman.html#cb188-9" tabindex="-1"></a></span>
+<span id="cb188-10"><a href="cap-kalman.html#cb188-10" tabindex="-1"></a>mv_todos <span class="ot">&lt;-</span> <span class="fu">c</span>(mv_t, mv_s)</span>
+<span id="cb188-11"><a href="cap-kalman.html#cb188-11" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb188-12"><a href="cap-kalman.html#cb188-12" tabindex="-1"></a>  <span class="fu">cbind</span>(<span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;Toda&quot;</span>, <span class="st">&quot;Sin pandemia&quot;</span>), <span class="at">each =</span> <span class="dv">3</span>),</span>
+<span id="cb188-13"><a href="cap-kalman.html#cb188-13" tabindex="-1"></a>        <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">&quot;HP&quot;</span>, <span class="st">&quot;HP, $</span><span class="sc">\\</span><span class="st">lambda$ estimada&quot;</span>, <span class="st">&quot;Tendencia y ciclo&quot;</span>), <span class="dv">2</span>),</span>
+<span id="cb188-14"><a href="cap-kalman.html#cb188-14" tabindex="-1"></a>        <span class="fu">t</span>(<span class="fu">sapply</span>(<span class="fu">unname</span>(mv_todos), mv_fila))),</span>
+<span id="cb188-15"><a href="cap-kalman.html#cb188-15" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Muestra&quot;</span>, <span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;Log-ver.&quot;</span>, <span class="st">&quot;$Q(12)$&quot;</span>, <span class="st">&quot;$Q(24)$&quot;</span>,</span>
+<span id="cb188-16"><a href="cap-kalman.html#cb188-16" tabindex="-1"></a>                <span class="st">&quot;ARCH(12)&quot;</span>, <span class="st">&quot;JB&quot;</span>, <span class="st">&quot;Máx.&quot;</span>),</span>
+<span id="cb188-17"><a href="cap-kalman.html#cb188-17" tabindex="-1"></a>  <span class="at">caption =</span> <span class="fu">paste</span>(<span class="st">&quot;Modelos de tendencia y brecha del IGAE: log-verosimilitud,&quot;</span>,</span>
+<span id="cb188-18"><a href="cap-kalman.html#cb188-18" tabindex="-1"></a>                  <span class="st">&quot;valores $p$ del diagnóstico de las innovaciones e&quot;</span>,</span>
+<span id="cb188-19"><a href="cap-kalman.html#cb188-19" tabindex="-1"></a>                  <span class="st">&quot;innovación estandarizada máxima en valor absoluto.&quot;</span>),</span>
+<span id="cb188-20"><a href="cap-kalman.html#cb188-20" tabindex="-1"></a>  <span class="at">booktabs =</span> <span class="cn">TRUE</span>, <span class="at">escape =</span> <span class="cn">FALSE</span>, <span class="at">align =</span> <span class="st">&quot;llrrrrrr&quot;</span>))</span></code></pre></div>
+<table>
+<caption>
+<span id="tab:mvTab">Cuadro 7.1: </span>Modelos de tendencia y brecha del IGAE: log-verosimilitud, valores <span class="math inline">\(p\)</span> del diagnóstico de las innovaciones e innovación estandarizada máxima en valor absoluto.
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Muestra
+</th>
+<th style="text-align:left;">
+Modelo
+</th>
+<th style="text-align:right;">
+Log-ver.
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(Q(12)\)</span>
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(Q(24)\)</span>
+</th>
+<th style="text-align:right;">
+ARCH(12)
+</th>
+<th style="text-align:right;">
+JB
+</th>
+<th style="text-align:right;">
+Máx.
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+Toda
+</td>
+<td style="text-align:left;">
+HP
+</td>
+<td style="text-align:right;">
+-757.3
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+9.3
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Toda
+</td>
+<td style="text-align:left;">
+HP, <span class="math inline">\(\lambda\)</span> estimada
+</td>
+<td style="text-align:right;">
+-638.6
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+10.1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Toda
+</td>
+<td style="text-align:left;">
+Tendencia y ciclo
+</td>
+<td style="text-align:right;">
+-558.6
+</td>
+<td style="text-align:right;">
+0.563
+</td>
+<td style="text-align:right;">
+0.945
+</td>
+<td style="text-align:right;">
+0.989
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+14.4
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Sin pandemia
+</td>
+<td style="text-align:left;">
+HP
+</td>
+<td style="text-align:right;">
+-538.5
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+5.2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Sin pandemia
+</td>
+<td style="text-align:left;">
+HP, <span class="math inline">\(\lambda\)</span> estimada
+</td>
+<td style="text-align:right;">
+-281.3
+</td>
+<td style="text-align:right;">
+0.010
+</td>
+<td style="text-align:right;">
+0.040
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+6.2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+Sin pandemia
+</td>
+<td style="text-align:left;">
+Tendencia y ciclo
+</td>
+<td style="text-align:right;">
+-269.3
+</td>
+<td style="text-align:right;">
+0.021
+</td>
+<td style="text-align:right;">
+0.078
+</td>
+<td style="text-align:right;">
+0.913
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+7.3
+</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb189"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb189-1"><a href="cap-kalman.html#cb189-1" tabindex="-1"></a>mv_ct <span class="ot">&lt;-</span> <span class="fu">ts</span>(mv_t<span class="sc">$</span>clark<span class="sc">$</span>suavizado[<span class="dv">3</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb189-2"><a href="cap-kalman.html#cb189-2" tabindex="-1"></a>mv_cs <span class="ot">&lt;-</span> <span class="fu">ts</span>(mv_s<span class="sc">$</span>clark<span class="sc">$</span>suavizado[<span class="dv">3</span>, ], <span class="at">start =</span> <span class="fu">start</span>(y_igae), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb189-3"><a href="cap-kalman.html#cb189-3" tabindex="-1"></a></span>
+<span id="cb189-4"><a href="cap-kalman.html#cb189-4" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>), <span class="at">mar =</span> <span class="fu">c</span>(<span class="dv">3</span>, <span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">1</span>))</span>
+<span id="cb189-5"><a href="cap-kalman.html#cb189-5" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">col =</span> <span class="st">&quot;gray50&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>, <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
+<span id="cb189-6"><a href="cap-kalman.html#cb189-6" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Toda la muestra&quot;</span>)</span>
+<span id="cb189-7"><a href="cap-kalman.html#cb189-7" tabindex="-1"></a><span class="fu">lines</span>(mv_ct, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>); <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span>
+<span id="cb189-8"><a href="cap-kalman.html#cb189-8" tabindex="-1"></a><span class="fu">legend</span>(<span class="st">&quot;bottomleft&quot;</span>, <span class="fu">c</span>(<span class="st">&quot;HP&quot;</span>, <span class="st">&quot;Tendencia y ciclo&quot;</span>), <span class="at">lwd =</span> <span class="fl">1.5</span>, <span class="at">bty =</span> <span class="st">&quot;n&quot;</span>,</span>
+<span id="cb189-9"><a href="cap-kalman.html#cb189-9" tabindex="-1"></a>       <span class="at">col =</span> <span class="fu">c</span>(<span class="st">&quot;gray50&quot;</span>, <span class="st">&quot;darkblue&quot;</span>), <span class="at">cex =</span> <span class="fl">0.8</span>)</span>
+<span id="cb189-10"><a href="cap-kalman.html#cb189-10" tabindex="-1"></a><span class="fu">plot</span>(brecha, <span class="at">type =</span> <span class="st">&quot;n&quot;</span>, <span class="at">ylim =</span> <span class="fu">c</span>(<span class="sc">-</span><span class="dv">6</span>, <span class="dv">4</span>), <span class="at">ylab =</span> <span class="st">&quot;%&quot;</span>, <span class="at">xlab =</span> <span class="st">&quot;&quot;</span>,</span>
+<span id="cb189-11"><a href="cap-kalman.html#cb189-11" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Sin la pandemia&quot;</span>)</span>
+<span id="cb189-12"><a href="cap-kalman.html#cb189-12" tabindex="-1"></a><span class="fu">rect</span>(<span class="dv">2020</span> <span class="sc">+</span> <span class="dv">2</span><span class="sc">/</span><span class="dv">12</span>, <span class="sc">-</span><span class="dv">10</span>, <span class="dv">2022</span>, <span class="dv">10</span>, <span class="at">col =</span> <span class="st">&quot;gray90&quot;</span>, <span class="at">border =</span> <span class="cn">NA</span>)</span>
+<span id="cb189-13"><a href="cap-kalman.html#cb189-13" tabindex="-1"></a><span class="fu">lines</span>(brecha, <span class="at">col =</span> <span class="st">&quot;gray50&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>)</span>
+<span id="cb189-14"><a href="cap-kalman.html#cb189-14" tabindex="-1"></a><span class="fu">lines</span>(mv_cs, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">lwd =</span> <span class="fl">1.5</span>); <span class="fu">abline</span>(<span class="at">h =</span> <span class="dv">0</span>, <span class="at">lty =</span> <span class="dv">2</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:figMV"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/figMV-1.png" alt="Brecha del producto según el filtro HP y según el modelo de tendencia y ciclo, con toda la muestra y sin la pandemia (franja gris: observaciones tratadas como faltantes)" width="672" />
+<p class="caption">
+Figura 7.3: Brecha del producto según el filtro HP y según el modelo de tendencia y ciclo, con toda la muestra y sin la pandemia (franja gris: observaciones tratadas como faltantes)
+</p>
+</div>
+<div class="sourceCode" id="cb190"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb190-1"><a href="cap-kalman.html#cb190-1" tabindex="-1"></a><span class="co"># Brecha HP en tiempo real: la que se habría estimado con los datos</span></span>
+<span id="cb190-2"><a href="cap-kalman.html#cb190-2" tabindex="-1"></a><span class="co"># disponibles en cada mes, desde el quinto año de la muestra</span></span>
+<span id="cb190-3"><a href="cap-kalman.html#cb190-3" tabindex="-1"></a>mv_i <span class="ot">&lt;-</span> <span class="dv">60</span><span class="sc">:</span>(<span class="fu">length</span>(y_igae) <span class="sc">-</span> <span class="dv">36</span>)</span>
+<span id="cb190-4"><a href="cap-kalman.html#cb190-4" tabindex="-1"></a>mv_rt <span class="ot">&lt;-</span> <span class="fu">sapply</span>(mv_i, <span class="cf">function</span>(m) {</span>
+<span id="cb190-5"><a href="cap-kalman.html#cb190-5" tabindex="-1"></a>  z <span class="ot">&lt;-</span> <span class="fu">window</span>(y_igae, <span class="at">end =</span> <span class="fu">time</span>(y_igae)[m])</span>
+<span id="cb190-6"><a href="cap-kalman.html#cb190-6" tabindex="-1"></a>  <span class="fu">tail</span>(<span class="fu">as.numeric</span>(z <span class="sc">-</span> mFilter<span class="sc">::</span><span class="fu">hpfilter</span>(z, <span class="at">freq =</span> lambda)<span class="sc">$</span>trend), <span class="dv">1</span>)</span>
+<span id="cb190-7"><a href="cap-kalman.html#cb190-7" tabindex="-1"></a>})</span>
+<span id="cb190-8"><a href="cap-kalman.html#cb190-8" tabindex="-1"></a>mv_final <span class="ot">&lt;-</span> <span class="fu">as.numeric</span>(brecha)[mv_i]</span>
+<span id="cb190-9"><a href="cap-kalman.html#cb190-9" tabindex="-1"></a></span>
+<span id="cb190-10"><a href="cap-kalman.html#cb190-10" tabindex="-1"></a><span class="fu">c</span>(<span class="at">correlacion       =</span> <span class="fu">cor</span>(mv_final, mv_rt),</span>
+<span id="cb190-11"><a href="cap-kalman.html#cb190-11" tabindex="-1"></a>  <span class="at">signo_distinto    =</span> <span class="fu">mean</span>(<span class="fu">sign</span>(mv_final) <span class="sc">!=</span> <span class="fu">sign</span>(mv_rt)),</span>
+<span id="cb190-12"><a href="cap-kalman.html#cb190-12" tabindex="-1"></a>  <span class="at">desv_est_revision =</span> <span class="fu">sd</span>(mv_final <span class="sc">-</span> mv_rt),</span>
+<span id="cb190-13"><a href="cap-kalman.html#cb190-13" tabindex="-1"></a>  <span class="at">desv_est_brecha   =</span> <span class="fu">sd</span>(mv_final))</span></code></pre></div>
+<pre><code>##       correlacion    signo_distinto desv_est_revision 
+##         0.7191169         0.4054054         2.0484679 
+##   desv_est_brecha 
+##         2.7074294</code></pre>
+<p>Los resultados son claros en un punto y ambiguos en otro:</p>
+<ul>
+<li><p><strong>Los datos rechazan <span class="math inline">\(\lambda = 14{,}400\)</span> como estimación.</strong> Al liberar
+el parámetro, la log-verosimilitud aumenta
+119 puntos con toda la muestra y
+257 sin la pandemia, y la <span class="math inline">\(\lambda\)</span>
+estimada es menor que 10. Con el valor habitual, las innovaciones
+están fuertemente autocorrelacionadas. Esto no significa que el filtro
+HP esté mal calculado: su <span class="math inline">\(\lambda\)</span> es una convención sobre qué
+llamamos ciclo, no una propiedad estimada de la serie.</p></li>
+<li><p><strong>El modelo de tendencia y ciclo se ajusta mejor, pero no mide una
+brecha confiable.</strong> Con toda la muestra supera las pruebas de
+autocorrelación, aunque con una innovación de
+14 desviaciones estándar: la
+pandemia domina la estimación. Sin ella, casi todo el movimiento se
+asigna a la tendencia. La brecha mínima alrededor de 2009 pasa de
+-3% a
+-0.3%, y queda algo de autocorrelación a
+12 rezagos.</p></li>
+</ul>
+<p><strong>Conclusión del ejemplo.</strong> La brecha del producto depende más del modelo
+y de la muestra que del dato observado en cada mes. Con el mismo modelo,
+la recesión de 2009 es una brecha amplia o una caída de la tendencia,
+según se incluya o no la pandemia. A eso se suma la
+revisión de fin de muestra: la brecha HP calculada en tiempo real tenía el
+signo contrario al de la estimación final en 41% de los
+meses.</p>
+<p>Lo que aprendimos del <strong>Filtro Kalman</strong> sí es general: permite escribir
+ambos modelos en un mismo marco, estimarlos, compararlos y manejar datos
+faltantes. Para decidir entre ellos hace falta más información, como la
+inflación o el empleo, que es lo que aportan los modelos multivariados
+como el QPM. Una brecha univariada debe reportarse como una referencia y
+acompañarse siempre de estimaciones alternativas.</p>
+</div>
+<div id="resumen-del-capítulo-3" class="section level2 hasAnchor" number="7.9">
+<h2><span class="header-section-number">7.9</span> Resumen del capítulo<a href="#resumen-del-cap%C3%ADtulo-3" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>En este capítulo estudiamos cómo estimar variables que no se observan a partir de otras que sí.</p>
+<p><strong>Filtro de Kalman y Modelos Estado-Espacio.</strong> El Filtro de Kalman es un algoritmo recursivo de dos pasos —predicción y actualización— que estima variables de estado no observables a partir de observaciones ruidosas. Sus aplicaciones incluyen la estimación de brechas del producto, tendencias estocásticas y parámetros variables en el tiempo. El Suavizador de Kalman extiende el filtro al usar toda la información muestral para refinar las estimaciones, y la descomposición del error de predicción permite estimar los parámetros del sistema por máxima verosimilitud; los modelos ARMA de los capítulos anteriores son un caso particular de esta representación.</p>
+<p><strong>La brecha del producto.</strong> El filtro de Hodrick-Prescott es el suavizador de Kalman de un modelo de tendencia suave con una razón señal-ruido fija. Al estimarla con los datos o cambiar de modelo, la brecha cambia de forma importante, por lo que debe reportarse junto con estimaciones alternativas.</p>
+</div>
+<div id="ejercicios-5" class="section level2 hasAnchor" number="7.10">
+<h2><span class="header-section-number">7.10</span> Ejercicios<a href="cap-kalman.html#ejercicios-5" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Los marcados como <em>(Teórico)</em> se resuelven analíticamente; los marcados como <em>(Computacional)</em> utilizan la base <code>BD/Datos_Ad.RData</code> y funciones incluidas en la instalación básica de R.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>(Teórico)</strong> Siguiendo la representación estado-espacio del AR(2) dada en la ecuación <a href="cap-kalman.html#eq:ARdosSS">(7.22)</a>, construya la representación estado-espacio de un proceso ARMA(1,1): <span class="math inline">\(Y_t = a_1 Y_{t-1} + U_t - b_1 U_{t-1}\)</span>.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Proponga un vector de estado apropiado y escriba las matrices de la ecuación de transición y de la ecuación de observación.</li>
+<li>Explique la función que cumplen las etapas de predicción y de actualización del Filtro de Kalman al recorrer la muestra con esta representación.</li>
+<li>Explique cómo se utiliza la descomposición del error de predicción de la ecuación <a href="cap-kalman.html#eq:VeroKalman">(7.23)</a> para estimar <span class="math inline">\(a_1\)</span> y <span class="math inline">\(b_1\)</span> por máxima verosimilitud, y por qué esto implica que la función <code>arima()</code> de R es, en el fondo, una aplicación del Filtro de Kalman.</li>
+</ol></li>
+<li><p><strong>(Teórico)</strong> Considere el modelo de <strong>nivel local</strong>: <span class="math inline">\(Y_t = \mu_t + v_t\)</span>, <span class="math inline">\(\mu_t = \mu_{t-1} + \varepsilon_t\)</span>, con <span class="math inline">\(v_t \sim N(0, 1)\)</span> y <span class="math inline">\(\varepsilon_t \sim N(0, q)\)</span> independientes entre sí.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Identifique las matrices <span class="math inline">\(A\)</span>, <span class="math inline">\(C\)</span>, <span class="math inline">\(Q\)</span> y <span class="math inline">\(R\)</span> de las ecuaciones <a href="cap-kalman.html#eq:Obs">(7.1)</a> y <a href="cap-kalman.html#eq:Tra">(7.2)</a>.</li>
+<li>Use las ecuaciones <a href="cap-kalman.html#eq:A1">(7.16)</a> y <a href="cap-kalman.html#eq:A3">(7.18)</a> para mostrar que, en estado estacionario, la varianza del error de predicción satisface <span class="math inline">\(P^2 - qP - q = 0\)</span>. Calcule <span class="math inline">\(P\)</span> y la ganancia <span class="math inline">\(K\)</span> cuando <span class="math inline">\(q = 0.5\)</span>.</li>
+<li>¿A qué valor tiende <span class="math inline">\(K\)</span> cuando <span class="math inline">\(q \to 0\)</span> y cuando <span class="math inline">\(q \to \infty\)</span>? Interprete ambos casos.</li>
+<li>Muestre que, con <span class="math inline">\(K\)</span> constante, la predicción es un promedio ponderado de la observación y la predicción anteriores, <span class="math inline">\(Y_{t+1/t} = K Y_t + (1 - K) Y_{t/t-1}\)</span>, y que <span class="math inline">\(Y_t\)</span> sigue un <span class="math inline">\(ARIMA(0,1,1)\)</span> con <span class="math inline">\(b_1 = 1 - K\)</span> en la notación del libro.</li>
+</ol></li>
+<li><p><strong>(Computacional)</strong> Estime el modelo de nivel local para la inflación mensual de México, <span class="math inline">\(100 \, \Delta ln(INPC_t)\)</span>, con la columna <code>INPC_Ad</code> de <code>BD/Datos_Ad.RData</code>. El estado <span class="math inline">\(\mu_t\)</span> puede interpretarse como la inflación tendencial.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Estime las dos varianzas con <code>StructTS(..., type = "level")</code> y calcule <span class="math inline">\(q\)</span> y la ganancia de estado estacionario.</li>
+<li>Estime un <span class="math inline">\(ARIMA(0,1,1)\)</span> sin constante con <code>arima()</code> y verifique que <span class="math inline">\(\hat{b}_1 = 1 - K\)</span>. Recuerde que R usa el signo contrario al del libro.</li>
+<li>Grafique la inflación anualizada junto con el estado filtrado (<code>fitted()</code>) y el suavizado (<code>tsSmooth()</code>). ¿En qué periodos difieren más y por qué?</li>
+<li>Diagnostique las innovaciones: autocorrelación, normalidad y valores extremos. ¿Es adecuado el modelo?</li>
+<li>Trate marzo de 2020 a diciembre de 2021 como observaciones faltantes. ¿Cambia la ganancia de manera importante?</li>
+</ol></li>
+</ol>
+
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="cap-cointegracion.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="cap-volatilidad.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+"sharing": {
+"github": false,
+"facebook": true,
+"twitter": true,
+"linkedin": false,
+"weibo": false,
+"instapaper": false,
+"vk": false,
+"whatsapp": false,
+"all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+},
+"fontsettings": {
+"theme": "white",
+"family": "sans",
+"size": 2
+},
+"edit": {
+"link": "https://github.com/benjov/Series-Tiempo/edit/main/07-Estado_Espacio.Rmd",
+"text": "Edit"
+},
+"history": {
+"link": null,
+"text": null
+},
+"view": {
+"link": null,
+"text": null
+},
+"download": null,
+"search": {
+"engine": "fuse",
+"options": null
+},
+"toc": {
+"collapse": "subsection"
+}
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

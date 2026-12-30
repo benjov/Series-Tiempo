@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="" xml:lang="">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>Capítulo 10 Modelos No Lineales de Cambio de Régimen | Análisis de Series de Tiempo</title>
+  <meta name="description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="generator" content="bookdown 0.34 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="Capítulo 10 Modelos No Lineales de Cambio de Régimen | Análisis de Series de Tiempo" />
+  <meta property="og:type" content="book" />
+  
+  <meta property="og:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  <meta name="github-repo" content="https://github.com/benjov/Series-Tiempo" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Capítulo 10 Modelos No Lineales de Cambio de Régimen | Análisis de Series de Tiempo" />
+  
+  <meta name="twitter:description" content="Libro de texto de análisis de series de tiempo para licenciatura, con la teoría formal y su aplicación en R: ecuaciones en diferencia, procesos estacionarios y modelos ARIMA, pruebas de raíz unitaria, VAR, cointegración, VEC, ARDL, filtro de Kalman, modelos ARCH/GARCH, datos en panel y modelos no lineales de cambio de régimen. Los ejemplos usan datos de la economía mexicana (INEGI y Banco de México) y cada capítulo cierra con ejercicios teóricos y computacionales. Material de los cursos Análisis de Series de Tiempo (Facultad de Economía, UNAM) y Econometría II (Tecnológico de Monterrey). Comentarios: benjov@ciencias.unam.mx" />
+  
+
+<meta name="author" content="Benjamín Oliva Vázquez" />
+<meta name="author" content="Jaime Vázquez Alamilla" />
+<meta name="author" content="Omar Alfaro Rivera" />
+<meta name="author" content="Marcos Emiliano Pérez Caullieres" />
+<meta name="author" content="Luis Gerardo Ruíz González" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="cap-panel.html"/>
+<link rel="next" href="cap-qpm.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+<style type="text/css">
+/* Used with Pandoc 2.11+ new --citeproc when CSL is used */
+div.csl-bib-body { }
+div.csl-entry {
+  clear: both;
+}
+.hanging div.csl-entry {
+  margin-left:2em;
+  text-indent:-2em;
+}
+div.csl-left-margin {
+  min-width:2em;
+  float:left;
+}
+div.csl-right-inline {
+  margin-left:2em;
+  padding-left:1em;
+}
+div.csl-indent {
+  margin-left: 2em;
+}
+</style>
+
+<link rel="stylesheet" href="style.css" type="text/css" />
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li><a href="./">Análisis de Series de Tiempo</a></li>
+
+<li class="divider"></li>
+<li class="chapter" data-level="" data-path=""><a href="#an%C3%A1lisis-de-series-de-tiempo"><i class="fa fa-check"></i>Análisis de Series de Tiempo</a>
+<ul>
+<li class="chapter" data-level="" data-path=""><a href="#teor%C3%ADa-y-aplicaciones-en-r-con-datos-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i>Teoría y aplicaciones en R con datos de la economía mexicana</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#presentaci%C3%B3n"><i class="fa fa-check"></i>Presentación</a></li>
+<li class="chapter" data-level="" data-path=""><a href="#sobre-esta-edici%C3%B3n"><i class="fa fa-check"></i>Sobre esta edición</a></li>
+</ul></li>
+<li class="chapter" data-level="1" data-path="10-No_Lineales.html"><a href="#introducci%C3%B3n"><i class="fa fa-check"></i><b>1</b> Introducción</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="introducción.html"><a href="introducción.html"><i class="fa fa-check"></i><b>1.1</b> Sobre este libro</a></li>
+<li class="chapter" data-level="1.2" data-path="introducción.html"><a href="introducción.html#estructura-del-libro"><i class="fa fa-check"></i><b>1.2</b> Estructura del libro</a></li>
+<li class="chapter" data-level="1.3" data-path="introducción.html"><a href="introducción.html#prerrequisitos"><i class="fa fa-check"></i><b>1.3</b> Prerrequisitos</a></li>
+<li class="chapter" data-level="1.4" data-path="introducción.html"><a href="introducción.html#sec-R"><i class="fa fa-check"></i><b>1.4</b> Software: R</a></li>
+<li class="chapter" data-level="1.5" data-path="introducción.html"><a href="introducción.html#convenciones-notacionales"><i class="fa fa-check"></i><b>1.5</b> Convenciones notacionales</a></li>
+<li class="chapter" data-level="1.6" data-path="10-No_Lineales.html"><a href="#por-qu%C3%A9-estudiar-el-an%C3%A1lisis-de-series-de-tiempo-en-econom%C3%ADa"><i class="fa fa-check"></i><b>1.6</b> Por qué estudiar el análisis de series de tiempo en economía</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html"><i class="fa fa-check"></i><b>2</b> Series de Tiempo y Ecuaciones en Diferencia</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#la-naturaleza-de-los-datos-de-series-de-tiempo"><i class="fa fa-check"></i><b>2.1</b> La naturaleza de los datos de Series de Tiempo</a></li>
+<li class="chapter" data-level="2.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejemplos-y-aplicaciones-de-las-series-de-tiempo"><i class="fa fa-check"></i><b>2.2</b> Ejemplos y aplicaciones de las Series de Tiempo</a></li>
+<li class="chapter" data-level="2.3" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-para-procesos-deterministas"><i class="fa fa-check"></i><b>2.3</b> Ecuaciones en Diferencia para procesos deterministas</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-primer-orden"><i class="fa fa-check"></i><b>2.3.1</b> Ecuaciones en Diferencia Lineales de Primer Orden</a></li>
+<li class="chapter" data-level="2.3.2" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ecuaciones-en-diferencia-lineales-de-segundo-orden-y-de-orden-superior"><i class="fa fa-check"></i><b>2.3.2</b> Ecuaciones en Diferencia Lineales de Segundo Orden y de orden superior</a></li>
+</ul></li>
+<li class="chapter" data-level="2.4" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#operador-de-rezago-l"><i class="fa fa-check"></i><b>2.4</b> Operador de rezago L</a></li>
+<li class="chapter" data-level="2.5" data-path="10-No_Lineales.html"><a href="#de-las-ecuaciones-en-diferencia-a-los-procesos-estoc%C3%A1sticos"><i class="fa fa-check"></i><b>2.5</b> De las Ecuaciones en Diferencia a los Procesos Estocásticos</a></li>
+<li class="chapter" data-level="2.6" data-path="cap-eqdiff.html"><a href="cap-eqdiff.html#ejercicios"><i class="fa fa-check"></i><b>2.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html"><i class="fa fa-check"></i><b>3</b> Procesos Estacionarios y Modelos Univariados</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="10-No_Lineales.html"><a href="#definici%C3%B3n-de-ergodicidad-y-estacionariedad"><i class="fa fa-check"></i><b>3.1</b> Definición de ergodicidad y estacionariedad</a></li>
+<li class="chapter" data-level="3.2" data-path="10-No_Lineales.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n"><i class="fa fa-check"></i><b>3.2</b> Función de autocorrelación</a></li>
+<li class="chapter" data-level="3.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-estacionarios-univariados"><i class="fa fa-check"></i><b>3.3</b> Procesos estacionarios univariados</a>
+<ul>
+<li class="chapter" data-level="3.3.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-ruta"><i class="fa fa-check"></i><b>3.3.1</b> Una ruta de trabajo para los ejemplos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.4" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-autorregresivos-ar"><i class="fa fa-check"></i><b>3.4</b> Procesos Autorregresivos (AR)</a>
+<ul>
+<li class="chapter" data-level="3.4.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar1"><i class="fa fa-check"></i><b>3.4.1</b> AR(1)</a></li>
+<li class="chapter" data-level="3.4.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ar2"><i class="fa fa-check"></i><b>3.4.2</b> AR(2)</a></li>
+<li class="chapter" data-level="3.4.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arp"><i class="fa fa-check"></i><b>3.4.3</b> AR(p)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.5" data-path="10-No_Lineales.html"><a href="#procesos-de-medias-m%C3%B3viles-ma"><i class="fa fa-check"></i><b>3.5</b> Procesos de Medias Móviles (MA)</a>
+<ul>
+<li class="chapter" data-level="3.5.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ma1"><i class="fa fa-check"></i><b>3.5.1</b> MA(1)</a></li>
+<li class="chapter" data-level="3.5.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#maq"><i class="fa fa-check"></i><b>3.5.2</b> MA(q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.6" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#procesos-armap-q-y-arimap-d-q"><i class="fa fa-check"></i><b>3.6</b> Procesos ARMA(p, q) y ARIMA(p, d, q)</a>
+<ul>
+<li class="chapter" data-level="3.6.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#arma1-1"><i class="fa fa-check"></i><b>3.6.1</b> ARMA(1, 1)</a></li>
+<li class="chapter" data-level="3.6.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#armap-q"><i class="fa fa-check"></i><b>3.6.2</b> ARMA(p, q)</a></li>
+</ul></li>
+<li class="chapter" data-level="3.7" data-path="10-No_Lineales.html"><a href="#funci%C3%B3n-de-autocorrelaci%C3%B3n-parcial"><i class="fa fa-check"></i><b>3.7</b> Función de Autocorrelación Parcial</a></li>
+<li class="chapter" data-level="3.8" data-path="10-No_Lineales.html"><a href="#selecci%C3%B3n-de-las-constantes-p-q-d-en-un-arp-un-maq-un-armap-q-o-un-arimap-d-q"><i class="fa fa-check"></i><b>3.8</b> Selección de las constantes p, q, d en un AR(p), un MA(q), un ARMA(p, q) o un ARIMA(p, d, q)</a></li>
+<li class="chapter" data-level="3.9" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-sarima"><i class="fa fa-check"></i><b>3.9</b> Modelos ARIMA estacionales: SARIMA</a>
+<ul>
+<li class="chapter" data-level="3.9.1" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#diferencia-estacional-y-modelo-multiplicativo"><i class="fa fa-check"></i><b>3.9.1</b> Diferencia estacional y modelo multiplicativo</a></li>
+<li class="chapter" data-level="3.9.2" data-path="10-No_Lineales.html"><a href="#datos-at%C3%ADpicos-pulsos-y-escalones"><i class="fa fa-check"></i><b>3.9.2</b> Datos atípicos: pulsos y escalones</a></li>
+<li class="chapter" data-level="3.9.3" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejemplo-pasajeros-en-vuelos-nacionales"><i class="fa fa-check"></i><b>3.9.3</b> Ejemplo: pasajeros en vuelos nacionales</a></li>
+</ul></li>
+<li class="chapter" data-level="3.10" data-path="10-No_Lineales.html"><a href="#pron%C3%B3sticos"><i class="fa fa-check"></i><b>3.10</b> Pronósticos</a>
+<ul>
+<li class="chapter" data-level="3.10.1" data-path="10-No_Lineales.html"><a href="#pron%C3%B3stico-%C3%B3ptimo-e-intervalos-de-predicci%C3%B3n"><i class="fa fa-check"></i><b>3.10.1</b> Pronóstico óptimo e intervalos de predicción</a></li>
+<li class="chapter" data-level="3.10.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#sec-evaluacion"><i class="fa fa-check"></i><b>3.10.2</b> Evaluación de pronósticos</a></li>
+</ul></li>
+<li class="chapter" data-level="3.11" data-path="10-No_Lineales.html"><a href="#desestacionalizaci%C3%B3n-y-filtrado-de-series"><i class="fa fa-check"></i><b>3.11</b> Desestacionalización y filtrado de Series</a>
+<ul>
+<li class="chapter" data-level="3.11.1" data-path="10-No_Lineales.html"><a href="#motivaci%C3%B3n"><i class="fa fa-check"></i><b>3.11.1</b> Motivación</a></li>
+<li class="chapter" data-level="3.11.2" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#filtro-hodrick-prescott"><i class="fa fa-check"></i><b>3.11.2</b> Filtro Hodrick-Prescott</a></li>
+</ul></li>
+<li class="chapter" data-level="3.12" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo"><i class="fa fa-check"></i><b>3.12</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="3.13" data-path="cap-estacionarios.html"><a href="cap-estacionarios.html#ejercicios-1"><i class="fa fa-check"></i><b>3.13</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html"><i class="fa fa-check"></i><b>4</b> Procesos No Estacionarios Univariados</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="10-No_Lineales.html"><a href="#definici%C3%B3n-y-formas-de-no-estacionariedad"><i class="fa fa-check"></i><b>4.1</b> Definición y formas de No Estacionariedad</a></li>
+<li class="chapter" data-level="4.2" data-path="10-No_Lineales.html"><a href="#simulaci%C3%B3n-caminata-aleatoria-vs.-proceso-estacionario"><i class="fa fa-check"></i><b>4.2</b> Simulación: Caminata Aleatoria vs. Proceso Estacionario</a></li>
+<li class="chapter" data-level="4.3" data-path="10-No_Lineales.html"><a href="#pruebas-de-ra%C3%ADces-unitarias"><i class="fa fa-check"></i><b>4.3</b> Pruebas de Raíces Unitarias</a>
+<ul>
+<li class="chapter" data-level="4.3.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-df"><i class="fa fa-check"></i><b>4.3.1</b> Dickey - Fuller (DF)</a></li>
+<li class="chapter" data-level="4.3.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#dickey---fuller-aumentada-adf"><i class="fa fa-check"></i><b>4.3.2</b> Dickey - Fuller Aumentada (ADF)</a></li>
+<li class="chapter" data-level="4.3.3" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#phillips---perron-pp"><i class="fa fa-check"></i><b>4.3.3</b> Phillips - Perron (PP)</a></li>
+<li class="chapter" data-level="4.3.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#kwiatkowski---phillips---schmidt---shin-kpss"><i class="fa fa-check"></i><b>4.3.4</b> Kwiatkowski - Phillips - Schmidt - Shin (KPSS)</a></li>
+<li class="chapter" data-level="4.3.5" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#zivot---andrews-za"><i class="fa fa-check"></i><b>4.3.5</b> Zivot - Andrews (ZA)</a></li>
+<li class="chapter" data-level="4.3.6" data-path="10-No_Lineales.html"><a href="#conclusi%C3%B3n-del-ejemplo-el-tipo-de-cambio"><i class="fa fa-check"></i><b>4.3.6</b> Conclusión del ejemplo: el tipo de cambio</a></li>
+</ul></li>
+<li class="chapter" data-level="4.4" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#sec-espuria"><i class="fa fa-check"></i><b>4.4</b> Regresión espuria</a>
+<ul>
+<li class="chapter" data-level="4.4.1" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#el-problema"><i class="fa fa-check"></i><b>4.4.1</b> El problema</a></li>
+<li class="chapter" data-level="4.4.2" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#un-experimento-de-monte-carlo"><i class="fa fa-check"></i><b>4.4.2</b> Un experimento de Monte Carlo</a></li>
+<li class="chapter" data-level="4.4.3" data-path="10-No_Lineales.html"><a href="#un-ejemplo-con-datos-reales-precios-en-m%C3%A9xico-y-co_2-en-haw%C3%A1i"><i class="fa fa-check"></i><b>4.4.3</b> Un ejemplo con datos reales: precios en México y CO<span class="math inline">\(_2\)</span> en Hawái</a></li>
+</ul></li>
+<li class="chapter" data-level="4.5" data-path="10-No_Lineales.html"><a href="#resumen-y-gu%C3%ADa-de-decisi%C3%B3n"><i class="fa fa-check"></i><b>4.5</b> Resumen y Guía de Decisión</a></li>
+<li class="chapter" data-level="4.6" data-path="cap-noestacionarios.html"><a href="cap-noestacionarios.html#ejercicios-2"><i class="fa fa-check"></i><b>4.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="cap-var.html"><a href="cap-var.html"><i class="fa fa-check"></i><b>5</b> Modelos Multivariados: Vectores Autorregresivos</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="cap-var.html"><a href="cap-var.html#causalidad-de-granger"><i class="fa fa-check"></i><b>5.1</b> Causalidad de Granger</a></li>
+<li class="chapter" data-level="5.2" data-path="10-No_Lineales.html"><a href="#definici%C3%B3n-y-representaci%C3%B3n-del-sistema-o-modelo-de-vectores-autorregresivos-varp"><i class="fa fa-check"></i><b>5.2</b> Definición y representación del Sistema o Modelo de Vectores Autorregresivos (VAR(p))</a></li>
+<li class="chapter" data-level="5.3" data-path="10-No_Lineales.html"><a href="#an%C3%A1lisis-de-impulso-respuesta"><i class="fa fa-check"></i><b>5.3</b> Análisis de Impulso-Respuesta</a>
+<ul>
+<li class="chapter" data-level="5.3.1" data-path="cap-var.html"><a href="cap-var.html#sec-fevd"><i class="fa fa-check"></i><b>5.3.1</b> Descomposición de la varianza</a></li>
+</ul></li>
+<li class="chapter" data-level="5.4" data-path="10-No_Lineales.html"><a href="#identificaci%C3%B3n-de-los-choques-estructurales-en-los-modelos-var"><i class="fa fa-check"></i><b>5.4</b> Identificación de los Choques Estructurales en los Modelos VAR</a>
+<ul>
+<li class="chapter" data-level="5.4.1" data-path="cap-var.html"><a href="cap-var.html#sec-recursivo"><i class="fa fa-check"></i><b>5.4.1</b> VAR Recursivo - Identificación Recursiva</a></li>
+<li class="chapter" data-level="5.4.2" data-path="10-No_Lineales.html"><a href="#var-estructural---restricci%C3%B3n-de-largo-plazo"><i class="fa fa-check"></i><b>5.4.2</b> VAR Estructural - Restricción de largo plazo</a></li>
+<li class="chapter" data-level="5.4.3" data-path="10-No_Lineales.html"><a href="#var-estructural---imposici%C3%B3n-de-restricciones-de-signo"><i class="fa fa-check"></i><b>5.4.3</b> VAR Estructural - Imposición de restricciones de signo</a></li>
+</ul></li>
+<li class="chapter" data-level="5.5" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo-1"><i class="fa fa-check"></i><b>5.5</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="5.6" data-path="cap-var.html"><a href="cap-var.html#ejercicios-3"><i class="fa fa-check"></i><b>5.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html"><i class="fa fa-check"></i><b>6</b> Cointegración, Corrección de Error y Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="10-No_Lineales.html"><a href="#cointegraci%C3%B3n"><i class="fa fa-check"></i><b>6.1</b> Cointegración</a>
+<ul>
+<li class="chapter" data-level="6.1.1" data-path="10-No_Lineales.html"><a href="#definici%C3%B3n-y-propiedades-del-proceso-de-cointegraci%C3%B3n"><i class="fa fa-check"></i><b>6.1.1</b> Definición y propiedades del proceso de cointegración</a></li>
+<li class="chapter" data-level="6.1.2" data-path="10-No_Lineales.html"><a href="#cointegraci%C3%B3n-para-modelos-de-m%C3%A1s-de-una-ecuaci%C3%B3n-o-para-modelos-basados-en-vectores-autorregresivos"><i class="fa fa-check"></i><b>6.1.2</b> Cointegración para modelos de más de una ecuación o para modelos basados en Vectores Autorregresivos</a></li>
+<li class="chapter" data-level="6.1.3" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#sec-petroleo"><i class="fa fa-check"></i><b>6.1.3</b> Un ejemplo completo: los precios del petróleo WTI y Brent</a></li>
+</ul></li>
+<li class="chapter" data-level="6.2" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#modelos-ardl"><i class="fa fa-check"></i><b>6.2</b> Modelos ARDL</a>
+<ul>
+<li class="chapter" data-level="6.2.1" data-path="10-No_Lineales.html"><a href="#teor%C3%ADa"><i class="fa fa-check"></i><b>6.2.1</b> Teoría</a></li>
+<li class="chapter" data-level="6.2.2" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#ejemplo"><i class="fa fa-check"></i><b>6.2.2</b> Ejemplo</a></li>
+</ul></li>
+<li class="chapter" data-level="6.3" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo-2"><i class="fa fa-check"></i><b>6.3</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="6.4" data-path="cap-cointegracion.html"><a href="cap-cointegracion.html#ejercicios-4"><i class="fa fa-check"></i><b>6.4</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="7" data-path="cap-kalman.html"><a href="cap-kalman.html"><i class="fa fa-check"></i><b>7</b> Modelos Estado-Espacio y Filtro de Kalman</a>
+<ul>
+<li class="chapter" data-level="7.1" data-path="cap-kalman.html"><a href="cap-kalman.html#modelos-estado-espacio"><i class="fa fa-check"></i><b>7.1</b> Modelos Estado-Espacio</a></li>
+<li class="chapter" data-level="7.2" data-path="10-No_Lineales.html"><a href="#recursi%C3%B3n-del-filtro-kalman"><i class="fa fa-check"></i><b>7.2</b> Recursión del Filtro Kalman</a></li>
+<li class="chapter" data-level="7.3" data-path="cap-kalman.html"><a href="cap-kalman.html#ganancia-de-kalman"><i class="fa fa-check"></i><b>7.3</b> Ganancia de Kalman</a></li>
+<li class="chapter" data-level="7.4" data-path="cap-kalman.html"><a href="cap-kalman.html#algoritmo-del-filtro-kalman-y-del-suavizador-de-kalman"><i class="fa fa-check"></i><b>7.4</b> Algoritmo del Filtro Kalman y del Suavizador de Kalman</a></li>
+<li class="chapter" data-level="7.5" data-path="10-No_Lineales.html"><a href="#ejemplo-la-brecha-del-producto-de-la-econom%C3%ADa-mexicana"><i class="fa fa-check"></i><b>7.5</b> Ejemplo: la brecha del producto de la economía mexicana</a></li>
+<li class="chapter" data-level="7.6" data-path="10-No_Lineales.html"><a href="#representaci%C3%B3n-estado-espacio-de-modelos-arma"><i class="fa fa-check"></i><b>7.6</b> Representación Estado-Espacio de modelos ARMA</a></li>
+<li class="chapter" data-level="7.7" data-path="10-No_Lineales.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud"><i class="fa fa-check"></i><b>7.7</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="7.8" data-path="cap-kalman.html"><a href="cap-kalman.html#sec-brecha-mv"><i class="fa fa-check"></i><b>7.8</b> Un ejemplo completo: ¿qué tan bien se mide la brecha del producto?</a></li>
+<li class="chapter" data-level="7.9" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo-3"><i class="fa fa-check"></i><b>7.9</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="7.10" data-path="cap-kalman.html"><a href="cap-kalman.html#ejercicios-5"><i class="fa fa-check"></i><b>7.10</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html"><i class="fa fa-check"></i><b>8</b> Modelos Univariados y Multivariados de Volatilidad</a>
+<ul>
+<li class="chapter" data-level="8.1" data-path="10-No_Lineales.html"><a href="#motivaci%C3%B3n-1"><i class="fa fa-check"></i><b>8.1</b> Motivación</a>
+<ul>
+<li class="chapter" data-level="8.1.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#valor-en-riesgo-var"><i class="fa fa-check"></i><b>8.1.1</b> Valor en Riesgo (VaR)</a></li>
+<li class="chapter" data-level="8.1.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#prueba-de-normalidad"><i class="fa fa-check"></i><b>8.1.2</b> Prueba de normalidad</a></li>
+</ul></li>
+<li class="chapter" data-level="8.2" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-univariados"><i class="fa fa-check"></i><b>8.2</b> Modelos ARCH y GARCH Univariados</a>
+<ul>
+<li class="chapter" data-level="8.2.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#propiedades-varianza-no-condicional-y-colas-pesadas"><i class="fa fa-check"></i><b>8.2.1</b> Propiedades: varianza no condicional y colas pesadas</a></li>
+<li class="chapter" data-level="8.2.2" data-path="10-No_Lineales.html"><a href="#estimaci%C3%B3n-por-m%C3%A1xima-verosimilitud-1"><i class="fa fa-check"></i><b>8.2.2</b> Estimación por Máxima Verosimilitud</a></li>
+<li class="chapter" data-level="8.2.3" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-arch1"><i class="fa fa-check"></i><b>8.2.3</b> Ejemplo ARCH(1)</a></li>
+<li class="chapter" data-level="8.2.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejemplo-garch10"><i class="fa fa-check"></i><b>8.2.4</b> Ejemplo GARCH(1,0)</a></li>
+<li class="chapter" data-level="8.2.5" data-path="10-No_Lineales.html"><a href="#selecci%C3%B3n-garchpq-%C3%B3ptimo"><i class="fa fa-check"></i><b>8.2.5</b> Selección GARCH(p,q) óptimo</a></li>
+<li class="chapter" data-level="8.2.6" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#sec-var-eval"><i class="fa fa-check"></i><b>8.2.6</b> ¿Sirve el modelo? Evaluación del Valor en Riesgo</a></li>
+</ul></li>
+<li class="chapter" data-level="8.3" data-path="10-No_Lineales.html"><a href="#extensiones-asimetr%C3%ADa-y-garch-en-media"><i class="fa fa-check"></i><b>8.3</b> Extensiones: asimetría y GARCH en media</a></li>
+<li class="chapter" data-level="8.4" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#modelos-arch-y-garch-multivariados"><i class="fa fa-check"></i><b>8.4</b> Modelos ARCH y GARCH Multivariados</a>
+<ul>
+<li class="chapter" data-level="8.4.1" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#especificaciones-restringidas-de-uso-frecuente"><i class="fa fa-check"></i><b>8.4.1</b> Especificaciones restringidas de uso frecuente</a></li>
+</ul></li>
+<li class="chapter" data-level="8.5" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#pruebas-para-detectar-efectos-arch"><i class="fa fa-check"></i><b>8.5</b> Pruebas para detectar efectos ARCH</a></li>
+<li class="chapter" data-level="8.6" data-path="10-No_Lineales.html"><a href="#ejemplo-correlaci%C3%B3n-din%C3%A1mica-entre-bitcoin-y-ethereum"><i class="fa fa-check"></i><b>8.6</b> Ejemplo: correlación dinámica entre Bitcoin y Ethereum</a></li>
+<li class="chapter" data-level="8.7" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo-4"><i class="fa fa-check"></i><b>8.7</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="8.8" data-path="cap-volatilidad.html"><a href="cap-volatilidad.html#ejercicios-6"><i class="fa fa-check"></i><b>8.8</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="9" data-path="cap-panel.html"><a href="cap-panel.html"><i class="fa fa-check"></i><b>9</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="9.1" data-path="cap-panel.html"><a href="cap-panel.html#modelos-de-datos-panel-y-panel-var"><i class="fa fa-check"></i><b>9.1</b> Modelos de Datos Panel y Panel VAR</a>
+<ul>
+<li class="chapter" data-level="9.1.1" data-path="10-No_Lineales.html"><a href="#motivaci%C3%B3n-2"><i class="fa fa-check"></i><b>9.1.1</b> Motivación</a></li>
+<li class="chapter" data-level="9.1.2" data-path="10-No_Lineales.html"><a href="#estimadores-b%C3%A1sicos-agrupado-efectos-fijos-y-efectos-aleatorios"><i class="fa fa-check"></i><b>9.1.2</b> Estimadores básicos: agrupado, efectos fijos y efectos aleatorios</a></li>
+<li class="chapter" data-level="9.1.3" data-path="10-No_Lineales.html"><a href="#pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>9.1.3</b> Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="9.1.4" data-path="10-No_Lineales.html"><a href="#ejemplo-pruebas-de-ra%C3%ADces-unitarias-en-panel"><i class="fa fa-check"></i><b>9.1.4</b> Ejemplo: Pruebas de Raíces Unitarias en Panel</a></li>
+<li class="chapter" data-level="9.1.5" data-path="10-No_Lineales.html"><a href="#ejemplo-diferencias-en-diferencias-en-el-inpc-de-servicios-de-an%C3%A1lisis-cl%C3%ADnicos"><i class="fa fa-check"></i><b>9.1.5</b> Ejemplo: Diferencias en Diferencias en el INPC de servicios de análisis clínicos</a></li>
+<li class="chapter" data-level="9.1.6" data-path="cap-panel.html"><a href="cap-panel.html#panel-var"><i class="fa fa-check"></i><b>9.1.6</b> Panel VAR</a></li>
+</ul></li>
+<li class="chapter" data-level="9.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplos-panel-varp"><i class="fa fa-check"></i><b>9.2</b> Ejemplos: Panel VAR(p)</a>
+<ul>
+<li class="chapter" data-level="9.2.1" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-1"><i class="fa fa-check"></i><b>9.2.1</b> Ejemplo 1</a></li>
+<li class="chapter" data-level="9.2.2" data-path="cap-panel.html"><a href="cap-panel.html#ejemplo-2"><i class="fa fa-check"></i><b>9.2.2</b> Ejemplo 2:</a></li>
+</ul></li>
+<li class="chapter" data-level="9.3" data-path="10-No_Lineales.html"><a href="#cointegraci%C3%B3n-en-panel"><i class="fa fa-check"></i><b>9.3</b> Cointegración en Panel</a>
+<ul>
+<li class="chapter" data-level="9.3.1" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-pedroni"><i class="fa fa-check"></i><b>9.3.1</b> Prueba de Pedroni</a></li>
+<li class="chapter" data-level="9.3.2" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-kao"><i class="fa fa-check"></i><b>9.3.2</b> Prueba de Kao</a></li>
+<li class="chapter" data-level="9.3.3" data-path="cap-panel.html"><a href="cap-panel.html#prueba-de-westerlund"><i class="fa fa-check"></i><b>9.3.3</b> Prueba de Westerlund</a></li>
+<li class="chapter" data-level="9.3.4" data-path="10-No_Lineales.html"><a href="#ejemplo-inversi%C3%B3n-y-valor-de-la-empresa-en-el-panel-de-grunfeld"><i class="fa fa-check"></i><b>9.3.4</b> Ejemplo: inversión y valor de la empresa en el panel de Grunfeld</a></li>
+</ul></li>
+<li class="chapter" data-level="9.4" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo-5"><i class="fa fa-check"></i><b>9.4</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="9.5" data-path="cap-panel.html"><a href="cap-panel.html#ejercicios-7"><i class="fa fa-check"></i><b>9.5</b> Ejercicios</a></li>
+</ul></li>
+<li class="chapter" data-level="10" data-path="cap-nolineales.html"><a href="cap-nolineales.html"><i class="fa fa-check"></i><b>10</b> Modelos No Lineales de Cambio de Régimen</a>
+<ul>
+<li class="chapter" data-level="10.1" data-path="10-No_Lineales.html"><a href="#modelos-de-cambio-de-r%C3%A9gimen"><i class="fa fa-check"></i><b>10.1</b> Modelos de cambio de régimen</a></li>
+<li class="chapter" data-level="10.2" data-path="10-No_Lineales.html"><a href="#reg%C3%ADmenes-determinados-por-informaci%C3%B3n-observable"><i class="fa fa-check"></i><b>10.2</b> Regímenes determinados por información observable</a></li>
+<li class="chapter" data-level="10.3" data-path="10-No_Lineales.html"><a href="#reg%C3%ADmenes-determinados-por-variables-no-observables"><i class="fa fa-check"></i><b>10.3</b> Regímenes determinados por variables no observables</a></li>
+<li class="chapter" data-level="10.4" data-path="10-No_Lineales.html"><a href="#ejemplo-modelos-de-cambio-de-r%C3%A9gimen-tar"><i class="fa fa-check"></i><b>10.4</b> Ejemplo: Modelos de Cambio de Régimen (TAR)</a></li>
+<li class="chapter" data-level="10.5" data-path="10-No_Lineales.html"><a href="#resumen-del-cap%C3%ADtulo-6"><i class="fa fa-check"></i><b>10.5</b> Resumen del capítulo</a></li>
+<li class="chapter" data-level="10.6" data-path="cap-nolineales.html"><a href="cap-nolineales.html#ejercicios-8"><i class="fa fa-check"></i><b>10.6</b> Ejercicios</a></li>
+</ul></li>
+<li class="appendix"><span><b>Apéndices</b></span></li>
+<li class="chapter" data-level="A" data-path="cap-qpm.html"><a href="cap-qpm.html"><i class="fa fa-check"></i><b>A</b> Un Modelo Estructural en Forma Estado-Espacio: el QPM</a>
+<ul>
+<li class="chapter" data-level="A.1" data-path="cap-qpm.html"><a href="cap-qpm.html#las-ecuaciones-del-modelo"><i class="fa fa-check"></i><b>A.1</b> Las ecuaciones del modelo</a></li>
+<li class="chapter" data-level="A.2" data-path="10-No_Lineales.html"><a href="#la-declaraci%C3%B3n-del-modelo"><i class="fa fa-check"></i><b>A.2</b> La declaración del modelo</a></li>
+<li class="chapter" data-level="A.3" data-path="cap-qpm.html"><a href="cap-qpm.html#del-modelo-prospectivo-a-la-forma-estado-espacio"><i class="fa fa-check"></i><b>A.3</b> Del modelo prospectivo a la forma estado-espacio</a></li>
+<li class="chapter" data-level="A.4" data-path="cap-qpm.html"><a href="cap-qpm.html#sec-qpm-ejemplo"><i class="fa fa-check"></i><b>A.4</b> Un ejemplo de dos ecuaciones</a></li>
+</ul></li>
+<li class="chapter" data-level="" data-path=""><a href="#bibliograf%C3%ADa"><i class="fa fa-check"></i>Bibliografía</a></li>
+<li class="divider"></li>
+<li><a href="https://github.com/benjov/Series-Tiempo" target="blank">Repositorio en GitHub</a></li>
+
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">Análisis de Series de Tiempo</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="cap-nolineales" class="section level1 hasAnchor" number="10">
+<h1><span class="header-section-number">Capítulo 10</span> Modelos No Lineales de Cambio de Régimen<a href="cap-nolineales.html#cap-nolineales" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>Casi todos los modelos de los capítulos anteriores son lineales: la respuesta a
+un choque es proporcional a su tamaño y no depende del momento en que ocurre.
+Muchas series no se comportan así. Las recesiones son más
+abruptas que las expansiones y las epidemias crecen de forma distinta a como
+se apagan. En este capítulo estudiamos modelos cuya dinámica cambia según el
+régimen en que se encuentra la serie.</p>
+<div id="modelos-de-cambio-de-régimen" class="section level2 hasAnchor" number="10.1">
+<h2><span class="header-section-number">10.1</span> Modelos de cambio de régimen<a href="#modelos-de-cambio-de-r%C3%A9gimen" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>La exposición de los modelos de umbral de esta sección –SETAR, STAR y
+su extensión a varios regímenes– sigue a Franses y van Dijk
+<span class="citation">(<a href="bibliografía.html#ref-fransesvandijk2000">2000</a>, cap. 3)</span>.</p>
+<p>En años recientes, los modelos de serie de tiempo han sido incorporados en análisis de la existencia de diferentes estados que son generados por procesos estocásticos subyacentes. En esta sección del curso revisaremos algunos modelos de cambio de régimen. Restringimos nuestra revisión a modelos que asuman que la dinámica de las series puede ser descrita por modelos del tipo AR y dejamos fuera procesos del tipo MA.</p>
+<p>En general distinguimos que existen dos tipos de modelos:
+1. Modelos caracterizados por una variable observable, por lo que tenemos certeza de los regímenes en cada uno de los momentos.</p>
+<ol start="2" style="list-style-type: decimal">
+<li>Modelos en los que el régimen no puede ser observado por una variable, pero sí conocemos el proceso estocástico subyacente.</li>
+</ol>
+</div>
+<div id="regímenes-determinados-por-información-observable" class="section level2 hasAnchor" number="10.2">
+<h2><span class="header-section-number">10.2</span> Regímenes determinados por información observable<a href="#reg%C3%ADmenes-determinados-por-informaci%C3%B3n-observable" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>En estos casos asumimos que el régimen ocurre en un momento <span class="math inline">\(t\)</span> y puede ser determinado por una variable observable. Este modelo es conocido como el modelo autorregresivo con umbral (TAR, Threshold Autoregressive model). En este caso también diremos que cuando el régimen está determinado por la información de la misma serie será llamado Self-Exciting TAR (SETAR).</p>
+<p>Veamos un caso particular. Supongamos que existe un umbral, <span class="math inline">\(c\)</span>, para el régimen que está determinado por <span class="math inline">\(q_t = y_{t-1}\)</span> y que el estado de la naturaleza nos permite establecer dos estados o regímenes:
+<span class="math display">\[\begin{equation}
+    y_t =
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } y_{t-1} \leq c \\
+        \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } y_{t-1} &gt; c
+    \end{cases}
+\end{equation}\]</span></p>
+<p>Donde asumiremos que <span class="math inline">\(\varepsilon_t\)</span> es i.i.d y que cumple con:
+<span class="math display">\[\begin{equation*}
+    \mathbb{E}[\varepsilon_t | \Omega_{t-1}] = 0
+\end{equation*}\]</span></p>
+<p>Donde <span class="math inline">\(\Omega_{t-1} = \{ y_{t-1}, y_{t-2}, \ldots \}\)</span>. Existe una variante de este modelo que suaviza la transición entre regímenes conocido como Smooth Transition AR (STAR) y puede ser especificada en su modalidad de dos regímenes como:
+<span class="math display">\[\begin{equation}
+    y_t = (\phi_{01} + \phi_{11} y_{t-1}) (1 - G(y_{t-1}; \gamma, c)) + (\phi_{02} + \phi_{12} y_{t-1}) G(y_{t-1}; \gamma, c) + \varepsilon_t
+\end{equation}\]</span></p>
+<p>Donde <span class="math inline">\(G(y_{t-1}; \gamma, c)\)</span> es una función continua que suaviza la transición entre regímenes, propuesta en este contexto por Teräsvirta <span class="citation">(<a href="bibliografía.html#ref-terasvirta1994">1994</a>)</span>. La práctica común es suponer que tiene una forma logística:
+<span class="math display">\[\begin{equation}
+    G(y_{t-1}; \gamma, c) = \frac{1}{1 + e^{-\gamma (y_{t-1} - c)}}
+\end{equation}\]</span></p>
+<p>Donde <span class="math inline">\(\gamma &gt; 0\)</span> controla la velocidad de la transición: cuanto mayor es, más se parece al cambio abrupto del modelo TAR.</p>
+<p>Es posible hacer extensiones de lo anterior a modelos de orden superior; dando como resultado:
+<span class="math display">\[\begin{equation}
+    y_t =
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \phi_{21} y_{t-2} + \ldots + \phi_{p_1 1} y_{t-p_1} + \varepsilon_t \text{ si } y_{t-1} \leq c \\
+        \phi_{02} + \phi_{12} y_{t-1} + \phi_{22} y_{t-2} + \ldots + \phi_{p_2 2} y_{t-p_2} + \varepsilon_t \text{ si } y_{t-1} &gt; c
+    \end{cases}
+\end{equation}\]</span></p>
+<p>En el segundo caso:
+<span class="math display">\[\begin{eqnarray*}
+    y_t &amp; = &amp; (\phi_{01} + \phi_{11} y_{t-1} + \phi_{21} y_{t-2} + \ldots + \phi_{p_1 1} y_{t-p_1}) (1 - G(y_{t-1}; \gamma, c)) \\
+    &amp;  &amp; + (\phi_{02} + \phi_{12} y_{t-1} + \phi_{22} y_{t-2} + \ldots + \phi_{p_2 2} y_{t-p_2}) G(y_{t-1}; \gamma, c) \\
+    &amp;  &amp; + \varepsilon_t
+\end{eqnarray*}\]</span></p>
+<p>De igual forma que en el caso de los modelos ARIMA y VAR, el número de rezagos se determina con criterios de información. Para un modelo SETAR de dos regímenes, Tong <span class="citation">(<a href="bibliografía.html#ref-tong1990">1990</a>)</span> propone sumar los criterios de Akaike de los modelos <span class="math inline">\(AR\)</span> de cada régimen:
+<span class="math display">\[\begin{equation}
+    AIC(p_1, p_2) = n_1 ln(\hat{\sigma}^2_1) + n_2 ln(\hat{\sigma}^2_2) + 2(p_1 + 1) + 2(p_2 + 1)
+\end{equation}\]</span></p>
+<p>Los modelos SETAR y STAR generan procesos estacionarios siempre que cumplan ciertas condiciones. En este libro nos enfocaremos únicamente en el modelo SETAR. Las condiciones exactas se deben a Chan, Petruccelli, Tong y Woolford <span class="citation">(<a href="bibliografía.html#ref-chanetal1985">1985</a>)</span> y las reproducimos en la formulación de Franses y van Dijk <span class="citation">(<a href="bibliografía.html#ref-fransesvandijk2000">2000, 79</a>)</span>: el modelo SETAR de primer orden es estacionario si y sólo si se cumple alguna de las siguientes condiciones:
+1. <span class="math inline">\(\phi_{11} &lt; 1\)</span>, <span class="math inline">\(\phi_{12} &lt; 1\)</span>, <span class="math inline">\(\phi_{11} \cdot \phi_{12} &lt; 1\)</span></p>
+<ol start="2" style="list-style-type: decimal">
+<li><p><span class="math inline">\(\phi_{11} = 1\)</span>, <span class="math inline">\(\phi_{12} &lt; 1\)</span>, <span class="math inline">\(\phi_{01} &gt; 0\)</span></p></li>
+<li><p><span class="math inline">\(\phi_{11} &lt; 1\)</span>, <span class="math inline">\(\phi_{12} = 1\)</span>, <span class="math inline">\(\phi_{02} &lt; 0\)</span></p></li>
+<li><p><span class="math inline">\(\phi_{11} = 1\)</span>, <span class="math inline">\(\phi_{12} = 1\)</span>, <span class="math inline">\(\phi_{02} &lt; 0 &lt; \phi_{01}\)</span></p></li>
+<li><p><span class="math inline">\(\phi_{11} \cdot \phi_{12} = 1\)</span>, <span class="math inline">\(\phi_{11} &lt; 0\)</span>, <span class="math inline">\(\phi_{02} + \phi_{12} \cdot \phi_{01} &gt; 0\)</span></p></li>
+</ol>
+<p>Finalmente, en ocasiones podemos estar interesados en modelos con más de dos regímenes bajo una especificación SETAR o STAR. En el caso de un modelo SETAR, <span class="math inline">\(m\)</span> regímenes quedan delimitados por <span class="math inline">\(m + 1\)</span> puntos de corte <span class="math inline">\(c_0, c_1, \ldots, c_m\)</span>, de los cuales sólo <span class="math inline">\(m - 1\)</span> son umbrales que deben estimarse, pues los dos extremos son infinitos:
+<span class="math display">\[\begin{equation*}
+    -\infty = c_0 &lt; c_1 &lt; \ldots &lt; c_{m-1} &lt; c_m = \infty
+\end{equation*}\]</span></p>
+<p>Así, tendríamos ecuaciones:
+<span class="math display">\[\begin{equation}
+    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } c_{j-1} &lt; y_{t-1} \leq c_j
+\end{equation}\]</span></p>
+<p>Para <span class="math inline">\(j = 1, 2, \ldots, m\)</span>. De forma similar, podemos recomponer el modelo STAR.</p>
+</div>
+<div id="regímenes-determinados-por-variables-no-observables" class="section level2 hasAnchor" number="10.3">
+<h2><span class="header-section-number">10.3</span> Regímenes determinados por variables no observables<a href="#reg%C3%ADmenes-determinados-por-variables-no-observables" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Este tipo de modelos asume que el régimen ocurre en el momento <span class="math inline">\(t\)</span> y que no puede ser observado, ya que este es determinado por un proceso no observable, el cual denotamos como <span class="math inline">\(s_t\)</span>. En el caso de dos regímenes, <span class="math inline">\(s_t\)</span> puede ser asumido como que toma 2 valores: 1 y 2, por ejemplo. Supongamos que el proceso subyacente tiene una forma del tipo AR(1) dado por:
+<span class="math display" id="eq:eqSwitchingObs">\[\begin{equation}
+    y_t =
+    \begin{cases}
+        \phi_{01} + \phi_{11} y_{t-1} + \varepsilon_t \text{ si } s_t = 1 \\
+        \phi_{02} + \phi_{12} y_{t-1} + \varepsilon_t \text{ si } s_t = 2
+    \end{cases}
+    \tag{10.1}
+\end{equation}\]</span></p>
+<p>O en un formato más corto de notación:
+<span class="math display">\[\begin{equation}
+    y_t = \phi_{0 s_t} + \phi_{1 s_t} y_{t-1} + \varepsilon_t
+\end{equation}\]</span></p>
+<p>Para complementar el modelo, las propiedades del proceso <span class="math inline">\(s_t\)</span> necesitan ser especificadas. El modelo más popular dentro de esta familia es el propuesto por Hamilton <span class="citation">(<a href="bibliografía.html#ref-hamilton1989">1989</a>)</span>, el cual es conocido como Markov Switching Model (MSM), en el cual el proceso <span class="math inline">\(s_t\)</span> se asume como un proceso de Markov de primer orden. Esto implica que el régimen actual <span class="math inline">\(s_t\)</span> sólo depende del período <span class="math inline">\(s_{t-1}\)</span>.</p>
+<p>Así, el modelo es completado mediante la definición de las probabilidades de transición para moverse de un estado a otro:
+<span class="math display">\[\begin{eqnarray*}
+    \mathbb{P}(s_t = 1 | s_{t-1} = 1) &amp; = &amp; p_{11} \\
+    \mathbb{P}(s_t = 2 | s_{t-1} = 1) &amp; = &amp; p_{12} \\
+    \mathbb{P}(s_t = 1 | s_{t-1} = 2) &amp; = &amp; p_{21} \\
+    \mathbb{P}(s_t = 2 | s_{t-1} = 2) &amp; = &amp; p_{22}
+\end{eqnarray*}\]</span></p>
+<p>Así, <span class="math inline">\(p_{ij}\)</span> es igual a la probabilidad de que la cadena de Markov pase del estado <span class="math inline">\(i\)</span> en el momento <span class="math inline">\(t-1\)</span> al estado <span class="math inline">\(j\)</span> en el tiempo <span class="math inline">\(t\)</span>. En todo caso asumiremos que <span class="math inline">\(p_{ij} &gt; 0\)</span> y que:
+<span class="math display">\[\begin{eqnarray*}
+    p_{11} + p_{12} = 1 \\
+    p_{21} + p_{22} = 1
+\end{eqnarray*}\]</span></p>
+<p>Otro tipo de probabilidades a analizar son las probabilidades incondicionales de <span class="math inline">\(\mathbb{P}(s_t = i)\)</span>, <span class="math inline">\(i = 1, 2\)</span>. Usando la teoría ergódica de las cadenas de Markov, estas probabilidades están dadas por:
+<span class="math display">\[\begin{eqnarray*}
+    \mathbb{P}(s_t = 1) &amp; = &amp; \frac{1 - p_{22}}{2 - p_{11} - p_{22}} \\
+    \mathbb{P}(s_t = 2) &amp; = &amp; \frac{1 - p_{11}}{2 - p_{11} - p_{22}}
+\end{eqnarray*}\]</span></p>
+<p>Un caso más general es el de múltiples regímenes en el cual <span class="math inline">\(s_t\)</span> puede tomar cualquier valor <span class="math inline">\(m &gt; 2\)</span>, <span class="math inline">\(m \in \mathbb{N}\)</span>. Este modelo se puede escribir como:
+<span class="math display">\[\begin{equation}
+    y_t = \phi_{0j} + \phi_{1j} y_{t-1} + \varepsilon_t \text{ si } s_t = j \text{, para } j = 1, 2, \ldots, m
+\end{equation}\]</span></p>
+<p>Donde las probabilidades de transición estarán dadas por:
+<span class="math display">\[\begin{equation}
+    p_{ij} = \mathbb{P}(s_t = j | s_{t-1} = i) \text{ para } i , j = 1, 2, \ldots, m
+\end{equation}\]</span></p>
+<p>Donde la ecuación anterior satisface que <span class="math inline">\(p_{ij} &gt; 0\)</span>, <span class="math inline">\(\forall i, j = 1, 2, \ldots, m\)</span> y que:
+<span class="math display">\[\begin{equation*}
+    \sum_{j=1}^m p_{ij} = 1 \text{ para } i = 1, 2, \ldots, m
+\end{equation*}\]</span></p>
+<p>Finalmente, plantearemos el procedimiento empírico seguido para la estimación de este tipo de modelos:
+1. Estimar un proceso AR(p)</p>
+<ol start="2" style="list-style-type: decimal">
+<li><p>Probar la hipótesis nula de linealidad contra la alternativa de no linealidad dada por alguno de los modelos SETAR, STAR o MSM</p></li>
+<li><p>Estimar los parámetros</p></li>
+<li><p>Evaluar los resultados del modelo</p></li>
+<li><p>Ajustar, en su caso, la estimación o modelo</p></li>
+<li><p>Pronosticar o realizar análisis impulso-respuesta</p></li>
+</ol>
+</div>
+<div id="ejemplo-modelos-de-cambio-de-régimen-tar" class="section level2 hasAnchor" number="10.4">
+<h2><span class="header-section-number">10.4</span> Ejemplo: Modelos de Cambio de Régimen (TAR)<a href="#ejemplo-modelos-de-cambio-de-r%C3%A9gimen-tar" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Dependencias y configuración:</p>
+<p>Datos: tasas mensuales de muertes por influenza y neumonía en Estados
+Unidos (11 años). La serie es la que utilizan Shumway y Stoffer
+<span class="citation">(<a href="bibliografía.html#ref-shumwaystoffer2017">2017</a>)</span> en el paquete <code>astsa</code>:</p>
+<pre><code>##         flu
+## 1 0.8113721
+## 2 0.4458291
+## 3 0.3415985
+## 4 0.2774243
+## 5 0.2484958
+## 6 0.2525427</code></pre>
+<p>Conversión a series de tiempo:</p>
+<div class="sourceCode" id="cb332"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb332-1"><a href="cap-nolineales.html#cb332-1" tabindex="-1"></a>flu <span class="ot">&lt;-</span> <span class="fu">ts</span>(flu<span class="sc">$</span>flu, <span class="at">start =</span> <span class="fu">c</span>(<span class="dv">1968</span>, <span class="dv">1</span>), <span class="at">frequency =</span> <span class="dv">12</span>)</span>
+<span id="cb332-2"><a href="cap-nolineales.html#cb332-2" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">length</span>(flu) <span class="sc">==</span> <span class="dv">132</span>)   <span class="co"># 11 años completos</span></span>
+<span id="cb332-3"><a href="cap-nolineales.html#cb332-3" tabindex="-1"></a></span>
+<span id="cb332-4"><a href="cap-nolineales.html#cb332-4" tabindex="-1"></a>D_flu <span class="ot">=</span> <span class="fu">diff</span>(flu, <span class="at">lag =</span> <span class="dv">1</span>)</span></code></pre></div>
+<p>La Figura <a href="cap-nolineales.html#fig:fig-flu">10.1</a> muestra la serie en niveles y en primeras
+diferencias. En niveles se aprecia con claridad el patrón estacional de
+los brotes de influenza; en diferencias destaca la asimetría que motiva un
+modelo de umbral: los incrementos son abruptos –el inicio del brote– y
+las caídas, aunque también rápidas, siguen una dinámica distinta.</p>
+<div class="sourceCode" id="cb333"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb333-1"><a href="cap-nolineales.html#cb333-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">1</span>))</span>
+<span id="cb333-2"><a href="cap-nolineales.html#cb333-2" tabindex="-1"></a></span>
+<span id="cb333-3"><a href="cap-nolineales.html#cb333-3" tabindex="-1"></a><span class="fu">plot</span>(flu, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">col =</span> <span class="st">&quot;darkred&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Muertes por 10,000 habitantes&quot;</span>,</span>
+<span id="cb333-4"><a href="cap-nolineales.html#cb333-4" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb333-5"><a href="cap-nolineales.html#cb333-5" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Tasas mensuales de muertes por gripe en Estados Unidos&quot;</span>)</span>
+<span id="cb333-6"><a href="cap-nolineales.html#cb333-6" tabindex="-1"></a></span>
+<span id="cb333-7"><a href="cap-nolineales.html#cb333-7" tabindex="-1"></a><span class="fu">plot</span>(D_flu, <span class="at">type =</span> <span class="st">&quot;b&quot;</span>, <span class="at">col =</span> <span class="st">&quot;darkblue&quot;</span>, <span class="at">ylab =</span> <span class="st">&quot;Diferencia mensual&quot;</span>,</span>
+<span id="cb333-8"><a href="cap-nolineales.html#cb333-8" tabindex="-1"></a>     <span class="at">xlab =</span> <span class="st">&quot;Tiempo&quot;</span>,</span>
+<span id="cb333-9"><a href="cap-nolineales.html#cb333-9" tabindex="-1"></a>     <span class="at">main =</span> <span class="st">&quot;Diferencias de las tasas mensuales de muertes por gripe en EE.UU.&quot;</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-flu"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-flu-1.png" alt="Tasa mensual de muertes por influenza y neumonía en Estados Unidos (panel superior) y su primera diferencia (panel inferior)" width="672" />
+<p class="caption">
+Figura 10.1: Tasa mensual de muertes por influenza y neumonía en Estados Unidos (panel superior) y su primera diferencia (panel inferior)
+</p>
+</div>
+<div class="sourceCode" id="cb334"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb334-1"><a href="cap-nolineales.html#cb334-1" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div>
+<p><strong>¿Hace falta un modelo no lineal?</strong> El procedimiento que describimos inicia
+con un modelo lineal y una prueba de linealidad. La de Hansen
+<span class="citation">(<a href="bibliografía.html#ref-hansen1999">1999</a>)</span>, implementada en <code>setarTest()</code>, compara un AR(4) con modelos de
+dos y tres regímenes. El umbral no existe bajo la hipótesis nula, por lo que
+la distribución del estadístico se obtiene por <em>bootstrap</em>.</p>
+<div class="sourceCode" id="cb335"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb335-1"><a href="cap-nolineales.html#cb335-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">1234</span>)</span>
+<span id="cb335-2"><a href="cap-nolineales.html#cb335-2" tabindex="-1"></a>lin_test <span class="ot">&lt;-</span> <span class="fu">setarTest</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>, <span class="at">nboot =</span> <span class="dv">100</span>, <span class="at">test =</span> <span class="st">&quot;1vs&quot;</span>)</span>
+<span id="cb335-3"><a href="cap-nolineales.html#cb335-3" tabindex="-1"></a>lin_test</span></code></pre></div>
+<pre><code>## Test of linearity against setar(2) and setar(3)
+## 
+##          Test Pval
+## 1vs2 274.2185    0
+## 1vs3 427.7283    0</code></pre>
+<p>La linealidad se rechaza con un valor <span class="math inline">\(p\)</span> prácticamente nulo. Se justifica
+estimar un modelo de umbral, y el paquete <code>tsDyn</code> lo simplifica en pocos
+pasos. Estimamos primero un SETAR con cuatro rezagos (<span class="math inline">\(m = 4\)</span>), variable de transición
+<span class="math inline">\(y_{t-1}\)</span> (<code>thDelay = 0</code>) y un umbral fijado en <span class="math inline">\(c = 0.05\)</span>:</p>
+<div class="sourceCode" id="cb337"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb337-1"><a href="cap-nolineales.html#cb337-1" tabindex="-1"></a><span class="co">#?setar</span></span>
+<span id="cb337-2"><a href="cap-nolineales.html#cb337-2" tabindex="-1"></a></span>
+<span id="cb337-3"><a href="cap-nolineales.html#cb337-3" tabindex="-1"></a>D_flu_tar4_05 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>, <span class="at">th =</span> <span class="fl">0.05</span>) </span></code></pre></div>
+<pre><code>## Warning: 
+## With the threshold you gave (0.05) there is a regime with less than trim=15% observations (86.61%, 13.39%, )</code></pre>
+<pre><code>## Warning: Possible unit root in the high regime. Roots are: 0.6182
+## 0.6244 0.6244 0.6182</code></pre>
+<div class="sourceCode" id="cb340"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb340-1"><a href="cap-nolineales.html#cb340-1" tabindex="-1"></a><span class="fu">summary</span>(D_flu_tar4_05) </span></code></pre></div>
+<pre><code>## 
+## Non linear autoregressive model
+## 
+## SETAR model ( 2 regimes)
+## Coefficients:
+## Low regime:
+##      const.L       phiL.1       phiL.2       phiL.3       phiL.4 
+##  0.004471044  0.506649694 -0.200086031  0.121047354 -0.110938271 
+## 
+## High regime:
+##    const.H     phiH.1     phiH.2     phiH.3     phiH.4 
+##  0.4079353 -0.7483325 -1.0323129 -2.0450407 -6.7117769 
+## 
+## Threshold:
+## -Variable: Z(t) = + (1) X(t)+ (0)X(t-1)+ (0)X(t-2)+ (0)X(t-3)
+## -Value: 0.05 (fixed)
+## Proportion of points in low regime: 86.61%    High regime: 13.39% 
+## 
+## Residuals:
+##        Min         1Q     Median         3Q        Max 
+## -0.1331155 -0.0215013  0.0021557  0.0197805  0.2666619 
+## 
+## Fit:
+## residuals variance = 0.002156,  AIC = -784, MAPE = 404.3%
+## 
+## Coefficient(s):
+## 
+##           Estimate  Std. Error  t value  Pr(&gt;|t|)    
+## const.L  0.0044710   0.0051648   0.8657  0.388381    
+## phiL.1   0.5066497   0.0826526   6.1299 1.137e-08 ***
+## phiL.2  -0.2000860   0.0597035  -3.3513  0.001073 ** 
+## phiL.3   0.1210474   0.0574764   2.1060  0.037268 *  
+## phiL.4  -0.1109383   0.0485235  -2.2863  0.023977 *  
+## const.H  0.4079353   0.0313281  13.0214 &lt; 2.2e-16 ***
+## phiH.1  -0.7483325   0.1115341  -6.7094 6.658e-10 ***
+## phiH.2  -1.0323129   0.1416409  -7.2882 3.525e-11 ***
+## phiH.3  -2.0450407   0.7036312  -2.9064  0.004349 ** 
+## phiH.4  -6.7117769   0.8345586  -8.0423 6.771e-13 ***
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## Threshold
+## Variable: Z(t) = + (1) X(t) + (0) X(t-1)+ (0) X(t-2)+ (0) X(t-3)
+## 
+## Value: 0.05 (fixed)</code></pre>
+<div class="sourceCode" id="cb342"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb342-1"><a href="cap-nolineales.html#cb342-1" tabindex="-1"></a><span class="co"># ask = FALSE evita que tsDyn pida un Enter entre los paneles del</span></span>
+<span id="cb342-2"><a href="cap-nolineales.html#cb342-2" tabindex="-1"></a><span class="co"># diagnóstico cuando el libro se compila desde la consola.</span></span>
+<span id="cb342-3"><a href="cap-nolineales.html#cb342-3" tabindex="-1"></a><span class="fu">plot</span>(D_flu_tar4_05, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-1"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-1.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.2: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-2"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-2.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.3: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-3"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-3.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.4: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-4"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-4.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.5: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-5"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-5.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.6: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-6"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-6.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.7: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-7"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-7.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.8: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-8"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-8.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.9: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-9"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-9.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.10: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-05-10"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-05-10.png" alt="Diagnóstico del modelo SETAR con umbral fijo $c = 0.05$: serie observada y ajustada, y distribución de las observaciones entre regímenes" width="672" />
+<p class="caption">
+Figura 10.11: Diagnóstico del modelo SETAR con umbral fijo <span class="math inline">\(c = 0.05\)</span>: serie observada y ajustada, y distribución de las observaciones entre regímenes
+</p>
+</div>
+<p>Si no se especifica el umbral (<code>th</code>), <code>setar</code> lo busca automáticamente
+sobre una grilla de valores candidatos, eligiendo el que minimiza la suma
+de residuales al cuadrado del modelo:</p>
+<div class="sourceCode" id="cb343"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb343-1"><a href="cap-nolineales.html#cb343-1" tabindex="-1"></a>D_flu_tar4 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>)</span></code></pre></div>
+<pre><code>## Warning: Possible unit root in the high regime. Roots are: 0.8074
+## 0.8074 1.3596 1.3596</code></pre>
+<div class="sourceCode" id="cb345"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb345-1"><a href="cap-nolineales.html#cb345-1" tabindex="-1"></a><span class="co"># La misma búsqueda, permitiendo regímenes de 10% de las observaciones</span></span>
+<span id="cb345-2"><a href="cap-nolineales.html#cb345-2" tabindex="-1"></a>D_flu_tar4_10 <span class="ot">&lt;-</span> <span class="fu">setar</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>, <span class="at">thDelay =</span> <span class="dv">0</span>, <span class="at">trim =</span> <span class="fl">0.10</span>)</span></code></pre></div>
+<pre><code>## Warning: Possible unit root in the high regime. Roots are: 0.6182
+## 0.6244 0.6244 0.6182</code></pre>
+<div class="sourceCode" id="cb347"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb347-1"><a href="cap-nolineales.html#cb347-1" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>((D_flu <span class="sc">&gt;</span> <span class="fu">getTh</span>(D_flu_tar4_10)) <span class="sc">==</span> (D_flu <span class="sc">&gt;</span> <span class="fl">0.05</span>)),</span>
+<span id="cb347-2"><a href="cap-nolineales.html#cb347-2" tabindex="-1"></a>          <span class="fu">AIC</span>(D_flu_tar4_05) <span class="sc">&lt;</span> <span class="fu">AIC</span>(D_flu_tar4))</span>
+<span id="cb347-3"><a href="cap-nolineales.html#cb347-3" tabindex="-1"></a></span>
+<span id="cb347-4"><a href="cap-nolineales.html#cb347-4" tabindex="-1"></a><span class="fu">summary</span>(D_flu_tar4)</span></code></pre></div>
+<pre><code>## 
+## Non linear autoregressive model
+## 
+## SETAR model ( 2 regimes)
+## Coefficients:
+## Low regime:
+##       const.L        phiL.1        phiL.2        phiL.3        phiL.4 
+##  0.0006269563  0.4608089284 -0.2243720404  0.1100931813 -0.1307031988 
+## 
+## High regime:
+##    const.H     phiH.1     phiH.2     phiH.3     phiH.4 
+##  0.2035231 -0.4071318 -1.4686776  0.3768388 -0.8298225 
+## 
+## Threshold:
+## -Variable: Z(t) = + (1) X(t)+ (0)X(t-1)+ (0)X(t-2)+ (0)X(t-3)
+## -Value: 0.03646
+## Proportion of points in low regime: 84.25%    High regime: 15.75% 
+## 
+## Residuals:
+##        Min         1Q     Median         3Q        Max 
+## -0.2632248 -0.0195074  0.0044446  0.0210898  0.2854727 
+## 
+## Fit:
+## residuals variance = 0.003739,  AIC = -710, MAPE = 541.4%
+## 
+## Coefficient(s):
+## 
+##            Estimate  Std. Error  t value  Pr(&gt;|t|)    
+## const.L  0.00062696  0.00699184   0.0897  0.928698    
+## phiL.1   0.46080893  0.11083474   4.1576 6.035e-05 ***
+## phiL.2  -0.22437204  0.07882706  -2.8464  0.005196 ** 
+## phiL.3   0.11009318  0.07608021   1.4471  0.150464    
+## phiL.4  -0.13070320  0.06406509  -2.0402  0.043511 *  
+## const.H  0.20352307  0.02632410   7.7314 3.505e-12 ***
+## phiH.1  -0.40713175  0.13413815  -3.0352  0.002944 ** 
+## phiH.2  -1.46867761  0.17439989  -8.4213 8.911e-14 ***
+## phiH.3   0.37683878  0.75269827   0.5007  0.617527    
+## phiH.4  -0.82982249  0.84051869  -0.9873  0.325478    
+## ---
+## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
+## 
+## Threshold
+## Variable: Z(t) = + (1) X(t) + (0) X(t-1)+ (0) X(t-2)+ (0) X(t-3)
+## 
+## Value: 0.03646</code></pre>
+<p>El umbral estimado es <span class="math inline">\(\hat{c} =\)</span>
+0.0365, menor que el valor de 0.05
+que habíamos impuesto. Sólo
+3 meses cambian de régimen al
+pasar de un umbral al otro, pero el ajuste sí empeora: el AIC pasa de
+-784.3 con el umbral fijo a
+-710.2 con el estimado. ¿Cómo puede ser peor el umbral
+que se eligió por minimizar los residuales? Porque la búsqueda está
+restringida: <code>setar()</code> exige que cada régimen tenga al menos 15% de las
+observaciones (argumento <code>trim</code>), y el umbral de 0.05 deja menos que eso en el
+régimen alto. Si se permite 10%, el umbral estimado es
+0.0426, que separa los meses
+exactamente igual que 0.05. La restricción existe para que cada régimen
+tenga datos suficientes, y relajarla tiene un costo: los coeficientes del
+régimen alto se estiman con muy pocos meses.</p>
+<p>La interpretación económica –o, en este caso,
+epidemiológica– es directa: cuando el cambio mensual en la tasa de
+mortalidad del mes anterior supera el umbral, la serie se encuentra en
+fase de brote y su dinámica es distinta de la del régimen de baja
+mortalidad.</p>
+<div class="sourceCode" id="cb349"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb349-1"><a href="cap-nolineales.html#cb349-1" tabindex="-1"></a><span class="fu">plot</span>(D_flu_tar4, <span class="at">ask =</span> <span class="cn">FALSE</span>)</span></code></pre></div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-1"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-1.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.12: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-2"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-2.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.13: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-3"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-3.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.14: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-4"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-4.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.15: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-5"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-5.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.16: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-6"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-6.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.17: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-7"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-7.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.18: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-8"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-8.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.19: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-9"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-9.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.20: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<div class="figure" style="text-align: center"><span style="display:block;" id="fig:fig-setar-auto-10"></span>
+<img src="Notas-Series-Tiempo_files/figure-html/fig-setar-auto-10.png" alt="Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla" width="672" />
+<p class="caption">
+Figura 10.21: Diagnóstico del modelo SETAR con umbral estimado por búsqueda en grilla
+</p>
+</div>
+<p><strong>Diagnóstico y comparación.</strong> El Cuadro <a href="cap-nolineales.html#tab:setar-diag">10.1</a> compara los dos
+modelos de umbral con el AR(4) lineal. Como la influenza es estacional, incluimos
+otro rival más exigente: el mismo AR(4) con variables dicotómicas por mes. La última columna es la raíz del error
+cuadrático medio (RECM) al pronosticar un mes adelante los últimos 48 meses,
+estimando el modelo cada vez sólo con datos anteriores.</p>
+<div class="sourceCode" id="cb350"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb350-1"><a href="cap-nolineales.html#cb350-1" tabindex="-1"></a>flu_lin <span class="ot">&lt;-</span> <span class="fu">linear</span>(D_flu, <span class="at">m =</span> <span class="dv">4</span>)</span>
+<span id="cb350-2"><a href="cap-nolineales.html#cb350-2" tabindex="-1"></a>mods_fl <span class="ot">&lt;-</span> <span class="fu">list</span>(flu_lin, D_flu_tar4_05, D_flu_tar4)</span>
+<span id="cb350-3"><a href="cap-nolineales.html#cb350-3" tabindex="-1"></a></span>
+<span id="cb350-4"><a href="cap-nolineales.html#cb350-4" tabindex="-1"></a><span class="co"># Regresiones equivalentes, para pronosticar con ventana creciente</span></span>
+<span id="cb350-5"><a href="cap-nolineales.html#cb350-5" tabindex="-1"></a>E_flu <span class="ot">&lt;-</span> <span class="fu">embed</span>(<span class="fu">as.numeric</span>(D_flu), <span class="dv">5</span>)</span>
+<span id="cb350-6"><a href="cap-nolineales.html#cb350-6" tabindex="-1"></a>y_fl  <span class="ot">&lt;-</span> E_flu[, <span class="dv">1</span>]</span>
+<span id="cb350-7"><a href="cap-nolineales.html#cb350-7" tabindex="-1"></a>Z_fl  <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="dv">1</span>, E_flu[, <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb350-8"><a href="cap-nolineales.html#cb350-8" tabindex="-1"></a>n_fl  <span class="ot">&lt;-</span> <span class="fu">length</span>(y_fl)</span>
+<span id="cb350-9"><a href="cap-nolineales.html#cb350-9" tabindex="-1"></a>pron_flu <span class="ot">&lt;-</span> <span class="cf">function</span>(j, <span class="at">umbral =</span> <span class="cn">NULL</span>) {</span>
+<span id="cb350-10"><a href="cap-nolineales.html#cb350-10" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(j <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb350-11"><a href="cap-nolineales.html#cb350-11" tabindex="-1"></a>  <span class="cf">if</span> (<span class="sc">!</span><span class="fu">is.null</span>(umbral)) i <span class="ot">&lt;-</span> i[(Z_fl[i, <span class="dv">2</span>] <span class="sc">&gt;</span> umbral) <span class="sc">==</span> (Z_fl[j, <span class="dv">2</span>] <span class="sc">&gt;</span> umbral)]</span>
+<span id="cb350-12"><a href="cap-nolineales.html#cb350-12" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">lm.fit</span>(Z_fl[i, ], y_fl[i])<span class="sc">$</span>coefficients <span class="sc">*</span> Z_fl[j, ])</span>
+<span id="cb350-13"><a href="cap-nolineales.html#cb350-13" tabindex="-1"></a>}</span>
+<span id="cb350-14"><a href="cap-nolineales.html#cb350-14" tabindex="-1"></a>j_ev  <span class="ot">&lt;-</span> (n_fl <span class="sc">-</span> <span class="dv">47</span>)<span class="sc">:</span>n_fl</span>
+<span id="cb350-15"><a href="cap-nolineales.html#cb350-15" tabindex="-1"></a><span class="co"># AR(4) con dicotómicas mensuales. Un mes sin datos previos queda en cero</span></span>
+<span id="cb350-16"><a href="cap-nolineales.html#cb350-16" tabindex="-1"></a>X_mes <span class="ot">&lt;-</span> <span class="fu">cbind</span>(Z_fl, <span class="fu">model.matrix</span>(<span class="sc">~</span> <span class="fu">factor</span>(<span class="fu">cycle</span>(D_flu)[<span class="sc">-</span>(<span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>)]))[, <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb350-17"><a href="cap-nolineales.html#cb350-17" tabindex="-1"></a>pron_mes <span class="ot">&lt;-</span> <span class="cf">function</span>(j) {</span>
+<span id="cb350-18"><a href="cap-nolineales.html#cb350-18" tabindex="-1"></a>  i <span class="ot">&lt;-</span> <span class="fu">seq_len</span>(j <span class="sc">-</span> <span class="dv">1</span>)</span>
+<span id="cb350-19"><a href="cap-nolineales.html#cb350-19" tabindex="-1"></a>  b <span class="ot">&lt;-</span> <span class="fu">lm.fit</span>(X_mes[i, ], y_fl[i])<span class="sc">$</span>coefficients</span>
+<span id="cb350-20"><a href="cap-nolineales.html#cb350-20" tabindex="-1"></a>  <span class="fu">sum</span>(<span class="fu">ifelse</span>(<span class="fu">is.na</span>(b), <span class="dv">0</span>, b) <span class="sc">*</span> X_mes[j, ])</span>
+<span id="cb350-21"><a href="cap-nolineales.html#cb350-21" tabindex="-1"></a>}</span>
+<span id="cb350-22"><a href="cap-nolineales.html#cb350-22" tabindex="-1"></a>flu_mes <span class="ot">&lt;-</span> <span class="fu">lm</span>(y_fl <span class="sc">~</span> X_mes[, <span class="sc">-</span><span class="dv">1</span>])</span>
+<span id="cb350-23"><a href="cap-nolineales.html#cb350-23" tabindex="-1"></a>err_fl <span class="ot">&lt;-</span> <span class="fu">cbind</span>(<span class="fu">sapply</span>(j_ev, pron_flu), <span class="fu">sapply</span>(j_ev, pron_flu, <span class="at">umbral =</span> <span class="fl">0.05</span>),</span>
+<span id="cb350-24"><a href="cap-nolineales.html#cb350-24" tabindex="-1"></a>                <span class="fu">sapply</span>(j_ev, pron_mes)) <span class="sc">-</span> y_fl[j_ev]</span>
+<span id="cb350-25"><a href="cap-nolineales.html#cb350-25" tabindex="-1"></a>recm_fl <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(<span class="fu">colMeans</span>(err_fl<span class="sc">^</span><span class="dv">2</span>))</span>
+<span id="cb350-26"><a href="cap-nolineales.html#cb350-26" tabindex="-1"></a>dm_fl   <span class="ot">&lt;-</span> forecast<span class="sc">::</span><span class="fu">dm.test</span>(err_fl[, <span class="dv">1</span>], err_fl[, <span class="dv">2</span>], <span class="at">h =</span> <span class="dv">1</span>)<span class="sc">$</span>p.value</span>
+<span id="cb350-27"><a href="cap-nolineales.html#cb350-27" tabindex="-1"></a>dm_mes  <span class="ot">&lt;-</span> forecast<span class="sc">::</span><span class="fu">dm.test</span>(err_fl[, <span class="dv">3</span>], err_fl[, <span class="dv">2</span>], <span class="at">h =</span> <span class="dv">1</span>)<span class="sc">$</span>p.value</span>
+<span id="cb350-28"><a href="cap-nolineales.html#cb350-28" tabindex="-1"></a></span>
+<span id="cb350-29"><a href="cap-nolineales.html#cb350-29" tabindex="-1"></a>res_fl <span class="ot">&lt;-</span> <span class="fu">lapply</span>(mods_fl, <span class="cf">function</span>(m) <span class="fu">tail</span>(<span class="fu">as.numeric</span>(m<span class="sc">$</span>residuals), n_fl))</span>
+<span id="cb350-30"><a href="cap-nolineales.html#cb350-30" tabindex="-1"></a>res_fl <span class="ot">&lt;-</span> <span class="fu">c</span>(res_fl, <span class="fu">list</span>(<span class="fu">as.numeric</span>(<span class="fu">residuals</span>(flu_mes))))</span>
+<span id="cb350-31"><a href="cap-nolineales.html#cb350-31" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(<span class="fu">lengths</span>(res_fl) <span class="sc">==</span> n_fl), <span class="sc">!</span><span class="fu">anyNA</span>(<span class="fu">unlist</span>(res_fl)))</span>
+<span id="cb350-32"><a href="cap-nolineales.html#cb350-32" tabindex="-1"></a>tab_fl <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">sapply</span>(res_fl, <span class="cf">function</span>(r) {</span>
+<span id="cb350-33"><a href="cap-nolineales.html#cb350-33" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fu">Box.test</span>(r, <span class="at">lag =</span> <span class="dv">12</span>, <span class="at">type =</span> <span class="st">&quot;Ljung-Box&quot;</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb350-34"><a href="cap-nolineales.html#cb350-34" tabindex="-1"></a>    <span class="fu">Box.test</span>(r, <span class="at">lag =</span> <span class="dv">24</span>, <span class="at">type =</span> <span class="st">&quot;Ljung-Box&quot;</span>)<span class="sc">$</span>p.value,</span>
+<span id="cb350-35"><a href="cap-nolineales.html#cb350-35" tabindex="-1"></a>    <span class="fu">jarque_bera</span>(r)[[<span class="st">&quot;p&quot;</span>]],</span>
+<span id="cb350-36"><a href="cap-nolineales.html#cb350-36" tabindex="-1"></a>    <span class="fu">as.numeric</span>(FinTS<span class="sc">::</span><span class="fu">ArchTest</span>(r, <span class="at">lags =</span> <span class="dv">12</span>)<span class="sc">$</span>p.value))</span>
+<span id="cb350-37"><a href="cap-nolineales.html#cb350-37" tabindex="-1"></a>}))</span>
+<span id="cb350-38"><a href="cap-nolineales.html#cb350-38" tabindex="-1"></a><span class="co"># Misma fórmula que usa tsDyn, para que los valores sean comparables</span></span>
+<span id="cb350-39"><a href="cap-nolineales.html#cb350-39" tabindex="-1"></a>n_td    <span class="ot">&lt;-</span> flu_lin<span class="sc">$</span>str<span class="sc">$</span>n.used</span>
+<span id="cb350-40"><a href="cap-nolineales.html#cb350-40" tabindex="-1"></a>aic_td  <span class="ot">&lt;-</span> <span class="cf">function</span>(e, k) n_td <span class="sc">*</span> <span class="fu">log</span>(<span class="fu">sum</span>(e<span class="sc">^</span><span class="dv">2</span>) <span class="sc">/</span> n_td) <span class="sc">+</span> <span class="dv">2</span> <span class="sc">*</span> k</span>
+<span id="cb350-41"><a href="cap-nolineales.html#cb350-41" tabindex="-1"></a>aic_mes <span class="ot">&lt;-</span> <span class="fu">aic_td</span>(<span class="fu">residuals</span>(flu_mes), <span class="fu">length</span>(<span class="fu">coef</span>(flu_mes)))</span>
+<span id="cb350-42"><a href="cap-nolineales.html#cb350-42" tabindex="-1"></a>aic_fl  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="fu">sapply</span>(mods_fl, AIC), aic_mes)</span>
+<span id="cb350-43"><a href="cap-nolineales.html#cb350-43" tabindex="-1"></a>n_alto <span class="ot">&lt;-</span> <span class="fu">sum</span>(Z_fl[, <span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>)</span>
+<span id="cb350-44"><a href="cap-nolineales.html#cb350-44" tabindex="-1"></a></span>
+<span id="cb350-45"><a href="cap-nolineales.html#cb350-45" tabindex="-1"></a><span class="fu">stopifnot</span>(tab_fl[<span class="dv">1</span>, <span class="dv">1</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">all</span>(tab_fl[<span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb350-46"><a href="cap-nolineales.html#cb350-46" tabindex="-1"></a>          <span class="fu">all</span>(tab_fl[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">3</span>] <span class="sc">&lt;</span> <span class="fl">0.01</span>), <span class="fu">all</span>(tab_fl[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>, <span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb350-47"><a href="cap-nolineales.html#cb350-47" tabindex="-1"></a>          <span class="fu">all</span>(tab_fl[<span class="dv">4</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb350-48"><a href="cap-nolineales.html#cb350-48" tabindex="-1"></a>          <span class="fu">abs</span>(aic_fl[<span class="dv">1</span>] <span class="sc">-</span> <span class="fu">aic_td</span>(res_fl[[<span class="dv">1</span>]], <span class="dv">5</span>)) <span class="sc">&lt;</span> <span class="fl">0.01</span>,</span>
+<span id="cb350-49"><a href="cap-nolineales.html#cb350-49" tabindex="-1"></a>          <span class="fu">all</span>(aic_fl[<span class="dv">2</span><span class="sc">:</span><span class="dv">3</span>] <span class="sc">&lt;</span> aic_fl[<span class="dv">1</span>] <span class="sc">-</span> <span class="dv">50</span>), aic_fl[<span class="dv">2</span>] <span class="sc">&lt;</span> aic_fl[<span class="dv">4</span>] <span class="sc">-</span> <span class="dv">50</span>,</span>
+<span id="cb350-50"><a href="cap-nolineales.html#cb350-50" tabindex="-1"></a>          <span class="fu">abs</span>(aic_fl[<span class="dv">3</span>] <span class="sc">-</span> aic_fl[<span class="dv">4</span>]) <span class="sc">&lt;</span> <span class="dv">10</span>,</span>
+<span id="cb350-51"><a href="cap-nolineales.html#cb350-51" tabindex="-1"></a>          recm_fl[<span class="dv">2</span>] <span class="sc">&lt;</span> recm_fl[<span class="dv">3</span>], recm_fl[<span class="dv">3</span>] <span class="sc">&lt;</span> recm_fl[<span class="dv">1</span>],</span>
+<span id="cb350-52"><a href="cap-nolineales.html#cb350-52" tabindex="-1"></a>          dm_fl <span class="sc">&lt;</span> <span class="fl">0.05</span>, dm_mes <span class="sc">&gt;</span> <span class="fl">0.05</span>, dm_mes <span class="sc">&lt;</span> <span class="fl">0.10</span>, n_alto <span class="sc">&lt;</span> <span class="dv">25</span>)</span>
+<span id="cb350-53"><a href="cap-nolineales.html#cb350-53" tabindex="-1"></a></span>
+<span id="cb350-54"><a href="cap-nolineales.html#cb350-54" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb350-55"><a href="cap-nolineales.html#cb350-55" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">m =</span> <span class="fu">c</span>(<span class="st">&quot;AR(4) lineal&quot;</span>, <span class="st">&quot;SETAR, umbral 0.05&quot;</span>,</span>
+<span id="cb350-56"><a href="cap-nolineales.html#cb350-56" tabindex="-1"></a>                   <span class="st">&quot;SETAR, umbral estimado&quot;</span>, <span class="st">&quot;AR(4) con efectos de mes&quot;</span>),</span>
+<span id="cb350-57"><a href="cap-nolineales.html#cb350-57" tabindex="-1"></a>             <span class="at">a =</span> <span class="fu">round</span>(aic_fl, <span class="dv">1</span>), <span class="fu">apply</span>(tab_fl, <span class="dv">2</span>, fmt_p),</span>
+<span id="cb350-58"><a href="cap-nolineales.html#cb350-58" tabindex="-1"></a>             <span class="at">r =</span> <span class="fu">c</span>(<span class="fu">formatC</span>(recm_fl[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>], <span class="at">format =</span> <span class="st">&quot;f&quot;</span>, <span class="at">digits =</span> <span class="dv">3</span>), <span class="st">&quot;--&quot;</span>,</span>
+<span id="cb350-59"><a href="cap-nolineales.html#cb350-59" tabindex="-1"></a>                   <span class="fu">formatC</span>(recm_fl[<span class="dv">3</span>], <span class="at">format =</span> <span class="st">&quot;f&quot;</span>, <span class="at">digits =</span> <span class="dv">3</span>))),</span>
+<span id="cb350-60"><a href="cap-nolineales.html#cb350-60" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Modelo&quot;</span>, <span class="st">&quot;AIC&quot;</span>, <span class="st">&quot;$Q(12)$&quot;</span>, <span class="st">&quot;$Q(24)$&quot;</span>, <span class="st">&quot;Jarque-Bera&quot;</span>,</span>
+<span id="cb350-61"><a href="cap-nolineales.html#cb350-61" tabindex="-1"></a>                <span class="st">&quot;ARCH-LM(12)&quot;</span>, <span class="st">&quot;RECM&quot;</span>),</span>
+<span id="cb350-62"><a href="cap-nolineales.html#cb350-62" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Comparación del modelo lineal y los modelos SETAR para la tasa de muertes por influenza. Las columnas $Q$, Jarque-Bera y ARCH-LM son valores $p$.&quot;</span>,</span>
+<span id="cb350-63"><a href="cap-nolineales.html#cb350-63" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">6</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb350-64"><a href="cap-nolineales.html#cb350-64" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
+<table>
+<caption>
+<span id="tab:setar-diag">Cuadro 10.1: </span>Comparación del modelo lineal y los modelos SETAR para la tasa de muertes por influenza. Las columnas <span class="math inline">\(Q\)</span>, Jarque-Bera y ARCH-LM son valores <span class="math inline">\(p\)</span>.
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+Modelo
+</th>
+<th style="text-align:right;">
+AIC
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(Q(12)\)</span>
+</th>
+<th style="text-align:right;">
+<span class="math inline">\(Q(24)\)</span>
+</th>
+<th style="text-align:right;">
+Jarque-Bera
+</th>
+<th style="text-align:right;">
+ARCH-LM(12)
+</th>
+<th style="text-align:right;">
+RECM
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;">
+AR(4) lineal
+</td>
+<td style="text-align:right;">
+-642.0
+</td>
+<td style="text-align:right;">
+0.013
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+0.579
+</td>
+<td style="text-align:right;">
+0.081
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+SETAR, umbral 0.05
+</td>
+<td style="text-align:right;">
+-784.3
+</td>
+<td style="text-align:right;">
+0.268
+</td>
+<td style="text-align:right;">
+0.204
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+0.876
+</td>
+<td style="text-align:right;">
+0.056
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+SETAR, umbral estimado
+</td>
+<td style="text-align:right;">
+-710.2
+</td>
+<td style="text-align:right;">
+0.413
+</td>
+<td style="text-align:right;">
+0.660
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+0.836
+</td>
+<td style="text-align:right;">
+–
+</td>
+</tr>
+<tr>
+<td style="text-align:left;">
+AR(4) con efectos de mes
+</td>
+<td style="text-align:right;">
+-705.4
+</td>
+<td style="text-align:right;">
+0.543
+</td>
+<td style="text-align:right;">
+0.478
+</td>
+<td style="text-align:right;">
+<span class="math inline">\(&lt;0.001\)</span>
+</td>
+<td style="text-align:right;">
+0.357
+</td>
+<td style="text-align:right;">
+0.070
+</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Conclusión del ejemplo.</strong> La evidencia favorece al modelo de umbral, pero su
+ventaja depende del rival y del umbral. Frente al AR(4) simple es amplia: éste deja
+autocorrelación en los residuales y los SETAR no, y el error de pronóstico se reduce
+31%. Pero basta agregar efectos de mes
+para que el modelo lineal también quede sin autocorrelación. Frente a él, la
+reducción es de 21%. En cuanto al AIC,
+el SETAR con umbral 0.05 conserva una ventaja amplia, mientras que el de umbral
+estimado prácticamente empata. Es razonable pensar que un brote no evoluciona
+igual que un periodo de calma, y los datos son compatibles con esa idea, pero buena
+parte de la ganancia inicial era estacionalidad sin modelar. Hay cuatro reservas:</p>
+<ul>
+<li><p>La prueba de Diebold-Mariano da un valor <span class="math inline">\(p\)</span> de 0.038 contra el AR(4) y
+de 0.069 contra el que incluye efectos de mes: en el segundo caso no
+se rechaza la igualdad al 5%. Además, el SETAR contiene al AR(4) como caso
+particular, y con modelos anidados la distribución usual de la prueba no es
+exacta, así que esos valores son sólo orientativos.</p></li>
+<li><p>El régimen de brote sólo tiene 17 meses para estimar cinco
+coeficientes, y el programa advierte una posible raíz unitaria en él. Su
+dinámica está medida con poca precisión.</p></li>
+<li><p>El umbral de 0.05 se eligió conociendo toda la muestra, lo que favorece al
+SETAR tanto en el AIC como en la comparación de pronósticos.</p></li>
+<li><p>Se rechaza la normalidad, por lo que los intervalos basados en ella no son
+confiables.</p></li>
+</ul>
+</div>
+<div id="resumen-del-capítulo-6" class="section level2 hasAnchor" number="10.5">
+<h2><span class="header-section-number">10.5</span> Resumen del capítulo<a href="#resumen-del-cap%C3%ADtulo-6" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Este capítulo introdujo los modelos no lineales de cambio de régimen.</p>
+<p><strong>Modelos no lineales.</strong> Cuando la dinámica de una serie cambia de forma discreta según el estado del sistema, los modelos de cambio de régimen son más apropiados que los modelos lineales.</p>
+<ul>
+<li><p><em>TAR (Threshold Autoregressive):</em> el régimen depende de si una variable observable supera un umbral <span class="math inline">\(c\)</span>. En la variante SETAR, el umbral lo determina la propia serie rezagada.</p></li>
+<li><p><em>STAR (Smooth Transition AR):</em> la transición entre regímenes es gradual y está gobernada por una función logística paramétrica <span class="math inline">\(G(y_{t-1};\gamma,c)\)</span>.</p></li>
+<li><p><em>Markov Switching (MSM):</em> el régimen <span class="math inline">\(s_t\)</span> es una variable latente que sigue una cadena de Markov de primer orden. Las probabilidades de transición <span class="math inline">\(p_{ij} = \mathbb{P}(s_t = j \mid s_{t-1} = i)\)</span> son estimadas junto con los parámetros del modelo AR condicional al régimen.</p></li>
+</ul>
+<p>En todos los casos, el procedimiento empírico incluye: estimar un AR(p) lineal, probar la hipótesis de linealidad, estimar el modelo no lineal seleccionado, evaluar resultados y, finalmente, generar pronósticos o funciones de impulso-respuesta.</p>
+</div>
+<div id="ejercicios-8" class="section level2 hasAnchor" number="10.6">
+<h2><span class="header-section-number">10.6</span> Ejercicios<a href="cap-nolineales.html#ejercicios-8" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>Los siguientes ejercicios combinan preguntas teóricas con aplicaciones en R. Los marcados como <em>(Teórico)</em> se resuelven analíticamente; los marcados como <em>(Computacional)</em> utilizan el paquete <code>tsDyn</code> empleado en este capítulo y los datos de influenza del ejemplo.</p>
+<ol style="list-style-type: decimal">
+<li><p><strong>(Teórico)</strong> Considere el modelo SETAR de primer orden con umbral <span class="math inline">\(c = 0\)</span>:
+<span class="math inline">\(y_t = 0.5 + 0.6 y_{t-1} + \varepsilon_t\)</span> si <span class="math inline">\(y_{t-1} \leq 0\)</span>, y <span class="math inline">\(y_t = -0.2 + 1.0 y_{t-1} + \varepsilon_t\)</span> si <span class="math inline">\(y_{t-1} &gt; 0\)</span>.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Indique cuál de las cinco condiciones de estacionariedad de este capítulo se cumple y verifíquela.</li>
+<li>El régimen superior tiene una raíz unitaria. Explique por qué el proceso completo es, a pesar de ello, estacionario.</li>
+<li>¿Qué ocurriría si la constante del régimen superior fuera <span class="math inline">\(0.2\)</span> en lugar de <span class="math inline">\(-0.2\)</span>?</li>
+</ol></li>
+<li><p><strong>(Teórico)</strong> En un modelo de Markov-Switching para el crecimiento de la actividad económica, el régimen 1 es la expansión y el 2 la recesión, con probabilidades de transición trimestrales <span class="math inline">\(p_{11} = 0.95\)</span> y <span class="math inline">\(p_{22} = 0.80\)</span>.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Calcule las probabilidades incondicionales de cada régimen.</li>
+<li>Demuestre que la duración esperada del régimen <span class="math inline">\(i\)</span> es <span class="math inline">\(1/(1 - p_{ii})\)</span> y calcúlela para ambos.</li>
+<li>Si la economía está hoy en recesión, ¿cuál es la probabilidad de que lo esté dentro de dos trimestres?</li>
+<li>Explique en qué se diferencia el régimen de este modelo del de un modelo SETAR y qué consecuencia tiene para la estimación.</li>
+</ol></li>
+<li><p><strong>(Computacional)</strong> Continúe con la serie de primeras diferencias de la tasa de muertes por influenza (<code>D_flu</code>) empleada en el ejemplo SETAR de este capítulo.</p>
+<ol style="list-style-type: lower-alpha">
+<li>Repita con <code>m = 2</code> la prueba de linealidad de Hansen que el capítulo aplicó con <code>m = 4</code> (<code>setarTest()</code> del paquete <code>tsDyn</code>). ¿Depende la conclusión del número de rezagos?</li>
+<li>Estime un modelo SETAR con <code>m = 2</code> y umbral buscado automáticamente, y compárelo mediante el criterio AIC con el modelo SETAR de <code>m = 4</code> estimado en el capítulo y con un AR lineal del mismo orden (función <code>linear()</code> de <code>tsDyn</code>).</li>
+<li>Interprete los regímenes del modelo seleccionado: ¿cuántas observaciones caen en cada régimen y qué dinámica exhibe cada uno?</li>
+<li>Explique por qué un modelo lineal resulta insuficiente para una serie epidemiológica como esta, en la que los brotes generan episodios de crecimiento explosivo seguidos de reversiones rápidas.</li>
+</ol></li>
+</ol>
+
+</div>
+</div>
+
+
+
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="cap-panel.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="cap-qpm.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+"sharing": {
+"github": false,
+"facebook": true,
+"twitter": true,
+"linkedin": false,
+"weibo": false,
+"instapaper": false,
+"vk": false,
+"whatsapp": false,
+"all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+},
+"fontsettings": {
+"theme": "white",
+"family": "sans",
+"size": 2
+},
+"edit": {
+"link": "https://github.com/benjov/Series-Tiempo/edit/main/10-No_Lineales.Rmd",
+"text": "Edit"
+},
+"history": {
+"link": null,
+"text": null
+},
+"view": {
+"link": null,
+"text": null
+},
+"download": null,
+"search": {
+"engine": "fuse",
+"options": null
+},
+"toc": {
+"collapse": "subsection"
+}
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/MathJax.js?config=TeX-MML-AM_CHTML";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>
