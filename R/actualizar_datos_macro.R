@@ -54,8 +54,8 @@ ID <- list(
   # INEGI (BIE). Verifique el identificador en la propia app de indicadores:
   # https://www.inegi.org.mx/app/indicadores/  ->  el id aparece en la URL
   # del indicador seleccionado.
-  inpc_inegi = "910406",   # INPC general, base 2Q julio 2018 = 100
-  igae_inegi = "736181",   # IGAE total, serie original, base 2018 = 100
+  inpc_inegi = "910392",   # INPC, índice general, base 2Q julio 2018 = 100
+  igae_inegi = "737121",   # IGAE total, serie original, base 2018 = 100
   # Banco de México (SIE)
   tc_fix     = "SF43718",  # Tipo de cambio FIX, diario -> se promedia por mes
   cete28     = "SF43936",  # CETES 28 días, tasa de rendimiento -> promedio mensual
@@ -89,11 +89,12 @@ baja_inegi <- function(id, token) {
   if (!nzchar(token))
     stop("Falta INEGI_TOKEN (ver el encabezado de este script).", call. = FALSE)
   # El INEGI cambió el nombre de la fuente de "BIE" a "BIE-BISE": se prueba
-  # primero el vigente y después el anterior.
+  # primero el vigente y después el anterior. La clave geográfica nacional es
+  # "00" (antes "0700"). Verificado el 29-dic-2026.
   j <- NULL
   for (fuente in c("BIE-BISE", "BIE")) {
     u <- sprintf(paste0("https://www.inegi.org.mx/app/api/indicadores/",
-                        "desarrolladores/jsonxml/INDICATOR/%s/es/0700/false/",
+                        "desarrolladores/jsonxml/INDICATOR/%s/es/00/false/",
                         "%s/2.0/%s?type=json"), id, fuente, token)
     r <- GET(u, timeout(120))
     # Si no encuentra el indicador, la API responde con estado 400
