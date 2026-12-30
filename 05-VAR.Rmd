@@ -318,7 +318,7 @@ gr_p  <- t(mapply(function(a, b) c(
   pares$causa, pares$efecto))
 
 # La lectura que sigue descansa en estos resultados
-stopifnot(all(gr_p[3, 1:2] < 0.05), all(gr_p[3, 3:4] > 0.10),
+stopifnot(all(gr_p[3, 1:2] < 0.05), all(gr_p[3, 3:4] > 0.05),
           all(gr_p[1, 1:4] > 0.10), all(gr_p[1, 5:6] > 0.05), all(gr_p[1, 5:6] < 0.10),
           all(gr_p[-3, 1:2] > 0.05),
           gr_p[5, 4] < 0.05, all(gr_p[5, -4] > 0.10), all(gr_p[-5, 3:4] > 0.05), all(gr_p[-3, 5:6] > 0.05))
@@ -335,8 +335,9 @@ ajusta_ancho(knitr::kable(
 
 Con la prueba usual, el único rechazo consistente es el de la inflación hacia los
 Cetes, un resultado con sentido económico: el banco central ajusta la tasa cuando
-los precios se aceleran. Sin embargo, desaparece al usar errores estándar
-robustos, señal de que descansa en unos cuantos meses muy volátiles. Tampoco es
+los precios se aceleran. Sin embargo, deja de ser significativo al 5\% al usar
+errores estándar robustos (`r fmt_p(gr_p[3, 3])` con 4 rezagos y
+`r fmt_p(gr_p[3, 4])` con 12), señal de que descansa en unos cuantos meses muy volátiles. Tampoco es
 tan firme el no rechazo de la inflación hacia el tipo de cambio: con datos hasta
 2019 los valores $p$ bajan a `r fmt_p(gr_p[1, 5])` y `r fmt_p(gr_p[1, 6])`,
 significativos al 10\%. Por último, los Cetes parecen preceder al tipo de cambio con
@@ -693,6 +694,7 @@ después con las pruebas de diagnóstico de los residuales.
 
 ```{r NumSelectVAR, warning=FALSE, message=FALSE}
 vs <- vars::VARselect(Datos, lag.max = 12, type = "const")
+stopifnot(vs$selection == c(2, 1, 1, 2))      # AIC, HQ, SC y FPE
 knitr::kable(
   as.data.frame(t(vs$selection)),
   col.names = c("AIC", "HQ", "SC", "FPE"),
@@ -911,7 +913,7 @@ sg <- sapply(cf_v, function(m) m[, 2] < 0.05); rownames(sg) <- rez_v
 stopifnot(identical(unname(sg["DLTC.l1", ]), c(TRUE, FALSE, FALSE)),
           identical(unname(sg["DLTC.l2", ]), c(FALSE, TRUE, TRUE)),
           identical(unname(sg["DLINPC.l1", ]), c(TRUE, FALSE, FALSE)),
-          identical(unname(sg["DLINPC.l2", ]), c(TRUE, FALSE, FALSE)),
+          !any(sg["DLINPC.l2", ]),
           identical(unname(sg["DLIGAE.l1", ]), c(FALSE, TRUE, TRUE)),
           identical(unname(sg["DLIPI.l2", ]), c(FALSE, TRUE, TRUE)),
           all(sg["DLIPI.l1", ]), lb_v["DLIPI", 2] < 0.05,

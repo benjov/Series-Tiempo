@@ -4233,7 +4233,7 @@ stopifnot(est_f[c("INPC", "IGAE"), c("p", "p19")] < 0.001,
           est_f[c("CETE28", "IPI"), c("p", "p19")] > 0.05,
           est_f["TC", "p"] > 0.05, est_f["TC", "p19"] < 0.05,
           est_f["TC", "aju"] < 0.01, est_f["IPI", "aju"] < 0.5,
-          est_f["CETE28", "aju"] > 5, est_f["CETE28", "s1"] < est_f["CETE28", "s0"])
+          est_f["CETE28", "aju"] < 0.01)
 
 ajusta_ancho(knitr::kable(
   data.frame(s = paste0("$", v_est, "_t$"), p = fmt_p(est_f[, "p"]),
@@ -4252,12 +4252,17 @@ Estados Unidos no se detecta, como corresponde a una serie que ya viene
 ajustada de origen, y el programa prácticamente no la modifica. En el tipo de
 cambio la evidencia depende de la muestra: hay algún patrón mensual hasta 2019,
 pero el modelo que elige el programa no incluye un componente estacional y deja
-la serie intacta. El caso que más llama la atención es el de los Cetes: aunque
-no hay evidencia de un patrón estacional, el ajuste llega a mover la tasa
-`r round(est_f["CETE28", "aju"])`\% en algún mes y suaviza sus variaciones. En los
-capítulos siguientes usamos las cinco series ajustadas para darles el mismo
-trato, pero en un trabajo aplicado lo recomendable es ajustar sólo las que lo
-necesitan.
+la serie intacta. Lo mismo ocurre con los Cetes, en los que tampoco hay evidencia
+de un patrón estacional.
+
+El caso de los Cetes deja, sin embargo, una advertencia. En una versión anterior
+de esta base, cuyos datos de Cetes diferían de los actuales en menos de 0.2\%, el
+mismo programa eligió otro modelo y movió la tasa hasta 12\% en algún mes, sin que
+hubiera estacionalidad que corregir. La selección automática puede cambiar con
+diferencias mínimas en los datos, así que siempre conviene comparar la serie
+ajustada con la original. En los capítulos siguientes usamos las cinco series que
+entrega el programa para darles el mismo trato, pero en un trabajo aplicado lo
+recomendable es ajustar sólo las que lo necesitan.
 
 Hay una segunda precaución. Los filtros son *bilaterales*: el valor ajustado de
 un mes se calcula con observaciones anteriores y posteriores. Esto es adecuado
@@ -4723,7 +4728,8 @@ br_fin <- sapply(anclas, function(g)
   100*tail(as.numeric(HP_tail(IGAE_ds, lambda = 14400, lambda_ss = 14400,
                               g_ss = g, j = 7, frecuencia = 12)$ciclo), 1))
 br_hp  <- 100*tail(as.numeric(HP$ciclo), 1)
-stopifnot(all(diff(br_fin) < 0), br_fin[1] > 0, br_fin[3] < 0)
+stopifnot(all(diff(br_fin) < 0), br_fin[1] > 2*br_fin[3], br_fin[3] > 0.3,
+          abs(br_fin[4]) < 0.3)
 
 knitr::kable(
   data.frame(m = c("HP tradicional", rep("HP-SAVN", length(anclas))),
@@ -4734,10 +4740,11 @@ knitr::kable(
   align = c("l", "c", "r"), booktabs = TRUE, escape = FALSE)
 ```
 
-El ancla decide incluso el *signo* de la brecha. Con un crecimiento de largo
-plazo de 1\% la economía estaría por arriba de su tendencia; con 2\%, por
-debajo. Ninguno de los dos resultados proviene de los datos del último mes, sino
-del supuesto sobre cuánto puede crecer la economía. Por eso, un dato reciente de
+El ancla decide el *tamaño* de la brecha. Con un crecimiento de largo plazo de
+1\% la economía estaría `r formatC(br_fin[1], digits = 1, format = "f")`\% por
+arriba de su tendencia, más del doble que con 2\%; con 2.5\%, prácticamente
+sobre ella. Los datos son los mismos en todos los casos: lo que cambia es el
+supuesto sobre cuánto puede crecer la economía. Por eso, un dato reciente de
 la brecha del producto debería reportarse siempre como un intervalo de valores
 con el supuesto que lo sostiene, y no como una cifra única.
 

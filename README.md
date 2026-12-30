@@ -102,7 +102,7 @@ Muchas versiones ya no tienen binario y se compilan desde el código fuente, por
 
 - Los datos de los ejemplos están en la carpeta `BD/`.
 - Las series del Bitcoin y del Ethereum (capítulo de Volatilidad) están **congeladas** en `BD/BTC_USD.RData` y `BD/ETH_USD.RData` (Yahoo Finance, corte: 2026-07-07 en ambas) para que los resultados del texto sean reproducibles. El chunk `Data_ARCH` incluye, comentado, el código para descargar datos vivos; si se actualiza el snapshot, el chunk de selección GARCH se vuelve a ejecutar solo (`cache.extra`), pero hay que revisar que las conclusiones del texto (orden GARCH óptimo) sigan siendo válidas.
-- Las series macroeconómicas (`BD/Base_VAR.xlsx`) llegan a mayo de 2026. Al actualizarlas hay que regenerar `BD/Datos_Ad.RData`, que es la base desestacionalizada que consumen los capítulos 4 a 7: la escribe el propio capítulo 3 al compilar. Los textos de los capítulos 2 a 7 toman el tamaño de muestra, la fecha final, el número de rezagos y el horizonte de pronóstico **de los datos**, así que no requieren edición manual; lo que sí hay que revisar son las conclusiones cualitativas (por ejemplo, si una prueba pasa de rechazar a no rechazar).
+- Las series macroeconómicas (`BD/Base_VAR.xlsx`) llegan a octubre de 2026. Al actualizarlas hay que regenerar `BD/Datos_Ad.RData`, que es la base desestacionalizada que consumen los capítulos 4 a 7: la escribe el propio capítulo 3 al compilar. Los textos de los capítulos 2 a 7 toman el tamaño de muestra, la fecha final, el número de rezagos y el horizonte de pronóstico **de los datos**, así que no requieren edición manual; lo que sí hay que revisar son las conclusiones cualitativas (por ejemplo, si una prueba pasa de rechazar a no rechazar).
 
 ## Scripts auxiliares (`R/`)
 

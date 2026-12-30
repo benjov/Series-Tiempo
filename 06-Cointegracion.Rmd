@@ -267,7 +267,8 @@ v_cr <- int_5[1, c(2, 4, 6, 8)]      # valores críticos al 5%, comunes a todas
 
 # La lectura del cuadro descansa en estos resultados
 stopifnot(all(int_5[, 5] < int_5[, 6]), all(int_5[, 7] < int_5[, 8]),
-          all(int_5[1:3, 1] > int_5[1:3, 2]), all(int_5[1:3, 3] > int_5[1:3, 4]),
+          all(int_5[1:2, 1] > int_5[1:2, 2]), all(int_5[1:3, 3] > int_5[1:3, 4]),
+          int_5[3, 1] < int_5[3, 2],
           all(int_5[4:5, 1] < int_5[4:5, 2]), all(int_5[4:5, 3] < int_5[4:5, 4]))
 
 ajusta_ancho(knitr::kable(
@@ -281,9 +282,12 @@ ajusta_ancho(knitr::kable(
 ```
 
 En diferencias, las cinco series son estacionarias según ambas pruebas. En
-niveles, las dos pruebas coinciden en que el INPC, el tipo de cambio y los Cetes
-tienen raíz unitaria. Con el IGAE y el IPI ocurre lo contrario: al incluir una
-tendencia, ambas pruebas los describen como estacionarios alrededor de ella. No es un
+niveles, las dos pruebas coinciden en que el INPC y el tipo de cambio tienen raíz
+unitaria. En los Cetes se contradicen: la ADF rechaza la raíz unitaria
+(`r round(int_5[3, 1], 2)`) y la KPSS rechaza la estacionariedad
+(`r round(int_5[3, 3], 2)`), de modo que el resultado no es concluyente. Con el
+IGAE y el IPI, al incluir una tendencia, ambas pruebas los describen como
+estacionarios alrededor de ella. No es un
 detalle menor, porque una serie estacionaria alrededor de una tendencia no necesita
 de otras para regresar a su trayectoria, y el procedimiento puede contarla como
 una relación de cointegración. Seguimos adelante para ilustrar el método, con esa
@@ -322,14 +326,17 @@ plot(cbind(LDatos, DLDatos),
 Posteriormente, determinamos cuál es el orden adecuado de un VAR(p) en
 niveles. En el Cuadro \@ref(tab:SelectVARVEC) mostramos los resultados
 de los criterios de información para determinar el número de rezagos
-óptimos, el cual resultó en $p = 3$ para los criterios AIC y FPE, y
-$p = 2$ para los criterios HQ y SC. Por lo tanto, decidiremos utilizar
-un VAR(3) con tendencia y constante. Note que es posible elegir otros
+óptimos, el cual resultó en $p = 2$ para los cuatro criterios. Sin embargo,
+utilizaremos un VAR(3) con tendencia y constante, por congruencia con el Capítulo
+\@ref(cap-var): ahí elegimos un VAR(2) para las series en diferencias, y un VAR en
+niveles de orden $p$ equivale a un modelo en diferencias con $p - 1$ rezagos. Más
+adelante veremos qué ocurre con dos rezagos. Note que es posible elegir otros
 modelos de VAR que incluyan: solo tendencia, solo constante o ninguno de
 estos elementos.
 
 ```{r SelectVARVEC, warning=FALSE, message=FALSE}
 vs_niv   <- vars::VARselect(LDatos, lag.max = 10, type = "both")
+stopifnot(all(vs_niv$selection == 2))
 crit_niv <- as.data.frame(t(vs_niv$criteria))
 tab_niv  <- data.frame(
   Rezagos = seq_len(nrow(crit_niv)),
@@ -378,8 +385,8 @@ knitr::kable(
 )
 ```
 
-El mismo número de rezagos los utilizaremos para probar la
-Cointegración, ya sea por una estadística de la Traza o por una del
+Los mismos 3 rezagos los utilizaremos para probar la
+cointegración, ya sea por una estadística de la Traza o por una del
 máximo valor propio. En el Cuadro \@ref(tab:TrazaTest) reportamos los
 resultados de la prueba de la traza para un modelo con 3 rezagos y término
 constante en la relación de largo plazo. Es sólo uno de los casos posibles;
@@ -551,6 +558,38 @@ constante queda fuera de la relación, que es lo razonable para series con
 crecimiento, los mismos tres rezagos y la muestra completa ya no permiten
 rechazar $r = 0$.
 
+Tampoco el vector estimado es estable. El Cuadro \@ref(tab:VecEstable) repite la
+estimación del Cuadro \@ref(tab:TrazaTest) quitando los últimos meses de la
+muestra.
+
+```{r VecEstable, warning=FALSE, message=FALSE}
+n_LD    <- nrow(LDatos)
+quita   <- c(0, 3, 5, 10, 16, 22)
+beta_ve <- t(sapply(quita, function(q) {
+  j <- ca.jo(LDatos[1:(n_LD - q), ], type = "trace", ecdet = "const", K = 3,
+             spec = "longrun")
+  j@V[2:5, 1] / j@V[1, 1]
+}))
+# Mismos signos en todos los casos, pero magnitudes muy distintas
+stopifnot(all(beta_ve[, 1:2] > 0), all(beta_ve[, 3:4] < 0),
+          max(beta_ve[, 1]) > 5 * min(beta_ve[, 1]))
+
+knitr::kable(
+  data.frame(quita, beta_ve),
+  col.names = c("Meses que se quitan", "$LTC_t$", "$LCETE28_t$", "$LIGAE_t$",
+                "$LIPI_t$"),
+  caption = "Vector de cointegración, normalizado respecto de $LINPC_t$, según los meses que se quitan al final de la muestra.",
+  digits = 2, align = "crrrr", row.names = FALSE, booktabs = TRUE,
+  escape = FALSE)
+```
+
+Unos cuantos meses, en una muestra de `r n_LD`, bastan para que el coeficiente del
+tipo de cambio pase de `r formatC(min(beta_ve[, 1]), digits = 1, format = "f")` a
+`r formatC(max(beta_ve[, 1]), digits = 1, format = "f")`. La razón está en la
+normalización: dividimos entre el coeficiente del INPC, y si éste se estima cerca
+de cero, cualquier cambio pequeño se amplifica. Es una señal de que el INPC apenas
+participa en la relación que encontró la prueba.
+
 ```{r CointCierre, include=FALSE}
 adf_U  <- ur.df(as.numeric(U), type = "none", lags = 12, selectlags = "AIC")
 adf_U  <- adf_U@teststat[1]
@@ -574,7 +613,8 @@ cointegración, pero cuatro verificaciones lo ponen en duda:
 
 1.  *El resultado depende de la especificación.* Cambiar el tratamiento de
     la constante o el número de rezagos basta para que haya cero, una o dos
-    relaciones de cointegración.
+    relaciones de cointegración, y quitar unos meses del final cambia por
+    completo los coeficientes.
 
 2.  *Los residuales no son estacionarios.* La estadística ADF es
     `r round(adf_U, 2)`, lejos de $-4.42$, el valor crítico asintótico al
