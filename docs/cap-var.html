@@ -795,18 +795,19 @@ pares posibles.</p>
 <span id="cb116-19"><a href="cap-var.html#cb116-19" tabindex="-1"></a></span>
 <span id="cb116-20"><a href="cap-var.html#cb116-20" tabindex="-1"></a><span class="co"># La lectura que sigue descansa en estos resultados</span></span>
 <span id="cb116-21"><a href="cap-var.html#cb116-21" tabindex="-1"></a><span class="fu">stopifnot</span>(<span class="fu">all</span>(gr_p[<span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="dv">3</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
-<span id="cb116-22"><a href="cap-var.html#cb116-22" tabindex="-1"></a>          <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>), <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&lt;</span> <span class="fl">0.10</span>),</span>
-<span id="cb116-23"><a href="cap-var.html#cb116-23" tabindex="-1"></a>          <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
-<span id="cb116-24"><a href="cap-var.html#cb116-24" tabindex="-1"></a>          gr_p[<span class="dv">5</span>, <span class="dv">4</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">all</span>(gr_p[<span class="dv">5</span>, <span class="sc">-</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>), <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">5</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">3</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
-<span id="cb116-25"><a href="cap-var.html#cb116-25" tabindex="-1"></a></span>
-<span id="cb116-26"><a href="cap-var.html#cb116-26" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb116-27"><a href="cap-var.html#cb116-27" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">d =</span> <span class="fu">paste0</span>(<span class="st">&quot;$DL&quot;</span>, pares<span class="sc">$</span>causa, <span class="st">&quot; </span><span class="sc">\\</span><span class="st">rightarrow DL&quot;</span>, pares<span class="sc">$</span>efecto, <span class="st">&quot;$&quot;</span>),</span>
-<span id="cb116-28"><a href="cap-var.html#cb116-28" tabindex="-1"></a>             <span class="fu">apply</span>(gr_p, <span class="dv">2</span>, fmt_p)),</span>
-<span id="cb116-29"><a href="cap-var.html#cb116-29" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Dirección&quot;</span>, <span class="st">&quot;4 rez.&quot;</span>, <span class="st">&quot;12 rez.&quot;</span>, <span class="st">&quot;4 rez., robusta&quot;</span>,</span>
-<span id="cb116-30"><a href="cap-var.html#cb116-30" tabindex="-1"></a>                <span class="st">&quot;12 rez., robusta&quot;</span>, <span class="st">&quot;4 rez., hasta 2019&quot;</span>, <span class="st">&quot;12 rez., hasta 2019&quot;</span>),</span>
-<span id="cb116-31"><a href="cap-var.html#cb116-31" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Valores $p$ de la prueba de Granger para los seis pares. Las columnas robustas usan errores estándar HC3, válidos con heterocedasticidad.&quot;</span>,</span>
-<span id="cb116-32"><a href="cap-var.html#cb116-32" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">6</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
-<span id="cb116-33"><a href="cap-var.html#cb116-33" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
+<span id="cb116-22"><a href="cap-var.html#cb116-22" tabindex="-1"></a>          gr_p[<span class="dv">3</span>, <span class="dv">6</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span><span class="sc">/</span><span class="fu">length</span>(gr_p),</span>
+<span id="cb116-23"><a href="cap-var.html#cb116-23" tabindex="-1"></a>          <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>), <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="dv">1</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&lt;</span> <span class="fl">0.10</span>),</span>
+<span id="cb116-24"><a href="cap-var.html#cb116-24" tabindex="-1"></a>          <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">3</span>, <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>),</span>
+<span id="cb116-25"><a href="cap-var.html#cb116-25" tabindex="-1"></a>          gr_p[<span class="dv">5</span>, <span class="dv">4</span>] <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="fu">all</span>(gr_p[<span class="dv">5</span>, <span class="sc">-</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.10</span>), <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">5</span>, <span class="dv">3</span><span class="sc">:</span><span class="dv">4</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>), <span class="fu">all</span>(gr_p[<span class="sc">-</span><span class="dv">3</span>, <span class="dv">5</span><span class="sc">:</span><span class="dv">6</span>] <span class="sc">&gt;</span> <span class="fl">0.05</span>))</span>
+<span id="cb116-26"><a href="cap-var.html#cb116-26" tabindex="-1"></a></span>
+<span id="cb116-27"><a href="cap-var.html#cb116-27" tabindex="-1"></a><span class="fu">ajusta_ancho</span>(knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb116-28"><a href="cap-var.html#cb116-28" tabindex="-1"></a>  <span class="fu">data.frame</span>(<span class="at">d =</span> <span class="fu">paste0</span>(<span class="st">&quot;$DL&quot;</span>, pares<span class="sc">$</span>causa, <span class="st">&quot; </span><span class="sc">\\</span><span class="st">rightarrow DL&quot;</span>, pares<span class="sc">$</span>efecto, <span class="st">&quot;$&quot;</span>),</span>
+<span id="cb116-29"><a href="cap-var.html#cb116-29" tabindex="-1"></a>             <span class="fu">apply</span>(gr_p, <span class="dv">2</span>, fmt_p)),</span>
+<span id="cb116-30"><a href="cap-var.html#cb116-30" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Dirección&quot;</span>, <span class="st">&quot;4 rez.&quot;</span>, <span class="st">&quot;12 rez.&quot;</span>, <span class="st">&quot;4 rez., robusta&quot;</span>,</span>
+<span id="cb116-31"><a href="cap-var.html#cb116-31" tabindex="-1"></a>                <span class="st">&quot;12 rez., robusta&quot;</span>, <span class="st">&quot;4 rez., hasta 2019&quot;</span>, <span class="st">&quot;12 rez., hasta 2019&quot;</span>),</span>
+<span id="cb116-32"><a href="cap-var.html#cb116-32" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">&quot;Valores $p$ de la prueba de Granger para los seis pares. Las columnas robustas usan errores estándar HC3, válidos con heterocedasticidad.&quot;</span>,</span>
+<span id="cb116-33"><a href="cap-var.html#cb116-33" tabindex="-1"></a>  <span class="at">align =</span> <span class="fu">c</span>(<span class="st">&quot;l&quot;</span>, <span class="fu">rep</span>(<span class="st">&quot;r&quot;</span>, <span class="dv">6</span>)), <span class="at">row.names =</span> <span class="cn">FALSE</span>, <span class="at">booktabs =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb116-34"><a href="cap-var.html#cb116-34" tabindex="-1"></a>  <span class="at">escape =</span> <span class="cn">FALSE</span>))</span></code></pre></div>
 <table>
 <caption>
 <span id="tab:GrangerPares">Cuadro 5.3: </span>Valores <span class="math inline">\(p\)</span> de la prueba de Granger para los seis pares. Las columnas robustas usan errores estándar HC3, válidos con heterocedasticidad.
@@ -991,7 +992,10 @@ la prueba usual.</p>
 a predecir a otra de una manera que resista los cambios de rezagos, de muestra y de
 errores estándar. Al hacer muchas pruebas
 además es esperable que alguna rechace por azar: con seis pares y varios
-rezagos, encontrar un valor <span class="math inline">\(p\)</span> menor que 0.05 no es un hallazgo por sí solo.
+rezagos, encontrar un valor <span class="math inline">\(p\)</span> menor que 0.05 no es un hallazgo por sí solo. El azar no
+explica, en cambio, el rechazo de la inflación hacia los Cetes con 12 rezagos y datos
+hasta 2019, tan pequeño que resiste incluso la corrección de Bonferroni; lo que
+debilita ese hallazgo son los errores robustos.
 Queda una reserva adicional: las series están desestacionalizadas con filtros que
 usan información futura (Capítulo <a href="cap-estacionarios.html#cap-estacionarios">3</a>), lo que puede
 alterar la estructura de rezagos que esta prueba intenta medir.</p>
@@ -2641,6 +2645,11 @@ estadounidense del mes anterior ayuda a predecir el IGAE. Además, al incluir
 las dicotómicas aparece autocorrelación en la ecuación del IPI
 (valor <span class="math inline">\(p\)</span> de 0.012), que los meses extremos
 disimulaban.</p>
+<p>El hallazgo sobre la industria estadounidense tiene una reserva. La prueba conjunta de los dos rezagos del IPI
+con errores estándar robustos a heterocedasticidad (HC3) sigue rechazando con
+datos hasta 2019 (valor <span class="math inline">\(p\)</span> de 0.022), pero no con
+toda la muestra (0.127), en la que pesan demasiado los
+meses de la pandemia.</p>
 <p><strong>Conclusión del ejemplo.</strong> El VAR(2) es estable, pues todas las raíces
 del Cuadro <a href="cap-var.html#tab:RootsVAR">5.6</a> son menores que 1 en módulo, pero <strong>no
 describe adecuadamente al sistema</strong>, por dos razones. La primera es la tasa
@@ -2651,8 +2660,9 @@ un modelo lineal con parámetros constantes captura mal. La segunda es la
 pandemia: la ecuación del IGAE estimada con toda la muestra refleja sobre
 todo lo ocurrido en 2020, y sus coeficientes no deben interpretarse como la
 relación habitual entre las variables.</p>
-<p>El hallazgo que sí se sostiene es que la industria de Estados Unidos
-anticipa la actividad económica de México. En lo que sigue usaremos el VAR(2)
+<p>El hallazgo más firme es que la industria de Estados Unidos anticipa la actividad
+económica de México: aparece en las tres versiones y, hasta 2019, resiste errores
+robustos. En lo que sigue usaremos el VAR(2)
 con toda la muestra para ilustrar las herramientas de análisis, y
 señalaremos cuándo sus resultados cambian sin la pandemia. La enseñanza
 general es doble: una prueba conjunta dice <em>que</em> hay un problema, pero no
@@ -2784,8 +2794,8 @@ revés.</p>
 <span id="cb131-21"><a href="cap-var.html#cb131-21" tabindex="-1"></a>pre_12  <span class="ot">&lt;-</span> <span class="dv">100</span> <span class="sc">*</span> vars<span class="sc">::</span><span class="fu">fevd</span>(VAR_pr2, <span class="at">n.ahead =</span> <span class="dv">12</span>)<span class="sc">$</span>DLIGAE[<span class="dv">12</span>, <span class="st">&quot;DLIPI&quot;</span>]</span>
 <span id="cb131-22"><a href="cap-var.html#cb131-22" tabindex="-1"></a></span>
 <span id="cb131-23"><a href="cap-var.html#cb131-23" tabindex="-1"></a><span class="fu">stopifnot</span>(o1_12[<span class="st">&quot;DLIGAE&quot;</span>, <span class="st">&quot;DLIPI&quot;</span>] <span class="sc">&lt;</span> <span class="dv">10</span>, o2_12[<span class="st">&quot;DLIGAE&quot;</span>, <span class="st">&quot;DLIPI&quot;</span>] <span class="sc">&gt;</span> <span class="dv">45</span>,</span>
-<span id="cb131-24"><a href="cap-var.html#cb131-24" tabindex="-1"></a>          o1_12[<span class="st">&quot;DLINPC&quot;</span>, <span class="st">&quot;DLINPC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">85</span>, o2_12[<span class="st">&quot;DLINPC&quot;</span>, <span class="st">&quot;DLINPC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">85</span>,</span>
-<span id="cb131-25"><a href="cap-var.html#cb131-25" tabindex="-1"></a>          o1_12[<span class="st">&quot;DLTC&quot;</span>, <span class="st">&quot;DLTC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">85</span>, o2_12[<span class="st">&quot;DLTC&quot;</span>, <span class="st">&quot;DLTC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">85</span>,</span>
+<span id="cb131-24"><a href="cap-var.html#cb131-24" tabindex="-1"></a>          o1_12[<span class="st">&quot;DLINPC&quot;</span>, <span class="st">&quot;DLINPC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">90</span>, o2_12[<span class="st">&quot;DLINPC&quot;</span>, <span class="st">&quot;DLINPC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">90</span>,</span>
+<span id="cb131-25"><a href="cap-var.html#cb131-25" tabindex="-1"></a>          o1_12[<span class="st">&quot;DLTC&quot;</span>, <span class="st">&quot;DLTC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">90</span>, o2_12[<span class="st">&quot;DLTC&quot;</span>, <span class="st">&quot;DLTC&quot;</span>] <span class="sc">&gt;</span> <span class="dv">90</span>,</span>
 <span id="cb131-26"><a href="cap-var.html#cb131-26" tabindex="-1"></a>          <span class="fu">max</span>(<span class="fu">abs</span>(<span class="fu">fila_vd</span>(vd_2, <span class="dv">24</span>) <span class="sc">-</span> o2_12)) <span class="sc">&lt;</span> <span class="dv">1</span>,</span>
 <span id="cb131-27"><a href="cap-var.html#cb131-27" tabindex="-1"></a>          cor_u <span class="sc">&gt;</span> <span class="fl">0.6</span>, cor_pre <span class="sc">&lt;</span> <span class="fl">0.4</span>, pre_12 <span class="sc">&lt;</span> <span class="dv">30</span>)</span>
 <span id="cb131-28"><a href="cap-var.html#cb131-28" tabindex="-1"></a></span>
@@ -2968,7 +2978,7 @@ IPI al principio
 </tbody>
 </table>
 <p>Hay resultados que no dependen del orden. La inflación y el tipo de cambio
-se explican sobre todo por sus propios choques: más de 85% en ambos casos.
+se explican sobre todo por sus propios choques: más de 90% en ambos casos.
 Conocer las demás variables ayuda poco a pronosticarlas.</p>
 <p>El resultado del IGAE, en cambio, depende por completo del orden. Los
 choques a la industria estadounidense explican
