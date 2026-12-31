@@ -1011,9 +1011,30 @@ aparece (`r fmt_p(ab_m1b$p.value)`). La diferencia sugiere que la prueba tiene p
 potencia en esta muestra, y eso obliga a leer con reserva también el no rechazo de
 orden 2.
 
-**Conclusión del ejemplo.** El modelo es admisible: los instrumentos no se
-rechazan y no hay autocorrelación de orden 2. El empleo de una empresa se
-ajusta gradualmente, pues conserva parte de su nivel del año anterior, y
+```{r ab-colapsado, include=FALSE}
+# Lo mismo con la matriz de instrumentos colapsada
+ab_col <- pgmm(log(emp) ~ plm::lag(log(emp), 1:2) + plm::lag(log(wage), 0:1) +
+                 log(capital) + plm::lag(log(output), 0:1) |
+                 plm::lag(log(emp), 2:99),
+               data = EmplUK, effect = "twoways", model = "twosteps",
+               collapse = TRUE)
+sg_col <- summary(ab_col, robust = TRUE)$sargan
+b_col  <- unname(coef(ab_col))
+stopifnot(sg_col$p.value < 0.05, b_col[1] > 0.7, b_col[3] < 0,
+          abs(b_col[3] - sal_0) < 0.05)
+```
+
+Falta aplicar la recomendación de Roodman [-@roodman2009]. Con los instrumentos
+colapsados, que son muchos menos, la prueba de sobreidentificación sí rechaza (valor
+$p$ de `r fmt_p(sg_col$p.value)`). El primer rezago del empleo pasa de
+`r formatC(b_ab[1], format = "f", digits = 2)` a
+`r formatC(b_col[1], format = "f", digits = 2)`, mientras que el efecto inmediato del
+salario casi no cambia (`r formatC(b_col[3], format = "f", digits = 2)`).
+
+**Conclusión del ejemplo.** El modelo pasa las pruebas con todos los instrumentos
+disponibles, pero no al colapsarlos: la validez de los instrumentos y la persistencia
+del empleo no quedan establecidas. Lo que resiste es el efecto negativo del salario en el mismo año. Con la
+primera especificación, el empleo de una empresa se ajusta gradualmente, pues conserva parte de su nivel del año anterior, y
 responde a los salarios y a la producción con los signos que predice la
 teoría. El modelo dinámico permite además separar el efecto inmediato del de
 largo plazo, $(\beta_0 + \beta_1) / (1 - \alpha_1 - \alpha_2)$, donde las $\beta$ son los

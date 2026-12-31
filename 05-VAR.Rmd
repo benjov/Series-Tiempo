@@ -319,6 +319,7 @@ gr_p  <- t(mapply(function(a, b) c(
 
 # La lectura que sigue descansa en estos resultados
 stopifnot(all(gr_p[3, 1:2] < 0.05), all(gr_p[3, 3:4] > 0.05),
+          gr_p[3, 6] < 0.05/length(gr_p),
           all(gr_p[1, 1:4] > 0.10), all(gr_p[1, 5:6] > 0.05), all(gr_p[1, 5:6] < 0.10),
           all(gr_p[-3, 1:2] > 0.05),
           gr_p[5, 4] < 0.05, all(gr_p[5, -4] > 0.10), all(gr_p[-5, 3:4] > 0.05), all(gr_p[-3, 5:6] > 0.05))
@@ -348,7 +349,10 @@ la prueba usual.
 a predecir a otra de una manera que resista los cambios de rezagos, de muestra y de
 errores estándar. Al hacer muchas pruebas
 además es esperable que alguna rechace por azar: con seis pares y varios
-rezagos, encontrar un valor $p$ menor que 0.05 no es un hallazgo por sí solo.
+rezagos, encontrar un valor $p$ menor que 0.05 no es un hallazgo por sí solo. El azar no
+explica, en cambio, el rechazo de la inflación hacia los Cetes con 12 rezagos y datos
+hasta 2019, tan pequeño que resiste incluso la corrección de Bonferroni; lo que
+debilita ese hallazgo son los errores robustos.
 Queda una reserva adicional: las series están desestacionalizadas con filtros que
 usan información futura (Capítulo \@ref(cap-estacionarios)), lo que puede
 alterar la estructura de rezagos que esta prueba intenta medir.
@@ -941,6 +945,26 @@ las dicotómicas aparece autocorrelación en la ecuación del IPI
 (valor $p$ de `r fmt_p(lb_v["DLIPI", 2])`), que los meses extremos
 disimulaban.
 
+```{r VARrobusto, include=FALSE}
+# ¿El efecto conjunto de los dos rezagos del IPI resiste errores robustos?
+p_ipi <- sapply(list(toda = VAR_p, hasta2019 = VAR_19), function(v) {
+  d  <- data.frame(y = v$y[-(1:2), "DLIGAE"], v$datamat[, -(1:5)])
+  nr <- lm(y ~ . - 1, data = d)
+  r  <- lm(y ~ . - 1 - DLIPI.l1 - DLIPI.l2, data = d)
+  c(usual = lmtest::waldtest(r, nr)$`Pr(>F)`[2],
+    hc3   = lmtest::waldtest(r, nr, vcov = function(m)
+      sandwich::vcovHC(m, type = "HC3"))$`Pr(>F)`[2])
+})
+stopifnot(all(p_ipi["usual", ] < 0.05), p_ipi["hc3", "hasta2019"] < 0.05,
+          p_ipi["hc3", "toda"] > 0.05)
+```
+
+El hallazgo sobre la industria estadounidense tiene una reserva. La prueba conjunta de los dos rezagos del IPI
+con errores estándar robustos a heterocedasticidad (HC3) sigue rechazando con
+datos hasta 2019 (valor $p$ de `r fmt_p(p_ipi["hc3", "hasta2019"])`), pero no con
+toda la muestra (`r fmt_p(p_ipi["hc3", "toda"])`), en la que pesan demasiado los
+meses de la pandemia.
+
 **Conclusión del ejemplo.** El VAR(2) es estable, pues todas las raíces
 del Cuadro \@ref(tab:RootsVAR) son menores que 1 en módulo, pero **no
 describe adecuadamente al sistema**, por dos razones. La primera es la tasa
@@ -952,8 +976,9 @@ pandemia: la ecuación del IGAE estimada con toda la muestra refleja sobre
 todo lo ocurrido en 2020, y sus coeficientes no deben interpretarse como la
 relación habitual entre las variables.
 
-El hallazgo que sí se sostiene es que la industria de Estados Unidos
-anticipa la actividad económica de México. En lo que sigue usaremos el VAR(2)
+El hallazgo más firme es que la industria de Estados Unidos anticipa la actividad
+económica de México: aparece en las tres versiones y, hasta 2019, resiste errores
+robustos. En lo que sigue usaremos el VAR(2)
 con toda la muestra para ilustrar las herramientas de análisis, y
 señalaremos cuándo sus resultados cambian sin la pandemia. La enseñanza
 general es doble: una prueba conjunta dice *que* hay un problema, pero no
@@ -1114,8 +1139,8 @@ VAR_pr2 <- vars::VAR(window(Datos, end = c(2019, 12))[, orden_2], p = 2,
 pre_12  <- 100 * vars::fevd(VAR_pr2, n.ahead = 12)$DLIGAE[12, "DLIPI"]
 
 stopifnot(o1_12["DLIGAE", "DLIPI"] < 10, o2_12["DLIGAE", "DLIPI"] > 45,
-          o1_12["DLINPC", "DLINPC"] > 85, o2_12["DLINPC", "DLINPC"] > 85,
-          o1_12["DLTC", "DLTC"] > 85, o2_12["DLTC", "DLTC"] > 85,
+          o1_12["DLINPC", "DLINPC"] > 90, o2_12["DLINPC", "DLINPC"] > 90,
+          o1_12["DLTC", "DLTC"] > 90, o2_12["DLTC", "DLTC"] > 90,
           max(abs(fila_vd(vd_2, 24) - o2_12)) < 1,
           cor_u > 0.6, cor_pre < 0.4, pre_12 < 30)
 
@@ -1130,7 +1155,7 @@ knitr::kable(
 ```
 
 Hay resultados que no dependen del orden. La inflación y el tipo de cambio
-se explican sobre todo por sus propios choques: más de 85\% en ambos casos.
+se explican sobre todo por sus propios choques: más de 90\% en ambos casos.
 Conocer las demás variables ayuda poco a pronosticarlas.
 
 El resultado del IGAE, en cambio, depende por completo del orden. Los
